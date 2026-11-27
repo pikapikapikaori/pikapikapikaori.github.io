@@ -4,15 +4,24 @@ English | [简体中文](./Deploy_zh-cn.md)
 
 ## Middleware Duties
 
-- Directory paths: a path ending in `/` serves `index.html`.
-- Independent deployment: the domain root path is rewritten to the sub-project directory.
-- Caching: static files use long cache lifetimes, while `sw.js` and the cache manifests are never cached.
-- Content replacement: cross-project addresses are rewritten to the main site address before delivery.
-- Manifest identity: the `id` in `manifest.json` is replaced with the deployment address of the project, chosen by the request host.
-- Social preview: the relative `og:url` and `og:image` in the root `index.html` are expanded to absolute addresses.
-- Reserved path: provides the proxy, authorization and callback services described in the [develop standard](./Standard.md).
-- Static cross-origin: static responses only add `Access-Control-Allow-Origin: *` for simple requests.
-- OAuth registration: one callback address per service, made of the deployment domain's `baseUrl`, the path described in the [reserved path](./Standard.md#reserved-path) section of the develop standard, and the callback query string. Example: `https://pikapikapi.com/_cross_origin?oauth=callback`.
+- Path replacement
+  - Directory paths: a path ending with `/` serves `index.html`.
+  - Independent deployment: the domain root path is rewritten to the corresponding sub-project directory.
+- Response headers
+  - Caching: static files use long cache lifetimes, while `sw.js` and the cache manifests are never cached.
+  - Static cross-origin: static responses only add `Access-Control-Allow-Origin: *`, for simple requests.
+- Content replacement
+  - Relative address replacement: cross-project addresses are rewritten to the main site address before delivery.
+  - Configuration replacement: when a feature that needs the middleware should be on, the configuration item that enables it is replaced.
+  - Manifest identity: the `id` in `manifest.json` is replaced with the deployment address, chosen by the request host.
+  - Social preview: the relative `og:url` and `og:image` in `index.html` are expanded to absolute addresses.
+- Reserved path: some features must run on a backend. For those, the front end forwards what it needs, plus the information the request requires such as request headers, to the reserved path, and the middleware relays through that path to provide basic forwarding. See the [reserved path](./Standard.md#reserved-path) section of the develop standard.
+  - OAuth registration: one callback address per service, made of the deployment domain's `baseUrl`, the reserved path, and the callback query string. Example: `https://pikapikapi.com/_cross_origin?oauth=callback`.
+
+## Allowlists
+
+- Proxy targets: only the target addresses the project needs.
+- Call origins: for the reserved path the middleware judges the origin by the `Origin` header and rejects sources outside the list; requests without an `Origin` header are allowed because image and same-origin GET requests omit it.
 
 ## Cloudflare
 

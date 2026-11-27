@@ -54,14 +54,13 @@ Every project uses the path `/_cross_origin` as its reserved path. It is relativ
 
 ### Cross-Origin Requests
 
-Cross-origin access goes through this address and is handled by the [deployment middleware](./Deploy.md#middleware-duties).
+Cross-origin access goes through this address and is handled by the [deployment middleware](./Deploy.md#middleware-duties). This address serves same-origin calls only.
 
 ### Authorization
 
 - The page provides only the challenge and `state`; the middleware builds the authorize address and the client parameters.
 - Only one callback address is registered, and `state` carries the return page.
 - The token exchange also goes through the middleware.
-- Page navigations to this address are always rejected.
 
 ## Coding Standards
 
@@ -152,6 +151,6 @@ Dates in project data files are stored as UTC+8.
 | indexpage | `data/apps.json` | Blog root link, homepage address | 1 |
 | light | `index.html` | Styles, scripts, and feed from the root project | 10 |
 | light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
-| bangumi-takeout | `assets/resources/meta/default-source.json` | Default archive in the root project | 1 |
+| takeout | `assets/resources/meta/default-source.json` | Default archive in the root project | 1 |
 
 These addresses are stored as page-relative paths. An independent deployment replaces them with main site addresses in the middleware.

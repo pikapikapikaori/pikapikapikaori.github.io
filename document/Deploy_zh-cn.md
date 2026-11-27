@@ -11,7 +11,7 @@
 - 清单身份：按请求来源把 `manifest.json` 的 `id` 替换为对应的部署地址。
 - 社交预览：把根 `index.html` 中的 `og:url` 与 `og:image` 相对地址展开为绝对地址。
 - 保留地址：提供[开发规范](./Standard_zh-cn.md)中所述的代理、授权与回调服务。
-- 静态跨域：补齐跨域响应头，并处理预检请求。
+- 静态跨域：静态响应只加 `Access-Control-Allow-Origin: *`，供简单请求使用。
 - OAuth 登记：每个服务只登记一个回调地址，即部署域名的 `baseUrl` 加上[开发规范](./Standard_zh-cn.md)中的[保留地址](./Standard_zh-cn.md#保留地址)一节中所述的路径后，再加上回调用的查询字符串。例：`https://pikapikapi.com/_cross_origin?oauth=callback`。
 
 ## Cloudflare

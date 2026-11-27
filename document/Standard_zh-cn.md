@@ -54,14 +54,13 @@
 
 ### 跨域请求
 
-跨域访问统一经这个地址转发，由[部署中间件](./Deploy_zh-cn.md#中间件职责)实现。
+跨域访问统一经这个地址转发，由[部署中间件](./Deploy_zh-cn.md#中间件职责)实现。这个地址只供同源调用。
 
 ### 授权
 
 - 页面只提供挑战值与 `state`，授权地址与客户端参数由中间件拼装。
 - 回调地址只登记一条，`state` 里带返回页。
 - 令牌交换同样经中间件完成。
-- 指向该地址的页面导航一律拒绝。
 
 ## 代码规范
 
@@ -152,6 +151,6 @@ bash script/blog.sh help
 | indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 1 |
 | light | `index.html` | 根项目的样式、脚本与订阅源 | 10 |
 | light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
-| bangumi-takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 1 |
+| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 1 |
 
 这些地址按页面相对写法保存。独立部署时由中间件替换为主站地址。

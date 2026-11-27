@@ -78,10 +78,6 @@ export default [
     },
     {
         'path': '/en-us/archive/ITtech/',
-        'name': 'IT Technical Articles'
-    },
-    {
-        'path': '/en-us/archive/ITtech/',
         'name': 'IT Tech Related'
     }
 ]

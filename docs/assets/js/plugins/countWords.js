@@ -4,7 +4,6 @@ import { getElById } from '../utils/dom.js'
 
 let countWordsOptions = {
     enable: false,
-    countable: true,
     position: 'top',
     float: 'right',
     fontsize: '0.9em',
@@ -20,9 +19,6 @@ export const countWordsBlockId = 'count-words-block-span-div'
 function plugin(hook, vm) {
     if (!countWordsOptions.enable) return
 
-    if (!countWordsOptions.countable) {
-        return
-    }
     let wordsCount, roughTime
 
     hook.beforeEach(function (content) {

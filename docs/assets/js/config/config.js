@@ -219,7 +219,7 @@
         // 添加评论与页脚
         commentWithFooter: {
             enable: true,
-            use: 'builtin',
+            use: 'gitalk',
             footerInnerHtml: '<small>&copy; 2023 - {comment_footer-yyyy}{comment_footer-divider}{comment_footer-info}{comment_footer-divider}{comment_footer-copy}</small>',
             localization: {
                 info: cali18nText('commentInfo'),
@@ -260,7 +260,6 @@
         // 添加字数统计，并能够 i18n 国际化
         countWords: {
             enable: true,
-            countable: true,
             position: 'top',
             float: 'right',
             fontsize: '0.9rem',
@@ -318,7 +317,6 @@
         // 添加小组件
         widgets: {
             enable: true,
-            useSwitchMode: true,
             top: 20,
             topOffset: 500,
             defaultTheme: 'swiss',

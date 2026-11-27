@@ -2,14 +2,14 @@
 
 docs_base=docs
 version_global=4.8.0
-projects=(root homepage indexpage grammar bangumi_takeout)
+projects=(root homepage indexpage grammar takeout)
 dir_root=''
 dir_homepage=pages/homepage
 dir_indexpage=pages/indexpage
 dir_grammar=apps/grammar
-dir_bangumi_takeout=apps/bangumi-takeout
+dir_takeout=apps/takeout
 version_grammar=1.0.0
-version_bangumi_takeout=1.1.0
+version_takeout=1.1.0
 
 exclude_paths_builtin=(node_modules Thumbs.db desktop.ini sw.js assets/resources/meta/file-cache.json)
 

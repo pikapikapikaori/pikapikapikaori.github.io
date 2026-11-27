@@ -11,7 +11,7 @@ English | [简体中文](./Deploy_zh-cn.md)
 - Manifest identity: the `id` in `manifest.json` is replaced with the deployment address of the project, chosen by the request host.
 - Social preview: the relative `og:url` and `og:image` in the root `index.html` are expanded to absolute addresses.
 - Reserved path: provides the proxy, authorization and callback services described in the [develop standard](./Standard.md).
-- Static cross-origin: adds the cross-origin response headers and answers preflight requests.
+- Static cross-origin: static responses only add `Access-Control-Allow-Origin: *` for simple requests.
 - OAuth registration: one callback address per service, made of the deployment domain's `baseUrl`, the path described in the [reserved path](./Standard.md#reserved-path) section of the develop standard, and the callback query string. Example: `https://pikapikapi.com/_cross_origin?oauth=callback`.
 
 ## Cloudflare

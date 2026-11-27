@@ -72,8 +72,6 @@ function plugin(hook, vm) {
     let chevronWatched = null
 
     function watchChevronVisibility() {
-        if (!('IntersectionObserver' in window)) return
-
         const cover = getEl(`section.${docsifyClasses.cover}`)
         const wrap = getEl('.cover-page-scroll-down-chevron-div')
         if (!cover || !wrap || (chevronWatched && chevronWatched.cover === cover && chevronWatched.wrap === wrap)) return

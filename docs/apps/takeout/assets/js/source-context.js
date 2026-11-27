@@ -8,7 +8,6 @@ const listeners = new Set()
 export function getCurrentSourceId() { return currentSourceId ?? defaultSourceId }
 
 export function sourceContext(username = '', category = '', sourceId = getCurrentSourceId()) {
-    if (!/^[a-z][a-z0-9-]*$/.test(sourceId)) throw new Error('来源标识无效')
     return Object.freeze({ sourceId, username: String(username), category: String(category), revision })
 }
 
@@ -17,7 +16,6 @@ export function isCurrentContext(context) {
 }
 
 export function activateSource(sourceId) {
-    sourceContext('', '', sourceId)
     if (sourceId === getCurrentSourceId()) return
     currentSourceId = sourceId
     revision++

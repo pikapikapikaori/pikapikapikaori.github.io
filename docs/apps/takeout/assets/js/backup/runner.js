@@ -2,7 +2,7 @@ import { getExternal } from '../external.js'
 import { sourceContext, isCurrentContext } from '../source-context.js'
 import { acquireServiceWorkerPause } from '../worker/messages.js'
 
-export function describeMissing(data) {
+function describeMissing(data) {
     if (!data || !Array.isArray(data.missing) || typeof data.offlineComplete !== 'boolean') return ''
     const missing = data.missing.filter(path => typeof path === 'string' && path.length > 0)
     if (!missing.length) return data.offlineComplete ? '离线缓存已完整' : '离线缓存尚未完整'

@@ -22,7 +22,6 @@ function setStatus(message, kind = '') {
 
 export async function renderUsers() {
     const main = document.getElementById('main')
-    if (!main) return
     const token = ++viewToken
     const context = sourceContext()
     const { items, meta } = storageFor(context.sourceId)

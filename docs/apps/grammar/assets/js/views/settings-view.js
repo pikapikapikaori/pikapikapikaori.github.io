@@ -13,13 +13,35 @@ import {
     getStoredFontMode, getStoredFontSize
 } from '../services/font-service.js'
 import { REVIEW_ORDERS } from '../services/review-service.js'
-import { PAGE_SIZE_OPTIONS, THEMES } from '../config/config.js'
+import {
+    PAGE_SIZE_OPTIONS, THEMES, copyrightStartYear, copyrightHolder
+} from '../config/config.js'
 import { LS_KEYS, remove } from '../store/local-storage.js'
 import { verifyGrammarFiles } from '../services/grammar-service.js'
 import { openGrammarVerifyModal } from '../components/grammar-verify-modal.js'
 import { applyTheme, currentTheme } from '../components/theme-toggle.js'
 import { setBreadcrumbs } from '../utils/breadcrumbs.js'
 import { NO_SPACE, watchSpaceFields } from '../utils/space-filter.js'
+
+const versionFile = new URL('../../resources/meta/file-cache.json', import.meta.url)
+
+let versionPromise = null
+
+function loadVersion() {
+    if (!versionPromise) {
+        versionPromise = fetch(versionFile)
+            .then((response) => (response.ok ? response.json() : null))
+            .then((data) => (data?.version ? String(data.version) : ''))
+            .catch(() => '')
+    }
+    return versionPromise
+}
+
+function copyrightLine() {
+    const year = new Date().getFullYear()
+    const range = year <= copyrightStartYear ? `${copyrightStartYear}` : `${copyrightStartYear} - ${year}`
+    return `© ${range} ${copyrightHolder} 版权所有`
+}
 
 export default {
     needsUser: true,
@@ -159,6 +181,12 @@ export default {
                     onclick: (e) => doVerifyGrammar(e.currentTarget)
                 }, '开始校验')
             )
+        ))
+
+        const version = await loadVersion()
+        container.appendChild(buildSection('关于',
+            version ? row('版本', version) : null,
+            row('版权', copyrightLine())
         ))
 
         function buildSection(title, ...rows) {

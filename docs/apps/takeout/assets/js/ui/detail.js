@@ -13,7 +13,6 @@ export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
     const storage = storageFor(context.sourceId)
     const { items } = storage
     const main = document.getElementById('main')
-    if (!main) return
     if (!state.data) {
         renderEmpty(main, '尚无本地数据，请先备份或导入。', goBack)
         return null

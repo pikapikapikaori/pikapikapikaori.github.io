@@ -7,8 +7,10 @@
     const parts = location.pathname.split('/').filter(Boolean)
     if (parts[parts.length - 1] === 'index.html') parts.pop()
     const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
-    // 须与 config.js 中的 storagePrefix 一致
-    const storagePrefix = (embedded ? 'pikapikapi:' : '') + 'takeout:'
+    const deploymentPrefix = embedded ? 'pikapikapi:' : ''
+    const storagePrefix = deploymentPrefix + 'takeout:'
+    const themeStorageKey = storagePrefix + 'theme'
+    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey }
 
     function applyThemeColor() {
         const meta = document.querySelector('meta[name="theme-color"]')
@@ -21,7 +23,7 @@
 
     let mode = 'auto'
     try {
-        mode = localStorage.getItem(storagePrefix + 'theme') || 'auto'
+        mode = localStorage.getItem(themeStorageKey) || 'auto'
     } catch {   }
     if (mode !== 'auto' && mode !== 'light' && mode !== 'dark') mode = 'auto'
 

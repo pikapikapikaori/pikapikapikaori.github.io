@@ -1,8 +1,6 @@
 (function () {
     'use strict'
 
-    const App = window.App = window.App || {}
-
     const themes = {
         light: 'light',
         dark: 'dark'
@@ -19,10 +17,19 @@
         return dark ? themes.dark : themes.light
     }
 
-    const storage = App.storage
-    let theme = storage
-        ? storage.getEnum(storage.NAMES.theme, [themes.light, themes.dark], null)
-        : null
+    const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    const deploymentPrefix = embedded ? 'pikapikapi:' : ''
+    const storagePrefix = deploymentPrefix + 'homepage:'
+    const themeStorageKey = storagePrefix + 'theme'
+    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey }
+
+    let theme = null
+    try {
+        const saved = localStorage.getItem(themeStorageKey)
+        if (saved === themes.light || saved === themes.dark) theme = saved
+    } catch {
+    }
 
     const followsSystem = !theme
 
@@ -37,9 +44,12 @@
     if (followsSystem && window.matchMedia) {
         const darkQuery = window.matchMedia(mediaDark)
         const onDarkQueryChange = function (event) {
-            const saved = storage
-                ? storage.getEnum(storage.NAMES.theme, [themes.light, themes.dark], null)
-                : null
+            let saved = null
+            try {
+                const current = localStorage.getItem(themeStorageKey)
+                if (current === themes.light || current === themes.dark) saved = current
+            } catch {
+            }
 
             if (saved) return
 
@@ -54,9 +64,6 @@
             darkQuery.addListener(onDarkQueryChange)
         }
     }
-
-    const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
-    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
 
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return
 

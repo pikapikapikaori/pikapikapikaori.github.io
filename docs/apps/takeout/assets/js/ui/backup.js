@@ -179,7 +179,6 @@ export async function renderBackup() {
     const context = sourceContext()
     const { meta } = storageFor(context.sourceId)
     const main = document.getElementById('main')
-    if (!main) return
     if (main.dataset.route !== 'backup') return
     closeMenu()
 

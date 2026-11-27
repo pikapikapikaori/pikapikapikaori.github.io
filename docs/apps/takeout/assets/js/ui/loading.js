@@ -7,14 +7,10 @@ let inertObserver = null
 let focusRecord = null
 
 function build() {
-    mask = document.createElement('div')
-    mask.className = 'loading-mask'
-    mask.id = 'loading-mask'
+    // index.html 已放置启动遮罩，首次加载直接复用该节点，避免叠加两层
+    mask = document.getElementById('loading-mask')
     mask.hidden = true
     mask.tabIndex = -1
-    mask.setAttribute('role', 'dialog')
-    mask.setAttribute('aria-modal', 'true')
-    mask.setAttribute('aria-labelledby', 'loading-text')
     mask.innerHTML = `
         <div class="loading-card">
             <span class="loading-spinner" aria-hidden="true"></span>
@@ -35,7 +31,25 @@ function build() {
         event.preventDefault()
         focusInner()
     })
-    document.body.appendChild(mask)
+}
+
+export function hideInitialMask() {
+    // 正在显示加载遮罩时由其自身负责收起，避免提前关闭正在使用的遮罩
+    if (entries.length) return
+    const initial = document.getElementById('loading-mask')
+    if (initial) initial.hidden = true
+}
+
+function markDialog() {
+    mask.setAttribute('role', 'dialog')
+    mask.setAttribute('aria-modal', 'true')
+    mask.setAttribute('aria-labelledby', 'loading-text')
+}
+
+function clearDialog() {
+    mask.removeAttribute('role')
+    mask.removeAttribute('aria-modal')
+    mask.removeAttribute('aria-labelledby')
 }
 
 function focusInner() {
@@ -126,6 +140,7 @@ function drop(entry) {
         return
     }
     mask.hidden = true
+    clearDialog()
     unlockBody()
     restoreFocus()
 }
@@ -148,6 +163,7 @@ export function beginLoading(label, {
             fallbackFocus,
         }
         lockBody()
+        markDialog()
         mask.hidden = false
     }
     entries.push(entry)

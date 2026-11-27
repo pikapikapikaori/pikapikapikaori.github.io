@@ -1,13 +1,13 @@
 import { applySourceColors } from './theme.js'
 import { applySourceConfig, defaultSourceId, sourceIds, storagePrefix, selectedSourceKey } from './config.js'
-import { activateSource, getCurrentSourceId, sourceContext } from './source-context.js'
+import { activateSource, getCurrentSourceId } from './source-context.js'
 
 const loaders = new Map(sourceIds.map(name => [name, () => import('../external/' + name + '/js/index.js')]))
 const configLoaders = new Map(sourceIds.map(name => [name, () => import('../external/' + name + '/js/config.js')]))
 const loaded = new Map()
 const pending = new Map()
-// 默认来源的样式已写在 index.html，按其 link 标记预先登记
-const styled = new Set(Array.from(document.querySelectorAll('link[data-source-id]'), link => link.dataset.sourceId))
+const styling = new Map()
+const styled = new Set()
 let selection = 0
 
 export function selectedSourceId() {
@@ -29,12 +29,6 @@ export async function sourceOptions() {
     }))
 }
 
-export function registerSource(sourceId, loader) {
-    sourceContext('', '', sourceId)
-    if (loaders.has(sourceId) || typeof loader !== 'function') throw new Error('来源已存在或加载入口无效')
-    loaders.set(sourceId, loader)
-}
-
 export function loadExternal({ sourceId = getCurrentSourceId() } = {}) {
     if (loaded.has(sourceId)) return Promise.resolve(loaded.get(sourceId))
     if (!loaders.has(sourceId)) return Promise.reject(new Error('不支持此来源'))
@@ -53,15 +47,37 @@ export function loadExternal({ sourceId = getCurrentSourceId() } = {}) {
 }
 
 function ensureStyles(sourceId, hrefs) {
-    if (styled.has(sourceId)) return
-    for (const href of (hrefs || [])) {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = href
-        link.dataset.sourceId = sourceId
-        document.head.appendChild(link)
+    if (styled.has(sourceId)) return Promise.resolve()
+    if (!styling.has(sourceId)) {
+        let failed = false
+        const waits = (hrefs || []).map(href => {
+            const link = document.createElement('link')
+            link.rel = 'stylesheet'
+            link.href = href
+            // 等待期间先停用，选择结束后由 selectSource 统一启用，避免新旧来源同时生效
+            link.media = 'not all'
+            link.dataset.sourceId = sourceId
+            const wait = new Promise(resolve => {
+                link.addEventListener('load', resolve, { once: true })
+                link.addEventListener('error', () => {
+                    failed = true
+                    resolve()
+                }, { once: true })
+            })
+            document.head.appendChild(link)
+            return wait
+        })
+        // 全部加载成功才登记，任一失败时移除本次插入的 link 并允许下次重试；同时切换两次时共用同一次等待
+        const promise = Promise.all(waits).then(() => {
+            if (!failed) {
+                styled.add(sourceId)
+                return
+            }
+            document.querySelectorAll(`link[data-source-id="${sourceId}"]`).forEach(link => link.remove())
+        }).finally(() => styling.delete(sourceId))
+        styling.set(sourceId, promise)
     }
-    styled.add(sourceId)
+    return styling.get(sourceId)
 }
 
 export async function selectSource(sourceId) {
@@ -69,7 +85,9 @@ export async function selectSource(sourceId) {
     const module = await loadExternal({ sourceId })
     if (ticket !== selection) return module
     applySourceConfig(module.config)
-    ensureStyles(sourceId, module.styles)
+    await ensureStyles(sourceId, module.styles)
+    // 等待样式期间可能已切到别的来源，此时本次选择不再改动颜色、链接与当前来源
+    if (ticket !== selection) return module
     applySourceColors(module.config.primaryColors)
     document.querySelectorAll('link[data-source-id]').forEach(link => {
         const active = link.dataset.sourceId === sourceId

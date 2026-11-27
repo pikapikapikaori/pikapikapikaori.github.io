@@ -219,7 +219,7 @@
         // 添加评论与页脚
         commentWithFooter: {
             enable: true,
-            use: 'gitalk',
+            use: 'builtin',
             footerInnerHtml: '<small>&copy; 2023 - {comment_footer-yyyy}{comment_footer-divider}{comment_footer-info}{comment_footer-divider}{comment_footer-copy}</small>',
             localization: {
                 info: cali18nText('commentInfo'),

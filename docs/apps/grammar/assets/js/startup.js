@@ -16,11 +16,13 @@
     const parts = location.pathname.split('/').filter(Boolean)
     if (parts[parts.length - 1] === 'index.html') parts.pop()
     const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
-    // 须与 config/config.js 中的 storagePrefix 一致
-    const storagePrefix = (embedded ? 'pikapikapi:' : '') + 'grammar:'
+    const deploymentPrefix = embedded ? 'pikapikapi:' : ''
+    const storagePrefix = deploymentPrefix + 'grammar:'
+    const themeStorageKey = storagePrefix + 'theme'
+    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey }
 
     try {
-        let theme = localStorage.getItem(storagePrefix + 'theme') || 'auto'
+        let theme = localStorage.getItem(themeStorageKey) || 'auto'
         if (theme !== 'auto' && theme !== 'light' && theme !== 'dark') theme = 'auto'
         document.documentElement.setAttribute('data-theme', theme)
     } catch {   }

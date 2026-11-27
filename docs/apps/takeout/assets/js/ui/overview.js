@@ -104,7 +104,6 @@ function renderWelcome(main) {
 
 export function renderOverview() {
     const main = document.getElementById('main')
-    if (!main) return
     closeMenu()
     if (!state.data) {
         renderWelcome(main)

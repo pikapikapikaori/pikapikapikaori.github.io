@@ -4,9 +4,10 @@
     const parts = location.pathname.split('/').filter(Boolean)
     if (parts[parts.length - 1] === 'index.html') parts.pop()
     const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
-    // 须与 config.js 中的 storagePrefix 一致
-    const storagePrefix = (embedded ? 'pikapikapi:' : '') + 'indexpage:'
+    const deploymentPrefix = embedded ? 'pikapikapi:' : ''
+    const storagePrefix = deploymentPrefix + 'indexpage:'
     const themeStorageKey = storagePrefix + 'theme-mode'
+    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey }
     const themeLightColor = '#f7f3ea'
     const themeDarkColor = '#15130f'
 

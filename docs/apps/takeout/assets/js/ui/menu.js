@@ -6,7 +6,7 @@ export function closeMenu() {
     if (activeMenu) activeMenu.close()
 }
 
-export function openMenu({ anchor, items, current, onPick, emptyText = '暂无可选项' }) {
+export function openMenu({ anchor, items, current, onPick }) {
     if (activeMenu?.anchor === anchor) {
         activeMenu.close()
         return { close: () => {} }
@@ -16,10 +16,9 @@ export function openMenu({ anchor, items, current, onPick, emptyText = '暂无�
     const pop = document.createElement('div')
     pop.className = 'menu-pop'
     pop.setAttribute('role', 'listbox')
-    pop.innerHTML = items.length
-        ? items.map(item => {
-            const selected = String(item.value) === String(current)
-            return `
+    pop.innerHTML = items.map(item => {
+        const selected = String(item.value) === String(current)
+        return `
                 <button type="button" class="menu-option ${selected ? 'is-cur' : ''}" role="option"
                     data-value="${escapeHtml(item.value)}" aria-selected="${selected}">
                     <span class="menu-label">
@@ -29,8 +28,7 @@ export function openMenu({ anchor, items, current, onPick, emptyText = '暂无�
                     ${selected ? '<span class="menu-check" aria-hidden="true">✓</span>' : ''}
                 </button>
             `
-        }).join('')
-        : `<div class="menu-empty">${escapeHtml(emptyText)}</div>`
+    }).join('')
     document.body.appendChild(pop)
 
     const rect = anchor.getBoundingClientRect()

@@ -1,6 +1,6 @@
 import { imageRelayUrl, imageHeaders } from './config.js'
 
-export function isImageUrl(value) {
+function isImageUrl(value) {
     if (typeof value !== 'string' || !/^https:\/\/img[1239]\.doubanio\.com\//.test(value)) return false
     try {
         const url = new URL(value)

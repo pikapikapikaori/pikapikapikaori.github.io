@@ -21,7 +21,6 @@ function setStatus(message, kind = '') {
 
 export async function renderData() {
     const main = document.getElementById('main')
-    if (!main) return
     if (main.dataset.route !== 'data') return
     closeMenu()
 
@@ -113,7 +112,6 @@ export async function renderData() {
                 tag: cache.get(name) + ' 条',
             })),
             current: exportTarget,
-            emptyText: '没有可导出的账号',
             onPick: value => {
                 exportTarget = value
                 paintMenuButton(exportButton, value)
@@ -184,7 +182,6 @@ export async function renderData() {
             anchor: credentialButton,
             items: credentialNames.map(name => ({ value: name, label: name })),
             current: credentialTarget,
-            emptyText: '暂无已保存凭证',
             onPick: value => {
                 credentialTarget = value
                 paintMenuButton(credentialButton, value)

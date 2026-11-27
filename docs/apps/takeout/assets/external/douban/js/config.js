@@ -1,4 +1,4 @@
-import { storagePrefix as appStoragePrefix } from '../../../js/config.js'
+import { identity, storagePrefix as appStoragePrefix } from '../../../js/config.js'
 
 export const sourceIcon = new URL('../resources/icon/favicon.ico', import.meta.url).href
 export const primaryColors = {
@@ -15,6 +15,8 @@ export const defaultCategory = 'movie'
 export const defaultStatus = 'doing'
 export const ratingMax = 5
 export const ratingSuffix = ' / 5'
+// 控制从来源网站备份是否可用，仅在带中间件的部署环境打开
+export const backupEnabled = false
 export const capabilities = Object.freeze({
     collection: true, emptyCollections: true, credentials: false, backup: true,
     progress: false, rank: false, episodes: false, incremental: false,
@@ -39,14 +41,14 @@ export const rateFilterOptions = [
     ...Array.from({ length: 5 }, (_, index) => ({ key: String(index + 1), label: String(index + 1) + '星' })),
 ]
 
-export const relayUrl = '/_cross_origin?source=douban&identity=takeout'
+export const relayUrl = `/_cross_origin?source=douban&identity=${identity}`
 const storagePrefix = appStoragePrefix + 'douban:'
 export const sessionKey = storagePrefix + 'session'
 export const accountsOrigin = 'https://accounts.douban.com'
 export const mobileOrigin = 'https://m.douban.com'
 export const pageSize = 50
 export const requestTimeoutMs = 20_000
-export const requestIntervalMs = 700
+const requestIntervalMs = 700
 export const requestIntervalLimits = { min: 300, max: 2000, fallback: requestIntervalMs }
 export const requestRetryLimits = { min: 0, max: 10, fallback: 5 }
 export const requestIntervalKey = storagePrefix + 'request-interval'
@@ -66,15 +68,15 @@ export const smsCooldownMs = 60_000
 export const movieOrigin = 'https://movie.douban.com'
 export const captchaHosts = ['turing.captcha.qcloud.com', 't.captcha.qq.com']
 
-export const imageRelayUrl = '/_cross_origin?source=douban&identity=takeout'
-export const requestReferers = {
+export const imageRelayUrl = `/_cross_origin?source=douban&identity=${identity}`
+const requestReferers = {
     [accountsOrigin]: accountsOrigin + '/passport/login',
     [mobileOrigin]: mobileOrigin + '/',
     [movieOrigin]: movieOrigin + '/',
     'https://www.douban.com': 'https://www.douban.com/',
 }
-export const requestAccept = '*/*'
-export const formContentType = 'application/x-www-form-urlencoded'
+const requestAccept = '*/*'
+const formContentType = 'application/x-www-form-urlencoded'
 export function upstreamHeaders(target, method = 'GET') {
     const origin = new URL(target).origin
     return { Accept: requestAccept, Referer: requestReferers[origin],

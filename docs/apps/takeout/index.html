@@ -23,10 +23,15 @@
 </head>
 
 <body>
+    <div id="loading-mask" class="loading-mask">
+        <div class="loading-card">
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span class="loading-text" role="status" aria-live="polite">正在加载…</span>
+        </div>
+    </div>
     <div id="app" hidden>
         <header id="site-header" class="site-header"></header>
         <main id="main" class="site-main"></main>
-        <footer id="site-footer" class="site-footer"></footer>
     </div>
     <script type="module" src="./assets/js/main.js"></script>
 </body>

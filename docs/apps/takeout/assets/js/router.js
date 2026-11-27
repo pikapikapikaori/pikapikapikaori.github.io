@@ -33,6 +33,7 @@ let started = false
 
 const navigateTimeout = 10000
 let renderWaiters = []
+let startPromise = null
 
 function settleRenderWaiters() {
     const waiters = renderWaiters
@@ -105,7 +106,6 @@ function renderError(main, error, route) {
 
 async function renderRoute(force = false) {
     const main = document.getElementById('main')
-    if (!main) return
 
     let { path, params } = parseHash()
     let route = routes[path]
@@ -170,13 +170,18 @@ async function renderRoute(force = false) {
 }
 
 export function startRouter() {
-    if (started) return
+    if (started) return startPromise
     started = true
     history.scrollRestoration = 'manual'
     window.addEventListener('hashchange', () => renderRoute())
     window.addEventListener('app:rerender', () => renderRoute(true))
-    if (document.readyState === 'complete') renderRoute()
-    else window.addEventListener('load', () => renderRoute(), { once: true })
+    // 首次绘制完成前遮罩不得收起，故等待首路由渲染；后续导航仍不等待
+    startPromise = document.readyState === 'complete'
+        ? renderRoute()
+        : new Promise(resolve => {
+            window.addEventListener('load', () => resolve(renderRoute()), { once: true })
+        })
+    return startPromise
 }
 
 onSourceChange(() => { renderSeq++; activeKey = ''; if (started) renderRoute(true) })

@@ -7,7 +7,7 @@ function checkRequest(options) {
     assertSession(options.snapshot)
     if (options.signal?.aborted || options.snapshot.signal.aborted) throw abortError()
 }
-export function waitForRequest(ms, options) {
+function waitForRequest(ms, options) {
     checkRequest(options)
     return new Promise((resolve, reject) => {
         const cleanup = () => {
@@ -24,7 +24,7 @@ export function waitForRequest(ms, options) {
         options.snapshot.signal.addEventListener('abort', abort, { once: true })
     })
 }
-export function retryDelay(value, now = Date.now()) {
+function retryDelay(value, now = Date.now()) {
     if (typeof value !== 'string' || !value.trim()) return retryWaitMs
     const text = value.trim()
     let delay
@@ -85,7 +85,7 @@ export async function readJson(url, options) {
     if (payload?.code || payload?.error) throw new Error('豆瓣接口未接受请求，备份已停止。')
     return payload
 }
-export function pageUrl(username, category, status, start, ck) {
+function pageUrl(username, category, status, start, ck) {
     if (typeof username !== 'string' || !/^[1-9]\d{0,19}$/.test(username) || !['movie', 'book', 'music'].includes(category)
         || !['mark', 'doing', 'done'].includes(status) || !Number.isInteger(start) || start < 0 || start > 9999999
         || typeof ck !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(ck)) throw new Error('收藏请求参数无效。')
@@ -99,7 +99,7 @@ export async function readPage(username, category, status, start, options) {
     const endpoint = mobileOrigin + '/rexxar/api/v2/user/' + username + '/interests'
     return readJson(() => pageUrl(username, category, status, start, requestCk(endpoint)), options)
 }
-export function parseMovieHtml(html, id) {
+function parseMovieHtml(html, id) {
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const title = doc.querySelector('[property="v:itemreviewed"]')?.textContent?.trim()
     const summary = doc.querySelector('[property="v:summary"]')?.textContent?.trim()

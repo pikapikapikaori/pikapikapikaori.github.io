@@ -20,7 +20,6 @@ function setStatus(container, message, kind = '') {
 
 export function renderImport() {
     const main = document.getElementById('main')
-    if (!main) return
     const token = ++viewToken
 
     main.innerHTML = `

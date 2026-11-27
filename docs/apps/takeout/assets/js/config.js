@@ -1,11 +1,14 @@
 import { getCurrentSourceId } from './source-context.js'
 
-function deploymentPrefix() {
-    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
-    return embedded ? 'pikapikapi:' : ''
+function getAppRuntime() {
+    if (!window.appRuntime) throw new Error('takeout config requires window.appRuntime from startup.js')
+    return window.appRuntime
 }
 
-export const storagePrefix = deploymentPrefix() + 'takeout:'
+const appRuntime = getAppRuntime()
+
+export const storagePrefix = appRuntime.storagePrefix
+export const identity = 'takeout'
 
 export const defaultSourceId = 'bangumi'
 export const oauthSourceId = 'bangumi'
@@ -95,7 +98,7 @@ export const currentUserKey = storagePrefix + 'current-user'
 export const viewClearedKey = storagePrefix + 'view-cleared'
 export const stateKey = storagePrefix + 'overview-state'
 
-export const themeStorageKey = storagePrefix + 'theme'
+export const themeStorageKey = appRuntime.themeStorageKey
 export const themeModes = ['auto', 'light', 'dark']
 export const themeLabels = { auto: '自动', light: '明亮', dark: '黑暗' }
 
@@ -112,16 +115,8 @@ export const importTimeoutMs = 60000
 export const zipMaxOutputBytes = 1536 * 1024 * 1024
 
 export const taskResume = 'resume'
-export let sourceDisplayName = ''
-export let sourceCapabilities = {}
-export let collectionTimeLabel = ''
-export let ratingMax = 10
 export let taskModes = []
-export let taskStage = {}
 export let taskStages = []
-export let bgmDataUrl = ''
-export let statusByType = {}
-export let categoryBySubjectType = {}
 export let categories = []
 export let statusOrder = []
 export let statusLabels = {}
@@ -135,16 +130,8 @@ export let requestIntervalOptions = []
 export let requestRetryOptions = []
 
 export function applySourceConfig(config) {
-    sourceDisplayName = config.displayName
-    sourceCapabilities = config.capabilities
-    collectionTimeLabel = config.collectionTimeLabel
-    ratingMax = config.ratingMax
     taskModes = config.taskModes
-    taskStage = config.taskStage
     taskStages = config.taskStages
-    bgmDataUrl = config.bgmDataUrl
-    statusByType = config.statusByType
-    categoryBySubjectType = config.categoryBySubjectType
     categories = config.categories
     statusOrder = config.statusOrder
     statusLabels = config.statusLabels

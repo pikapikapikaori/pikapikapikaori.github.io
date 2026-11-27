@@ -55,16 +55,21 @@ export const THEMES = [
 
 export const PAGE_SIZE_OPTIONS = [20, 30, 40, 50]
 
-function deploymentPrefix() {
-    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
-    return embedded ? 'pikapikapi:' : ''
+export const copyrightStartYear = 2026
+export const copyrightHolder = '李亦杨'
+
+function getAppRuntime() {
+    if (!window.appRuntime) throw new Error('grammar config requires window.appRuntime from startup.js')
+    return window.appRuntime
 }
 
-export const storagePrefix = deploymentPrefix() + 'grammar:'
+const appRuntime = getAppRuntime()
+
+export const storagePrefix = appRuntime.storagePrefix
 
 export const LS_KEYS = {
     user: storagePrefix + 'user',
-    theme: storagePrefix + 'theme',
+    theme: appRuntime.themeStorageKey,
     font: storagePrefix + 'font:mode',
     fontFamily: storagePrefix + 'font:family',
     fontSize: storagePrefix + 'font:size',

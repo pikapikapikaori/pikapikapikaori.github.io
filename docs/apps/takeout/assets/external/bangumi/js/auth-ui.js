@@ -26,6 +26,7 @@ export function renderPanel({ selectedAuth, credentials, running }) {
                         <button type="button" class="btn" id="b-login" ${running ? 'disabled' : ''}>OAuth 授权新账号</button>
                         <button type="button" class="btn" id="b-paste" ${running ? 'disabled' : ''}>粘贴访问令牌</button>
                         <div class="paste-form" id="paste-form" hidden>
+                            <a class="btn" href="https://next.bgm.tv/demo/access-token" target="_blank" rel="noopener noreferrer">获取令牌</a>
                             <input type="password" id="paste-input" autocomplete="off"
                                 placeholder="访问令牌" aria-label="访问令牌" ${running ? 'disabled' : ''}>
                             <button type="button" class="btn btn-primary" id="paste-save" ${running ? 'disabled' : ''}>保存</button>

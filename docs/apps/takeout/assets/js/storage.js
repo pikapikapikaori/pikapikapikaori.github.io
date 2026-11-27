@@ -2,11 +2,10 @@ import { abortError } from './abort.js'
 import { dbName, dbVersion, storeItems, storeMeta, storeCredentials, infoScopes, taskDoneChunkSize } from './config.js'
 import { isValidOwner } from './model.js'
 import { getExternal } from './external.js'
-import { getCurrentSourceId, sourceContext } from './source-context.js'
+import { getCurrentSourceId } from './source-context.js'
 
 const stores = new Map()
 export function storageFor(sourceId = getCurrentSourceId()) {
-    sourceContext('', '', sourceId)
     if (!stores.has(sourceId)) stores.set(sourceId, createStorage(sourceId))
     return stores.get(sourceId)
 }
@@ -1013,7 +1012,7 @@ function createStorage(sourceId) {
         },
     }
 
-    return Object.freeze({ stagedBackup, assertCounts, taskList, taskDone, items, finalizeBackup, readUserExport, replaceUser, meta, credentials, updateMeta, clearCachedData })
+    return Object.freeze({ stagedBackup, taskList, taskDone, items, finalizeBackup, readUserExport, replaceUser, meta, credentials, updateMeta, clearCachedData })
 }
 
 export const items = {
@@ -1045,8 +1044,6 @@ export const taskList = {
 export const taskDone = {
     read(...args) { return storageFor().taskDone.read(...args) },
 }
-
-export function assertCounts(...args) { return storageFor().assertCounts(...args) }
 
 export function finalizeBackup(...args) { return storageFor().finalizeBackup(...args) }
 

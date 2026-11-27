@@ -2,7 +2,6 @@ import { state, clearCurrentUser, switchSource } from './app.js'
 import { applyTheme, getTheme } from './theme.js'
 import { themeLabels, themeModes, themeIcons, href } from './config.js'
 import { initSearch, closeSearch } from './search.js'
-import { buildFooter } from './footer.js'
 import { beginLoading } from './ui/loading.js'
 import { navigate } from './router.js'
 import { getExternal, sourceOptions } from './external.js'
@@ -18,6 +17,7 @@ let availableSources = []
 let sourceRequest = 0
 let closeUserPanel = null
 
+// 头部节点只在此函数内创建，后续读取不再判空。
 function buildHeader() {
     const el = document.getElementById('site-header')
     el.innerHTML = `
@@ -99,18 +99,15 @@ function paintNav() {
 
 function paintUserMenu() {
     const menu = document.getElementById('user-menu')
-    if (!menu) return
     const user = state.data?.user
     menu.hidden = !user
-    const search = document.querySelector('.header-search')
-    if (search) search.hidden = !user
+    document.querySelector('.header-search').hidden = !user
     if (!user) {
         closeSearch()
         return
     }
     const avatar = document.getElementById('user-avatar')
     const nickname = document.getElementById('user-nickname')
-    if (!avatar || !nickname) return
     const original = user.avatar?.small || user.avatar?.medium || ''
     const src = getExternal().model.displayAvatarUrl?.(original) ?? original
     avatar.hidden = !src
@@ -123,15 +120,15 @@ function paintUserMenu() {
 function paintSourceMenus() {
     const external = getExternal()
     const brand = document.querySelector('#site-header .brand')
-    if (brand) brand.textContent = external.config.brandName
+    brand.textContent = external.config.brandName
     const sources = document.getElementById('source-picker-pop')
-    if (sources) sources.innerHTML = availableSources.map(item => `
+    sources.innerHTML = availableSources.map(item => `
         <button type="button" class="datasrc-item" data-source-id="${escapeHtml(item.sourceId)}" ${item.sourceId === getCurrentSourceId() ? 'disabled' : ''}>
             ${item.icon ? `<span class="datasrc-ico"><img src="${escapeHtml(item.icon)}" alt=""></span>` : ''}<strong>${escapeHtml(item.label)}</strong>
         </button>
     `).join('')
     const acquire = document.getElementById('datasrc-pop')
-    if (acquire) acquire.innerHTML = external.pages.acquisition.map(item => `
+    acquire.innerHTML = external.pages.acquisition.map(item => `
         <button type="button" class="datasrc-item" data-href="${escapeHtml(item.href)}">
             <span class="datasrc-ico">${escapeHtml(item.icon)}</span>
             <span><strong>${escapeHtml(item.label)}</strong><span class="datasrc-desc">${escapeHtml(item.description)}</span></span>
@@ -143,7 +140,6 @@ function bindDataSource(id, onPick) {
     const host = document.getElementById(id)
     const button = document.getElementById(id + '-btn')
     const pop = document.getElementById(id + '-pop')
-    if (!host || !button || !pop) return null
     let pinned = false
     const place = () => {
         const margin = 12
@@ -192,7 +188,6 @@ function bindDataSource(id, onPick) {
 function bindUserMenu() {
     const trigger = document.getElementById('user-trigger')
     const panel = document.getElementById('user-panel')
-    if (!trigger || !panel) return
 
     const closePanel = () => {
         panel.hidden = true
@@ -224,7 +219,6 @@ function bindUserMenu() {
 
 function bindThemeButton() {
     const button = document.getElementById('theme-btn')
-    if (!button) return
     const update = () => {
         const mode = getTheme()
         button.title = '主题：' + themeLabels[mode]
@@ -243,7 +237,6 @@ export function renderLayout() {
     if (layoutReady) return
     layoutReady = true
     buildHeader()
-    buildFooter()
     initSearch()
     paintNav()
     paintUserMenu()
@@ -255,9 +248,9 @@ export function setActiveNav(nav) {
 }
 
 export function closeHeaderPopovers() {
-    closeDataSource?.()
-    closeSourcePicker?.()
-    closeUserPanel?.()
+    closeDataSource()
+    closeSourcePicker()
+    closeUserPanel()
 }
 
 export function syncHeader() {

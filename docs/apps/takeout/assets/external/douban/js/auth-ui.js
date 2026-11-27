@@ -34,7 +34,7 @@ function stageStripHtml() {
 }
 onSourceChange(() => { generation++; viewGeneration++; activeController?.abort(); activeChallenge?.(); runHandle?.stop(); sentIdentity = ''; logs = []; runNotice = ''; backupProgress = { index: -1, label: '就绪', done: 0, total: null, group: null }; backupView = null; closeMenu() })
 
-export function captchaScriptUrl(value) {
+function captchaScriptUrl(value) {
     const url = new URL(value)
     if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash
         || !captchaHosts.includes(url.hostname)) throw new Error('图形验证地址不受支持。')

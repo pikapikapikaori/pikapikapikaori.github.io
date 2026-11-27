@@ -14,8 +14,8 @@ export async function exportUserData(username, sourceId = getCurrentSourceId()) 
     const { meta: record, items: records } = await storageFor(sourceId).readUserExport(name)
     if (!record || record.stagingOnly || (!records.length && !getExternal(sourceId).config.capabilities.emptyCollections)) throw new Error(`本地没有 ${name} 的数据`)
 
-    const user = record?.user || { username: name }
-    const generatedAt = record?.generated_at || 0
+    const user = record.user || { username: name }
+    const generatedAt = record.generated_at || 0
     return {
         user,
         generatedAt,

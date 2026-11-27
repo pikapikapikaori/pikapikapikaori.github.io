@@ -95,12 +95,6 @@
     color: var(--color-primary);
 }
 
-.menu-empty {
-    padding: var(--space-3);
-    color: var(--color-text-dim);
-    font-size: var(--fs-sm);
-}
-
 .welcome {
     max-width: 720px;
     margin: var(--space-6) auto 0;

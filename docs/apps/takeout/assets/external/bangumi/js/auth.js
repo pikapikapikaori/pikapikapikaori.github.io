@@ -158,7 +158,7 @@ async function storeVerified(data, { signal = null } = {}) {
 }
 
 // Each caller owns its request signal; a canceled caller cannot cancel another flow.
-export async function loadOAuthMetadata({ signal = null } = {}) {
+async function loadOAuthMetadata({ signal = null } = {}) {
     const { response, text } = await fetchWithTimeout(oauth.metadataUrl, {
         cache: 'no-store', redirect: 'error', headers: { ...apiHeaders },
     }, { signal })
@@ -179,7 +179,7 @@ export async function loadOAuthMetadata({ signal = null } = {}) {
     return { ...oauth, callback: metadata.callback, returnUrls: metadata.returnUrls }
 }
 
-export function buildAuthorizeUrl({ state, challenge }, config = oauth) {
+function buildAuthorizeUrl({ state, challenge }, config = oauth) {
     const params = new URLSearchParams({
         client_id: config.clientId,
         response_type: 'code',
@@ -191,7 +191,7 @@ export function buildAuthorizeUrl({ state, challenge }, config = oauth) {
     return authBase + '/authorize?' + params
 }
 
-export function buildTokenParams(grantType, values, config = oauth) {
+function buildTokenParams(grantType, values, config = oauth) {
     return new URLSearchParams({
         ...values,
         grant_type: grantType,
@@ -217,7 +217,7 @@ export async function beginAuthorization({ navigate = url => location.assign(url
     navigate(buildAuthorizeUrl({ state, challenge }, config))
 }
 
-export function callbackReturnUrl(state, config) {
+function callbackReturnUrl(state, config) {
     if (typeof state !== 'string' || state.length > 512) throw new Error('OAuth 返回地址无效')
     const match = /^([A-Za-z0-9_~\-]{32})\.([A-Za-z0-9_-]+)$/.exec(state)
     if (!match) throw new Error('OAuth 返回地址无效')
@@ -250,7 +250,7 @@ export async function consumeAuthorizationCallback() {
     return true
 }
 
-export async function finishAuthorization(search = location.search, { signal = null } = {}) {
+async function finishAuthorization(search = location.search, { signal = null } = {}) {
     const params = new URLSearchParams(search)
     const code = params.get('code')
     if (!params.has('error') && !params.has('code')) return null

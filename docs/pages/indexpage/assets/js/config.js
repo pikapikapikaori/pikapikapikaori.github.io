@@ -1,9 +1,10 @@
-function deploymentPrefix() {
-    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
-    return embedded ? 'pikapikapi:' : ''
+function getAppRuntime() {
+    if (!window.appRuntime) throw new Error('indexpage config requires window.appRuntime from startup.js')
+    return window.appRuntime
 }
 
-const storagePrefix = deploymentPrefix() + 'indexpage:'
+const appRuntime = getAppRuntime()
+const storagePrefix = appRuntime.storagePrefix
 
 const currentLocale = 'zh-Hans'
 
@@ -16,7 +17,7 @@ export const config = {
     probePath: 'favicon.ico',
     probeCacheKey: storagePrefix + 'probe-cache:v1',
     probeCacheTtlMs: 30 * 60 * 1000,
-    themeStorageKey: storagePrefix + 'theme-mode',
+    themeStorageKey: appRuntime.themeStorageKey,
     themeLightColor: '#f7f3ea',
     themeDarkColor: '#15130f',
     themeModes: ['auto', 'light', 'dark'],

@@ -241,6 +241,10 @@
     animation: loading-spin .8s linear infinite;
 }
 
+.loading-mask.is-error .loading-spinner {
+    display: none;
+}
+
 .loading-text {
     font-size: var(--fs-sm);
     color: var(--color-text-dim);

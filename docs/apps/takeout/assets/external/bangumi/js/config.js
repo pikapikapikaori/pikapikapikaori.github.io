@@ -1,4 +1,4 @@
-import { storagePrefix as appStoragePrefix } from '../../../js/config.js'
+import { identity, storagePrefix as appStoragePrefix } from '../../../js/config.js'
 
 export const upstreamUserAgent = 'takeout-web/1.0'
 export const apiHeaders = { Accept: 'application/json' }
@@ -105,6 +105,8 @@ export const ratingMax = 10
 export const brandName = 'Bangumi Takeout'
 export const displayName = 'Bangumi'
 export const collectionTimeLabel = '更新时间'
+// 控制从来源网站备份是否可用，仅在带中间件的部署环境打开
+export const backupEnabled = false
 export const capabilities = Object.freeze({ collection: true, credentials: true, backup: true, progress: true, rank: true, episodes: true, incremental: true })
 
 export const stageLabels = ['收藏列表', '条目', '分集', '进度', '收尾']
@@ -129,7 +131,7 @@ export const targetPlaceholder = '任意 Bangumi username'
 
 export const apiBase = 'https://api.bgm.tv'
 export const authBase = 'https://bgm.tv/oauth'
-export const proxyUrl = '/_cross_origin?identity=takeout&url='
+export const proxyUrl = `/_cross_origin?identity=${identity}&url=`
 export const retryWaitMs = 5000
 export const requestTimeoutMs = 30000
 
@@ -137,5 +139,5 @@ export const oauth = {
     app: 'Bangumi Takeout',
     clientId: 'bgm71356aa8a71822b75',
     clientSecret: '84b443fcb27f06906a7cce10eca9aa7a',
-    metadataUrl: '/_cross_origin?identity=takeout&oauth=metadata',
+    metadataUrl: `/_cross_origin?identity=${identity}&oauth=metadata`,
 }

@@ -114,10 +114,10 @@ export function requestCk(target) {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(value)) throw new Error('会话缺少有效 ck，请重新登录。')
     return value
 }
-export function businessCode(record) {
+function businessCode(record) {
     return [record?.message, record?.message_code, record?.error].find(value => typeof value === 'string' && /^[a-z_]{1,64}$/.test(value)) || 'unknown'
 }
-export function hasServerIdentity(document, username) {
+function hasServerIdentity(document, username) {
     const blocks = []
     let assignments = 0
     for (const script of document.querySelectorAll('script:not([src])')) {

@@ -118,7 +118,6 @@ export function unlockNoTransition() {
     removeClass(document.body, noTransitionClass)
 }
 
-// #rgb / #rrggbb / #rrggbbaa → [h, s, l]
 export function hexToHsl(hex) {
     hex = hex.replace('#', '')
 
@@ -160,7 +159,6 @@ export function hexToHsl(hex) {
     return [Math.round(h), Math.round(s * 100), Math.round(l * 100)]
 }
 
-// [h, s, l] → #rrggbb
 export function hslToHex(h, s, l) {
     l /= 100
 

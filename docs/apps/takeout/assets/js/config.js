@@ -1,4 +1,16 @@
 import { getCurrentSourceId } from './source-context.js'
+
+function deploymentPrefix() {
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    return embedded ? 'pikapikapi:' : ''
+}
+
+export const storagePrefix = deploymentPrefix() + 'takeout:'
+
+export const defaultSourceId = 'bangumi'
+export const oauthSourceId = 'bangumi'
+export const sourceIds = ['bangumi', 'douban']
+
 const defaultSourceFile = new URL('../resources/meta/default-source.json', import.meta.url)
 
 let defaultSource = null
@@ -9,7 +21,7 @@ function resolveDefaultSource(source) {
     const username = String(value.username || '')
     const dataUrl = String(value.dataPath || '')
     if (!username || !dataUrl) return null
-    return { sourceId: String(value.sourceId || 'bangumi'), username, dataUrl }
+    return { sourceId: String(value.sourceId || defaultSourceId), username, dataUrl }
 }
 
 export function getDefaultSource() {
@@ -42,15 +54,14 @@ export const href = {
     data: '#/data',
 }
 
-export const dbName = 'takeout-sources-v2'
+export const dbName = storagePrefix + 'sources-v2'
 export const dbVersion = 1
 export const storeItems = 'items'
 export const storeMeta = 'meta'
 export const storeCredentials = 'credentials'
+export const taskDoneChunkSize = 200
 
 export const infoScopes = { private: 'private', public: 'public' }
-
-export const storagePrefix = 'takeout:'
 
 export const selectedSourceKey = storagePrefix + 'selected-source'
 

@@ -1,20 +1,20 @@
-import { LS_KEYS } from '../config/config.js'
+import { LS_KEYS, storagePrefix } from '../config/config.js'
 
 export { LS_KEYS }
 
-export const imeEnabledKey = 'grammar:ime:enabled'
-export const imeFollowKey = 'grammar:ime:follow'
+export const imeEnabledKey = storagePrefix + 'ime:enabled'
+export const imeFollowKey = storagePrefix + 'ime:follow'
 
 export function romanKey(lang) {
-    return lang ? `grammar:roman:${lang}` : null
+    return lang ? `${storagePrefix}roman:${lang}` : null
 }
 
 export function breveKey(lang) {
-    return lang ? `grammar:breve:${lang}` : null
+    return lang ? `${storagePrefix}breve:${lang}` : null
 }
 
 export function imeModeKey(code) {
-    return code ? `grammar:ime:mode:${code}` : null
+    return code ? `${storagePrefix}ime:mode:${code}` : null
 }
 
 export function getString(key, fallback = '') {

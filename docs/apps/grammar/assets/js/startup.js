@@ -13,8 +13,14 @@
         meta.setAttribute('content', dark ? colorDark : colorLight)
     }
 
+    const parts = location.pathname.split('/').filter(Boolean)
+    if (parts[parts.length - 1] === 'index.html') parts.pop()
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    // 须与 config/config.js 中的 storagePrefix 一致
+    const storagePrefix = (embedded ? 'pikapikapi:' : '') + 'grammar:'
+
     try {
-        let theme = localStorage.getItem('grammar:theme') || 'auto'
+        let theme = localStorage.getItem(storagePrefix + 'theme') || 'auto'
         if (theme !== 'auto' && theme !== 'light' && theme !== 'dark') theme = 'auto'
         document.documentElement.setAttribute('data-theme', theme)
     } catch {   }
@@ -30,10 +36,6 @@
 
     const observer = new MutationObserver(applyThemeColor)
     observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
-
-    const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
-    const embedded = parts.length > 1 &&
-        (parts[parts.length - 2] === 'pages' || parts[parts.length - 2] === 'apps')
 
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return
 

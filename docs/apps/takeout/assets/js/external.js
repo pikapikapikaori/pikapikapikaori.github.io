@@ -1,18 +1,13 @@
 import { applySourceColors } from './theme.js'
-import { applySourceConfig, storagePrefix, selectedSourceKey } from './config.js'
+import { applySourceConfig, defaultSourceId, sourceIds, storagePrefix, selectedSourceKey } from './config.js'
 import { activateSource, getCurrentSourceId, sourceContext } from './source-context.js'
 
-const loaders = new Map([
-    ['bangumi', () => import('../external/bangumi/js/index.js')],
-    ['douban', () => import('../external/douban/js/index.js')],
-])
-const configLoaders = new Map([
-    ['bangumi', () => import('../external/bangumi/js/config.js')],
-    ['douban', () => import('../external/douban/js/config.js')],
-])
+const loaders = new Map(sourceIds.map(name => [name, () => import('../external/' + name + '/js/index.js')]))
+const configLoaders = new Map(sourceIds.map(name => [name, () => import('../external/' + name + '/js/config.js')]))
 const loaded = new Map()
 const pending = new Map()
-const styled = new Set()
+// 默认来源的样式已写在 index.html，按其 link 标记预先登记
+const styled = new Set(Array.from(document.querySelectorAll('link[data-source-id]'), link => link.dataset.sourceId))
 let selection = 0
 
 export function selectedSourceId() {
@@ -20,7 +15,7 @@ export function selectedSourceId() {
         const sourceId = localStorage.getItem(selectedSourceKey)
         if (loaders.has(sourceId)) return sourceId
     } catch {}
-    return 'bangumi'
+    return sourceIds.includes(defaultSourceId) ? defaultSourceId : sourceIds[0]
 }
 
 export async function sourceOptions() {
@@ -57,20 +52,15 @@ export function loadExternal({ sourceId = getCurrentSourceId() } = {}) {
     return pending.get(sourceId)
 }
 
-async function ensureStyles(sourceId, hrefs) {
+function ensureStyles(sourceId, hrefs) {
     if (styled.has(sourceId)) return
-    await Promise.all((hrefs || []).map(href => new Promise(resolve => {
+    for (const href of (hrefs || [])) {
         const link = document.createElement('link')
         link.rel = 'stylesheet'
         link.href = href
         link.dataset.sourceId = sourceId
-        link.media = 'not all'
-        link.addEventListener('load', resolve, { once: true })
-        // 加载失败也须结束等待，样式缺失不应阻断来源激活
-        link.addEventListener('error', resolve, { once: true })
-        setTimeout(resolve, 3000)
         document.head.appendChild(link)
-    })))
+    }
     styled.add(sourceId)
 }
 
@@ -79,8 +69,7 @@ export async function selectSource(sourceId) {
     const module = await loadExternal({ sourceId })
     if (ticket !== selection) return module
     applySourceConfig(module.config)
-    await ensureStyles(sourceId, module.styles)
-    if (ticket !== selection) return module
+    ensureStyles(sourceId, module.styles)
     applySourceColors(module.config.primaryColors)
     document.querySelectorAll('link[data-source-id]').forEach(link => {
         const active = link.dataset.sourceId === sourceId

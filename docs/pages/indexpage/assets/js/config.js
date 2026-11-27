@@ -1,3 +1,10 @@
+function deploymentPrefix() {
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    return embedded ? 'pikapikapi:' : ''
+}
+
+const storagePrefix = deploymentPrefix() + 'indexpage:'
+
 const currentLocale = 'zh-Hans'
 
 export const config = {
@@ -7,9 +14,9 @@ export const config = {
     statusTimeout: 3000,
     statusConcurrency: 6,
     probePath: 'favicon.ico',
-    probeCacheKey: 'pikapikapi:indexpage:probe-cache:v1',
+    probeCacheKey: storagePrefix + 'probe-cache:v1',
     probeCacheTtlMs: 30 * 60 * 1000,
-    themeStorageKey: 'pikapikapi:indexpage:theme-mode',
+    themeStorageKey: storagePrefix + 'theme-mode',
     themeLightColor: '#f7f3ea',
     themeDarkColor: '#15130f',
     themeModes: ['auto', 'light', 'dark'],

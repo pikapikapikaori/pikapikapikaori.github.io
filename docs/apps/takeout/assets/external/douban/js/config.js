@@ -1,3 +1,5 @@
+import { storagePrefix as appStoragePrefix } from '../../../js/config.js'
+
 export const sourceIcon = new URL('../resources/icon/favicon.ico', import.meta.url).href
 export const primaryColors = {
     light: { primary: '#2e8b57', 'primary-dim': '#247347', 'primary-soft': '#e8f4ec' },
@@ -37,8 +39,9 @@ export const rateFilterOptions = [
     ...Array.from({ length: 5 }, (_, index) => ({ key: String(index + 1), label: String(index + 1) + '星' })),
 ]
 
-export const relayUrl = '/_cross_origin?source=douban'
-export const sessionKey = 'takeout:douban:session'
+export const relayUrl = '/_cross_origin?source=douban&identity=takeout'
+const storagePrefix = appStoragePrefix + 'douban:'
+export const sessionKey = storagePrefix + 'session'
 export const accountsOrigin = 'https://accounts.douban.com'
 export const mobileOrigin = 'https://m.douban.com'
 export const pageSize = 50
@@ -46,8 +49,8 @@ export const requestTimeoutMs = 20_000
 export const requestIntervalMs = 700
 export const requestIntervalLimits = { min: 300, max: 2000, fallback: requestIntervalMs }
 export const requestRetryLimits = { min: 0, max: 10, fallback: 5 }
-export const requestIntervalKey = 'takeout:douban:request-interval'
-export const requestRetryKey = 'takeout:douban:request-retries'
+export const requestIntervalKey = storagePrefix + 'request-interval'
+export const requestRetryKey = storagePrefix + 'request-retries'
 export const requestIntervalOptions = [300, 500, 700, 1000, 1500, 2000].map(value => ({ value, label: value + ' ms' }))
 export const requestRetryOptions = [0, 1, 2, 3, 5, 10].map(value => ({ value, label: value === 0 ? '不重试' : value + ' 次' }))
 export const retryWaitMs = 5000
@@ -63,7 +66,7 @@ export const smsCooldownMs = 60_000
 export const movieOrigin = 'https://movie.douban.com'
 export const captchaHosts = ['turing.captcha.qcloud.com', 't.captcha.qq.com']
 
-export const imageRelayUrl = '/_cross_origin?source=douban'
+export const imageRelayUrl = '/_cross_origin?source=douban&identity=takeout'
 export const requestReferers = {
     [accountsOrigin]: accountsOrigin + '/passport/login',
     [mobileOrigin]: mobileOrigin + '/',

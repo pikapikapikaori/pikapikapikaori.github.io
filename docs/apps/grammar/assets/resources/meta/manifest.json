@@ -2,7 +2,7 @@
     "name": "语言生词本",
     "short_name": "生词本",
     "description": "多语言古文献阅读生词本",
-    "id": "grammar",
+    "id": "pikapikapi:grammar",
     "start_url": "../../../index.html",
     "scope": "../../../",
     "display": "standalone",

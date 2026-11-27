@@ -1,5 +1,5 @@
 import { tryCache } from './app.js'
-import { loadDefaultSource, selectedSourceKey } from './config.js'
+import { loadDefaultSource, oauthSourceId, selectedSourceKey } from './config.js'
 import { selectSource, selectedSourceId } from './external.js'
 
 export async function boot({ render }) {
@@ -8,8 +8,8 @@ export async function boot({ render }) {
 
     const params = new URLSearchParams(location.search)
     const hasCallback = params.has('code') || params.has('error')
-    const external = await selectSource(hasCallback ? 'bangumi' : selectedSourceId())
-    if (hasCallback) localStorage.setItem(selectedSourceKey, 'bangumi')
+    const external = await selectSource(hasCallback ? oauthSourceId : selectedSourceId())
+    if (hasCallback) localStorage.setItem(selectedSourceKey, oauthSourceId)
     const callback = await external.consumeAuthorizationCallback?.()
     if (callback === 'redirected') return
     if (callback) history.replaceState(history.state, '', location.pathname + location.search + '#/backup')

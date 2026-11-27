@@ -1,4 +1,6 @@
-export const DB_NAME = 'grammar:data'
+import { storagePrefix } from '../config/config.js'
+
+export const DB_NAME = storagePrefix + 'data'
 export const DB_VERSION = 1
 
 export const STORE_USERS = 'users'

@@ -55,13 +55,20 @@ export const THEMES = [
 
 export const PAGE_SIZE_OPTIONS = [20, 30, 40, 50]
 
+function deploymentPrefix() {
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    return embedded ? 'pikapikapi:' : ''
+}
+
+export const storagePrefix = deploymentPrefix() + 'grammar:'
+
 export const LS_KEYS = {
-    user: 'grammar:user',
-    theme: 'grammar:theme',
-    font: 'grammar:font:mode',
-    fontFamily: 'grammar:font:family',
-    fontSize: 'grammar:font:size',
-    defaultSourceUser: 'grammar:default-source-user',
+    user: storagePrefix + 'user',
+    theme: storagePrefix + 'theme',
+    font: storagePrefix + 'font:mode',
+    fontFamily: storagePrefix + 'font:family',
+    fontSize: storagePrefix + 'font:size',
+    defaultSourceUser: storagePrefix + 'default-source-user',
 }
 
 export const DEFAULT_SETTINGS = {

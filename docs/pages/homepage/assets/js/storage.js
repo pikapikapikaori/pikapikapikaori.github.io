@@ -4,7 +4,12 @@
     const App = window.App = window.App || {}
     const S = App.storage = {}
 
-    const PREFIX = 'pikapikapi:homepage:'
+    function deploymentPrefix() {
+        const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+        return embedded ? 'pikapikapi:' : ''
+    }
+
+    const PREFIX = deploymentPrefix() + 'homepage:'
 
     S.NAMES = {
         theme: 'theme',
@@ -13,9 +18,9 @@
     }
 
     S.KEYS = {
-        theme: 'pikapikapi:homepage:theme',
-        lang: 'pikapikapi:homepage:lang',
-        layout: 'pikapikapi:homepage:layout'
+        theme: PREFIX + 'theme',
+        lang: PREFIX + 'lang',
+        layout: PREFIX + 'layout'
     }
 
     function keyOf(name) {

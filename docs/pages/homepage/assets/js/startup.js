@@ -56,8 +56,7 @@
     }
 
     const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
-    const embedded = parts.length > 1 &&
-        (parts[parts.length - 2] === 'pages' || parts[parts.length - 2] === 'apps')
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
 
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return
 

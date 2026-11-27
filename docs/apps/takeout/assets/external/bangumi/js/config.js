@@ -1,3 +1,5 @@
+import { storagePrefix as appStoragePrefix } from '../../../js/config.js'
+
 export const upstreamUserAgent = 'takeout-web/1.0'
 export const apiHeaders = { Accept: 'application/json' }
 export const tokenHeaders = { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }
@@ -8,7 +10,7 @@ export const primaryColors = {
 }
 
 const appRootUrl = new URL('../../../../', import.meta.url)
-const storagePrefix = 'takeout:bangumi:'
+const storagePrefix = appStoragePrefix + 'bangumi:'
 
 export const taskModes = ['full', 'incremental']
 export const taskStage = {
@@ -127,7 +129,7 @@ export const targetPlaceholder = '任意 Bangumi username'
 
 export const apiBase = 'https://api.bgm.tv'
 export const authBase = 'https://bgm.tv/oauth'
-export const proxyUrl = '/_cross_origin?url='
+export const proxyUrl = '/_cross_origin?identity=takeout&url='
 export const retryWaitMs = 5000
 export const requestTimeoutMs = 30000
 
@@ -135,5 +137,5 @@ export const oauth = {
     app: 'Bangumi Takeout',
     clientId: 'bgm71356aa8a71822b75',
     clientSecret: '84b443fcb27f06906a7cce10eca9aa7a',
-    metadataUrl: '/_cross_origin?oauth=metadata',
+    metadataUrl: '/_cross_origin?identity=takeout&oauth=metadata',
 }

@@ -4,6 +4,12 @@
     const colorLight = '#f6f7f9'
     const colorDark = '#131418'
 
+    const parts = location.pathname.split('/').filter(Boolean)
+    if (parts[parts.length - 1] === 'index.html') parts.pop()
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    // 须与 config.js 中的 storagePrefix 一致
+    const storagePrefix = (embedded ? 'pikapikapi:' : '') + 'takeout:'
+
     function applyThemeColor() {
         const meta = document.querySelector('meta[name="theme-color"]')
         if (!meta) return
@@ -15,7 +21,7 @@
 
     let mode = 'auto'
     try {
-        mode = localStorage.getItem('takeout:theme') || 'auto'
+        mode = localStorage.getItem(storagePrefix + 'theme') || 'auto'
     } catch {   }
     if (mode !== 'auto' && mode !== 'light' && mode !== 'dark') mode = 'auto'
 
@@ -37,10 +43,6 @@
 
     const observer = new MutationObserver(applyThemeColor)
     observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
-
-    const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
-    const embedded = parts.length > 1 &&
-        (parts[parts.length - 2] === 'pages' || parts[parts.length - 2] === 'apps')
 
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return
 

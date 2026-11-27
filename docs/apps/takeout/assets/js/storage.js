@@ -1,5 +1,5 @@
 import { abortError } from './abort.js'
-import { dbName, dbVersion, storeItems, storeMeta, storeCredentials, infoScopes } from './config.js'
+import { dbName, dbVersion, storeItems, storeMeta, storeCredentials, infoScopes, taskDoneChunkSize } from './config.js'
 import { isValidOwner } from './model.js'
 import { getExternal } from './external.js'
 import { getCurrentSourceId, sourceContext } from './source-context.js'
@@ -33,7 +33,6 @@ function createStorage(sourceId) {
     const taskStageIndex = 'task_stage'
     const doneKey = ['task_id', 'stage', 'chunk']
     const taskStageKey = ['task_id', 'stage']
-    const taskDoneChunkSize = 200
 
     const itemKey = ['owner', 'category', 'subject_id']
 
@@ -818,7 +817,6 @@ function createStorage(sourceId) {
                 try {
                     const previousTaskId = req.result?.task?.task_id || ''
                     const change = mutate(req.result, taskContext(t, fail, req.result))
-                    // mutate must return an object synchronously
                     if (!change || typeof change !== 'object' || Array.isArray(change)) {
                         throw new Error('修改函数必须同步返回对象')
                     }

@@ -2,7 +2,7 @@
     "name": "Takeout",
     "short_name": "Takeout",
     "description": "在本地备份与浏览 Bangumi 与豆瓣收藏数据。",
-    "id": "takeout",
+    "id": "pikapikapi:takeout",
     "start_url": "../../../index.html",
     "scope": "../../../",
     "display": "standalone",

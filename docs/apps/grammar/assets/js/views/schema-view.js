@@ -8,7 +8,7 @@ import { createPageTools } from '../components/page-tools.js'
 import { openSelectMenu } from '../components/select-menu.js'
 import { toast } from '../components/toast.js'
 
-const NARROW = 'screen and (max-width: 768px)'
+const narrow = 'screen and (max-width: 768px)'
 
 let entryFrom = null
 
@@ -70,7 +70,7 @@ export default {
 }
 
 function render(main, { title, docs, index, doc, anchor }) {
-    const narrowQuery = window.matchMedia(NARROW)
+    const narrowQuery = window.matchMedia(narrow)
 
     const copyMain = h('button', {
         class: 'btn btn--primary split-btn__main',
@@ -246,11 +246,7 @@ function render(main, { title, docs, index, doc, anchor }) {
     function jumpTo(id) {
         const el = document.getElementById(id)
         if (!el) return
-        try {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        } catch {
-            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' })
-        }
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
 
     let frame = 0

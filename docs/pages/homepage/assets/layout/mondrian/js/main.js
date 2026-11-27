@@ -1,4 +1,4 @@
-const GRID = {
+const grid = {
     columns: 10,
     rows: 10,
     areas: [
@@ -16,12 +16,12 @@ const GRID = {
 }
 
 function applyGrid(root) {
-    const grid = root.querySelector('.mondrian-grid')
-    if (!grid) return
+    const gridEl = root.querySelector('.mondrian-grid')
+    if (!gridEl) return
 
-    grid.style.setProperty('--m-grid-columns', String(GRID.columns))
-    grid.style.setProperty('--m-grid-rows', String(GRID.rows))
-    grid.style.setProperty('--m-grid-areas', GRID.areas.map(function (row) {
+    gridEl.style.setProperty('--m-grid-columns', String(grid.columns))
+    gridEl.style.setProperty('--m-grid-rows', String(grid.rows))
+    gridEl.style.setProperty('--m-grid-areas', grid.areas.map(function (row) {
         return '"' + row + '"'
     }).join(' '))
 }

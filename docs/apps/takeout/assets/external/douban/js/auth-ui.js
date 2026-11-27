@@ -114,9 +114,12 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
                 <section class="panel"><h2 class="panel-title">备份目标与授权账号</h2>
                     ${username ? `<div class="account-line">${account()}<button class="btn" id="d-logout">退出</button></div>` : `
                     <div class="field-row">
-                        <span class="field-plus" aria-hidden="true">+</span>
-                        <input class="field-area" id="d-area" value="86" inputmode="numeric" autocomplete="tel-country-code" aria-label="国家代码">
-                        <input id="d-phone" inputmode="tel" autocomplete="tel-national" placeholder="手机号" aria-label="手机号">
+                        <div class="phone-field" role="group" aria-label="手机号">
+                            <span class="phone-plus" aria-hidden="true">+</span>
+                            <input class="phone-area" id="d-area" value="86" inputmode="numeric" autocomplete="tel-country-code" aria-label="国家代码">
+                            <span class="phone-sep" aria-hidden="true"></span>
+                            <input class="phone-number" id="d-phone" inputmode="tel" autocomplete="tel-national" placeholder="手机号" aria-label="手机号">
+                        </div>
                         <button class="btn" id="d-send">发送短信</button>
                     </div>
                     <div class="field-row">
@@ -271,6 +274,20 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
         main.querySelector('#b-full')?.focus()
     }))
     for (const id of ['d-area', 'd-phone']) byId(id)?.addEventListener('input', () => { sentIdentity = ''; byId('d-code').value = ''; paint() })
+    const phoneArea = byId('d-area')
+    const fitPhoneArea = () => {
+        if (!phoneArea) return
+        const digits = Math.max(1, phoneArea.value.replace(/\D/g, '').length)
+        phoneArea.style.width = (digits + 1) + 'ch'
+    }
+    if (phoneArea) {
+        phoneArea.addEventListener('input', fitPhoneArea)
+        fitPhoneArea()
+    }
+    main.querySelector('.phone-field')?.addEventListener('click', event => {
+        if (event.target.closest('input')) return
+        byId('d-phone')?.focus()
+    })
     byId('d-cancel')?.addEventListener('click', () => {
         generation++; activeController?.abort(); activeController = null; activeChallenge?.(); cancelPending(); busy = false; sentIdentity = ''; byId('d-code').value = ''; show('操作已取消。'); paint(); (byId('d-send').disabled ? byId('d-phone') : byId('d-send')).focus()
     })

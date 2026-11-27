@@ -47,7 +47,7 @@ export function insertAt(value, caret, text) {
 export function deleteBefore(value, caret) {
     const v = String(value ?? '')
     if (caret <= 0) return { value: v, caret }
-    const { head, base, marks } = splitTail(v.slice(0, caret))
+    const { base, marks } = splitTail(v.slice(0, caret))
     const cut = (base + marks).normalize('NFC').length || 1
     return { value: v.slice(0, caret - cut) + v.slice(caret), caret: caret - cut }
 }
@@ -58,13 +58,13 @@ export function previewChar(base, markChar, fallback = '') {
     return (b + (markChar || '')).normalize('NFC')
 }
 
-const ILLEGAL_IN_ORIGINAL = /[0-9０-９，。、；：""''‘’“”【】〔〕（）《》〈〉？！…—－]/g
-const CJK = /[\u3400-\u9FFF]/
+const illegalInOriginal = /[0-9０-９，。、；：""''‘’“”【】〔〕（）《》〈〉？！…—－]/g
+const cjk = /[\u3400-\u9FFF]/
 
 export function sanitizeOriginal(text) {
     const value = String(text ?? '')
-    if (!value || CJK.test(value)) return value
-    return value.replace(ILLEGAL_IN_ORIGINAL, '')
+    if (!value || cjk.test(value)) return value
+    return value.replace(illegalInOriginal, '')
 }
 
-export const WORD_TAIL = /[\p{L}\p{M}'’]+$/u
+export const wordTail = /[\p{L}\p{M}'’]+$/u

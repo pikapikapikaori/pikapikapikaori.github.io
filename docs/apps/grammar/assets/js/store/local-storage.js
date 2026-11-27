@@ -1,6 +1,6 @@
-import { LS_KEYS, storagePrefix } from '../config/config.js'
+import { lsKeys, storagePrefix } from '../config/config.js'
 
-export { LS_KEYS }
+export { lsKeys }
 
 export const imeEnabledKey = storagePrefix + 'ime:enabled'
 export const imeFollowKey = storagePrefix + 'ime:follow'
@@ -67,17 +67,4 @@ export function getEnum(key, allowed, fallback = null) {
 export function setEnum(key, allowed, value) {
     if (!Array.isArray(allowed) || !allowed.includes(value)) return false
     return setString(key, value)
-}
-
-export function getNumber(key, fallback = 0) {
-    const value = getString(key, null)
-    if (value === null) return fallback
-    const n = Number(value)
-    return Number.isFinite(n) ? n : fallback
-}
-
-export function setNumber(key, value) {
-    const n = Number(value)
-    if (!Number.isFinite(n)) return false
-    return setString(key, String(n))
 }

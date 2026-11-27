@@ -1,5 +1,5 @@
 import { h } from '../utils/dom.js'
-import { BREVE_LANGS } from '../config/config.js'
+import { breveLangs } from '../config/config.js'
 import { romanKey, breveKey, getBool, setBool } from '../store/local-storage.js'
 
 function findScroller(start) {
@@ -25,8 +25,8 @@ export function createPageTools({ lang, toRoman = null, onChange = null, onBreve
         if (scroller !== window) return scroller.scrollTop || 0
         return Math.max(
             window.scrollY || 0,
-            document.documentElement?.scrollTop || 0,
-            document.body?.scrollTop || 0
+            document.documentElement.scrollTop || 0,
+            document.body.scrollTop || 0
         )
     }
 
@@ -39,8 +39,8 @@ export function createPageTools({ lang, toRoman = null, onChange = null, onBreve
         onclick: () => {
             if (scroller !== window) { scroller.scrollTo({ top: 0, behavior: 'smooth' }); return }
             window.scrollTo({ top: 0, behavior: 'smooth' })
-            if (document.body) document.body.scrollTop = 0
-            if (document.documentElement) document.documentElement.scrollTop = 0
+            document.body.scrollTop = 0
+            document.documentElement.scrollTop = 0
         }
     }, '↑')
 
@@ -59,7 +59,7 @@ export function createPageTools({ lang, toRoman = null, onChange = null, onBreve
         }
     }, '文')
 
-    const breveBtn = BREVE_LANGS.includes(lang)
+    const breveBtn = breveLangs.includes(lang)
         ? h('button', {
             class: 'page-tools__btn' + (breveOn ? ' page-tools__btn--on' : ''),
             type: 'button',

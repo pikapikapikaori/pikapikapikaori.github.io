@@ -2,12 +2,12 @@ function endingText(value) {
     return String(value ?? '').replace(/^[-\u2010-\u2015\uff0d]+/, '')
 }
 
-export function isCellDisabled(row, colKey) {
+function isCellDisabled(row, colKey) {
     if (!row || !Array.isArray(row.disabled)) return false
     return row.disabled.includes(String(colKey))
 }
 
-export function isAnchoredPattern(pattern) {
+function isAnchoredPattern(pattern) {
     return typeof pattern === 'string' && (pattern.startsWith('^') || pattern.endsWith('$'))
 }
 
@@ -20,7 +20,7 @@ function compileRule(rule) {
     }
 }
 
-export function applyRuleList(text, rules) {
+function applyRuleList(text, rules) {
     let out = String(text ?? '')
     for (const rule of rules || []) {
         const compiled = compileRule(rule)
@@ -83,7 +83,7 @@ function baseHasSource(stem, spec, parts, seen, profile) {
     return false
 }
 
-export function canResolveStem(stem, stemForm, spec, userStems, seen, profile) {
+function canResolveStem(stem, stemForm, spec, userStems, seen, profile) {
     const parts = userStems && typeof userStems === 'object' ? userStems : {}
     const key = stemForm || 'base'
     const visited = seen instanceof Set ? seen : new Set()
@@ -114,7 +114,7 @@ export function previewStem(stem, stemForm, spec, userStems, profile = null, scr
     return resolveStem(base, stemForm, spec, parts, null, profile)
 }
 
-export function resolveStem(stem, stemForm, spec, userStems, seen, profile) {
+function resolveStem(stem, stemForm, spec, userStems, seen, profile) {
     const parts = userStems && typeof userStems === 'object' ? userStems : {}
     const key = stemForm || 'base'
     const visited = seen instanceof Set ? seen : new Set()
@@ -142,7 +142,7 @@ export function resolveStem(stem, stemForm, spec, userStems, seen, profile) {
     return applyRuleList(source, form.rules)
 }
 
-export function normalizeStemParts(stem, stems, headword) {
+function normalizeStemParts(stem, stems, headword) {
     const out = {}
     if (stems && typeof stems === 'object') {
         for (const [key, value] of Object.entries(stems)) {
@@ -163,25 +163,25 @@ export function normalizeStemParts(stem, stems, headword) {
 
 
 
-export const ACUTE = '\u0301'
-export const CIRCUMFLEX = '\u0342'
-const MACRON = '\u0304'
-const BREVE = '\u0306'
-export const ACCENT_MARKS = [ACUTE, CIRCUMFLEX, '\u0344']
-export const LENGTH_MARKS = [MACRON, BREVE]
-const COMBINING = /\p{M}/u
+export const acute = '\u0301'
+export const circumflex = '\u0342'
+const macron = '\u0304'
+const breve = '\u0306'
+export const accentMarks = [acute, circumflex, '\u0344']
+export const lengthMarks = [macron, breve]
+const combining = /\p{M}/u
 
 export function toUnits(text) {
     const units = []
     for (const ch of String(text ?? '').normalize('NFD')) {
-        if (COMBINING.test(ch) && units.length) units[units.length - 1].marks.push(ch)
+        if (combining.test(ch) && units.length) units[units.length - 1].marks.push(ch)
         else units.push({ ch, marks: [] })
     }
     return units
 }
 
-export function hasAccentMark(text) {
-    return toUnits(text).some((unit) => unit.marks.some((mark) => ACCENT_MARKS.includes(mark)))
+function hasAccentMark(text) {
+    return toUnits(text).some((unit) => unit.marks.some((mark) => accentMarks.includes(mark)))
 }
 
 export function fromUnits(units, { stripLength = false } = {}) {
@@ -189,14 +189,14 @@ export function fromUnits(units, { stripLength = false } = {}) {
     for (const unit of units) {
         out += unit.ch
         for (const mark of unit.marks) {
-            if (stripLength && LENGTH_MARKS.includes(mark)) continue
+            if (stripLength && lengthMarks.includes(mark)) continue
             out += mark
         }
     }
     return out.normalize('NFC')
 }
 
-export function resolveAccentMode(spec, tableKey, rowKey, colKey) {
+function resolveAccentMode(spec, tableKey, rowKey, colKey) {
     const node = spec?.post?.accent
     if (typeof node === 'string') return node
     if (!node || typeof node !== 'object') return ''
@@ -428,7 +428,7 @@ function buildTableIndex(template) {
     return index
 }
 
-export function validateDeriveSpec(spec, template, profile) {
+function validateDeriveSpec(spec, template, profile) {
     const problems = []
     if (!spec || typeof spec !== 'object') return ['derive 不是对象']
 
@@ -658,7 +658,7 @@ export function validateDeriveSpec(spec, template, profile) {
     return problems
 }
 
-export function checkDeriveExample(spec, template, options = {}) {
+function checkDeriveExample(spec, template, options = {}) {
     const { stems: optionStems = null, expect = null, reportExtra = true, profile = null, script = null } = options
     const stems = { ...(spec?.exampleStems || {}), ...(optionStems || {}) }
     const headword = options.headword ?? spec?.headwordExample ?? null
@@ -666,7 +666,7 @@ export function checkDeriveExample(spec, template, options = {}) {
 
     if (Array.isArray(spec?.variants) && spec.variants.length) {
         const out2 = { ok: true, missing: [], mismatches: [], extra: [] }
-        spec.variants.forEach((v, i) => {
+        spec.variants.forEach((v) => {
             if (!v || !v.headword || !v.expect) return
             const res = checkDeriveExample(
                 {
@@ -753,7 +753,7 @@ export function resolveDeriveSpec(doc, id, seen = null) {
     return resolveDeriveSpec(doc, ref, visited)
 }
 
-export function resolveDeriveTemplate(doc, spec, sectionId, itemId) {
+function resolveDeriveTemplate(doc, spec, sectionId, itemId) {
     const paradigms = doc?.paradigms || {}
     if (spec?.pos && paradigms[spec.pos]) return paradigms[spec.pos]
 

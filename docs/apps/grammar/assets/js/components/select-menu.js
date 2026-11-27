@@ -23,7 +23,7 @@ export function closeSelectMenu() {
     if (typeof onClose === 'function') onClose()
 }
 
-const MENU_MAX_WIDTH = 480
+const menuMaxWidth = 480
 
 function placeMenu(anchor) {
     if (!menuEl || !anchor) return
@@ -33,7 +33,7 @@ function placeMenu(anchor) {
     let width = Math.max(rect.width, 160)
     if (session?.nowrap) {
         menuEl.style.width = 'max-content'
-        width = Math.min(Math.max(rect.width, menuEl.offsetWidth), MENU_MAX_WIDTH)
+        width = Math.min(Math.max(rect.width, menuEl.offsetWidth), menuMaxWidth)
         menuEl.style.width = `${width}px`
     }
     const height = menuEl.offsetHeight

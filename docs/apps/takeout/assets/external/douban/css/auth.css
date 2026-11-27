@@ -6,7 +6,7 @@
     margin-bottom: var(--space-3);
 }
 
-.field-row input {
+.field-row > input {
     flex: 1 1 96px;
     width: auto;
     min-width: 0;
@@ -20,16 +20,85 @@
     outline: none;
 }
 
-.field-row input:focus {
+.field-row > input:focus {
     border-color: var(--color-primary);
 }
 
-.field-row .field-area {
-    flex: 0 0 56px;
+/* 手机号外壳：加号、区号、虚线分隔与号码合为一格，聚焦表现同既有输入框。 */
+.phone-field {
+    display: flex;
+    align-items: center;
+    flex: 1 1 160px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-size: var(--fs-sm);
+    cursor: text;
+    transition: border-color .15s, box-shadow .15s;
 }
 
-.field-plus {
-    flex-shrink: 0;
+.phone-field:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.phone-plus {
+    flex: none;
+    padding-right: 2px;
+    color: var(--color-primary);
     font-size: var(--fs-sm);
+    line-height: 1;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.phone-area,
+.phone-number {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+}
+
+/* 区号宽度随位数变化；右侧多留一点余量，避免最后一位被裁。 */
+.phone-area {
+    flex: none;
+    width: 3ch;
+    padding-left: 2px;
+    text-align: left;
+}
+
+.phone-number {
+    flex: 1 1 auto;
+}
+
+.phone-number::placeholder {
     color: var(--color-text-dim);
+    opacity: 1;
+}
+
+/* 区号与号码之间 1px 虚线，取边框色。 */
+.phone-sep {
+    flex: none;
+    align-self: center;
+    width: 1px;
+    height: 18px;
+    margin: 0 7px;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        var(--color-border) 0 4px,
+        transparent 4px 6px
+    );
 }

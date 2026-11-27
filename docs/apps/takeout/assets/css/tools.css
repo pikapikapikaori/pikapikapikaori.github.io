@@ -124,6 +124,11 @@
     margin: var(--space-2) calc(-1 * var(--space-3)) 0;
 }
 
+/* :where keeps specificity equal to the base rule, so the single-column rule in the media query at the end of this file wins by source order. */
+.welcome-actions:where(:has(> :nth-child(2):last-child)) {
+    grid-template-columns: repeat(2, 1fr);
+}
+
 .welcome-entry {
     position: relative;
     display: flex;

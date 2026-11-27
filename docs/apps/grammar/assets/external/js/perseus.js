@@ -6,10 +6,10 @@
 
 import { requestJSON } from '../../js/services/http.js'
 
-const API = 'https://morph.perseids.org/analysis/word'
+const api = 'https://morph.perseids.org/analysis/word'
 
 /** 请求参数，统一由 http.js 执行 */
-const HTTP = {
+const http = {
     timeout: 20000,
     retries: 2,
     minInterval: 400,
@@ -18,14 +18,14 @@ const HTTP = {
 }
 
 /** 项目语言 code → Morpheus 的 (lang, engine)；不在表里的语言不支持 */
-const ENGINES = {
+const engines = {
     grc: { lang: 'grc', engine: 'morpheusgrc' },
     la: { lang: 'lat', engine: 'morpheuslat' }
 }
 
 /* ---------------- 把 Morpheus 的英文术语换成本站说法 ---------------- */
 
-const POS_MAP = {
+const posMap = {
     noun: 'noun',
     verb: 'verb',
     adjective: 'adj',
@@ -43,7 +43,7 @@ const POS_MAP = {
     punctuation: 'other'
 }
 
-const POS_LABEL = {
+const posLabel = {
     noun: '名词',
     verb: '动词',
     adj: '形容词',
@@ -59,9 +59,9 @@ const POS_LABEL = {
     other: '其它'
 }
 
-const GENDER_MAP = { masculine: 'm', feminine: 'f', neuter: 'n' }
+const genderMap = { masculine: 'm', feminine: 'f', neuter: 'n' }
 
-const CASE_LABEL = {
+const caseLabel = {
     nominative: '主格',
     genitive: '属格',
     dative: '与格',
@@ -72,11 +72,11 @@ const CASE_LABEL = {
     instrumental: '工具格'
 }
 
-const NUM_LABEL = { singular: '单数', dual: '双数', plural: '复数' }
+const numLabel = { singular: '单数', dual: '双数', plural: '复数' }
 
-const GENDER_LABEL = { masculine: '阳性', feminine: '阴性', neuter: '中性' }
+const genderLabel = { masculine: '阳性', feminine: '阴性', neuter: '中性' }
 
-const MOOD_LABEL = {
+const moodLabel = {
     indicative: '陈述式',
     subjunctive: '虚拟式',
     optative: '祈愿式',
@@ -88,7 +88,7 @@ const MOOD_LABEL = {
     supine: '目的分词'
 }
 
-const TENSE_LABEL = {
+const tenseLabel = {
     present: '现在时',
     imperfect: '未完成过去时',
     future: '将来时',
@@ -98,16 +98,16 @@ const TENSE_LABEL = {
     aorist: '不定过去时'
 }
 
-const VOICE_LABEL = {
+const voiceLabel = {
     active: '主动',
     passive: '被动',
     middle: '中动',
     mediopassive: '中被动'
 }
 
-const PERSON_LABEL = { '1st': '第一人称', '2nd': '第二人称', '3rd': '第三人称' }
+const personLabel = { '1st': '第一人称', '2nd': '第二人称', '3rd': '第三人称' }
 
-const DECL_LABEL = {
+const declLabel = {
     '1st': '第一变格法',
     '2nd': '第二变格法',
     '3rd': '第三变格法',
@@ -116,7 +116,7 @@ const DECL_LABEL = {
     '1st & 2nd': '第一 / 第二变格法'
 }
 
-const CONJ_LABEL = {
+const conjLabel = {
     conj1: '第一变位法',
     conj2: '第二变位法',
     conj3: '第三变位法',
@@ -125,7 +125,7 @@ const CONJ_LABEL = {
 }
 
 /** 希腊语动词的「类」由 stemtype 给（没有像拉丁语那样的单一变位法锚点） */
-const GRC_VERB_CLASS = {
+const grcVerbClass = {
     w_vb: '-ω 动词',
     aw_vb: '-αω 缩约动词',
     ew_vb: '-εω 缩约动词',
@@ -135,21 +135,21 @@ const GRC_VERB_CLASS = {
     eimi: 'εἰμί 型'
 }
 
-const ANALYSIS_FIELDS = [
-    ['case', CASE_LABEL],
-    ['num', NUM_LABEL],
-    ['gend', GENDER_LABEL],
-    ['mood', MOOD_LABEL],
-    ['tense', TENSE_LABEL],
-    ['voice', VOICE_LABEL],
-    ['pers', PERSON_LABEL]
+const analysisFields = [
+    ['case', caseLabel],
+    ['num', numLabel],
+    ['gend', genderLabel],
+    ['mood', moodLabel],
+    ['tense', tenseLabel],
+    ['voice', voiceLabel],
+    ['pers', personLabel]
 ]
 
 /** 形态排序：主格 → 属格 → …，与变格表一致 */
-const CASE_ORDER = ['nominative', 'genitive', 'dative', 'accusative', 'vocative', 'ablative', 'locative', 'instrumental']
+const caseOrder = ['nominative', 'genitive', 'dative', 'accusative', 'vocative', 'ablative', 'locative', 'instrumental']
 
 /** 一张卡片最多列几种形态 */
-const MAX_ANALYSES = 4
+const maxAnalyses = 4
 
 /* ---------------- JSON-LD 解析 ---------------- */
 
@@ -178,7 +178,7 @@ function entriesOf(data) {
 
 function analysisOf(infl) {
     const parts = []
-    for (const [key, labels] of ANALYSIS_FIELDS) {
+    for (const [key, labels] of analysisFields) {
         const raw = val(infl?.[key])
         if (!raw || raw === '(null)') continue
         parts.push(labels[raw] || raw)
@@ -189,12 +189,12 @@ function analysisOf(infl) {
 /* ---------------- 词干 ---------------- */
 
 /** Morpheus 用 `_` 标长音：`re_` → `rē`；转不出来（残留 `_`）就不认这个词干 */
-const LONG_VOWEL = { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū', y: 'ȳ' }
+const longVowel = { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū', y: 'ȳ' }
 
 function cleanStem(raw) {
     const s = String(raw || '').trim()
     if (!s) return ''
-    const expanded = s.replace(/([aeiouy])_/gi, (_, v) => LONG_VOWEL[v.toLowerCase()] || '_')
+    const expanded = s.replace(/([aeiouy])_/gi, (_, v) => longVowel[v.toLowerCase()] || '_')
     return expanded.includes('_') ? '' : expanded
 }
 
@@ -267,11 +267,11 @@ function greekAnchor({ pos, decl, gender, lemma }) {
 
 function classLabelOf({ langCode, pos, decl, stemtype }) {
     if (pos === 'verb') {
-        if (langCode === 'la') return CONJ_LABEL[stemtype] || ''
-        if (langCode === 'grc') return GRC_VERB_CLASS[stemtype] || ''
+        if (langCode === 'la') return conjLabel[stemtype] || ''
+        if (langCode === 'grc') return grcVerbClass[stemtype] || ''
         return ''
     }
-    if (pos === 'noun' || pos === 'adj') return DECL_LABEL[decl] || ''
+    if (pos === 'noun' || pos === 'adj') return declLabel[decl] || ''
     return ''
 }
 
@@ -281,11 +281,11 @@ export async function analyzeWord({ word, langCode } = {}) {
     const trimmed = String(word || '').trim()
     if (!trimmed) return null
 
-    const engine = ENGINES[langCode]
+    const engine = engines[langCode]
     if (!engine) return null
 
-    const data = await requestJSON(API, {
-        ...HTTP,
+    const data = await requestJSON(api, {
+        ...http,
         query: { lang: engine.lang, engine: engine.engine, word: trimmed }
     })
 
@@ -299,7 +299,7 @@ export async function analyzeWord({ word, langCode } = {}) {
         const lemma = val(dict.hdwd).replace(/\d+$/, '') // manus1 → manus
         if (!lemma) continue
         const rawPos = val(dict.pofs)
-        const pos = POS_MAP[rawPos] || 'other'
+        const pos = posMap[rawPos] || 'other'
         const key = `${lemma}|${pos}`
         if (!groups.has(key)) groups.set(key, { lemma, rawPos, pos, dict, infls: [] })
         groups.get(key).infls.push(...list(entry.infl))
@@ -310,18 +310,18 @@ export async function analyzeWord({ word, langCode } = {}) {
         const { lemma, rawPos, pos, dict, infls } = group
         const decl = val(dict.decl)
         const rawGender = val(dict.gend)
-        const gender = GENDER_MAP[rawGender] || ''
+        const gender = genderMap[rawGender] || ''
 
         const analyses = []
         for (const infl of infls) {
             const text = analysisOf(infl)
             if (!text || analyses.some((a) => a.text === text)) continue
-            const order = CASE_ORDER.indexOf(val(infl?.case))
-            analyses.push({ text, order: order === -1 ? CASE_ORDER.length : order })
+            const order = caseOrder.indexOf(val(infl?.case))
+            analyses.push({ text, order: order === -1 ? caseOrder.length : order })
         }
         analyses.sort((a, b) => a.order - b.order)
-        const analysis = analyses.length > MAX_ANALYSES
-            ? `${analyses.slice(0, MAX_ANALYSES).map((a) => a.text).join('；')} 等 ${analyses.length} 项`
+        const analysis = analyses.length > maxAnalyses
+            ? `${analyses.slice(0, maxAnalyses).map((a) => a.text).join('；')} 等 ${analyses.length} 项`
             : analyses.map((a) => a.text).join('；')
 
         const stemInfl = infls.find((i) => val(i?.term?.stem))
@@ -338,7 +338,7 @@ export async function analyzeWord({ word, langCode } = {}) {
         const classLabel = classLabelOf({ langCode, pos, decl, stemtype: stemType })
 
         const summary = [
-            `词性 ${POS_LABEL[pos] || pos}`,
+            `词性 ${posLabel[pos] || pos}`,
             classLabel,
             stem ? `词干 ${stem}` : ''
         ].filter(Boolean).join(' · ')
@@ -347,7 +347,7 @@ export async function analyzeWord({ word, langCode } = {}) {
             lemma,
             rawPos,
             pos,
-            posLabel: POS_LABEL[pos] || pos,
+            posLabel: posLabel[pos] || pos,
             analysis,
             classLabel,
             stem,

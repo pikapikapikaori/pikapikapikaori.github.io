@@ -1,11 +1,11 @@
 import { h } from './dom.js'
 
-const FENCE = /^\s*(```|~~~)\s*([\w+-]*)\s*$/
-const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/
-const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
-const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
-const LIST_ITEM = /^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/
-const QUOTE_LINE = /^\s*>\s?/
+const fenceRe = /^\s*(```|~~~)\s*([\w+-]*)\s*$/
+const headingRe = /^(#{1,6})\s+(.*?)\s*#*\s*$/
+const hr = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
+const tableSep = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
+const listItem = /^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/
+const quoteLine = /^\s*>\s?/
 
 export function slugify(text) {
     return String(text)
@@ -20,9 +20,9 @@ export function scanHeadings(source) {
     const out = []
     let fenced = false
     for (const line of String(source ?? '').replace(/\r\n?/g, '\n').split('\n')) {
-        if (FENCE.test(line)) { fenced = !fenced; continue }
+        if (fenceRe.test(line)) { fenced = !fenced; continue }
         if (fenced) continue
-        const m = HEADING.exec(line)
+        const m = headingRe.exec(line)
         if (!m) continue
         const text = plainText(m[2])
         let id = slugify(text) || 'section'
@@ -53,10 +53,10 @@ function parseBlock(lines, i, parent, ctx) {
     const line = lines[i]
     if (!line.trim()) return i + 1
 
-    const fence = FENCE.exec(line)
+    const fence = fenceRe.exec(line)
     if (fence) return parseFence(lines, i, parent, fence[1])
 
-    const heading = HEADING.exec(line)
+    const heading = headingRe.exec(line)
     if (heading) {
         const level = heading[1].length
         const el = headingEl(level, heading[2], ctx)
@@ -64,18 +64,18 @@ function parseBlock(lines, i, parent, ctx) {
         return i + 1
     }
 
-    if (HR.test(line)) {
+    if (hr.test(line)) {
         parent.appendChild(h('hr', { class: 'doc-rule' }))
         return i + 1
     }
 
-    if (QUOTE_LINE.test(line)) return parseQuote(lines, i, parent, ctx)
+    if (quoteLine.test(line)) return parseQuote(lines, i, parent, ctx)
 
     if (isTableStart(lines, i)) return parseTable(lines, i, parent)
 
-    if (LIST_ITEM.test(line)) return parseList(lines, i, parent, ctx)
+    if (listItem.test(line)) return parseList(lines, i, parent, ctx)
 
-    return parseParagraph(lines, i, parent, ctx)
+    return parseParagraph(lines, i, parent)
 }
 
 function headingEl(level, rawText, ctx) {
@@ -90,7 +90,7 @@ function headingEl(level, rawText, ctx) {
 }
 
 function parseFence(lines, i, parent, marker) {
-    const lang = FENCE.exec(lines[i])[2]
+    const lang = fenceRe.exec(lines[i])[2]
     const body = []
     let j = i + 1
     while (j < lines.length && !lines[j].trim().startsWith(marker)) {
@@ -106,8 +106,8 @@ function parseFence(lines, i, parent, marker) {
 function parseQuote(lines, i, parent, ctx) {
     const inner = []
     let j = i
-    while (j < lines.length && QUOTE_LINE.test(lines[j])) {
-        inner.push(lines[j].replace(QUOTE_LINE, ''))
+    while (j < lines.length && quoteLine.test(lines[j])) {
+        inner.push(lines[j].replace(quoteLine, ''))
         j += 1
     }
     const box = h('blockquote', { class: 'doc-quote' })
@@ -118,7 +118,7 @@ function parseQuote(lines, i, parent, ctx) {
 }
 
 function isTableStart(lines, i) {
-    return /^\s*\|/.test(lines[i] || '') && TABLE_SEP.test(lines[i + 1] || '')
+    return /^\s*\|/.test(lines[i] || '') && tableSep.test(lines[i + 1] || '')
 }
 
 function parseTable(lines, i, parent) {
@@ -172,14 +172,14 @@ function alignClass(align) {
 }
 
 function parseList(lines, i, parent, ctx) {
-    const first = LIST_ITEM.exec(lines[i])
+    const first = listItem.exec(lines[i])
     const baseIndent = first[1].length
     const ordered = /\d/.test(first[2])
     const list = h(ordered ? 'ol' : 'ul', { class: 'doc-list' })
 
     let j = i
     while (j < lines.length) {
-        const m = LIST_ITEM.exec(lines[j])
+        const m = listItem.exec(lines[j])
         if (!m || m[1].length !== baseIndent || /\d/.test(m[2]) !== ordered) break
 
         const body = [m[3]]
@@ -188,7 +188,7 @@ function parseList(lines, i, parent, ctx) {
             const line = lines[j]
             if (!line.trim()) {
                 const next = lines[j + 1] ?? ''
-                const nextItem = LIST_ITEM.exec(next)
+                const nextItem = listItem.exec(next)
                 const deeper = (nextItem && nextItem[1].length > baseIndent)
                     || (!nextItem && leadingSpaces(next) > baseIndent && next.trim() !== '')
                 if (!deeper) break
@@ -220,7 +220,7 @@ function parseList(lines, i, parent, ctx) {
     return j
 }
 
-function parseParagraph(lines, i, parent, ctx) {
+function parseParagraph(lines, i, parent) {
     const buf = []
     let j = i
     while (j < lines.length) {
@@ -236,8 +236,8 @@ function parseParagraph(lines, i, parent, ctx) {
 
 function startsBlock(lines, i) {
     const line = lines[i]
-    return FENCE.test(line) || HEADING.test(line) || HR.test(line)
-        || QUOTE_LINE.test(line) || LIST_ITEM.test(line) || isTableStart(lines, i)
+    return fenceRe.test(line) || headingRe.test(line) || hr.test(line)
+        || quoteLine.test(line) || listItem.test(line) || isTableStart(lines, i)
 }
 
 function leadingSpaces(line) {
@@ -246,12 +246,12 @@ function leadingSpaces(line) {
 }
 
 /** 行内记号：每次调用都新建正则 —— inline() 会递归，共用同一个实例会串 lastIndex */
-const INLINE_SOURCE = '(<kbd>[^<\\n]+</kbd>)|(<bdi[^>]*>[^<\\n]*</bdi>)|(`[^`\\n]+`)|(\\*\\*[^*\\n]+\\*\\*)|(\\*[^*\\n]+\\*)|(\\[[^\\]\\n]+\\]\\([^)\\s]+\\))'
+const inlineSource = '(<kbd>[^<\\n]+</kbd>)|(<bdi[^>]*>[^<\\n]*</bdi>)|(`[^`\\n]+`)|(\\*\\*[^*\\n]+\\*\\*)|(\\*[^*\\n]+\\*)|(\\[[^\\]\\n]+\\]\\([^)\\s]+\\))'
 
 function inline(text) {
     const out = []
     const source = String(text ?? '')
-    const re = new RegExp(INLINE_SOURCE, 'g')
+    const re = new RegExp(inlineSource, 'g')
     let last = 0
     let m = null
     for (;;) {

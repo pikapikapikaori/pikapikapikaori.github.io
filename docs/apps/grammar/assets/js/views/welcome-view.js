@@ -9,29 +9,29 @@ import { confirmModal, openModal } from '../components/modal.js'
 import { createJsonInput } from '../components/json-input.js'
 import { formatDate } from '../utils/date.js'
 import { applyTheme } from '../components/theme-toggle.js'
-import { LS_KEYS, getString, setString, remove } from '../store/local-storage.js'
-import { DEFAULT_DATA_SOURCE, THEMES } from '../config/config.js'
+import { lsKeys, getString, setString, remove } from '../store/local-storage.js'
+import { defaultDataSource, themes } from '../config/config.js'
 
-const LS_USER_KEY = LS_KEYS.user
-const LS_DEFAULT_SOURCE_KEY = LS_KEYS.defaultSourceUser
-const THEME_VALUES = THEMES.map((t) => t.value)
+const lsUserKey = lsKeys.user
+const lsDefaultSourceKey = lsKeys.defaultSourceUser
+const themeValues = themes.map((t) => t.value)
 
 function readDefaultSourceUser() {
-    return getString(LS_DEFAULT_SOURCE_KEY, '')
+    return getString(lsDefaultSourceKey, '')
 }
 
 function writeDefaultSourceUser(id) {
-    setString(LS_DEFAULT_SOURCE_KEY, id)
+    setString(lsDefaultSourceKey, id)
 }
 
 async function enterUser(userId) {
     const u = await getUser(userId)
     if (!u) { toast.error('用户不存在'); return }
-    setString(LS_USER_KEY, userId)
+    setString(lsUserKey, userId)
     setUser(u)
     const s = await getSettings(userId)
     setSettings(s)
-    if (THEME_VALUES.includes(s.theme)) applyTheme(s.theme)
+    if (themeValues.includes(s.theme)) applyTheme(s.theme)
     location.hash = '#/languages'
 }
 
@@ -203,7 +203,7 @@ const welcomeView = {
 
         async function doUseDefaultSource() {
             try {
-                const url = new URL(DEFAULT_DATA_SOURCE.file, DEFAULT_DATA_SOURCE.base)
+                const url = new URL(defaultDataSource.file, defaultDataSource.base)
                 const res = await fetch(url)
                 if (!res.ok) throw new Error(`HTTP ${res.status}`)
                 const text = await res.text()
@@ -238,8 +238,8 @@ const welcomeView = {
             if (!ok) return
             try {
                 await deleteUser(user.id)
-                if (getString(LS_USER_KEY, null) === user.id) remove(LS_USER_KEY)
-                if (readDefaultSourceUser() === user.id) remove(LS_DEFAULT_SOURCE_KEY)
+                if (getString(lsUserKey, null) === user.id) remove(lsUserKey)
+                if (readDefaultSourceUser() === user.id) remove(lsDefaultSourceKey)
                 toast.success('已删除')
                 await welcomeView.mount(root)
             } catch (err) {

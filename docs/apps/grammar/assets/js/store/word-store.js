@@ -1,5 +1,5 @@
 import {
-    STORE_WORDS,
+    storeWords,
     put, get, remove, getAllByIndex, getOneByIndex
 } from './db.js'
 import { createWord, mergeWordContent, normalizeParadigm } from '../models/word.js'
@@ -7,22 +7,22 @@ import { nowIso, nextReviewFrom, clampMastery } from '../utils/date.js'
 import { foldBreve } from '../utils/breve.js'
 
 export async function listByLanguage(userId, language) {
-    const all = await getAllByIndex(STORE_WORDS, 'userId_language', [userId, language])
+    const all = await getAllByIndex(storeWords, 'userId_language', [userId, language])
     return all || []
 }
 
 export async function listAll(userId) {
-    return (await getAllByIndex(STORE_WORDS, 'userId', userId)) || []
+    return (await getAllByIndex(storeWords, 'userId', userId)) || []
 }
 
 export async function getWord(id) {
     if (!id) return null
-    return get(STORE_WORDS, id)
+    return get(storeWords, id)
 }
 
 export async function findByKey(userId, language, lemma, pos) {
     return getOneByIndex(
-        STORE_WORDS, 'uniq_user_lang_lemma_pos',
+        storeWords, 'uniq_user_lang_lemma_pos',
         [userId, language, lemma, pos]
     )
 }
@@ -45,12 +45,12 @@ export async function addOrMerge(userId, payload) {
             userId, language, lemma, pos,
             encounterCount: 1
         })
-        await put(STORE_WORDS, word)
+        await put(storeWords, word)
         return { word, created: true }
     }
 
     const merged = mergeWord(existing, payload)
-    await put(STORE_WORDS, merged)
+    await put(storeWords, merged)
     return { word: merged, created: false }
 }
 
@@ -63,7 +63,7 @@ function mergeWord(existing, incoming) {
 
 export async function saveWord(word) {
     const next = { ...word, updatedAt: nowIso() }
-    await put(STORE_WORDS, next)
+    await put(storeWords, next)
     return next
 }
 
@@ -76,13 +76,13 @@ export async function updateWord(id, patch) {
     if (patch.paradigm !== undefined) {
         next.paradigm = normalizeParadigm(patch.paradigm)
     }
-    await put(STORE_WORDS, next)
+    await put(storeWords, next)
     return next
 }
 
 export async function deleteWord(id) {
     if (!id) return
-    await remove(STORE_WORDS, id)
+    await remove(storeWords, id)
 }
 
 export async function recordReview(id, { correct }) {
@@ -100,6 +100,6 @@ export async function recordReview(id, { correct }) {
         nextReviewAt: nextReviewFrom(mastery, t),
         updatedAt: t
     }
-    await put(STORE_WORDS, next)
+    await put(storeWords, next)
     return next
 }

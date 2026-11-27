@@ -1,11 +1,11 @@
-import { STORE_HTTP_CACHE, get, put, withStore, clearStore } from './db.js'
+import { storeHttpCache, get, put, withStore, clearStore } from './db.js'
 
-const PRUNE_EVERY = 60 * 1000
+const pruneEvery = 60 * 1000
 let lastPrune = 0
 
 export async function readCache(key) {
     if (!key) return null
-    const row = await get(STORE_HTTP_CACHE, key).catch(() => null)
+    const row = await get(storeHttpCache, key).catch(() => null)
     if (!row) return null
     if (row.expiresAt && row.expiresAt < Date.now()) return null
     return row
@@ -15,17 +15,17 @@ export async function writeCache(key, { url = '', type = 'json', body = '', ttl 
     if (!key) return
     const now = Date.now()
     const row = { key, url, type, body, storedAt: now, expiresAt: ttl > 0 ? now + ttl : 0 }
-    await put(STORE_HTTP_CACHE, row).catch(() => {})
+    await put(storeHttpCache, row).catch(() => {})
 
-    if (now - lastPrune > PRUNE_EVERY) {
+    if (now - lastPrune > pruneEvery) {
         lastPrune = now
         pruneCache().catch(() => {})
     }
 }
 
-export async function pruneCache() {
+async function pruneCache() {
     const now = Date.now()
-    return withStore(STORE_HTTP_CACHE, 'readwrite', (store) => {
+    return withStore(storeHttpCache, 'readwrite', (store) => {
         const req = store.openCursor()
         req.onsuccess = () => {
             const cursor = req.result
@@ -39,5 +39,5 @@ export async function pruneCache() {
 }
 
 export async function clearHttpCache() {
-    return clearStore(STORE_HTTP_CACHE)
+    return clearStore(storeHttpCache)
 }

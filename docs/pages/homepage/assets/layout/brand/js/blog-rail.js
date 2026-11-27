@@ -1,20 +1,20 @@
 import { createPin } from './scroll-pin.js'
 
-const App = window.App
-const U = App.utils
-const F = App.feed
+const app = window.App
+const utils = app.utils
+const feed = app.feed
 
-const FOLLOW = 0.16
-const FOLLOW_END = 0.95
-const RAMP_START = 0.62
+const follow = 0.16
+const followEnd = 0.95
+const rampStart = 0.62
 
 function followFor(p) {
-    const t = U.clamp01((p - RAMP_START) / Math.max(0.0001, 1 - RAMP_START))
-    return U.lerp(FOLLOW, FOLLOW_END, t)
+    const t = utils.clamp01((p - rampStart) / Math.max(0.0001, 1 - rampStart))
+    return utils.lerp(follow, followEnd, t)
 }
 
 function renderPost(p) {
-    const esc = U.escapeHtml
+    const esc = utils.escapeHtml
     const img = p.cover
         ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy" ' +
         'decoding="async" referrerpolicy="no-referrer" ' +
@@ -137,7 +137,7 @@ export function createBlogRail(options) {
     function doLoad(lang) {
         const ticket = ++loadSeq
 
-        return F.loadPosts(lang).then(function (posts) {
+        return feed.loadPosts(lang).then(function (posts) {
             if (disposed || ticket !== loadSeq) return
 
             rail.innerHTML = posts.map(renderPost).join('')
@@ -152,7 +152,7 @@ export function createBlogRail(options) {
         })
     }
 
-    doLoad(App.i18n.get())
+    doLoad(app.i18n.get())
 
     return {
         reload: function (lang) {

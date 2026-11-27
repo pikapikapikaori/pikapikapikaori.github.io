@@ -3,7 +3,7 @@ import { createPhotoStack } from './photo-animation.js'
 
 export default {
     mount(root) {
-        const App = window.App
+        const app = window.App
 
         const progressBar = root.querySelector('.progress-bar')
         const topbar = root.querySelector('.topbar')
@@ -15,7 +15,7 @@ export default {
         const blogSection = root.querySelector('#blog')
         const photoSection = root.querySelector('#photo')
 
-        const unsubscribeLang = App.i18n.onChange(function (newLang) {
+        const unsubscribeLang = app.i18n.onChange(function (newLang) {
             if (railInstance) railInstance.reload(newLang)
             if (photoInstance) photoInstance.reload()
             pickSlogan()
@@ -27,7 +27,7 @@ export default {
         function pickSlogan() {
             if (!slogan) return
 
-            const list = App.i18n.list('common.slogans')
+            const list = app.i18n.list('common.slogans')
 
             if (!list || !list.length) return
 
@@ -81,11 +81,11 @@ export default {
         onScroll()
 
         const htmlEl = document.documentElement
-        const MIN_MS = 150
-        const elapsed = (window.performance && performance.now) ? performance.now() : 0
+        const minMs = 150
+        const elapsed = performance.now()
         const bootTimer = setTimeout(function () {
             htmlEl.classList.add('booted')
-        }, Math.max(0, MIN_MS - elapsed))
+        }, Math.max(0, minMs - elapsed))
 
         htmlEl.classList.remove('booted')
 

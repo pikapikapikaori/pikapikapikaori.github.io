@@ -1,13 +1,13 @@
 import { storagePrefix } from '../config/config.js'
 
-export const DB_NAME = storagePrefix + 'data'
-export const DB_VERSION = 1
+const dbName = storagePrefix + 'data'
+const dbVersion = 1
 
-export const STORE_USERS = 'users'
-export const STORE_WORDS = 'words'
-export const STORE_SETTINGS = 'settings'
-export const STORE_HTTP_CACHE = 'httpCache'
-export const STORE_NOTES = 'notes'
+export const storeUsers = 'users'
+export const storeWords = 'words'
+export const storeSettings = 'settings'
+export const storeHttpCache = 'httpCache'
+export const storeNotes = 'notes'
 
 let _dbPromise = null
 
@@ -19,13 +19,9 @@ export function openDB() {
             reject(new Error('当前浏览器不支持 IndexedDB'))
             return
         }
-        const req = indexedDB.open(DB_NAME, DB_VERSION)
+        const req = indexedDB.open(dbName, dbVersion)
 
-        req.onupgradeneeded = (e) => {
-            const db = req.result
-            const oldV = e.oldVersion || 0
-            upgrade(db, oldV)
-        }
+        req.onupgradeneeded = (e) => upgrade(req.result, e.oldVersion || 0)
         req.onsuccess = () => resolve(req.result)
         req.onerror = () => reject(req.error || new Error('IndexedDB 打开失败'))
     })
@@ -34,32 +30,26 @@ export function openDB() {
 }
 
 function upgrade(db, oldVersion) {
-    if (oldVersion < 1) {
-        if (!db.objectStoreNames.contains(STORE_USERS)) {
-            const s = db.createObjectStore(STORE_USERS, { keyPath: 'id' })
-            s.createIndex('name', 'name', { unique: false })
-        }
-        if (!db.objectStoreNames.contains(STORE_WORDS)) {
-            const s = db.createObjectStore(STORE_WORDS, { keyPath: 'id' })
-            s.createIndex('userId', 'userId', { unique: false })
-            s.createIndex('userId_language', ['userId', 'language'], { unique: false })
-            s.createIndex('uniq_user_lang_lemma_pos',
-                ['userId', 'language', 'lemma', 'pos'],
-                { unique: true }
-            )
-        }
-        if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
-            db.createObjectStore(STORE_SETTINGS, { keyPath: 'userId' })
-        }
-        if (!db.objectStoreNames.contains(STORE_HTTP_CACHE)) {
-            const s = db.createObjectStore(STORE_HTTP_CACHE, { keyPath: 'key' })
-            s.createIndex('storedAt', 'storedAt', { unique: false })
-        }
-        if (!db.objectStoreNames.contains(STORE_NOTES)) {
-            const s = db.createObjectStore(STORE_NOTES, { keyPath: 'id' })
-            s.createIndex('userId', 'userId', { unique: false })
-        }
-    }
+    if (oldVersion >= 1) return
+
+    let s = db.createObjectStore(storeUsers, { keyPath: 'id' })
+    s.createIndex('name', 'name', { unique: false })
+
+    s = db.createObjectStore(storeWords, { keyPath: 'id' })
+    s.createIndex('userId', 'userId', { unique: false })
+    s.createIndex('userId_language', ['userId', 'language'], { unique: false })
+    s.createIndex('uniq_user_lang_lemma_pos',
+        ['userId', 'language', 'lemma', 'pos'],
+        { unique: true }
+    )
+
+    db.createObjectStore(storeSettings, { keyPath: 'userId' })
+
+    s = db.createObjectStore(storeHttpCache, { keyPath: 'key' })
+    s.createIndex('storedAt', 'storedAt', { unique: false })
+
+    s = db.createObjectStore(storeNotes, { keyPath: 'id' })
+    s.createIndex('userId', 'userId', { unique: false })
 }
 
 function reqToPromise(req) {
@@ -149,7 +139,7 @@ export async function deleteDB() {
     db.close()
     _dbPromise = null
     return new Promise((resolve, reject) => {
-        const req = indexedDB.deleteDatabase(DB_NAME)
+        const req = indexedDB.deleteDatabase(dbName)
         req.onsuccess = () => resolve(true)
         req.onerror = () => reject(req.error)
         req.onblocked = () => resolve(false)

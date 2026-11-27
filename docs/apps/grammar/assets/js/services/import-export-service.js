@@ -1,12 +1,11 @@
 import {
-    buildExportPayload, validateExportPayload,
-    CURRENT_VERSION, EXPORT_KIND
+    buildExportPayload, validateExportPayload
 } from '../models/user.js'
 import {
     findByKey, saveWord
 } from '../store/word-store.js'
 import { createUser, saveUser } from '../store/user-store.js'
-import { put as dbPut, STORE_SETTINGS } from '../store/db.js'
+import { put as dbPut, storeSettings } from '../store/db.js'
 import { normalizeSettings } from '../store/settings-store.js'
 import { normalizeParadigm, normalizeStems, normalizeAttributes, mergeWordContent } from '../models/word.js'
 import { wordId } from '../utils/id.js'
@@ -132,7 +131,7 @@ export async function importUser(source, options = {}) {
     }
 
     const st = normalizeSettings({ ...settings })
-    await dbPut(STORE_SETTINGS, { ...st, userId: finalUser.id })
+    await dbPut(storeSettings, { ...st, userId: finalUser.id })
 
     for (const raw of Array.isArray(payload.notes) ? payload.notes : []) {
         const language = String((raw && raw.language) || '').trim()
@@ -201,7 +200,7 @@ function mergePreservingProgress(existing, incoming) {
 export async function createEmptyUser(name) {
     const user = await createUser(name)
     const settings = normalizeSettings({})
-    await dbPut(STORE_SETTINGS, { userId: user.id, ...settings })
+    await dbPut(storeSettings, { userId: user.id, ...settings })
     return { user, settings }
 }
 
@@ -210,5 +209,3 @@ async function readSourceAsText(source) {
     if (source instanceof Blob) return source.text()
     throw new Error('不支持的导入源')
 }
-
-export { EXPORT_KIND, CURRENT_VERSION }

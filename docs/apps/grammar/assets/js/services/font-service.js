@@ -1,42 +1,42 @@
-import { LS_KEYS, getEnum, getString, setString, remove } from '../store/local-storage.js'
+import { lsKeys, getEnum, getString, setString, remove } from '../store/local-storage.js'
 
-const LS_FONT_MODE = LS_KEYS.font
-const LS_FONT_FAMILY = LS_KEYS.fontFamily
-const LS_FONT_SIZE = LS_KEYS.fontSize
+const lsFontMode = lsKeys.font
+const lsFontFamily = lsKeys.fontFamily
+const lsFontSize = lsKeys.fontSize
 
-const FONT_MODE_VALUES = ['default', 'system', 'local']
+const fontModeValues = ['default', 'system', 'local']
 
-const STYLE_ID = 'ln-user-font'
+const styleId = 'ln-user-font'
 
-const SYSTEM_STACK = 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif'
+const systemStack = 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif'
 
 let currentObjectUrl = null
 
 export function getStoredFontMode() {
-    return getEnum(LS_FONT_MODE, FONT_MODE_VALUES, 'default')
+    return getEnum(lsFontMode, fontModeValues, 'default')
 }
 
-export function getStoredFontFamily() {
-    return getString(LS_FONT_FAMILY, '')
+function getStoredFontFamily() {
+    return getString(lsFontFamily, '')
 }
 
-export const FONT_SIZES = [
+export const fontSizes = [
     { value: '14', label: '小' },
     { value: '16', label: '标准' },
     { value: '18', label: '大' },
     { value: '20', label: '特大' }
 ]
 
-const FONT_SIZE_VALUES = FONT_SIZES.map((f) => f.value)
+const fontSizeValues = fontSizes.map((f) => f.value)
 
 export function getStoredFontSize() {
-    return getEnum(LS_FONT_SIZE, FONT_SIZE_VALUES, '16')
+    return getEnum(lsFontSize, fontSizeValues, '16')
 }
 
 export function applyFontSize(size) {
-    const px = FONT_SIZES.some((f) => f.value === String(size)) ? String(size) : '16'
+    const px = fontSizes.some((f) => f.value === String(size)) ? String(size) : '16'
     document.documentElement.style.setProperty('--fs-base', `${px}px`)
-    setString(LS_FONT_SIZE, px)
+    setString(lsFontSize, px)
 }
 
 export function applyFont({ mode = 'default', family = '' } = {}) {
@@ -44,7 +44,7 @@ export function applyFont({ mode = 'default', family = '' } = {}) {
 
     if (mode === 'system') {
         html.dataset.fontMode = 'system'
-        html.style.setProperty('--ff-ui', SYSTEM_STACK)
+        html.style.setProperty('--ff-ui', systemStack)
         removeStyle()
         persist(mode, '')
         return
@@ -52,7 +52,7 @@ export function applyFont({ mode = 'default', family = '' } = {}) {
 
     if (mode === 'local' && family) {
         html.dataset.fontMode = 'local'
-        const stack = `"${family}", ${SYSTEM_STACK}`
+        const stack = `"${family}", ${systemStack}`
         html.style.setProperty('--ff-ui', stack)
         persist(mode, family)
         return
@@ -65,9 +65,9 @@ export function applyFont({ mode = 'default', family = '' } = {}) {
 }
 
 function persist(mode, family) {
-    setString(LS_FONT_MODE, mode)
-    if (family) setString(LS_FONT_FAMILY, family)
-    else remove(LS_FONT_FAMILY)
+    setString(lsFontMode, mode)
+    if (family) setString(lsFontFamily, family)
+    else remove(lsFontFamily)
 }
 
 export async function applyLocalFontFile(file) {
@@ -81,10 +81,10 @@ export async function applyLocalFontFile(file) {
     font-display: swap;
   }`
 
-    let style = document.getElementById(STYLE_ID)
+    let style = document.getElementById(styleId)
     if (!style) {
         style = document.createElement('style')
-        style.id = STYLE_ID
+        style.id = styleId
         document.head.appendChild(style)
     }
     const previousCss = style.textContent
@@ -93,13 +93,11 @@ export async function applyLocalFontFile(file) {
     const faces = await loadFace(name).catch(() => [])
     if (!faces.length || faces.some((face) => face.status === 'error')) {
         style.textContent = previousCss
-        try { URL.revokeObjectURL(url) } catch {   }
+        URL.revokeObjectURL(url)
         throw new Error('这个文件不是能用的字体')
     }
 
-    if (currentObjectUrl) {
-        try { URL.revokeObjectURL(currentObjectUrl) } catch {   }
-    }
+    if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl)
     currentObjectUrl = url
 
     applyFont({ mode: 'local', family: name })
@@ -107,7 +105,6 @@ export async function applyLocalFontFile(file) {
 }
 
 function loadFace(name) {
-    if (!document.fonts || !document.fonts.load) return Promise.resolve([])
     return document.fonts.load(`16px "${name}"`)
 }
 
@@ -128,10 +125,10 @@ function formatFromExt(filename) {
 }
 
 function removeStyle() {
-    const style = document.getElementById(STYLE_ID)
+    const style = document.getElementById(styleId)
     if (style) style.remove()
     if (currentObjectUrl) {
-        try { URL.revokeObjectURL(currentObjectUrl) } catch {   }
+        URL.revokeObjectURL(currentObjectUrl)
         currentObjectUrl = null
     }
 }
@@ -142,14 +139,14 @@ export function initFont() {
     if (mode === 'local' && family) {
         const html = document.documentElement
         html.dataset.fontMode = 'local'
-        const stack = `"${family}", ${SYSTEM_STACK}`
+        const stack = `"${family}", ${systemStack}`
         html.style.setProperty('--ff-ui', stack)
         return
     }
     applyFont({ mode, family })
 }
 
-export const FONT_MODES = [
+export const fontModes = [
     { value: 'default', label: '内置字体' },
     { value: 'system',  label: '系统字体' },
     { value: 'local',   label: '本地字体' }

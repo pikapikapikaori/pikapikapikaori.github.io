@@ -1,4 +1,4 @@
-import { GRAMMAR_FILES } from '../config/config.js'
+import { grammarFiles } from '../config/config.js'
 import {
     loadGrammar, verifyGrammarFiles,
     clearCache, clearProfileCache, clearScriptProfileCache
@@ -28,7 +28,7 @@ export function dumpGrammar(code) {
 }
 
 export function listGrammarLangs() {
-    return [...GRAMMAR_FILES]
+    return [...grammarFiles]
 }
 
 export async function hasGrammar(code) {
@@ -54,7 +54,7 @@ export async function resolveRef(code, ref) {
     return { ok: true, ref, reason: 'ok' }
 }
 
-export async function preload(langs = GRAMMAR_FILES) {
+export async function preload(langs = grammarFiles) {
     await Promise.all(langs.map((code) => loadGrammar(code)))
 }
 

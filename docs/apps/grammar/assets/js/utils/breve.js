@@ -1,14 +1,14 @@
 import { notifyToggles } from './view-toggles.js'
 
-export const BREVE = '\u0306'
+export const breve = '\u0306'
 
-const PRECOMPOSED = '\u0103\u0115\u011F\u012D\u014F\u016D\u0102\u0114\u011E\u012C\u014E\u016C'
-const BREVE_CHAR = new RegExp(`[${PRECOMPOSED}${BREVE}]`)
+const precomposed = '\u0103\u0115\u011F\u012D\u014F\u016D\u0102\u0114\u011E\u012C\u014E\u016C'
+const breveChar = new RegExp(`[${precomposed}${breve}]`)
 
 export function foldBreve(text) {
     return String(text ?? '')
         .normalize('NFD')
-        .split(BREVE).join('')
+        .split(breve).join('')
         .normalize('NFC')
 }
 
@@ -22,16 +22,16 @@ export function annotateBreves(root, { selector = 'td, th' } = {}) {
 
         for (const node of nodes) {
             const text = node.nodeValue
-            if (!text || !BREVE_CHAR.test(text)) continue
+            if (!text || !breveChar.test(text)) continue
             const frag = document.createDocumentFragment()
             for (const ch of text) {
-                if (ch === BREVE) {
+                if (ch === breve) {
                     frag.appendChild(breveSpan())
                     continue
                 }
                 const nfd = ch.normalize('NFD')
-                if (nfd.includes(BREVE)) {
-                    frag.appendChild(document.createTextNode(nfd.split(BREVE).join('').normalize('NFC')))
+                if (nfd.includes(breve)) {
+                    frag.appendChild(document.createTextNode(nfd.split(breve).join('').normalize('NFC')))
                     frag.appendChild(breveSpan())
                     continue
                 }
@@ -51,6 +51,6 @@ function breveSpan() {
     const span = document.createElement('span')
     span.className = 'breve'
     span.setAttribute('aria-hidden', 'true')
-    span.textContent = BREVE
+    span.textContent = breve
     return span
 }

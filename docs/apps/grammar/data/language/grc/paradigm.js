@@ -1,32 +1,32 @@
 import {
     toUnits,
     fromUnits,
-    ACCENT_MARKS,
-    LENGTH_MARKS,
-    ACUTE,
-    CIRCUMFLEX
+    accentMarks,
+    lengthMarks,
+    acute,
+    circumflex
 } from '../../../assets/js/models/paradigm-generate.js'
 
-const VOWEL_LETTERS = new Set(['α', 'ε', 'η', 'ι', 'ο', 'υ', 'ω'])
-const DIPHTHONGS = new Set(['αι', 'ει', 'οι', 'υι', 'αυ', 'ευ', 'ου', 'ηυ', 'ωυ'])
-const FINAL_SHORT_DIPHTHONGS = new Set(['αι', 'οι'])
-const DOUBLE_CONSONANTS = new Set(['ξ', 'ψ', 'ζ'])
-const FINAL_SHORT_SEQUENCES = ['εως', 'εων']
-const IOTA_SUBSCRIPT = '\u0345'
-const DIALYTIKA = '\u0308'
-const MACRON = '\u0304'
+const vowelLetters = new Set(['α', 'ε', 'η', 'ι', 'ο', 'υ', 'ω'])
+const diphthongs = new Set(['αι', 'ει', 'οι', 'υι', 'αυ', 'ευ', 'ου', 'ηυ', 'ωυ'])
+const finalShortDiphthongs = new Set(['αι', 'οι'])
+const doubleConsonants = new Set(['ξ', 'ψ', 'ζ'])
+const finalShortSequences = ['εως', 'εων']
+const iotaSubscript = '\u0345'
+const dialytika = '\u0308'
+const macron = '\u0304'
 
 export const accentModes = ['recessive', 'penult', 'persistent', 'acute', 'none']
 
 function isVowel(unit) {
-    return VOWEL_LETTERS.has(unit.ch)
+    return vowelLetters.has(unit.ch)
 }
 
-const GREEK_LETTER = /[\u0370-\u03ff\u1f00-\u1fff]/
+const greekLetter = /[\u0370-\u03ff\u1f00-\u1fff]/
 
 function consonantWeight(ch) {
-    if (!GREEK_LETTER.test(ch)) return 0
-    return DOUBLE_CONSONANTS.has(ch) ? 2 : 1
+    if (!greekLetter.test(ch)) return 0
+    return doubleConsonants.has(ch) ? 2 : 1
 }
 
 function findNuclei(units) {
@@ -35,10 +35,10 @@ function findNuclei(units) {
     while (i < units.length) {
         if (!isVowel(units[i])) { i += 1; continue }
         let end = i
-        const noDiphthong = units[i].marks.includes(DIALYTIKA)
+        const noDiphthong = units[i].marks.includes(dialytika)
         if (!noDiphthong && i + 1 < units.length && isVowel(units[i + 1])
-            && !units[i + 1].marks.includes(DIALYTIKA)
-            && DIPHTHONGS.has(units[i].ch + units[i + 1].ch)) {
+            && !units[i + 1].marks.includes(dialytika)
+            && diphthongs.has(units[i].ch + units[i + 1].ch)) {
             end = i + 1
         }
         nuclei.push({ start: i, end, letters: units.slice(i, end + 1).map((u) => u.ch).join('') })
@@ -53,8 +53,8 @@ function syllableWeights(units, nuclei) {
         let nature = 1
         if (nuc.end > nuc.start) nature = 2
         else if (nuc.letters === 'η' || nuc.letters === 'ω') nature = 2
-        else if (units[nuc.start].marks.includes(MACRON)) nature = 2
-        else if (units[nuc.start].marks.includes(IOTA_SUBSCRIPT)) nature = 2
+        else if (units[nuc.start].marks.includes(macron)) nature = 2
+        else if (units[nuc.start].marks.includes(iotaSubscript)) nature = 2
 
         let position = 0
         for (let k = nuc.end + 1; k < units.length; k += 1) {
@@ -70,15 +70,15 @@ function ultimaIsShort(nuclei, weights, shortFinal, finalDiphthongLong) {
     if (last < 0) return true
     if (shortFinal) return true
     const { nature, position } = weights[last]
-    if (!position && FINAL_SHORT_DIPHTHONGS.has(nuclei[last].letters)) {
+    if (!position && finalShortDiphthongs.has(nuclei[last].letters)) {
         return !finalDiphthongLong
     }
     return nature < 2 && position < 2
 }
 
 function accentKindOf(unit) {
-    if (unit.marks.includes(ACUTE)) return 'acute'
-    if (unit.marks.includes(CIRCUMFLEX)) return 'circumflex'
+    if (unit.marks.includes(acute)) return 'acute'
+    if (unit.marks.includes(circumflex)) return 'circumflex'
     return ''
 }
 
@@ -103,7 +103,7 @@ export function applyAccent(text, mode, { endingAccented = false, finalDiphthong
     const weights = syllableWeights(units, nuclei)
     const last = nuclei.length - 1
     const plainText = fromUnits(units)
-    const shortFinal = FINAL_SHORT_SEQUENCES.some((seq) => plainText.endsWith(seq))
+    const shortFinal = finalShortSequences.some((seq) => plainText.endsWith(seq))
     const shortUltima = ultimaIsShort(nuclei, weights, shortFinal, finalDiphthongLong)
     let index = 0
     let kind = 'acute'
@@ -128,9 +128,9 @@ export function applyAccent(text, mode, { endingAccented = false, finalDiphthong
     }
 
     for (const unit of units) {
-        unit.marks = unit.marks.filter((m) => !ACCENT_MARKS.includes(m) && !LENGTH_MARKS.includes(m))
+        unit.marks = unit.marks.filter((m) => !accentMarks.includes(m) && !lengthMarks.includes(m))
     }
-    units[nuclei[index].end].marks.push(kind === 'circumflex' ? CIRCUMFLEX : ACUTE)
+    units[nuclei[index].end].marks.push(kind === 'circumflex' ? circumflex : acute)
     return fromUnits(units, { stripLength: true })
 }
 
@@ -140,9 +140,9 @@ export function accent(text, mode, options = {}) {
 }
 
 
-const BREVE = '\u0306'
+const breve = '\u0306'
 
-const LENGTH_VOWELS = 'αιυ'
+const lengthVowels = 'αιυ'
 function toClusters(text) {
     const out = []
     for (const ch of text) {
@@ -162,8 +162,8 @@ export function canonicalize(text) {
         const a = clusters[i]
         const b = clusters[i + 1]
         const pair = a.base + b.base
-        if (!DIPHTHONGS.has(pair)) continue
-        if (a.marks.includes(DIALYTIKA) || b.marks.includes(DIALYTIKA)) continue
+        if (!diphthongs.has(pair)) continue
+        if (a.marks.includes(dialytika) || b.marks.includes(dialytika)) continue
         if (pair === 'υι' && (b.marks.includes('\u0313') || b.marks.includes('\u0314'))) continue
         inDiphthong.add(i)
         inDiphthong.add(i + 1)
@@ -171,11 +171,11 @@ export function canonicalize(text) {
 
     const out = clusters.map((cluster, index) => {
         const { base, marks } = cluster
-        const keep = base + marks.split(BREVE).join('')
-        if (!LENGTH_VOWELS.includes(base) || inDiphthong.has(index)) return keep
-        if (marks.includes(MACRON)) return keep
-        if (marks.includes(IOTA_SUBSCRIPT)) return keep
-        return base + marks + (marks.includes(BREVE) ? '' : BREVE)
+        const keep = base + marks.split(breve).join('')
+        if (!lengthVowels.includes(base) || inDiphthong.has(index)) return keep
+        if (marks.includes(macron)) return keep
+        if (marks.includes(iotaSubscript)) return keep
+        return base + marks + (marks.includes(breve) ? '' : breve)
     })
 
     return out.join('').normalize('NFC')

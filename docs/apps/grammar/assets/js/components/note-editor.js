@@ -4,23 +4,23 @@ import { gripIcon } from './icons.js'
 import {
     renderNoteLine, renderNoteTable, renderNoteQuote,
     isTableBlock, isQuoteLine, lineInfo, leadingIndent,
-    indentLevel, INDENT_WIDTH
+    indentLevel, indentWidth
 } from '../utils/note-markdown.js'
 
-const SAVE_DELAY = 600
-const PLACEHOLDER = '写一行…'
-const DRAG_DELAY = 180
-const DRAG_STEP = 6
-const DOUBLE_TAP = 500
+const saveDelay = 600
+const placeholder = '写一行…'
+const dragDelay = 180
+const dragStep = 6
+const doubleTap = 500
 
-const WRAPS = {
+const wraps = {
     bold: ['**', '**'],
     italic: ['*', '*'],
     strike: ['~~', '~~'],
     underline: ['<u>', '</u>']
 }
 
-const PREFIX = {
+const prefixMap = {
     heading: /^\s*(#{1,6})\s+/,
     check: /^\s*[-*+]\s+\[[ xX]\]\s+/,
     bullet: /^\s*[-*+]\s+/,
@@ -28,11 +28,10 @@ const PREFIX = {
     quote: /^\s*>\s?/
 }
 
-const ONLY_PREFIX = /^\s*(?:[-*+]\s+\[[ xX]\]|[-*+]\s+|\d{1,3}[.)]\s+|>\s?)\s*$/
-const RULE_LINE = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
-const DETAILS_TPL = '<details><summary>标题</summary>内容</details>'
+const onlyPrefix = /^\s*(?:[-*+]\s+\[[ xX]\]|[-*+]\s+|\d{1,3}[.)]\s+|>\s?)\s*$/
+const ruleLine = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
 
-const BULLETS = ['•', '◦', '▪']
+const bullets = ['•', '◦', '▪']
 
 export function createNoteEditor({ lines, lang, onSave = null, onStateChange = null } = {}) {
     let items = toBlocks(lines)
@@ -113,7 +112,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
             const level = info.level
             counters.length = level + 1
             if (info.kind === 'ul') {
-                map.set(block.id, { label: BULLETS[Math.min(level, BULLETS.length - 1)] })
+                map.set(block.id, { label: bullets[Math.min(level, bullets.length - 1)] })
             } else if (info.kind === 'ol') {
                 counters[level] = (counters[level] || 0) + 1
                 map.set(block.id, { label: orderedLabel(level, counters[level]) })
@@ -168,7 +167,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         const node = renderNoteLine(block.source, {
             lang,
             marker,
-            placeholder: !block.source.trim() && items.length === 1 ? PLACEHOLDER : ''
+            placeholder: !block.source.trim() && items.length === 1 ? placeholder : ''
         })
         return viewBox(node, block.id, block.source)
     }
@@ -196,7 +195,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
             autocomplete: 'off',
             lang,
             dir: 'auto',
-            placeholder: PLACEHOLDER,
+            placeholder: placeholder,
             value: block.source,
             dataset: { id: block.id, imeRaw: 'true', table: table ? 'true' : null }
         })
@@ -282,7 +281,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
 
     function scheduleSave() {
         clearTimeout(saveTimer)
-        saveTimer = setTimeout(flushSave, SAVE_DELAY)
+        saveTimer = setTimeout(flushSave, saveDelay)
     }
 
     function flushSave() {
@@ -321,7 +320,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         const start = ta.selectionStart
         const stop = ta.selectionEnd
 
-        if (start === value.length && ONLY_PREFIX.test(value)) {
+        if (start === value.length && onlyPrefix.test(value)) {
             const indent = leadingIndent(value)
             const bare = indent + value.slice(indent.length)
                 .replace(/^(?:[-*+]|\d{1,3}[.)]|>)\s*(?:\[[ xX]\]\s*)?/, '')
@@ -420,8 +419,8 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         const ta = ensureInput()
         if (!ta) return
 
-        if (WRAPS[cmd]) {
-            const [open, close] = WRAPS[cmd]
+        if (wraps[cmd]) {
+            const [open, close] = wraps[cmd]
             toggleWrap(ta, open, close)
             return
         }
@@ -430,7 +429,6 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         if (cmd === 'link') return insertLink(ta)
         if (cmd === 'image') return insertImage(ta)
         if (cmd === 'hr') return insertRule(ta)
-        if (cmd === 'details') return insertDetails(ta)
         return setLineKind(ta, cmd)
     }
 
@@ -442,7 +440,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         if (target === current) return
 
         const body = value.slice(indent.length)
-        const next = ' '.repeat(target * INDENT_WIDTH) + body
+        const next = ' '.repeat(target * indentWidth) + body
         const delta = next.length - value.length
         commit(
             ta,
@@ -562,7 +560,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
     }
 
     function insertRule(ta) {
-        if (RULE_LINE.test(ta.value)) {
+        if (ruleLine.test(ta.value)) {
             commit(ta, '', 0, 0)
             return
         }
@@ -581,15 +579,6 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         editingId = next.id
         flushSave()
         render({ caret: 0 })
-    }
-
-    function insertDetails(ta) {
-        const at = DETAILS_TPL.indexOf('标题')
-        if (!ta.value.trim()) {
-            commit(ta, DETAILS_TPL, at, at + 2)
-            return
-        }
-        insertLineAfter(ta, DETAILS_TPL, at, at + 2)
     }
 
     function readState() {
@@ -623,7 +612,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
             scrollDir: 0,
             raf: 0
         }
-        if (e.pointerType === 'touch') drag.timer = setTimeout(beginDrag, DRAG_DELAY)
+        if (e.pointerType === 'touch') drag.timer = setTimeout(beginDrag, dragDelay)
         window.addEventListener('pointermove', onDragMove)
         window.addEventListener('pointerup', onDragEnd)
         window.addEventListener('pointercancel', onDragEnd)
@@ -651,7 +640,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
     function onDragMove(e) {
         if (!drag) return
         if (!drag.active) {
-            if (Math.abs(e.clientY - drag.startY) < DRAG_STEP) return
+            if (Math.abs(e.clientY - drag.startY) < dragStep) return
             beginDrag()
         }
         if (!drag.active) return
@@ -743,7 +732,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         const id = row.dataset.id
         const now = Date.now()
 
-        if (lastTap.id === id && now - lastTap.time < DOUBLE_TAP) {
+        if (lastTap.id === id && now - lastTap.time < doubleTap) {
             lastTap = { id: null, time: 0 }
             const block = getBlock(id)
             if (!block) return
@@ -901,7 +890,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
         const row = button.closest('[data-id]')
         const block = row && getBlock(row.dataset.id)
         if (!block) return
-        block.source = block.source.replace(/\[([ xX])\]/, (all, mark) => (mark === ' ' ? '[x]' : '[ ]'))
+        block.source = block.source.replace(/\[([ xX])\]/, (_match, mark) => (mark === ' ' ? '[x]' : '[ ]'))
         flushSave()
         render()
     }
@@ -975,7 +964,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
     if (widthWatcher) widthWatcher.observe(el)
     else window.addEventListener('resize', refit)
 
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll).catch(() => null)
+    document.fonts?.ready.then(fitAll).catch(() => null)
 
     render()
 
@@ -1046,14 +1035,14 @@ function orderedLabel(level, n) {
 }
 
 function lineKindOf(source) {
-    if (PREFIX.heading.test(source)) {
-        const level = PREFIX.heading.exec(source)[1].length
+    if (prefixMap.heading.test(source)) {
+        const level = prefixMap.heading.exec(source)[1].length
         return `h${Math.min(6, level)}`
     }
-    if (PREFIX.quote.test(source)) return 'quote'
-    if (PREFIX.check.test(source)) return 'todo'
-    if (PREFIX.bullet.test(source)) return 'ul'
-    if (PREFIX.number.test(source)) return 'ol'
+    if (prefixMap.quote.test(source)) return 'quote'
+    if (prefixMap.check.test(source)) return 'todo'
+    if (prefixMap.bullet.test(source)) return 'ul'
+    if (prefixMap.number.test(source)) return 'ol'
     return 'paragraph'
 }
 

@@ -9,19 +9,19 @@ import { clearHttpCache } from '../store/http-cache.js'
 import { toast } from '../components/toast.js'
 import { confirmModal } from '../components/modal.js'
 import {
-    applyFont, applyLocalFontFile, applyFontSize, FONT_MODES, FONT_SIZES,
+    applyFont, applyLocalFontFile, applyFontSize, fontModes, fontSizes,
     getStoredFontMode, getStoredFontSize
 } from '../services/font-service.js'
-import { REVIEW_ORDERS } from '../services/review-service.js'
+import { reviewOrders } from '../services/review-service.js'
 import {
-    PAGE_SIZE_OPTIONS, THEMES, copyrightStartYear, copyrightHolder
+    pageSizeOptions, themes, copyrightStartYear, copyrightHolder
 } from '../config/config.js'
-import { LS_KEYS, remove } from '../store/local-storage.js'
+import { lsKeys, remove } from '../store/local-storage.js'
 import { verifyGrammarFiles } from '../services/grammar-service.js'
 import { openGrammarVerifyModal } from '../components/grammar-verify-modal.js'
 import { applyTheme, currentTheme } from '../components/theme-toggle.js'
 import { setBreadcrumbs } from '../utils/breadcrumbs.js'
-import { NO_SPACE, watchSpaceFields } from '../utils/space-filter.js'
+import { noSpace, watchSpaceFields } from '../utils/space-filter.js'
 
 const versionFile = new URL('../../resources/meta/file-cache.json', import.meta.url)
 
@@ -40,14 +40,14 @@ function loadVersion() {
 function copyrightLine() {
     const year = new Date().getFullYear()
     const range = year <= copyrightStartYear ? `${copyrightStartYear}` : `${copyrightStartYear} - ${year}`
-    return `© ${range} ${copyrightHolder} 版权所有`
+    return `© ${range} ${copyrightHolder}`
 }
 
 export default {
     needsUser: true,
     layout: 'shell',
 
-    async mount(main, ctx) {
+    async mount(main) {
         const state = appStore.get()
         const userId = state.userId
         let user = state.user
@@ -80,7 +80,7 @@ export default {
         const nameInput = h('input', {
             class: 'input',
             style: { width: '142px' },
-            dataset: { space: NO_SPACE },
+            dataset: { space: noSpace },
             value: user.name,
             onkeydown: (e) => { if (e.key === 'Enter') e.currentTarget.blur() },
             onblur: () => { commitUserName() }
@@ -109,7 +109,7 @@ export default {
         container.appendChild(buildSection('外观',
             row('主题', 'auto / light / dark',
                 selectControl(
-                    THEMES.map((t) => ({ value: t.value, label: t.label })),
+                    themes.map((t) => ({ value: t.value, label: t.label })),
                     currentTheme(),
                     async (v) => {
                         applyTheme(v)
@@ -122,7 +122,7 @@ export default {
             ),
             row('字号', null,
                 selectControl(
-                    FONT_SIZES.map((f) => ({ value: f.value, label: f.label })),
+                    fontSizes.map((f) => ({ value: f.value, label: f.label })),
                     getStoredFontSize(),
                     (v) => applyFontSize(v)
                 )
@@ -132,14 +132,14 @@ export default {
         container.appendChild(buildSection('列表与复习',
             row('每页卡片数', '20 - 50',
                 selectControl(
-                    PAGE_SIZE_OPTIONS.map((n) => ({ value: String(n), label: `${n} 张` })),
+                    pageSizeOptions.map((n) => ({ value: String(n), label: `${n} 张` })),
                     String(settings.pageSize),
                     async (v) => { await patchSettings({ pageSize: Number(v) }) }
                 )
             ),
             row('复习顺序', null,
                 selectControl(
-                    REVIEW_ORDERS.map((r) => ({ value: r.value, label: r.label })),
+                    reviewOrders.map((r) => ({ value: r.value, label: r.label })),
                     settings.reviewOrder,
                     async (v) => { await patchSettings({ reviewOrder: v }) }
                 )
@@ -239,7 +239,7 @@ export default {
             }
 
             const modeSelect = selectControl(
-                FONT_MODES.map((m) => ({ value: m.value, label: m.label })),
+                fontModes.map((m) => ({ value: m.value, label: m.label })),
                 getStoredFontMode(),
                 async (v) => {
                     if (v === 'local') {
@@ -345,7 +345,7 @@ export default {
             if (!ok) return
             try {
                 await deleteUser(userId)
-                remove(LS_KEYS.user)
+                remove(lsKeys.user)
                 appStore.set({ user: null, userId: null, settings: null })
                 clearHttpCache().catch(() => {})
                 location.hash = '#/welcome'

@@ -232,6 +232,24 @@
     text-align: center;
 }
 
+.loading-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.loading-error {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--color-error);
+}
+
 .loading-spinner {
     width: 28px;
     height: 28px;
@@ -242,12 +260,8 @@
 }
 
 .loading-mask.is-error .loading-spinner {
-    display: none;
-}
-
-.loading-text {
-    font-size: var(--fs-sm);
-    color: var(--color-text-dim);
+    border-color: var(--color-error);
+    animation: none;
 }
 
 @keyframes loading-spin {

@@ -5,9 +5,9 @@ import { allSources } from '../models/word.js'
 import { normalizeSearch } from '../utils/text-normalize.js'
 import { foldBreve } from '../utils/breve.js'
 import { getScriptProfile, loadGrammarMeta, loadParadigmProfile } from './grammar-service.js'
-import { SCRIPT_SEARCH_LANGS } from '../config/config.js'
+import { scriptSearchLangs } from '../config/config.js'
 
-export const SORT_FIELDS = [
+export const sortFields = [
     { value: 'addedAt',        label: '添加日期' },
     { value: 'encounterCount', label: '记录次数' },
     { value: 'mastery',        label: '掌握度' },
@@ -15,7 +15,7 @@ export const SORT_FIELDS = [
     { value: 'updatedAt',      label: '修改日期' }
 ]
 
-export const FILTER_EMPTY = {
+export const filterEmpty = {
     pos: '',
     masteryMin: null,
     masteryMax: null,
@@ -23,7 +23,7 @@ export const FILTER_EMPTY = {
     source: ''
 }
 
-export const SEARCH_SCOPE = [
+export const searchScope = [
     { value: 'all',   label: '全部' },
     { value: 'forms', label: '词形' },
     { value: 'head',  label: '原形' }
@@ -33,7 +33,7 @@ export async function queryWords(userId, language, options = {}) {
     const {
         q = '',
         scope = 'all',
-        filter = FILTER_EMPTY,
+        filter = filterEmpty,
         sortField = 'addedAt',
         sortOrder = 'desc',
         page = 1,
@@ -69,7 +69,7 @@ function searchVariants(query) {
         if (nq) out.add(nq)
     }
     push(query)
-    for (const lang of SCRIPT_SEARCH_LANGS) {
+    for (const lang of scriptSearchLangs) {
         const profile = getScriptProfile(lang)
         if (!profile) continue
         if (typeof profile.toScript === 'function') push(profile.toScript(query))
@@ -135,7 +135,7 @@ function exactVariants(query) {
         if (nq) out.add(nq)
     }
     push(query)
-    for (const lang of SCRIPT_SEARCH_LANGS) {
+    for (const lang of scriptSearchLangs) {
         const profile = getScriptProfile(lang)
         if (!profile) continue
         if (typeof profile.toScript === 'function') push(profile.toScript(query))
@@ -176,7 +176,7 @@ function applyFilter(words, f) {
     })
 }
 
-export function applySort(words, field, order) {
+function applySort(words, field, order) {
     const dir = order === 'asc' ? 1 : -1
     const arr = [...words]
     const cmp = (a, b) => {
@@ -254,12 +254,12 @@ export async function fetchWord(id) {
 export async function languageStats(userId, language) {
     const all = await listByLanguage(userId, language)
     const total = all.length
-    const encounters = all.reduce((s, w) => s + (w.encounterCount || 0), 0)
-    const mastered = all.filter((w) => (w.mastery || 0) >= 4).length
+    const encounters = all.reduce((sum, word) => sum + (word.encounterCount || 0), 0)
+    const mastered = all.filter((word) => (word.mastery || 0) >= 4).length
     const today = new Date()
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-    const todayAdded = all.filter((w) => String(w.addedAt || '').startsWith(todayStr)).length
-    const needReview = all.filter((w) => !w.nextReviewAt || String(w.nextReviewAt) <= new Date().toISOString()).length
+    const todayAdded = all.filter((word) => String(word.addedAt || '').startsWith(todayStr)).length
+    const needReview = all.filter((word) => !word.nextReviewAt || String(word.nextReviewAt) <= new Date().toISOString()).length
 
     return {
         total,

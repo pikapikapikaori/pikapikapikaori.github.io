@@ -1,18 +1,18 @@
-export const REVIEW_INTERVALS_DAYS = [0, 1, 3, 7, 14, 30]
-export const MASTERY_MIN = 0
-export const MASTERY_MAX = 5
+const reviewIntervalsDays = [0, 1, 3, 7, 14, 30]
+const masteryMin = 0
+const masteryMax = 5
 
 export function nowIso() {
     return new Date().toISOString()
 }
 
-export function parseIso(iso) {
+function parseIso(iso) {
     if (!iso) return null
     const d = new Date(iso)
     return Number.isNaN(d.getTime()) ? null : d
 }
 
-export function addDaysIso(iso, days) {
+function addDaysIso(iso, days) {
     const d = parseIso(iso) || new Date()
     d.setDate(d.getDate() + days)
     return d.toISOString()
@@ -20,30 +20,25 @@ export function addDaysIso(iso, days) {
 
 export function clampMastery(n) {
     const v = Math.round(Number(n) || 0)
-    if (v < MASTERY_MIN) return MASTERY_MIN
-    if (v > MASTERY_MAX) return MASTERY_MAX
+    if (v < masteryMin) return masteryMin
+    if (v > masteryMax) return masteryMax
     return v
 }
 
 export function nextReviewFrom(mastery, fromIso = nowIso()) {
     const idx = clampMastery(mastery)
-    const days = REVIEW_INTERVALS_DAYS[idx] ?? 0
+    const days = reviewIntervalsDays[idx] ?? 0
     return addDaysIso(fromIso, days)
 }
 
-const _dtf = (() => {
-    try {
-        return new Intl.DateTimeFormat('zh-CN', {
-            year: 'numeric', month: '2-digit', day: '2-digit'
-        })
-    } catch { return null }
-})()
+const dateFormat = new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric', month: '2-digit', day: '2-digit'
+})
 
 export function formatDate(iso) {
     const d = parseIso(iso)
     if (!d) return ''
-    if (_dtf) return _dtf.format(d)
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    return dateFormat.format(d)
 }
 
 export function formatRelative(iso) {

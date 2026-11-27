@@ -1,25 +1,25 @@
-const ACUTE = '\u0301'
-const GRAVE = '\u0300'
-const CIRC = '\u0302'
-const DIA = '\u0308'
-const CEDILLA = '\u0327'
+const acute = '\u0301'
+const grave = '\u0300'
+const circ = '\u0302'
+const dia = '\u0308'
+const cedilla = '\u0327'
 
 export default {
     name: '法语',
     placeholderBase: 'a',
     cased: true,
-    samples: { [CEDILLA]: 'c', [DIA]: 'i' },
+    samples: { [cedilla]: 'c', [dia]: 'i' },
     marks: [
         {
             key: 'accent',
             label: '音符',
             row: 0,
             items: [
-                { c: ACUTE, label: 'é' }, { c: GRAVE, label: 'è à ù' },
-                { c: CIRC, label: 'ê â î ô û' }, { c: DIA, label: 'ë ï ü' }
+                { c: acute, label: 'é' }, { c: grave, label: 'è à ù' },
+                { c: circ, label: 'ê â î ô û' }, { c: dia, label: 'ë ï ü' }
             ]
         },
-        { key: 'cedilla', label: '软音符', row: 0, items: [{ c: CEDILLA, label: 'ç' }] }
+        { key: 'cedilla', label: '软音符', row: 0, items: [{ c: cedilla, label: 'ç' }] }
     ],
     applies: (base, group) => {
         const b = String(base || '').normalize('NFD')[0]?.toLowerCase() || ''

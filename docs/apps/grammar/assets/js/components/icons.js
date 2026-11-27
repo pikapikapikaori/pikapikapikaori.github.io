@@ -14,14 +14,14 @@ function icon(...children) {
     }, ...children)
 }
 
-export function themeAutoIcon() {
+function themeAutoIcon() {
     return icon(
         svg('circle', { cx: '12', cy: '12', r: '9' }),
         svg('path', { d: 'M12 3a9 9 0 0 1 0 18z', fill: 'currentColor', stroke: 'none' })
     )
 }
 
-export function themeLightIcon() {
+function themeLightIcon() {
     return icon(
         svg('circle', { cx: '12', cy: '12', r: '4' }),
         svg('path', {
@@ -31,13 +31,13 @@ export function themeLightIcon() {
     )
 }
 
-export function themeDarkIcon() {
+function themeDarkIcon() {
     return icon(
         svg('path', { d: 'M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z' })
     )
 }
 
-export const THEME_ICONS = {
+export const themeIcons = {
     auto: themeAutoIcon,
     light: themeLightIcon,
     dark: themeDarkIcon

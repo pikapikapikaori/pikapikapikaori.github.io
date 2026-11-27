@@ -2,9 +2,9 @@
     'use strict'
 
     const App = window.App = window.App || {}
-    const U = App.utils = {}
+    const utils = App.utils = {}
 
-    U.escapeHtml = function (s) {
+    utils.escapeHtml = function (s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return {
                 '&': '&amp;',
@@ -16,11 +16,11 @@
         })
     }
 
-    U.clamp01 = function (v) {
+    utils.clamp01 = function (v) {
         return v < 0 ? 0 : v > 1 ? 1 : v
     }
 
-    U.scrollToTopInstant = function () {
+    utils.scrollToTopInstant = function () {
         const html = document.documentElement
         html.style.scrollBehavior = 'auto'
         /* 读取布局属性强制一次样式重算，确保滚动执行时已应用 auto 而非 CSS 的 smooth。 */
@@ -31,21 +31,21 @@
         })
     }
 
-    U.lerp = function (a, b, t) {
+    utils.lerp = function (a, b, t) {
         return a + (b - a) * t
     }
 
-    U.easeOutCubic = function (t) {
+    utils.easeOutCubic = function (t) {
         return 1 - Math.pow(1 - t, 3)
     }
 
-    U.easeInOutCubic = function (t) {
+    utils.easeInOutCubic = function (t) {
         return t < 0.5
             ? 4 * t * t * t
             : 1 - Math.pow(-2 * t + 2, 3) / 2
     }
 
-    U.magnetize = function (t, n, flat) {
+    utils.magnetize = function (t, n, flat) {
         if (n <= 1) return t
         flat = flat == null ? 0.3 : flat
 
@@ -56,13 +56,13 @@
 
         const a = flat
         const b = 1 - flat
-        const u = U.clamp01((f - a) / (b - a))
-        const s = U.easeInOutCubic(u)
+        const u = utils.clamp01((f - a) / (b - a))
+        const s = utils.easeInOutCubic(u)
 
         return Math.min(1, (i + s) * step)
     }
 
-    U.debounceRaf = function (fn) {
+    utils.debounceRaf = function (fn) {
         let raf = 0
 
         function run() {

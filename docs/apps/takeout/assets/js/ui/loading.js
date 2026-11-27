@@ -1,59 +1,109 @@
 let mask = null
-let labelEl = null
+let cardEl = null
+let srEl = null
 let cancelEl = null
+let bound = false
 let entries = []
 let inertRecords = []
 let inertObserver = null
 let focusRecord = null
 
-function build() {
+function ensureMask() {
+    if (mask) return mask
     // index.html 已放置启动遮罩，首次加载直接复用该节点，避免叠加两层
     mask = document.getElementById('loading-mask')
-    mask.hidden = true
+    if (!mask) return null
     mask.tabIndex = -1
-    mask.innerHTML = `
-        <div class="loading-card">
-            <span class="loading-spinner" aria-hidden="true"></span>
-            <span class="loading-text" id="loading-text" role="status" aria-live="polite"></span>
-            <button type="button" class="btn loading-cancel" id="loading-cancel" hidden>取消</button>
-        </div>
-    `
-    labelEl = mask.querySelector('.loading-text')
-    cancelEl = mask.querySelector('.loading-cancel')
-    cancelEl.addEventListener('click', () => {
-        top()?.onCancel?.()
-    })
-    ;['click', 'mousedown', 'keydown'].forEach(type => {
-        mask.addEventListener(type, event => event.stopPropagation())
-    })
-    mask.addEventListener('keydown', event => {
-        if (event.key !== 'Tab') return
-        event.preventDefault()
-        focusInner()
+
+    cardEl = mask.querySelector('.loading-card')
+    if (!cardEl) {
+        cardEl = document.createElement('div')
+        cardEl.className = 'loading-card'
+        mask.append(cardEl)
+    }
+    cardEl.tabIndex = -1
+
+    srEl = cardEl.querySelector('.loading-sr')
+    if (!srEl) {
+        srEl = document.createElement('span')
+        srEl.className = 'loading-sr'
+        cardEl.append(srEl)
+    }
+    // 常驻 live 区域，遮罩在对话框态交出 role 后仍能播报状态文字
+    srEl.setAttribute('role', 'status')
+    srEl.setAttribute('aria-live', 'polite')
+    srEl.setAttribute('aria-atomic', 'true')
+
+    cancelEl = cardEl.querySelector('.loading-cancel')
+    if (!cancelEl) {
+        cancelEl = document.createElement('button')
+        cancelEl.type = 'button'
+        cancelEl.className = 'btn loading-cancel'
+        cancelEl.id = 'loading-cancel'
+        cancelEl.hidden = true
+        cancelEl.textContent = '取消'
+        cardEl.append(cancelEl)
+    }
+
+    if (!bound) {
+        bound = true
+        cancelEl.addEventListener('click', () => {
+            top()?.onCancel?.()
+        })
+        ;['click', 'mousedown', 'keydown'].forEach(type => {
+            mask.addEventListener(type, event => event.stopPropagation())
+        })
+        mask.addEventListener('keydown', event => {
+            if (event.key !== 'Tab') return
+            event.preventDefault()
+            focusInner()
+        })
+    }
+    return mask
+}
+
+export function initLoadingMask() {
+    if (!ensureMask()) return
+    mask.setAttribute('role', 'status')
+    mask.setAttribute('aria-live', 'polite')
+    mask.setAttribute('aria-busy', 'true')
+    // 节点就绪后下一帧再写文案，保证 live 区域已挂载再更新
+    requestAnimationFrame(() => {
+        // 已进入对话框加载或已失败时不再覆盖状态文案，遮罩已收起也照写首屏文案
+        if (entries.length || mask.classList.contains('is-error')) return
+        srEl.textContent = '正在加载'
     })
 }
 
 export function hideInitialMask() {
     // 正在显示加载遮罩时由其自身负责收起，避免提前关闭正在使用的遮罩
     if (entries.length) return
-    const initial = document.getElementById('loading-mask')
-    if (initial) initial.hidden = true
+    const initial = ensureMask()
+    if (initial) {
+        initial.hidden = true
+        initial.setAttribute('aria-busy', 'false')
+    }
 }
 
 function markDialog() {
-    mask.setAttribute('role', 'dialog')
-    mask.setAttribute('aria-modal', 'true')
-    mask.setAttribute('aria-labelledby', 'loading-text')
+    cardEl.setAttribute('role', 'dialog')
+    cardEl.setAttribute('aria-modal', 'true')
+    mask.removeAttribute('role')
+    mask.removeAttribute('aria-live')
+    mask.setAttribute('aria-busy', 'true')
 }
 
 function clearDialog() {
-    mask.removeAttribute('role')
-    mask.removeAttribute('aria-modal')
-    mask.removeAttribute('aria-labelledby')
+    cardEl.removeAttribute('role')
+    cardEl.removeAttribute('aria-modal')
+    cardEl.removeAttribute('aria-label')
+    mask.setAttribute('role', 'status')
+    mask.setAttribute('aria-live', 'polite')
+    mask.setAttribute('aria-busy', 'false')
 }
 
 function focusInner() {
-    if (cancelEl.hidden) mask.focus({ preventScroll: true })
+    if (cancelEl.hidden) cardEl.focus({ preventScroll: true })
     else cancelEl.focus({ preventScroll: true })
 }
 
@@ -64,11 +114,12 @@ function top() {
 function paint() {
     const entry = top()
     if (!entry) return
-    labelEl.textContent = entry.label
+    srEl.textContent = entry.label
+    if (cardEl.getAttribute('role') === 'dialog') cardEl.setAttribute('aria-label', entry.label)
     if (entry.cancelLabel) cancelEl.textContent = entry.cancelLabel
     const cancelFocused = document.activeElement === cancelEl
     cancelEl.hidden = !entry.onCancel
-    if (cancelFocused && cancelEl.hidden) mask.focus({ preventScroll: true })
+    if (cancelFocused && cancelEl.hidden) cardEl.focus({ preventScroll: true })
 }
 
 function lockBody() {
@@ -148,7 +199,7 @@ function drop(entry) {
 export function beginLoading(label, {
     onCancel = null, cancelLabel = null, returnFocus = null, fallbackFocus = null,
 } = {}) {
-    if (!mask) build()
+    if (!mask) ensureMask()
     const opening = !entries.length
     const entry = {
         label: String(label ?? ''),

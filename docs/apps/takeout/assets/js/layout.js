@@ -42,7 +42,7 @@ function buildHeader() {
                 <div id="global-search-panel" class="search-panel" hidden></div>
             </div>
             <div class="header-actions">
-                <button type="button" id="theme-btn" class="icon-btn" title="主题">${themeIcons.auto}</button>
+                <button type="button" id="theme-btn" class="icon-btn" title="主题：自动" aria-label="主题：自动">${themeIcons.auto}</button>
                 <div class="user-menu" id="user-menu" hidden>
                     <button type="button" class="user-trigger" id="user-trigger" aria-haspopup="true" aria-expanded="false">
                         <img id="user-avatar" alt="">
@@ -221,7 +221,9 @@ function bindThemeButton() {
     const button = document.getElementById('theme-btn')
     const update = () => {
         const mode = getTheme()
-        button.title = '主题：' + themeLabels[mode]
+        const label = '主题：' + themeLabels[mode]
+        button.title = label
+        button.setAttribute('aria-label', label)
         button.innerHTML = mode === 'dark' ? themeIcons.dark : mode === 'light' ? themeIcons.light : themeIcons.auto
     }
     update()

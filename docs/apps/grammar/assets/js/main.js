@@ -11,15 +11,15 @@ import { initFont, applyFontSize, getStoredFontSize } from './services/font-serv
 import { settingsIcon } from './components/icons.js'
 import { clearBreadcrumbs, applyBreadcrumbs } from './utils/breadcrumbs.js'
 import { loadLanguages } from './data/languages.js'
-import { LS_KEYS, getEnum, getString, remove } from './store/local-storage.js'
-import { THEMES, SCRIPT_SEARCH_LANGS } from './config/config.js'
+import { lsKeys, getEnum, getString, remove } from './store/local-storage.js'
+import { themes, scriptSearchLangs } from './config/config.js'
 import { preloadScriptProfiles } from './services/grammar-service.js'
 import { createDevTools } from './dev/index.js'
 
-const DEFAULT_THEME = THEMES[0].value
-const THEME_VALUES = THEMES.map((t) => t.value)
+const defaultTheme = themes[0].value
+const themeValues = themes.map((t) => t.value)
 
-const NO_SHELL_ROUTES = new Set(['/', '/welcome'])
+const noShellRoutes = new Set(['/', '/welcome'])
 
 function getShell() {
     return qs('#app')
@@ -67,7 +67,7 @@ function syncHeader() {
 }
 
 function logout() {
-    remove(LS_KEYS.user)
+    remove(lsKeys.user)
     setUser(null)
     appStore.set({ settings: null })
     router.navigate('/welcome')
@@ -99,9 +99,9 @@ function renderFatal(message) {
     ))
 }
 
-const IME_VIEWS = new Set(['words', 'wordNew', 'wordEdit', 'notes'])
+const imeViews = new Set(['words', 'wordNew', 'wordEdit', 'notes'])
 
-const VIEW_MODULES = {
+const viewModules = {
     welcome: () => import('./views/welcome-view.js'),
     languages: () => import('./views/language-select-view.js'),
     words: () => import('./views/word-list-view.js'),
@@ -115,7 +115,7 @@ const VIEW_MODULES = {
 }
 
 async function loadView(name) {
-    const loader = VIEW_MODULES[name]
+    const loader = viewModules[name]
     if (!loader) throw new Error(`未知视图：${name}`)
     const mod = await loader()
     return mod.default || mod
@@ -144,7 +144,7 @@ let currentUnmount = null
 async function mountView(name, ctx) {
     const view = await loadView(name)
     const isFull = view.layout === 'full'
-    || NO_SHELL_ROUTES.has(ctx.path)
+    || noShellRoutes.has(ctx.path)
 
     if (typeof currentUnmount === 'function') {
         try { currentUnmount() } catch { }
@@ -161,7 +161,7 @@ async function mountView(name, ctx) {
     const container = isFull
         ? renderShell({ withHeader: false, withMain: false })
         : renderShell({
-            withHeader: view.layout !== 'none' && !NO_SHELL_ROUTES.has(ctx.path),
+            withHeader: view.layout !== 'none' && !noShellRoutes.has(ctx.path),
             withMain: true
         })
 
@@ -178,7 +178,7 @@ async function mountView(name, ctx) {
     const unmount = await view.mount(container || getShell(), ctx)
     if (typeof unmount === 'function') currentUnmount = unmount
 
-    if (IME_VIEWS.has(name) && ctx.params && ctx.params.lang) {
+    if (imeViews.has(name) && ctx.params && ctx.params.lang) {
         const lang = ctx.params.lang
         import('./components/input-helper.js')
             .then((mod) => mod.mountInputHelper({ lang }))
@@ -209,7 +209,7 @@ async function bootstrap() {
         return
     }
 
-    const theme = getEnum(LS_KEYS.theme, THEME_VALUES, DEFAULT_THEME)
+    const theme = getEnum(lsKeys.theme, themeValues, defaultTheme)
     applyTheme(theme)
 
     initFont()
@@ -221,13 +221,13 @@ async function bootstrap() {
     } catch {
     }
 
-    await preloadScriptProfiles(SCRIPT_SEARCH_LANGS)
+    await preloadScriptProfiles(scriptSearchLangs)
 
     let cur = null
-    const uid = getString(LS_KEYS.user, null)
+    const uid = getString(lsKeys.user, null)
     if (uid) {
         cur = await getUser(uid)
-        if (!cur) remove(LS_KEYS.user)
+        if (!cur) remove(lsKeys.user)
     }
     if (cur) {
         setUser(cur)
@@ -256,10 +256,11 @@ async function bootstrap() {
 
     router.start()
 
+    // 调试入口：控制台可用 __ln 直接查语法与状态
+    window.__ln = { router, appStore, dev: createDevTools() }
+
     // 首帧渲染完成后再撤下遮罩（用 timeout 而不是 rAF：后台标签页里 rAF 不触发）
     setTimeout(hideBootLoader, 30)
-
-    window.__ln = { router, appStore, dev: createDevTools() }
 
     attachVerticalPopover()
 }

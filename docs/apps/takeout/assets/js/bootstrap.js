@@ -1,9 +1,10 @@
 import { tryCache } from './app.js'
 import { loadDefaultSource, oauthSourceId, selectedSourceKey } from './config.js'
 import { selectSource, selectedSourceId } from './external.js'
-import { hideInitialMask } from './ui/loading.js'
+import { hideInitialMask, initLoadingMask } from './ui/loading.js'
 
 export async function boot({ render }) {
+    initLoadingMask()
     const appEl = document.getElementById('app')
     appEl.hidden = false
 
@@ -25,9 +26,26 @@ export async function boot({ render }) {
         hideInitialMask()
     } catch (error) {
         const mask = document.getElementById('loading-mask')
-        if (mask) mask.classList.add('is-error')
-        const label = mask?.querySelector('.loading-text')
-        if (label) label.textContent = '加载失败，请刷新页面。'
+        if (mask) {
+            const message = '加载失败，请刷新页面。'
+            const card = mask.querySelector('.loading-card')
+            const sr = mask.querySelector('.loading-sr')
+            let visible = card?.querySelector('.loading-error')
+            if (card && !visible) {
+                visible = document.createElement('p')
+                visible.className = 'loading-error'
+                visible.setAttribute('aria-hidden', 'true')
+                card.append(visible)
+            }
+            if (visible) visible.textContent = message
+            mask.classList.add('is-error')
+            mask.setAttribute('aria-busy', 'false')
+            mask.removeAttribute('aria-label')
+            mask.setAttribute('role', 'alert')
+            mask.setAttribute('aria-live', 'assertive')
+            if (sr) sr.textContent = message
+        }
+        appEl.setAttribute('inert', '')
         throw error
     }
 }

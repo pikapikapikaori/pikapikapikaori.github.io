@@ -10,6 +10,7 @@ import { setActiveNav, syncHeader, closeHeaderPopovers } from './layout.js'
 import { closeMenu } from './ui/menu.js'
 import { closeSearch } from './search.js'
 import { escapeHtml } from './dom.js'
+import { backupBlocked } from './guard.js'
 
 const baseTitle = document.title
 
@@ -109,7 +110,9 @@ async function renderRoute(force = false) {
 
     let { path, params } = parseHash()
     let route = routes[path]
-    if (!route || (path === '/detail' && !params.get('id'))) {
+    // 备份页面不得在来源关闭备份时渲染，故先改地址回首页再走常规渲染
+    const backupDenied = path === '/backup' && backupBlocked()
+    if (!route || backupDenied || (path === '/detail' && !params.get('id'))) {
         history.replaceState(history.state, '', '#/')
         path = '/'
         params = new URLSearchParams()

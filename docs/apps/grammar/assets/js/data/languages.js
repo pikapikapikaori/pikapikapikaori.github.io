@@ -1,10 +1,10 @@
-import { GRAMMAR_FILES } from '../config/config.js'
+import { grammarFiles } from '../config/config.js'
 import { grammarFlags } from '../models/grammar.js'
 
 
-export let LANGUAGES = []
+export let languages = []
 
-export const LANGUAGE_MAP = {}
+export const languageMap = {}
 
 let loading = null
 
@@ -35,7 +35,7 @@ export function loadLanguages() {
     if (loading) return loading
     loading = (async () => {
         const base = new URL('../../../data/language/', import.meta.url)
-        const list = await Promise.all(GRAMMAR_FILES.map(async (code) => {
+        const list = await Promise.all(grammarFiles.map(async (code) => {
             try {
                 const res = await fetch(new URL(`${code}/meta.json`, base))
                 if (!res.ok) throw new Error(String(res.status))
@@ -47,14 +47,14 @@ export function loadLanguages() {
                 return null
             }
         }))
-        LANGUAGES = list.filter(Boolean).sort((a, b) => {
+        languages = list.filter(Boolean).sort((a, b) => {
             if (a.group.order !== b.group.order) return a.group.order - b.group.order
             if (a.order !== b.order) return a.order - b.order
             return a.code.localeCompare(b.code)
         })
-        for (const key of Object.keys(LANGUAGE_MAP)) delete LANGUAGE_MAP[key]
-        for (const l of LANGUAGES) LANGUAGE_MAP[l.code] = l
-        return LANGUAGES
+        for (const key of Object.keys(languageMap)) delete languageMap[key]
+        for (const l of languages) languageMap[l.code] = l
+        return languages
     })()
     return loading
 }
@@ -80,5 +80,5 @@ function checkMeta(code, meta) {
 }
 
 export function getLanguage(code) {
-    return LANGUAGES.find((l) => l.code === code) || null
+    return languages.find((l) => l.code === code) || null
 }

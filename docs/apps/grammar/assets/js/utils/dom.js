@@ -1,5 +1,5 @@
 
-const SVG_NS = 'http://www.w3.org/2000/svg'
+const svgNs = 'http://www.w3.org/2000/svg'
 
 export function h(tag, props = null, ...children) {
     const el = document.createElement(tag)
@@ -9,7 +9,7 @@ export function h(tag, props = null, ...children) {
 }
 
 export function svg(tag, props = null, ...children) {
-    const el = document.createElementNS(SVG_NS, tag)
+    const el = document.createElementNS(svgNs, tag)
     if (props) {
         for (const [k, v] of Object.entries(props)) {
             if (v == null || v === false) continue
@@ -68,13 +68,13 @@ function append(el, children) {
     }
 }
 
-const HTML_TAGS = new Set([
+const htmlTags = new Set([
     'STRONG', 'B', 'EM', 'I', 'CODE', 'BR', 'SMALL', 'SUP', 'SUB', 'SPAN',
     'UL', 'OL', 'LI', 'P', 'BDI',
     'U', 'S', 'DEL', 'INS', 'MARK', 'DETAILS', 'SUMMARY'
 ])
 
-const BDI_ATTRS = new Set(['lang', 'dir', 'class'])
+const bdiAttrs = new Set(['lang', 'dir', 'class'])
 
 export function htmlFragment(text) {
     const out = document.createDocumentFragment()
@@ -97,7 +97,7 @@ function copyFlow(from, to) {
             continue
         }
         if (child.nodeType !== Node.ELEMENT_NODE) continue
-        if (!HTML_TAGS.has(child.tagName)) {
+        if (!htmlTags.has(child.tagName)) {
             copyFlow(child, to)
             continue
         }
@@ -106,7 +106,7 @@ function copyFlow(from, to) {
             const name = attr.name.toLowerCase()
             if (name.startsWith('on')) continue
             if (name === 'href' && /^\s*javascript:/i.test(attr.value)) continue
-            if (child.tagName === 'BDI' && !BDI_ATTRS.has(name)) continue
+            if (child.tagName === 'BDI' && !bdiAttrs.has(name)) continue
             el.setAttribute(attr.name, attr.value)
         }
         copyFlow(child, el)

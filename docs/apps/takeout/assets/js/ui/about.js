@@ -23,7 +23,7 @@ function loadVersion() {
 function copyrightLine() {
     const year = new Date().getFullYear()
     const range = year <= copyrightStartYear ? `${copyrightStartYear}` : `${copyrightStartYear} - ${year}`
-    return `© ${range} ${copyrightHolder} 版权所有`
+    return `© ${range} ${copyrightHolder}`
 }
 
 function formatBytes(bytes) {
@@ -51,8 +51,9 @@ export function renderAbout() {
             <h2>问题反馈</h2>
             <p>如遇到问题或有建议，请到 GitHub 的<a href="https://github.com/pikapikapikaori/pikapikapikaori.github.io/issues/445" target="_blank" rel="noopener">issues/445</a>提交。</p>
 
+            <h2>本站信息</h2>
             <p id="about-version" hidden></p>
-            <p>${escapeHtml(copyrightLine())}</p>
+            <p>版权 ${escapeHtml(copyrightLine())}</p>
         </div>
     `
     const versionLine = main.querySelector('#about-version')

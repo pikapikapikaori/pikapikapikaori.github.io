@@ -1,18 +1,18 @@
 import {
-    STORE_USERS, STORE_WORDS, STORE_SETTINGS, STORE_NOTES,
+    storeUsers, storeWords, storeSettings, storeNotes,
     put, get, getAll, remove, getAllByIndex, removeByIndex, clearStore
 } from './db.js'
 import { userId as genUserId } from '../utils/id.js'
 import { nowIso } from '../utils/date.js'
 
 export async function listUsers() {
-    const all = await getAll(STORE_USERS)
+    const all = await getAll(storeUsers)
     return all.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
 }
 
 export async function getUser(id) {
     if (!id) return null
-    return get(STORE_USERS, id)
+    return get(storeUsers, id)
 }
 
 export async function createUser(name) {
@@ -23,24 +23,24 @@ export async function createUser(name) {
         createdAt: t,
         updatedAt: t
     }
-    await put(STORE_USERS, user)
+    await put(storeUsers, user)
     return user
 }
 
 export async function saveUser(user) {
     const next = { ...user, updatedAt: nowIso() }
-    await put(STORE_USERS, next)
+    await put(storeUsers, next)
     return next
 }
 
 export async function deleteUser(id) {
     if (!id) return
-    await remove(STORE_USERS, id)
-    await remove(STORE_SETTINGS, id)
-    await removeByIndex(STORE_NOTES, 'userId', id)
-    const words = await getAllByIndex(STORE_WORDS, 'userId', id)
+    await remove(storeUsers, id)
+    await remove(storeSettings, id)
+    await removeByIndex(storeNotes, 'userId', id)
+    const words = await getAllByIndex(storeWords, 'userId', id)
     for (const w of words) {
-        await remove(STORE_WORDS, w.id)
+        await remove(storeWords, w.id)
     }
 }
 

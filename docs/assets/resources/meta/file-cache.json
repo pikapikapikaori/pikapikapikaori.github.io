@@ -1,6 +1,6 @@
 {
     "version": "4.8.0",
-    "hash": "a0ea00b6064024a2",
+    "hash": "4f64f2d3d77db3f9",
     "schemaVersion": 2,
     "batches": [
         {
@@ -465,11 +465,11 @@
                 {"path": "assets/css/theme/typography/typography.css", "hash": "5d42a9c4406140b4", "size": 466},
                 {"path": "assets/external/css/gitalk-enhance.css", "hash": "7155ddf2e48926c3", "size": 9769},
                 {"path": "assets/external/css/nonstandard/gitalk-enhance.css", "hash": "12088b6682412276", "size": 93},
-                {"path": "assets/external/js/gitalk-enhance.js", "hash": "e3e4f4236a12b810", "size": 11967},
+                {"path": "assets/external/js/gitalk-enhance.js", "hash": "1442c4574ae19b5d", "size": 12010},
                 {"path": "assets/js/components/live2d.js", "hash": "40feb266c54e74f8", "size": 14374},
                 {"path": "assets/js/components/sakura.js", "hash": "3e77e709d90399aa", "size": 7719},
                 {"path": "assets/js/config/breadcrumbData.json.js", "hash": "d080a90874b3fa41", "size": 1736},
-                {"path": "assets/js/config/config.js", "hash": "d200d583594019ed", "size": 25414},
+                {"path": "assets/js/config/config.js", "hash": "54bfc821c1f50f87", "size": 25517},
                 {"path": "assets/js/config/tocdata.json.js", "hash": "090406f2d364b6fc", "size": 34286},
                 {"path": "assets/js/plugins/addSvgToLinks.js", "hash": "5a0382e9b06c19f9", "size": 1395},
                 {"path": "assets/js/plugins/adjustHtmlLang.js", "hash": "b0c42328ea478d17", "size": 703},

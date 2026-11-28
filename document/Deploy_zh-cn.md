@@ -15,6 +15,7 @@
   - 配置替换：要开启需要中间件的功能时，替换启用对应功能的配置项。
   - 清单身份：按请求来源把 `manifest.json` 的 `id` 替换为对应的部署地址。
   - 社交预览：把 `index.html` 中的 `og:url` 与 `og:image` 相对地址展开为绝对地址。
+  - 数据安全：接入外部应用时所需的 ID 与 Secret 通过中间件替换，防止暴露。
 - 保留地址：必须要后端实现的功能，前端会将所需内容与请求必须的信息（如请求头）转发至保留地址，中间件利用保留地址进行中转，来提供最基础的转发功能。详见[开发规范](./Standard_zh-cn.md)中[保留地址](./Standard_zh-cn.md#保留地址)。
   - OAuth 登记：每个服务只登记一个回调地址，即部署域名的 `baseUrl` 加上保留地址，再加回调查询字符串。例：`https://pikapikapi.com/_cross_origin?oauth=callback`。
 
@@ -27,6 +28,7 @@
 
 - 使用 R2 存储以支持大文件，中间件使用 Cloudflare Worker。
 - 中间件把存储桶绑定为 `R2_BUCKET`。
+- 密钥取自环境变量 `BANGUMI_CLIENT_ID`、`BANGUMI_CLIENT_SECRET`、`GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`。
 
 ## GitHub Pages
 

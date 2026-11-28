@@ -48,6 +48,7 @@ English | [简体中文](./Standard_zh-cn.md)
 - Each project has one cache prefix.
 - When a sub-project is embedded in the main site, its own `localStorage` and `sessionStorage` keys and IndexedDB database names carry the `pikapikapi:` prefix, e.g. `pikapikapi:takeout:theme`; a standalone deployment omits it, e.g. `takeout:theme`.
 - A service worker cache is named `<project>:cache:<version>:<hash>`; the root project uses `pikapikapi:main:cache:<version>:<hash>`. `hash`: take the first 16 hex characters of the SHA-256 of the manifest JSON that holds `schemaVersion` and the three batches; a batch holds `priority`, `mode` and `files`, and a file entry holds `path`, `hash` and `size`. Each file hash is the first 16 hex characters of that file's SHA-256.
+- Database version: take the integer major version of `version` in `file-cache.json`, e.g. `1.1.0` gives `1`.
 
 ## Reserved Path
 

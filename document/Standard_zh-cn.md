@@ -48,6 +48,7 @@
 - 每个项目有一个缓存前缀。
 - 子项目嵌入主站时，自有 `localStorage`、`sessionStorage` 键与 IndexedDB 库名带 `pikapikapi:` 前缀，例如 `pikapikapi:takeout:theme`；独立部署时不带该前缀，例如 `takeout:theme`。
 - Service Worker 缓存名为 `<项目>:cache:<版本>:<hash>`，根项目为 `pikapikapi:main:cache:<版本>:<hash>`。`hash`：对含 `schemaVersion` 与三个批次的清单 JSON 取 SHA-256 的前 16 位十六进制，批次含 `priority`、`mode` 与 `files`，文件项含 `path`、`hash` 与 `size`；文件哈希取该文件 SHA-256 的前 16 位十六进制。
+- 数据库版本：取 file-cache.json` 中 `version` 的整数主版本，如 `1.1.0` 取 `1`。
 
 ## 保留地址
 

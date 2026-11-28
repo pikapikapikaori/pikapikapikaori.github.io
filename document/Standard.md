@@ -56,7 +56,7 @@ Every project uses `/_cross_origin` as its reserved path. It is relative to `bas
 
 ### Request Identity
 
-- Except for `oauth=callback`, every request carries an `identity` query parameter. The value comes from the project's shared configuration and is currently `takeout`.
+- Except for `oauth=callback`, every request carries an `identity` query parameter. The value comes from the project configuration.
 - A missing or unknown value returns 400 with `unknown_identity`.
 - Each `identity` registers the allowed return addresses and the source domains allowed to call this path.
 
@@ -66,9 +66,8 @@ Cross-origin access goes through this path and is handled by the [deployment mid
 
 ### Authorization
 
-- The page provides only the challenge and `state`; the middleware builds the authorize address and the client parameters.
-- `state` carries the return page.
-- The token exchange also goes through the middleware.
+- The page provides only the challenge and `state`, and `state` carries the return page.
+- The token exchange goes through the middleware.
 
 ## Coding Standards
 

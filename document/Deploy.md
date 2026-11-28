@@ -15,7 +15,7 @@ English | [简体中文](./Deploy_zh-cn.md)
   - Configuration replacement: when a feature that needs the middleware should be on, the configuration item that enables it is replaced.
   - Manifest identity: the `id` in `manifest.json` is replaced with the deployment address, chosen by the request host.
   - Social preview: the relative `og:url` and `og:image` in `index.html` are expanded to absolute addresses.
-  - Data safety: the ID and Secret that external applications need are replaced by the middleware so they are not exposed.
+- Data safety: the ID and Secret that external applications need go through the middleware proxy. When forwarding, the middleware discards the ID and Secret sent by the front end and uses the versions that were never exposed, so they do not leak.
 - Reserved path: some features must run on a backend. For those, the front end forwards what it needs, plus the information the request requires such as request headers, to the reserved path, and the middleware relays through that path to provide basic forwarding. See the [reserved path](./Standard.md#reserved-path) section of the develop standard.
   - OAuth registration: one callback address per service, made of the deployment domain's `baseUrl`, the reserved path, and the callback query string. Example: `https://pikapikapi.com/_cross_origin?oauth=callback`.
 

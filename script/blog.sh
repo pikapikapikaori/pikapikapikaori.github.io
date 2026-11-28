@@ -32,6 +32,9 @@ FONT_RANGE="$PYTHON_DIR/font_range.py"
 FONTS_TO_WOFF2="$PYTHON_DIR/fonts_to_woff2.py"
 PY_REQUIREMENTS="$PYTHON_DIR/requirements.txt"
 
+# ---------- 本地中间件（模拟线上 Worker）----------
+MIDDLEWARE_SCRIPT="$SCRIPTS_DIR/js/local-middleware.js"
+
 # ---------- Feed 生成脚本（必须在 docs/ 下运行）----------
 FEED_SCRIPT="$SCRIPTS_DIR/shell/feed.sh"
 
@@ -130,6 +133,43 @@ cmd_serve() {
     confirm_run "启动 docsify 本地服务" npm start
 }
 
+cmd_middleware() {
+    require_file "$MIDDLEWARE_SCRIPT"
+    # 首个纯数字参数视为端口；未显式给 --port 时补上缺省端口 4001。
+    local port=4001
+    local args=("$@")
+    if [[ "${#args[@]}" -gt 0 && "${args[0]}" =~ ^[0-9]+$ ]]; then
+        port="${args[0]}"
+        args=("${args[@]:1}")
+    fi
+    local has_port=0
+    local arg
+    for arg in "${args[@]+"${args[@]}"}"; do
+        case "$arg" in
+            --port|-p) has_port=1 ;;
+        esac
+    done
+    local node_args=()
+    if [[ "$has_port" -eq 0 ]]; then
+        node_args=(--port "$port")
+    fi
+    confirm_run "启动本地中间件（模拟线上中间件）" \
+        node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
+        "$MIDDLEWARE_SCRIPT" "${node_args[@]+"${node_args[@]}"}" "${args[@]+"${args[@]}"}"
+}
+
+cmd_middleware_allow() {
+    require_file "$MIDDLEWARE_SCRIPT"
+    if [[ "$#" -ne 2 ]]; then
+        echo -e "${RED}错误: middleware:allow 需要端口与主机两个参数${NC}" >&2
+        echo "用法: ./blog.sh middleware:allow <端口> <主机>" >&2
+        return 1
+    fi
+    confirm_run "启动本地中间件（允许本机来源）" \
+        node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
+        "$MIDDLEWARE_SCRIPT" --port "$1" --host "$2" --allow-local-origin
+}
+
 cmd_lint() {
     confirm_run "运行 ESLint 检查" npm run lint
 }
@@ -218,12 +258,30 @@ FILE_CACHE_SCRIPT="$SCRIPTS_DIR/shell/file-cache.sh"
 
 cmd_file_cache() {
     require_file "$FILE_CACHE_SCRIPT"
-    confirm_run "生成 PWA 预缓存清单" bash "$FILE_CACHE_SCRIPT" "$@"
+    if [[ "$#" -gt 1 ]]; then
+        echo -e "${RED}错误: file-cache 至多接受一个项目名${NC}" >&2
+        echo "用法: ./blog.sh file-cache[:check] [项目名]" >&2
+        return 1
+    fi
+    local args=()
+    if [[ "$#" -eq 1 ]]; then
+        args=(--project "$1")
+    fi
+    confirm_run "生成 PWA 预缓存清单" bash "$FILE_CACHE_SCRIPT" "${args[@]+"${args[@]}"}"
 }
 
 cmd_file_cache_check() {
     require_file "$FILE_CACHE_SCRIPT"
-    confirm_run "校验 PWA 预缓存清单是否需要更新" bash "$FILE_CACHE_SCRIPT" --check
+    if [[ "$#" -gt 1 ]]; then
+        echo -e "${RED}错误: file-cache:check 至多接受一个项目名${NC}" >&2
+        echo "用法: ./blog.sh file-cache[:check] [项目名]" >&2
+        return 1
+    fi
+    local args=(--check)
+    if [[ "$#" -eq 1 ]]; then
+        args+=(--project "$1")
+    fi
+    confirm_run "校验 PWA 预缓存清单是否需要更新" bash "$FILE_CACHE_SCRIPT" "${args[@]}"
 }
 
 cmd_prebuild() {
@@ -355,6 +413,14 @@ cmd_help() {
 
     serve                       启动 docsify 本地服务 (npm start)
 
+    middleware[:allow] [port] [options]
+                                于默认的 4001 端口运行本地中间件脚本（导入 deploy/cloudflare/worker.js）
+                                例: ./blog.sh middleware
+                                    ./blog.sh middleware 4100
+                                    ./blog.sh middleware --port 5101
+                                可以使用 :allow 来改写本机 Origin 为线上来源
+                                端口与主机须同时给出，缺一即报错
+
     lint[:fix]                  运行 ESLint 检查
                                 可以使用 :fix 来运行 ESLint 自动修复
 
@@ -383,7 +449,11 @@ cmd_help() {
 
     sitemap                     生成 Sitemap
 
-    file-cache[:check]          生成 PWA 预缓存文件清单 file-cache.json
+    file-cache[:check] [project]  
+                                生成 PWA 预缓存文件清单 file-cache.json
+                                项目名可选 root homepage indexpage grammar takeout，默认全部项目
+                                例: ./blog.sh file-cache grammar
+                                    bash script/shell/file-cache.sh --check --project grammar
                                 可以使用 :check 校验预缓存清单是否需要更新
 
     prebuild                    依次生成 Feed Sitemap 预缓存清单
@@ -426,6 +496,8 @@ EOF
 # ---------- 分发 ----------
 case "${1:-help}" in
     serve)              shift; cmd_serve "$@" ;;
+    middleware)         shift; cmd_middleware "$@" ;;
+    middleware:allow)   shift; cmd_middleware_allow "$@" ;;
     lint)               shift; cmd_lint "$@" ;;
     lint:fix)           shift; cmd_lint_fix "$@" ;;
     sync)               shift; cmd_sync "$@" ;;

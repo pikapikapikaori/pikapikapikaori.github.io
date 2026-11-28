@@ -1,8 +1,29 @@
 // ========== 0. Bangumi 接口转发 ==========
 const crossOriginPath = '/_cross_origin'
+const bangumiTokenUrl = 'https://bgm.tv/oauth/access_token'
+const githubTokenUrl = 'https://github.com/login/oauth/access_token'
 
 // 每个项目一条：允许的回跳地址与允许调用本路径的来源。
 const identities = new Map([
+    ['main', {
+        returnUrls: [
+            'https://pikapikapi.com/',
+            'https://pikapikapi.com/index.html',
+            'https://home.pikapikapi.com/',
+            'https://home.pikapikapi.com/index.html',
+            'https://index.pikapikapi.com/',
+            'https://index.pikapikapi.com/index.html',
+            'https://bgmtv.pikapikapi.com/',
+            'https://bgmtv.pikapikapi.com/index.html',
+        ],
+        origins: [
+            'https://pikapikapi.com',
+            'https://home.pikapikapi.com',
+            'https://index.pikapikapi.com',
+            'https://bgmtv.pikapikapi.com',
+        ],
+        tokenUrls: [githubTokenUrl],
+    }],
     ['takeout', {
         returnUrls: [
             'https://pikapikapi.com/apps/takeout/',
@@ -69,6 +90,16 @@ function isAllowedTarget(target, hosts) {
     return target.protocol === 'https:' && !target.username && !target.password && hosts.has(target.host)
 }
 
+function isAllowedProxyTarget(target, identity) {
+    if (isAllowedTarget(target, proxyTokenHosts)) return true
+    // GitHub 只开换令牌这一条地址，其余路径仍拒绝。
+    return Boolean(identity?.tokenUrls?.includes(target.href))
+}
+
+function isTokenEndpoint(target) {
+    return target.href === bangumiTokenUrl || target.href === githubTokenUrl
+}
+
 function identityOf(url) {
     return identities.get(url.searchParams.get('identity'))
 }
@@ -110,7 +141,7 @@ function callbackRedirect(request, url, returnUrls) {
     })
 }
 
-async function crossOrigin(request, url, identity) {
+async function crossOrigin(request, url, identity, env) {
     if (url.searchParams.get('oauth') === 'metadata') {
         return new Response(JSON.stringify({ callback: oauthCallback, returnUrls: identity.returnUrls }), {
             headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
@@ -129,7 +160,11 @@ async function crossOrigin(request, url, identity) {
     } catch {
         return proxyError('forbidden', 403)
     }
-    if (!isAllowedTarget(current, proxyTokenHosts)) {
+    if (!isAllowedProxyTarget(current, identity)) {
+        return proxyError('forbidden', 403)
+    }
+    // 令牌地址只接受站点页面的请求，缺来源的调用无法确认发起方。
+    if (isTokenEndpoint(current) && !request.headers.get('Origin')) {
         return proxyError('forbidden', 403)
     }
 
@@ -146,8 +181,10 @@ async function crossOrigin(request, url, identity) {
     }
 
     let body
-    try { body = await readLimited(request.body, proxyMaxRequestBytes, true) }
-    catch (error) { return proxyError(error.message, error.status || 400) }
+    try {
+        body = await readLimited(request.body, proxyMaxRequestBytes, true)
+        body = replaceTokenSecrets(current, contentType, body, env)
+    } catch (error) { return proxyError(error.message, error.status || 400) }
 
     try {
         const result = await fetchUpstream(request, current.href, { method: request.method, headers, body })
@@ -163,6 +200,26 @@ class RelayError extends Error {
         super(code)
         this.status = status
     }
+}
+
+// 前端配置里的值仅为占位，真实值由本文件在转发令牌请求时注入。
+function replaceTokenSecrets(target, contentType, body, env) {
+    const mediaType = (contentType || '').split(';', 1)[0].trim().toLowerCase()
+    if (target.href === bangumiTokenUrl && mediaType === 'application/x-www-form-urlencoded') {
+        const form = new URLSearchParams(new TextDecoder().decode(body))
+        form.set('client_id', env.BANGUMI_CLIENT_ID || '')
+        form.set('client_secret', env.BANGUMI_CLIENT_SECRET || '')
+        return new TextEncoder().encode(form.toString())
+    }
+    if (target.href === githubTokenUrl && (mediaType === 'application/json' || mediaType.endsWith('+json'))) {
+        let payload
+        try { payload = JSON.parse(new TextDecoder().decode(body)) } catch { return body }
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return body
+        payload.client_id = env.GITHUB_CLIENT_ID || ''
+        payload.client_secret = env.GITHUB_CLIENT_SECRET || ''
+        return new TextEncoder().encode(JSON.stringify(payload))
+    }
+    return body
 }
 
 async function readLimited(stream, limit, binary = false) {
@@ -385,34 +442,62 @@ function hexPrefix(buffer, length) {
     return [...new Uint8Array(buffer)].map(value => value.toString(16).padStart(2, '0')).join('').slice(0, length)
 }
 
-async function rewriteCacheManifest(text, host, filePath, bucket) {
+// 生成器 script/shell/file-cache.sh 对固定格式的策略正文取 hash，故 worker 必须逐字节复现该格式：
+// 四空格缩进，文件项单行，批次按 priority 升序且字段顺序固定，末尾保留换行。
+function buildCachePolicy(data) {
+    const batches = [...data.batches].sort((a, b) => a.priority - b.priority)
+    const lines = ['{', '    "schemaVersion": 2,', '    "batches": [']
+    batches.forEach((batch, index) => {
+        lines.push('        {')
+        lines.push('            "priority": ' + batch.priority + ',')
+        lines.push('            "mode": "' + batch.mode + '",')
+        lines.push('            "files": [')
+        batch.files.forEach((entry, entryIndex) => {
+            const tail = entryIndex === batch.files.length - 1 ? '' : ','
+            lines.push('                {"path": ' + JSON.stringify(entry.path) + ', "hash": ' + JSON.stringify(entry.hash) + ', "size": ' + JSON.stringify(entry.size) + '}' + tail)
+        })
+        lines.push('            ]')
+        lines.push('        }' + (index === batches.length - 1 ? '' : ','))
+    })
+    lines.push('    ]', '}')
+    return lines.join('\n') + '\n'
+}
+
+// 主站清单会登记子项目清单，故沿清单路径递归重写；以已访问集合记录当前处理链上的清单路径，
+// 再次命中同一路径即判为环并报错，不写死层数。
+async function rewriteCacheManifest(text, host, filePath, bucket, visiting = new Set()) {
     const data = JSON.parse(text)
     if (data?.schemaVersion !== 2 || !Array.isArray(data.batches)) throw new Error('invalid_cache_manifest')
     const prefix = hostPrefix[host] || ''
     if (!filePath.startsWith(prefix)) throw new Error('invalid_cache_manifest_scope')
     const scope = filePath.slice(prefix.length, -cacheManifestSuffix.length)
-    let changed = false
-    for (const batch of data.batches) {
-        if (!Array.isArray(batch.files)) throw new Error('invalid_cache_manifest_batch')
-        for (const entry of batch.files) {
-            if (typeof entry?.path !== 'string' || entry.path.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('invalid_cache_manifest_path')
-            const target = rewriteHost(host, scope + entry.path)
-            if (isCacheManifestPath(target)) throw new Error('recursive_cache_manifest')
-            const rewrite = contentRewriter(target)
-            if (!rewrite) continue
-            const object = await bucket.get(target)
-            if (!object) throw new Error('cache_manifest_target_missing')
-            const body = await rewrite(await object.text(), host, target, bucket)
-            const bytes = new TextEncoder().encode(body)
-            const hash = await sha256Prefix(bytes)
-            if (entry.hash !== hash || entry.size !== bytes.byteLength) changed = true
-            entry.hash = hash
-            entry.size = bytes.byteLength
+    visiting.add(filePath)
+    try {
+        for (const batch of data.batches) {
+            if (!Number.isInteger(batch.priority) || typeof batch.mode !== 'string' || !Array.isArray(batch.files)) throw new Error('invalid_cache_manifest_batch')
+            for (const entry of batch.files) {
+                if (typeof entry?.path !== 'string' || entry.path.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('invalid_cache_manifest_path')
+                const target = rewriteHost(host, scope + entry.path)
+                if (isCacheManifestPath(target) && visiting.has(target)) throw new Error('recursive_cache_manifest')
+                // 清单会登记其他文件的最终内容，故需按同样规则重写后再算 hash 与大小。
+                const rewrite = contentRewriter(target)
+                if (!rewrite) continue
+                const object = await bucket.get(target)
+                if (!object) throw new Error('cache_manifest_target_missing')
+                const body = await rewrite(await object.text(), host, target, bucket, visiting)
+                const bytes = new TextEncoder().encode(body)
+                entry.hash = await sha256Prefix(bytes)
+                entry.size = bytes.byteLength
+            }
         }
+        const policy = buildCachePolicy(data)
+        const total = await sha256Prefix(new TextEncoder().encode(policy))
+        const version = typeof data.version === 'string' ? data.version : ''
+        // 与生成器一致：先写 version 与 hash，再拼策略正文去掉首行后的其余行。
+        return '{\n    "version": ' + JSON.stringify(version) + ',\n    "hash": "' + total + '",\n' + policy.slice(policy.indexOf('\n') + 1)
+    } finally {
+        visiting.delete(filePath)
     }
-    if (!changed) return text
-    data.hash = await sha256Prefix(new TextEncoder().encode(JSON.stringify({ schemaVersion: data.schemaVersion, batches: data.batches })))
-    return JSON.stringify(data, null, 4) + '\n'
 }
 
 function rewriteManifest(text, host, filePath) {
@@ -434,10 +519,10 @@ const contentRewriters = new Map([
     ['pages/indexpage/data/apps.json', text => text
         .replaceAll('"../homepage/index.html?lang=zh-Hans"', '"https://home.pikapikapi.com/?lang=zh-Hans"')
         .replaceAll('"../../#/"', '"https://pikapikapi.com/#/"')],
-    ['pages/homepage/assets/js/config.js', text => text.replaceAll("'../../", "'https://pikapikapi.com/")],
-    ['pages/homepage/assets/js/i18n.js', text => text.replaceAll("'../../", "'https://pikapikapi.com/")],
+    ['pages/homepage/assets/js/config.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
+    ['pages/homepage/assets/js/i18n.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
     ['apps/takeout/assets/resources/meta/default-source.json', text => text.replaceAll('"../../../../', '"https://pikapikapi.com/')],
-    ['assets/js/config/config.js', text => text.replace("use: 'builtin'", "use: 'gitalk'")],
+    ['assets/js/config/config.js', text => text.replace('use: \'builtin\'', 'use: \'gitalk\'')],
     ['apps/takeout/assets/external/bangumi/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],
     ['apps/takeout/assets/external/douban/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],
 ])
@@ -520,7 +605,7 @@ export default {
                 }
                 return doubanRelay.fetch(new Request(target, request))
             }
-            return crossOrigin(request, url, identity)
+            return crossOrigin(request, url, identity, env)
         }
         const encodedFilePath = url.pathname.substring(1)
         let rawPath

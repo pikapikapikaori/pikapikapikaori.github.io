@@ -66,7 +66,11 @@ const extGlob = lintConfig.ext.length === 1
     ? `*.${lintConfig.ext[0]}`
     : `*.{${lintConfig.ext.join(",")}}`;
 
-const lintIncludes = [`docs/**/${extGlob}`];
+const lintIncludes = [
+    `docs/**/${extGlob}`,
+    `deploy/**/${extGlob}`,
+    `script/js/**/${extGlob}`,
+];
 
 const lintExcludes = lintConfig.excludes;
 

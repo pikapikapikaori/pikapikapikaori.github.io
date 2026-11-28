@@ -14,7 +14,7 @@ import {
 } from '../services/font-service.js'
 import { reviewOrders } from '../services/review-service.js'
 import {
-    pageSizeOptions, themes, copyrightStartYear, copyrightHolder
+    pageSizeOptions, themes, copyrightStartYear, copyrightHolder, versionPromise
 } from '../config/config.js'
 import { lsKeys, remove } from '../store/local-storage.js'
 import { verifyGrammarFiles } from '../services/grammar-service.js'
@@ -22,20 +22,6 @@ import { openGrammarVerifyModal } from '../components/grammar-verify-modal.js'
 import { applyTheme, currentTheme } from '../components/theme-toggle.js'
 import { setBreadcrumbs } from '../utils/breadcrumbs.js'
 import { noSpace, watchSpaceFields } from '../utils/space-filter.js'
-
-const versionFile = new URL('../../resources/meta/file-cache.json', import.meta.url)
-
-let versionPromise = null
-
-function loadVersion() {
-    if (!versionPromise) {
-        versionPromise = fetch(versionFile)
-            .then((response) => (response.ok ? response.json() : null))
-            .then((data) => (data?.version ? String(data.version) : ''))
-            .catch(() => '')
-    }
-    return versionPromise
-}
 
 function copyrightLine() {
     const year = new Date().getFullYear()
@@ -183,7 +169,7 @@ export default {
             )
         ))
 
-        const version = await loadVersion()
+        const version = await versionPromise.catch(() => '')
         container.appendChild(buildSection('关于',
             version ? row('版本', version) : null,
             row('版权', copyrightLine())

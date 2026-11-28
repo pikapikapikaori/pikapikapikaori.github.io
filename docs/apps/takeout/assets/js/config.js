@@ -8,6 +8,7 @@ function getAppRuntime() {
 const appRuntime = getAppRuntime()
 
 export const storagePrefix = appRuntime.storagePrefix
+export const versionPromise = appRuntime.versionPromise
 export const identity = 'takeout'
 
 export const defaultSourceId = 'bangumi'
@@ -57,8 +58,7 @@ export const href = {
     data: '#/data',
 }
 
-export const dbName = storagePrefix + 'sources-v2'
-export const dbVersion = 1
+export const dbName = storagePrefix + 'sources'
 export const storeItems = 'items'
 export const storeMeta = 'meta'
 export const storeCredentials = 'credentials'

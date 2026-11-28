@@ -6,6 +6,7 @@ const scopeUrl = new URL(self.registration.scope)
 const scopePath = pathKey(scopeUrl.pathname)
 const cachePrefix = 'indexpage:cache:'
 const manifestUrl = new URL('assets/resources/meta/file-cache.json', scopeUrl).href
+const manifestPath = pathKey(new URL(manifestUrl).pathname)
 const recordUrl = new URL('__cache-record__', scopeUrl).href
 const entryDirs = ['']
 
@@ -495,8 +496,26 @@ async function rangeResponse (response, range) {
     return new Response(bytes.slice(start, end + 1), { status: 206, headers: headers })
 }
 
+async function cachedManifest () {
+    if (context) {
+        const response = await context.cache.match(manifestUrl)
+        if (response) return response
+    }
+    for (const name of await ownCacheNames()) {
+        const response = await (await caches.open(name)).match(manifestUrl)
+        if (response) return response
+    }
+    return null
+}
+
 async function serve (event) {
     await ensureState()
+    // 清单不在缓存清单内，离线时须由缓存回应，否则页面读不到版本。
+    if (pathKey(new URL(event.request.url).pathname) === manifestPath) {
+        const response = await cachedManifest()
+        if (response) return response
+        return network(event.request)
+    }
     const ctx = context
     if (!ctx) return network(event.request)
     const entry = entryFor(ctx, new URL(event.request.url).pathname)

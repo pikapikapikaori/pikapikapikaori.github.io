@@ -27,7 +27,7 @@ export async function boot({ render }) {
     } catch (error) {
         const mask = document.getElementById('loading-mask')
         if (mask) {
-            const message = '加载失败，请刷新页面。'
+            const message = error?.message || '加载失败，请刷新页面。'
             const card = mask.querySelector('.loading-card')
             const sr = mask.querySelector('.loading-sr')
             let visible = card?.querySelector('.loading-error')

@@ -66,6 +66,7 @@ function getAppRuntime() {
 const appRuntime = getAppRuntime()
 
 export const storagePrefix = appRuntime.storagePrefix
+export const versionPromise = appRuntime.versionPromise
 
 export const lsKeys = {
     user: storagePrefix + 'user',

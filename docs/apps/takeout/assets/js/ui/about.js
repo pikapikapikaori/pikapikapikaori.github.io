@@ -1,24 +1,10 @@
 import {
     importTimeoutMs, maxFileSize, zipMaxOutputBytes,
-    copyrightStartYear, copyrightHolder,
+    copyrightStartYear, copyrightHolder, versionPromise,
 } from '../config.js'
 import { escapeHtml } from '../dom.js'
 
 const aboutIntro = '备份与查看特定网站的条目标记信息，现支持：豆瓣、Bangumi。支持导出全部文本信息，暂不支持导出图片（条目封面图）。'
-
-const versionFile = new URL('../../resources/meta/file-cache.json', import.meta.url)
-
-let versionPromise = null
-
-function loadVersion() {
-    if (!versionPromise) {
-        versionPromise = fetch(versionFile)
-            .then(response => (response.ok ? response.json() : null))
-            .then(data => (data?.version ? String(data.version) : ''))
-            .catch(() => '')
-    }
-    return versionPromise
-}
 
 function copyrightLine() {
     const year = new Date().getFullYear()
@@ -57,7 +43,7 @@ export function renderAbout() {
         </div>
     `
     const versionLine = main.querySelector('#about-version')
-    loadVersion().then(version => {
+    versionPromise.catch(() => '').then(version => {
         if (!version || !versionLine.isConnected) return
         versionLine.textContent = `版本 ${version}`
         versionLine.hidden = false

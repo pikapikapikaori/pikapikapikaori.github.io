@@ -1,8 +1,22 @@
 import { abortError } from './abort.js'
-import { dbName, dbVersion, storeItems, storeMeta, storeCredentials, infoScopes, taskDoneChunkSize } from './config.js'
+import { dbName, versionPromise, storeItems, storeMeta, storeCredentials, infoScopes, taskDoneChunkSize } from './config.js'
 import { isValidOwner } from './model.js'
 import { getExternal } from './external.js'
 import { getCurrentSourceId } from './source-context.js'
+
+const blockedMessage = '数据库升级被占用，请关闭本站其他标签页后刷新'
+
+function parseDBVersion(projectVersion) {
+    const major = Number(String(projectVersion).split('.')[0])
+    if (!Number.isInteger(major) || major < 1) {
+        throw new Error(`项目版本需以 1 或更大的主版本开头：${projectVersion}`)
+    }
+    return major
+}
+
+function schemaMismatchMessage(dbVersion, projectVersion) {
+    return `数据库版本或结构不符（库版本 ${dbVersion}，项目版本 ${projectVersion}），请刷新页面后重试`
+}
 
 const stores = new Map()
 export function storageFor(sourceId = getCurrentSourceId()) {
@@ -77,6 +91,8 @@ function createStorage(sourceId) {
         }
     }
 
+    function migrate() {   }
+
     function hasSchema(db) {
         const names = Array.from(db.objectStoreNames)
         if (!names.includes(storeItems)
@@ -104,7 +120,8 @@ function createStorage(sourceId) {
     }
 
     function openChecked() {
-        return new Promise((resolve, reject) => {
+        return versionPromise.then((projectVersion) => new Promise((resolve, reject) => {
+            const dbVersion = parseDBVersion(projectVersion)
             let abandoned = false
             let req
             try {
@@ -113,8 +130,9 @@ function createStorage(sourceId) {
                 reject(e)
                 return
             }
-            req.onupgradeneeded = () => {
-                createSchema(req.result)
+            req.onupgradeneeded = (event) => {
+                if (event.oldVersion === 0) createSchema(req.result)
+                else migrate(req.result, event.oldVersion)
             }
             req.onsuccess = () => {
                 const db = req.result
@@ -122,9 +140,10 @@ function createStorage(sourceId) {
                     db.close()
                     return
                 }
-                if (!hasSchema(db)) {
+                const openedVersion = db.version
+                if (openedVersion !== dbVersion || !hasSchema(db)) {
                     db.close()
-                    reject(new Error('数据库结构不符请检查版本'))
+                    reject(new Error(schemaMismatchMessage(openedVersion, projectVersion)))
                     return
                 }
                 _currentDB = db
@@ -141,10 +160,9 @@ function createStorage(sourceId) {
             }
             req.onblocked = () => {
                 abandoned = true
-                _dbPromise = null
-                reject(new Error('IndexedDB open blocked'))
+                reject(new Error(blockedMessage))
             }
-        })
+        }))
     }
 
     function releaseDB(db) {

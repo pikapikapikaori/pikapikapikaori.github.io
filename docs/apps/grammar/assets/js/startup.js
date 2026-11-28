@@ -19,7 +19,34 @@
     const deploymentPrefix = embedded ? 'pikapikapi:' : ''
     const storagePrefix = deploymentPrefix + 'grammar:'
     const themeStorageKey = storagePrefix + 'theme'
-    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey }
+
+    // 读取挂住时须及时报错，页面不能无限等待。
+    const versionTimeoutMs = 10000
+
+    function loadVersion() {
+        const versionUrl = new URL('assets/resources/meta/file-cache.json', document.baseURI)
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), versionTimeoutMs)
+        return fetch(versionUrl, { cache: 'no-store', signal: controller.signal })
+            .then((response) => {
+                if (!response.ok) throw new Error(`无法读取项目版本文件（${response.status}）`)
+                return response.json()
+            })
+            .then((data) => {
+                const version = typeof data?.version === 'string' ? data.version.trim() : ''
+                if (!/^\d+(?:\.\d+)*$/.test(version)) throw new Error('项目版本文件格式错误')
+                return version
+            })
+            .catch((error) => {
+                if (error?.name === 'AbortError') throw new Error('无法读取项目版本文件（等待超时）')
+                throw error
+            })
+            .finally(() => clearTimeout(timer))
+    }
+
+    const versionPromise = loadVersion()
+    versionPromise.catch(() => {   })
+    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey, versionPromise }
 
     try {
         let theme = localStorage.getItem(themeStorageKey) || 'auto'

@@ -1,42 +1,32 @@
+// 部署配置：改这里即可切换域名，回调必须与应用登记一致。
+const siteDomain = 'pikapikapi.com'
+const siteSubdomains = ['', 'home', 'index', 'bgmtv']
+const oauthCallbackDomain = 'bgmtv.pikapikapi.com'
+
 // ========== 0. Bangumi 接口转发 ==========
 const crossOriginPath = '/_cross_origin'
 const bangumiTokenUrl = 'https://bgm.tv/oauth/access_token'
 const githubTokenUrl = 'https://github.com/login/oauth/access_token'
 
-// 每个项目一条：允许的回跳地址与允许调用本路径的来源。
+// 每个项目一条：允许的回跳地址与允许调用本路径的来源，均由头部域名配置展开。
+const siteOrigins = siteSubdomains.map(sub => 'https://' + (sub ? sub + '.' : '') + siteDomain)
+const pageReturnUrls = siteOrigins.flatMap(origin => [origin + '/', origin + '/index.html'])
+const takeoutOrigin = 'https://' + siteDomain
+const takeoutReturnUrls = [
+    takeoutOrigin + '/apps/takeout/',
+    takeoutOrigin + '/apps/takeout/index.html',
+    ...pageReturnUrls.filter(url => url.startsWith('https://bgmtv.')),
+]
+
 const identities = new Map([
     ['main', {
-        returnUrls: [
-            'https://pikapikapi.com/',
-            'https://pikapikapi.com/index.html',
-            'https://home.pikapikapi.com/',
-            'https://home.pikapikapi.com/index.html',
-            'https://index.pikapikapi.com/',
-            'https://index.pikapikapi.com/index.html',
-            'https://bgmtv.pikapikapi.com/',
-            'https://bgmtv.pikapikapi.com/index.html',
-        ],
-        origins: [
-            'https://pikapikapi.com',
-            'https://home.pikapikapi.com',
-            'https://index.pikapikapi.com',
-            'https://bgmtv.pikapikapi.com',
-        ],
+        returnUrls: pageReturnUrls,
+        origins: siteOrigins,
         tokenUrls: [githubTokenUrl],
     }],
     ['takeout', {
-        returnUrls: [
-            'https://pikapikapi.com/apps/takeout/',
-            'https://pikapikapi.com/apps/takeout/index.html',
-            'https://bgmtv.pikapikapi.com/',
-            'https://bgmtv.pikapikapi.com/index.html',
-        ],
-        origins: [
-            'https://pikapikapi.com',
-            'https://home.pikapikapi.com',
-            'https://index.pikapikapi.com',
-            'https://bgmtv.pikapikapi.com',
-        ],
+        returnUrls: takeoutReturnUrls,
+        origins: siteOrigins,
     }],
 ])
 
@@ -112,7 +102,7 @@ function identityReturnUrls(identity) {
     return identity ? identity.returnUrls : [...identities.values()].flatMap(entry => entry.returnUrls)
 }
 
-const oauthCallback = 'https://pikapikapi.com/_cross_origin?oauth=callback'
+const oauthCallback = 'https://' + oauthCallbackDomain + crossOriginPath + '?oauth=callback'
 
 function callbackRedirect(request, url, returnUrls) {
     if (request.method !== 'GET') return proxyError('method not allowed', 405)
@@ -469,7 +459,7 @@ function buildCachePolicy(data) {
 
 // 主站清单会登记子项目清单，故沿清单路径递归重写；以已访问集合记录当前处理链上的清单路径，
 // 再次命中同一路径即判为环并报错，不写死层数。
-async function rewriteCacheManifest(text, host, filePath, bucket, visiting = new Set()) {
+async function rewriteCacheManifest(text, host, filePath, bucket, env, visiting = new Set()) {
     const data = JSON.parse(text)
     if (data?.schemaVersion !== 2 || !Array.isArray(data.batches)) throw new Error('invalid_cache_manifest')
     const prefix = hostPrefix[host] || ''
@@ -484,11 +474,11 @@ async function rewriteCacheManifest(text, host, filePath, bucket, visiting = new
                 const target = rewriteHost(host, scope + entry.path)
                 if (isCacheManifestPath(target) && visiting.has(target)) throw new Error('recursive_cache_manifest')
                 // 清单会登记其他文件的最终内容，故需按同样规则重写后再算 hash 与大小。
-                const rewrite = contentRewriter(target)
+                const rewrite = contentRewriter(target, env)
                 if (!rewrite) continue
                 const object = await bucket.get(target)
                 if (!object) throw new Error('cache_manifest_target_missing')
-                const body = await rewrite(await object.text(), host, target, bucket, visiting)
+                const body = await rewrite(await object.text(), host, target, bucket, env, visiting)
                 const bytes = new TextEncoder().encode(body)
                 entry.hash = await sha256Prefix(bytes)
                 entry.size = bytes.byteLength
@@ -526,14 +516,25 @@ const contentRewriters = new Map([
     ['pages/homepage/assets/js/config.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
     ['pages/homepage/assets/js/i18n.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
     ['apps/takeout/assets/resources/meta/default-source.json', text => text.replaceAll('"../../../../', '"https://pikapikapi.com/')],
-    ['assets/js/config/config.js', text => text.replace('use: \'builtin\'', 'use: \'gitalk\'')],
     ['apps/takeout/assets/external/bangumi/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],
     ['apps/takeout/assets/external/douban/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],
 ])
 
-function contentRewriter(filePath) {
+// 主站配置：切换评论实现，并让授权、列表读取与换令牌使用同一对凭据。
+// 评论组件用 client id 与 secret 直接访问 GitHub 接口，因此 secret 必须在响应时换成环境变量里的有效值。
+function rewriteSiteConfig(text, env) {
+    const clientId = env && env.GITHUB_CLIENT_ID ? String(env.GITHUB_CLIENT_ID) : ''
+    const clientSecret = env && env.GITHUB_CLIENT_SECRET ? String(env.GITHUB_CLIENT_SECRET) : ''
+    let out = text.replace('use: \'builtin\'', 'use: \'gitalk\'')
+    if (clientId) out = out.replace(/clientID: '[^']*'/, 'clientID: \'' + clientId.replace(/[\\']/g, '') + '\'')
+    if (clientSecret) out = out.replace(/clientSecret: '[^']*'/, 'clientSecret: \'' + clientSecret.replace(/[\\']/g, '') + '\'')
+    return out
+}
+
+function contentRewriter(filePath, env) {
     if (isCacheManifestPath(filePath)) return rewriteCacheManifest
     if (isManifestPath(filePath)) return rewriteManifest
+    if (filePath === 'assets/js/config/config.js') return (text) => rewriteSiteConfig(text, env)
     return contentRewriters.get(filePath)
 }
 
@@ -557,13 +558,13 @@ async function makeEtag(text) {
 }
 
 // ========== 5. 统一入口：body in / body out，headers in / headers out ==========
-async function prepareResponse(filePath, object, headers, host, bucket) {
-    const rewrite = contentRewriter(filePath)
+async function prepareResponse(filePath, object, headers, host, bucket, env) {
+    const rewrite = contentRewriter(filePath, env)
     if (!rewrite) {
         return { body: object.body, headers }
     }
 
-    const body = await rewrite(await object.text(), host, filePath, bucket)
+    const body = await rewrite(await object.text(), host, filePath, bucket, env)
 
     // 凡进入重写的响应都需丢弃原长度与编码头；非 no-store 响应再按新内容重算 etag。
     const newHeaders = new Headers(headers)
@@ -631,7 +632,7 @@ export default {
         if (headers.get('Cache-Control') !== 'no-store') headers.set('etag', object.httpEtag)
 
         let result
-        try { result = await prepareResponse(filePath, object, headers, host, env.R2_BUCKET) }
+        try { result = await prepareResponse(filePath, object, headers, host, env.R2_BUCKET, env) }
         catch {
             return new Response('Content rewrite failed', {
                 status: 502,

@@ -165,12 +165,15 @@ async function loadOAuthMetadata({ signal = null } = {}) {
     if (!response.ok) throw new Error('无法读取应用授权配置')
     let metadata
     try { metadata = JSON.parse(text) } catch { throw new Error('应用授权配置无效') }
+    // 本机调试走 http，其余来源仍要求 https。
+    const loopbackHosts = new Set(['127.0.0.1', 'localhost', '[::1]', '::1'])
     const validUrl = value => {
         if (typeof value !== 'string') return false
         try {
             const url = new URL(value)
-            return url.protocol === 'https:'
-                && !url.username && !url.password && !url.hash
+            if (url.username || url.password || url.hash) return false
+            if (url.protocol === 'https:') return true
+            return url.protocol === 'http:' && loopbackHosts.has(url.hostname)
         } catch { return false }
     }
     if (!validUrl(metadata?.callback) || !Array.isArray(metadata.returnUrls)

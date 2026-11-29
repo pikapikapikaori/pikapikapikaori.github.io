@@ -160,14 +160,19 @@ cmd_middleware() {
 
 cmd_middleware_allow() {
     require_file "$MIDDLEWARE_SCRIPT"
-    if [[ "$#" -ne 2 ]]; then
-        echo -e "${RED}错误: middleware:allow 需要端口与主机两个参数${NC}" >&2
-        echo "用法: ./blog.sh middleware:allow <端口> <主机>" >&2
+    if [[ "$#" -gt 2 ]]; then
+        echo -e "${RED}错误: middleware:allow 最多接收端口与主机两个参数${NC}" >&2
+        echo "用法: ./blog.sh middleware:allow [端口] [主机]" >&2
         return 1
+    fi
+    local port="${1:-4001}"
+    local node_args=(--port "$port" --allow-local-origin)
+    if [[ -n "${2:-}" ]]; then
+        node_args+=(--host "$2")
     fi
     confirm_run "启动本地中间件（允许本机来源）" \
         node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
-        "$MIDDLEWARE_SCRIPT" --port "$1" --host "$2" --allow-local-origin
+        "$MIDDLEWARE_SCRIPT" "${node_args[@]}"
 }
 
 cmd_lint() {
@@ -413,11 +418,11 @@ cmd_help() {
 
     serve                       启动 docsify 本地服务 (npm start)
 
-    middleware[:allow] [port] [options]
+    middleware[:allow] [port] [host]
                                 于默认的 4001 端口运行本地中间件脚本（导入 deploy/cloudflare/worker.js）
                                 例: ./blog.sh middleware
                                     ./blog.sh middleware 4100
-                                    ./blog.sh middleware --port 5101
+                                    ./blog.sh middleware:allow 4001 pikapikapi.com
                                 可以使用 :allow 来改写本机 Origin 为线上来源
                                 端口与主机须同时给出，缺一即报错
 

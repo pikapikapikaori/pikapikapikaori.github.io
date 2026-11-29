@@ -1,7 +1,13 @@
 (function () {
     'use strict'
 
-    const themeStorageKey = 'pikapikapi:indexpage:theme-mode'
+    const parts = location.pathname.split('/').filter(Boolean)
+    if (parts[parts.length - 1] === 'index.html') parts.pop()
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    const deploymentPrefix = embedded ? 'pikapikapi:' : ''
+    const storagePrefix = deploymentPrefix + 'indexpage:'
+    const themeStorageKey = storagePrefix + 'theme-mode'
+    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey }
     const themeLightColor = '#f7f3ea'
     const themeDarkColor = '#15130f'
 
@@ -18,10 +24,6 @@
     document.documentElement.setAttribute('data-theme', theme)
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', theme === 'dark' ? themeDarkColor : themeLightColor)
-
-    const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
-    const embedded = parts.length > 1 &&
-        (parts[parts.length - 2] === 'pages' || parts[parts.length - 2] === 'apps')
 
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return
 

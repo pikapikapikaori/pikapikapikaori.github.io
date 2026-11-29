@@ -1,10 +1,13 @@
 (function () {
     'use strict'
 
+    const runtime = window.appRuntime
+    if (!runtime) throw new Error('homepage storage requires window.appRuntime from startup.js')
+
     const App = window.App = window.App || {}
     const S = App.storage = {}
 
-    const PREFIX = 'pikapikapi:homepage:'
+    const PREFIX = runtime.storagePrefix
 
     S.NAMES = {
         theme: 'theme',
@@ -13,9 +16,9 @@
     }
 
     S.KEYS = {
-        theme: 'pikapikapi:homepage:theme',
-        lang: 'pikapikapi:homepage:lang',
-        layout: 'pikapikapi:homepage:layout'
+        theme: runtime.themeStorageKey,
+        lang: PREFIX + 'lang',
+        layout: PREFIX + 'layout'
     }
 
     function keyOf(name) {

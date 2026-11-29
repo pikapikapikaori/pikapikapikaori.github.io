@@ -1,0 +1,23 @@
+.douban-backup .account-line {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.douban-backup .d-account-text {
+    flex: 1 1 120px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.douban-backup .account-name,
+.douban-backup .account-sub {
+    display: block;
+}
+
+.douban-backup .settings-row {
+    flex-wrap: wrap;
+}
+
+.douban-backup .progress-block {
+    margin-bottom: var(--space-3);
+}

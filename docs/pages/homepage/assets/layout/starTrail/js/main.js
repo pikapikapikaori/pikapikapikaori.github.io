@@ -2,21 +2,21 @@ export default {
     mount(root) {
         const App = window.App
         const canvas = root.querySelector('.star-canvas')
-        const sky = root.querySelector('.star-sky')
+        const skyEl = root.querySelector('.star-sky')
         const content = root.querySelector('.star-content')
         const slogan = root.querySelector('.star-slogan')
         const ctx = canvas ? canvas.getContext('2d') : null
 
         if (!ctx) return { unmount() {} }
 
-        const ANGLE_CAP = 90
-        const ANGLE_RATIO = 90 / 640
-        const MIN_GAP = 12
-        const NEAR_RADIUS = 34
-        const MAX_DPR = 2
-        const NARROW_MAX = 768
+        const angleCap = 90
+        const angleRatio = 90 / 640
+        const minGap = 12
+        const nearRadius = 34
+        const maxDpr = 2
+        const narrowMax = 768
 
-        const SKY = {
+        const sky = {
             dark: {
                 seed: 37,
                 stars: 104,
@@ -96,7 +96,7 @@ export default {
         }
 
         function capFor(radius) {
-            return Math.min(ANGLE_CAP, ANGLE_RATIO * radius)
+            return Math.min(angleCap, angleRatio * radius)
         }
 
         function rgba(hex, alpha) {
@@ -153,7 +153,7 @@ export default {
         }
 
         function isNarrow() {
-            return window.innerWidth <= NARROW_MAX
+            return window.innerWidth <= narrowMax
         }
 
         function contentOffset() {
@@ -175,7 +175,7 @@ export default {
             const transform = offset ? 'translate3d(0,' + (-offset) + 'px,0)' : ''
 
             canvas.style.transform = transform
-            if (sky) sky.style.transform = transform
+            if (skyEl) skyEl.style.transform = transform
         }
 
         function onContentScroll() {
@@ -246,8 +246,8 @@ export default {
                             (rng() - .5) * set.facingSpread
 
                         const clear = list.every(function (other) {
-                            if (Math.abs(other.radius - radius) > NEAR_RADIUS) return true
-                            return arcGap(candidate, sweep, other.startDeg, other.sweepDeg) >= MIN_GAP
+                            if (Math.abs(other.radius - radius) > nearRadius) return true
+                            return arcGap(candidate, sweep, other.startDeg, other.sweepDeg) >= minGap
                         })
 
                         if (clear) start = candidate
@@ -451,14 +451,14 @@ export default {
 
             width = window.innerWidth
             height = window.innerHeight
-            dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+            dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
             canvas.width = Math.max(1, Math.round(width * dpr))
             canvas.height = Math.max(1, Math.round(height * dpr))
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
             sceneTheme = App.theme.effective() === 'dark' ? 'dark' : 'light'
 
-            const cfg = SKY[sceneTheme]
+            const cfg = sky[sceneTheme]
 
             pivotX = cfg.center[0] * width
             pivotY = cfg.center[1] * height
@@ -546,7 +546,7 @@ export default {
                 }
 
                 canvas.style.transform = ''
-                if (sky) sky.style.transform = ''
+                if (skyEl) skyEl.style.transform = ''
 
                 cache.width = 0
                 cache.height = 0

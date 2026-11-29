@@ -333,6 +333,7 @@ const gitalkProvider = {
             const gitalk = new api.Gitalk({
                 clientID: gitalkConfig.clientID,
                 clientSecret: gitalkConfig.clientSecret,
+                proxy: gitalkConfig.proxy,
                 repo: gitalkConfig.repo,
                 owner: gitalkConfig.owner,
                 admin: gitalkConfig.admin,

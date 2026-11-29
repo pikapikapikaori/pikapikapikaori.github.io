@@ -1,10 +1,10 @@
 import { h } from '../utils/dom.js'
 import { getLanguage } from '../data/languages.js'
-import { SCRIPT_POPUP_LANGS } from '../config/config.js'
+import { scriptPopupLangs } from '../config/config.js'
 
-const HOVER_DELAY = 200
-const HIDE_DELAY = 120
-const EDGE_MARGIN = 12
+const hoverDelay = 200
+const hideDelay = 120
+const edgeMargin = 12
 
 let popoverEl = null
 let currentSourceEl = null
@@ -16,7 +16,7 @@ function isPopupLang(el) {
     if (!el || !el.getAttribute) return false
     const lang = el.getAttribute('lang')
     if (!lang) return false
-    return Object.prototype.hasOwnProperty.call(SCRIPT_POPUP_LANGS, lang)
+    return Object.prototype.hasOwnProperty.call(scriptPopupLangs, lang)
 }
 
 function textOf(el) {
@@ -31,9 +31,7 @@ function textOf(el) {
 function hasVerticalScript(el, lang) {
     const text = textOf(el)
     if (!text) return false
-    const re = SCRIPT_POPUP_LANGS[lang]
-    if (!re) return true
-    return re.test(text)
+    return scriptPopupLangs[lang].test(text)
 }
 
 function findVerticalEl(node) {
@@ -108,11 +106,11 @@ function show(sourceEl, x, y) {
     let left = x + 10
     let top = y + 10
 
-    if (left + pw + EDGE_MARGIN > vw) left = x - pw - 10
-    if (top + ph + EDGE_MARGIN > vh) top = y - ph - 10
+    if (left + pw + edgeMargin > vw) left = x - pw - 10
+    if (top + ph + edgeMargin > vh) top = y - ph - 10
 
-    left = Math.max(EDGE_MARGIN, Math.min(left, vw - pw - EDGE_MARGIN))
-    top = Math.max(EDGE_MARGIN, Math.min(top, vh - ph - EDGE_MARGIN))
+    left = Math.max(edgeMargin, Math.min(left, vw - pw - edgeMargin))
+    top = Math.max(edgeMargin, Math.min(top, vh - ph - edgeMargin))
 
     el.style.left = left + 'px'
     el.style.top = top + 'px'
@@ -125,7 +123,7 @@ function hide() {
     currentSourceEl = null
 }
 
-function scheduleHide(delay = HIDE_DELAY) {
+function scheduleHide(delay = hideDelay) {
     cancelHide()
     hideTimer = setTimeout(hide, delay)
 }
@@ -158,7 +156,7 @@ function onMouseOver(e) {
     hoverTimer = setTimeout(() => {
         hoverTimer = null
         show(el, e.clientX, e.clientY)
-    }, HOVER_DELAY)
+    }, hoverDelay)
 }
 
 function onMouseOut(e) {

@@ -1,7 +1,7 @@
-const U = window.App.utils
+const utils = window.App.utils
 
-const FOLLOW = 0.16
-const ROOT_MARGIN = '400px 0px'
+const follow = 0.16
+const rootMargin = '400px 0px'
 
 export function createPin(section, applyFn, sizeFn, followFn) {
     let total = 0
@@ -15,7 +15,7 @@ export function createPin(section, applyFn, sizeFn, followFn) {
 
     const getFollow = (typeof followFn === 'function')
         ? followFn
-        : function () { return FOLLOW }
+        : function () { return follow }
 
     const io = new IntersectionObserver(function (entries) {
         if (disposed) return
@@ -23,7 +23,7 @@ export function createPin(section, applyFn, sizeFn, followFn) {
         entries.forEach(function (e) {
             if (e.isIntersecting) start(); else stop()
         })
-    }, { rootMargin: ROOT_MARGIN })
+    }, { rootMargin: rootMargin })
 
     function doMeasure() {
         if (disposed) return
@@ -48,7 +48,7 @@ export function createPin(section, applyFn, sizeFn, followFn) {
     function readTarget() {
         if (disposed || total <= 1) { target = 0; return }
         const top = section.getBoundingClientRect().top
-        target = U.clamp01(-top / total)
+        target = utils.clamp01(-top / total)
     }
 
     function loop() {
@@ -82,18 +82,16 @@ export function createPin(section, applyFn, sizeFn, followFn) {
         cancelAnimationFrame(rafId)
     }
 
-    const onResize = U.debounceRaf(doMeasure)
+    const onResize = utils.debounceRaf(doMeasure)
 
     io.observe(section)
 
     window.addEventListener('resize', onResize)
     window.addEventListener('orientationchange', onResize)
     window.addEventListener('load', onResize)
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () {
-            if (!disposed) doMeasure()
-        })
-    }
+    document.fonts.ready.then(function () {
+        if (!disposed) doMeasure()
+    })
 
     const api = {
         measure: doMeasure,

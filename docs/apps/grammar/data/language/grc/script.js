@@ -1,9 +1,9 @@
-const VOWELS = 'αεηιουω'
-const ROUGH = '\u0314'
-const SMOOTH = '\u0313'
-const GREEK = /[\u0370-\u03FF\u1F00-\u1FFF]/
+const vowels = 'αεηιουω'
+const roughBreathing = '\u0314'
+const smooth = '\u0313'
+const greek = /[\u0370-\u03FF\u1F00-\u1FFF]/
 
-const TO_GREEK = [
+const toGreek = [
     ['th', 'θ'], ['ph', 'φ'], ['kh', 'χ'], ['ch', 'χ'], ['ps', 'ψ'], ['ks', 'ξ'],
     ['ee', 'η'], ['oo', 'ω'], ['rh', 'ῥ'],
     ['ē', 'η'], ['ō', 'ω'],
@@ -13,7 +13,7 @@ const TO_GREEK = [
     ['c', 'χ'], ['y', 'ψ'], ['w', 'ω'], ['v', 'ϝ']
 ]
 
-const TO_ROMAN = {
+const toRomanMap = {
     α: 'a', β: 'b', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'ē', θ: 'th', ι: 'i',
     κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'ks', ο: 'o', π: 'p', ρ: 'r', σ: 's',
     ς: 's', τ: 't', υ: 'u', φ: 'ph', χ: 'ch', ψ: 'ps', ω: 'ō', ῥ: 'rh',
@@ -24,7 +24,7 @@ const TO_ROMAN = {
 }
 
 function tokenAt(word, index) {
-    for (const [from, char] of TO_GREEK) {
+    for (const [from, char] of toGreek) {
         if (word.startsWith(from, index)) return { char, length: from.length }
     }
     return null
@@ -38,7 +38,7 @@ function convertWord(word) {
     if (word.startsWith('rh')) { i = 2; rhoRough = true }
     else if (word[0] === 'h' && word.length > 1) {
         const next = tokenAt(word, 1)
-        if (next && VOWELS.includes(next.char)) { rough = true; i = 1 }
+        if (next && vowels.includes(next.char)) { rough = true; i = 1 }
     }
 
     let out = rhoRough ? 'ῥ' : ''
@@ -49,7 +49,7 @@ function convertWord(word) {
         let char = hit.char
         i += hit.length
 
-        if (atStart && VOWELS.includes(char)) char = (char + (rough ? ROUGH : SMOOTH)).normalize('NFC')
+        if (atStart && vowels.includes(char)) char = (char + (rough ? roughBreathing : smooth)).normalize('NFC')
         if (char === 'σ' && !/[a-zēō]/.test(word[i] || '')) char = 'ς'
         out += char
         atStart = false
@@ -70,17 +70,17 @@ export function toRoman(input) {
         const marks = []
         let j = i + 1
         while (j < chars.length && /\p{M}/u.test(chars[j])) { marks.push(chars[j]); j += 1 }
-        const latin = TO_ROMAN[ch]
+        const latin = toRomanMap[ch]
         if (!latin) { out += ch; continue }
-        if (marks.includes(ROUGH) && ch === 'ρ') { out += 'rh'; continue }
-        if (marks.includes(ROUGH) && VOWELS.includes(ch)) out += 'h'
+        if (marks.includes(roughBreathing) && ch === 'ρ') { out += 'rh'; continue }
+        if (marks.includes(roughBreathing) && vowels.includes(ch)) out += 'h'
         out += latin
     }
     return out
 }
 
 export function hasScript(text) {
-    return GREEK.test(String(text ?? ''))
+    return greek.test(String(text ?? ''))
 }
 
-export const scriptRange = GREEK
+export const scriptRange = greek

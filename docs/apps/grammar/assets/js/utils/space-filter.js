@@ -1,17 +1,17 @@
-export const NO_SPACE = 'none'
-export const EDGE_SPACE = 'edges'
+export const noSpace = 'none'
+export const edgeSpace = 'edges'
 
 export function cleanSpace(text, mode) {
     const src = String(text ?? '')
-    if (mode === NO_SPACE) return src.replace(/\s+/g, '')
-    if (mode === EDGE_SPACE) return src.replace(/^\s+|\s+$/g, '')
+    if (mode === noSpace) return src.replace(/\s+/g, '')
+    if (mode === edgeSpace) return src.replace(/^\s+|\s+$/g, '')
     return src
 }
 
 function cleanWhileTyping(text, mode) {
     const src = String(text ?? '')
-    if (mode === NO_SPACE) return src.replace(/\s+/g, '')
-    if (mode === EDGE_SPACE) return src.replace(/^\s+/, '')
+    if (mode === noSpace) return src.replace(/\s+/g, '')
+    if (mode === edgeSpace) return src.replace(/^\s+/, '')
     return src
 }
 
@@ -23,7 +23,7 @@ export function filterTyping(text, mode, caret = null) {
 }
 
 function modeOf(el) {
-    return el instanceof HTMLElement && el.dataset ? el.dataset.space : null
+    return el instanceof HTMLElement ? el.dataset.space : null
 }
 
 function isNativeField(el) {

@@ -1,7 +1,7 @@
 import { listByLanguage } from '../store/word-store.js'
 import { recordReview } from '../store/word-store.js'
 
-export const REVIEW_ORDERS = [
+export const reviewOrders = [
     { value: 'mastery-asc', label: '掌握度低优先' },
     { value: 'added-desc',  label: '最新添加优先' },
     { value: 'random',      label: '随机' }

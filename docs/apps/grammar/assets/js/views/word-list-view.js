@@ -2,15 +2,15 @@ import { h, replace } from '../utils/dom.js'
 import { appStore } from '../app-state.js'
 import { getLanguage } from '../data/languages.js'
 import {
-    queryWords, SORT_FIELDS, FILTER_EMPTY, SEARCH_SCOPE
+    queryWords, sortFields, filterEmpty, searchScope
 } from '../services/word-service.js'
 import { listByLanguage, deleteWord } from '../store/word-store.js'
-import { PAGE_SIZE_OPTIONS } from '../config/config.js'
+import { pageSizeOptions } from '../config/config.js'
 import { posOptions } from '../utils/pos.js'
 import { openCardOverlay, closeCardOverlay } from '../components/card-overlay.js'
 import { openAnalyzeModal } from '../components/analyze-modal.js'
 import { createGhostInput } from '../components/ghost-input.js'
-import { EDGE_SPACE } from '../utils/space-filter.js'
+import { edgeSpace } from '../utils/space-filter.js'
 import { hasAnalyzer } from '../services/analyze-service.js'
 import { openSelectMenu } from '../components/select-menu.js'
 import { formatRelative, formatDate } from '../utils/date.js'
@@ -205,7 +205,7 @@ export default {
             searchField = createGhostInput({
                 value: state.q,
                 lang,
-                dataset: { space: EDGE_SPACE },
+                dataset: { space: edgeSpace },
                 placeholder: '在本语言内搜索…',
                 onInput: debounce((e) => {
                     state.q = e.target.value
@@ -222,7 +222,7 @@ export default {
                     state.page = 1
                     refresh()
                 }
-            }, ...SEARCH_SCOPE.map((s) => h('option', {
+            }, ...searchScope.map((s) => h('option', {
                 value: s.value,
                 selected: state.scope === s.value
             }, s.label)))
@@ -252,7 +252,7 @@ export default {
                     refresh()
                 }
             },
-            ...SORT_FIELDS.map((s) => h('option', {
+            ...sortFields.map((s) => h('option', {
                 value: s.value,
                 selected: state.sortField === s.value
             }, s.label))
@@ -278,7 +278,7 @@ export default {
                     refresh()
                 }
             },
-            ...PAGE_SIZE_OPTIONS.map((n) => h('option', {
+            ...pageSizeOptions.map((n) => h('option', {
                 value: String(n),
                 selected: state.pageSize === n
             }, `${n} / 页`))
@@ -328,7 +328,7 @@ export default {
 
             const result = await queryWords(userId, lang, {
                 ...state,
-                filter: { ...FILTER_EMPTY, pos: '' }
+                filter: { ...filterEmpty, pos: '' }
             })
             const index = result.allIds.indexOf(target.id)
             if (index < 0) {
@@ -514,7 +514,7 @@ export default {
         async function refresh() {
             const result = await queryWords(userId, lang, {
                 ...state,
-                filter: { ...FILTER_EMPTY, pos: state.pos }
+                filter: { ...filterEmpty, pos: state.pos }
             })
             renderList(result)
             renderPagination(result)
@@ -542,9 +542,6 @@ export default {
         await refresh()
 
         const onKey = (e) => {
-            const target = e.target
-            const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault()
                 if (searchField) searchField.input.focus()
@@ -553,9 +550,7 @@ export default {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
                 e.preventDefault()
                 location.hash = `#/lang/${lang}/words/new`
-                return
             }
-            if (typing) return
         }
         document.addEventListener('keydown', onKey)
 

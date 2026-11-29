@@ -1,6 +1,6 @@
 import { h } from '../utils/dom.js'
 import { bdiFragment, bdiNode } from '../utils/bdi.js'
-import { EDGE_SPACE } from '../utils/space-filter.js'
+import { edgeSpace } from '../utils/space-filter.js'
 import { createEditableInput } from './editable-input.js'
 
 export function createParadigmTable(tableTpl, tableData, options = {}) {
@@ -14,20 +14,13 @@ export function createParadigmTable(tableTpl, tableData, options = {}) {
         showTitle = true,
         editable = null,
         hideColumns = [],
-        hideRows = [],
-        isDisabledCell = null
+        hideRows = []
     } = options
 
     const data = tableData && typeof tableData === 'object' ? tableData : {}
     const isEdit = mode === 'edit'
 
-    const rowDisabled = (row, colKey) => {
-        if (Array.isArray(row.disabled) && row.disabled.includes(colKey)) return true
-        if (typeof isDisabledCell === 'function') {
-            try { return !!isDisabledCell(row, colKey) } catch { return false }
-        }
-        return false
-    }
+    const rowDisabled = (row, colKey) => Array.isArray(row.disabled) && row.disabled.includes(colKey)
 
     const hidden = new Set(hideColumns || [])
     const hiddenRows = new Set(hideRows || [])
@@ -91,7 +84,7 @@ export function createParadigmTable(tableTpl, tableData, options = {}) {
                     value,
                     lang,
                     className: 'input input--cell',
-                    dataset: { space: EDGE_SPACE },
+                    dataset: { space: edgeSpace },
                     onInput: (e) => {
                         if (editable && typeof editable.onChange === 'function') {
                             editable.onChange(row.key, col.key, e.target.value)

@@ -1,8 +1,8 @@
 import { resolveDeriveSpec } from './paradigm-generate.js'
-import { POS_LIST } from '../config/config.js'
+import { posList } from '../config/config.js'
 
 
-const POS_VALUES = new Set(POS_LIST.map((p) => p.value))
+const posValues = new Set(posList.map((p) => p.value))
 
 export function validateGrammarDoc(lang, doc) {
     const errors = []
@@ -25,7 +25,7 @@ export function validateGrammarDoc(lang, doc) {
     } else if (!Array.isArray(doc.pos)) {
         err('`pos` 必须是数组')
     } else {
-        const unknown = doc.pos.filter((p) => !POS_VALUES.has(p))
+        const unknown = doc.pos.filter((p) => !posValues.has(p))
         if (unknown.length) err(`\`pos\` 含未知词性：${unknown.join(', ')}`)
     }
 
@@ -90,7 +90,7 @@ export function validateGrammarDoc(lang, doc) {
         } else {
             const posKeys = new Set(Object.keys(doc.paradigms))
             for (const [pos, def] of Object.entries(doc.paradigms)) {
-                if (!POS_VALUES.has(pos)) err(`\`paradigms\` 的词性 ${pos} 不在 POS_LIST 里`)
+                if (!posValues.has(pos)) err(`\`paradigms\` 的词性 ${pos} 不在 posList 里`)
                 if (!def || typeof def !== 'object') {
                     err(`\`paradigms.${pos}\` 必须是对象`)
                     continue
@@ -234,7 +234,7 @@ export function getParadigmTemplate(doc, pos) {
     return resolveTemplate(p, pos, new Set())
 }
 
-const TERM_KEYS = [
+const termKeys = [
     'inflectionType', 'inflectionTypePlaceholder',
     'basicTitle', 'special', 'indeclinable', 'paradigmTitle', 'extraForms', 'stemsTitle',
     'meanings', 'collocations', 'examples', 'derivatives', 'tags', 'notes', 'others',
@@ -264,7 +264,7 @@ export function termsOf(doc, pos) {
         return typeof v === 'string' ? v : ''
     }
     const out = {}
-    for (const key of TERM_KEYS) out[key] = pick(key)
+    for (const key of termKeys) out[key] = pick(key)
     out.stems = textSet(over.stems || base.stems, ['label', 'placeholder', 'hint'])
     out.lemma = textSet(over.lemma || base.lemma, ['label', 'placeholder'])
     return out
@@ -275,10 +275,10 @@ export function fillTerms(text, posLabel) {
 }
 
 export function getFieldDefs(doc, pos) {
-    return fieldDefsOfTemplate(getParadigmTemplate(doc, pos), pos)
+    return fieldDefsOfTemplate(getParadigmTemplate(doc, pos))
 }
 
-export function fieldDefsOfTemplate(tpl, pos) {
+export function fieldDefsOfTemplate(tpl) {
     if (!tpl) return []
     const declared = Array.isArray(tpl.fields) ? tpl.fields : []
     const out = []
@@ -304,12 +304,12 @@ export function fieldValues(word, key) {
     return []
 }
 
-export function genderOfColumn(colKey) {
+function genderOfColumn(colKey) {
     const m = /_([mfn])$/.exec(String(colKey || ''))
     return m ? m[1] : ''
 }
 
-export function genderOfRow(rowKey) {
+function genderOfRow(rowKey) {
     const key = String(rowKey || '')
     return key === 'm' || key === 'f' || key === 'n' ? key : ''
 }
@@ -371,9 +371,9 @@ export function getDeriveSpec(doc, id) {
     return resolveDeriveSpec(doc, id)
 }
 
-export function hiddenGenderCells(tpl, pos, holder) {
+export function hiddenGenderCells(tpl, holder) {
     const empty = { columns: [], rows: [] }
-    const field = fieldDefsOfTemplate(tpl, pos).find((f) => f.declensionCells)
+    const field = fieldDefsOfTemplate(tpl).find((f) => f.declensionCells)
     if (!field) return empty
     const picked = fieldValues(holder, field.key)
     if (!picked.length) return empty

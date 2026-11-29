@@ -1,14 +1,14 @@
-import { toUnits, fromUnits, ACUTE, CIRCUMFLEX } from '../../../assets/js/models/paradigm-generate.js'
+import { toUnits, fromUnits, acute, circumflex } from '../../../assets/js/models/paradigm-generate.js'
 
 export const accentModes = ['sa', 'sa-vedic']
 
 
-const SA_VOWEL = 'aāiīuūṛ'
-const SA_ACCENTED = 'āīūṛ'
-const SVARITA = '\u0302'
-const ANUDATTA = '\u0331'
+const saVowel = 'aāiīuūṛ'
+const saAccented = 'āīūṛ'
+const svarita = '\u0302'
+const anudatta = '\u0331'
 
-const SA_FINAL = {
+const saFinal = {
     g: 'k', gh: 'k', k: 'k', kh: 'k',
     j: 'k', jh: 'k', c: 'k', ch: 'k', ñ: 'ṅ',
     ḍ: 'ṭ', ḍh: 'ṭ', ṭ: 'ṭ', ṭh: 'ṭ',
@@ -19,66 +19,66 @@ const SA_FINAL = {
 }
 
 function saJoin(left, right) {
-    const L = String(left ?? '')
-    const R = String(right ?? '')
-    if (!L || !R) return L + R
+    const leftText = String(left ?? '')
+    const rightText = String(right ?? '')
+    if (!leftText || !rightText) return leftText + rightText
 
-    const l = L.slice(-1)
-    const r = R[0]
-    const rest = R.slice(1)
+    const l = leftText.slice(-1)
+    const r = rightText[0]
+    const rest = rightText.slice(1)
 
-    const diph = R.slice(0, 2)
+    const diph = rightText.slice(0, 2)
     if ('aā'.includes(l) && (diph === 'ai' || diph === 'au')) {
-        return L.slice(0, -1) + diph + R.slice(2)
+        return leftText.slice(0, -1) + diph + rightText.slice(2)
     }
 
-    if (SA_VOWEL.includes(l) && (SA_VOWEL + 'eo').includes(r)) {
+    if (saVowel.includes(l) && (saVowel + 'eo').includes(r)) {
         const aGrade = 'aā'
         if (aGrade.includes(l)) {
-            if (aGrade.includes(r)) return L.slice(0, -1) + 'ā' + rest
-            if ('iī'.includes(r)) return L.slice(0, -1) + 'e' + rest
-            if ('uū'.includes(r)) return L.slice(0, -1) + 'o' + rest
-            if (r === 'ṛ') return L.slice(0, -1) + 'ar' + rest
-            if (r === 'e' || r === 'o') return L.slice(0, -1) + r + rest
+            if (aGrade.includes(r)) return leftText.slice(0, -1) + 'ā' + rest
+            if ('iī'.includes(r)) return leftText.slice(0, -1) + 'e' + rest
+            if ('uū'.includes(r)) return leftText.slice(0, -1) + 'o' + rest
+            if (r === 'ṛ') return leftText.slice(0, -1) + 'ar' + rest
+            if (r === 'e' || r === 'o') return leftText.slice(0, -1) + r + rest
         }
         if ('iī'.includes(l)) {
-            if ('iī'.includes(r)) return L.slice(0, -1) + 'ī' + rest
-            return L.slice(0, -1) + 'y' + R
+            if ('iī'.includes(r)) return leftText.slice(0, -1) + 'ī' + rest
+            return leftText.slice(0, -1) + 'y' + rightText
         }
         if ('uū'.includes(l)) {
-            if ('uū'.includes(r)) return L.slice(0, -1) + 'ū' + rest
-            return L.slice(0, -1) + 'v' + R
+            if ('uū'.includes(r)) return leftText.slice(0, -1) + 'ū' + rest
+            return leftText.slice(0, -1) + 'v' + rightText
         }
-        if (l === 'ṛ') return L.slice(0, -1) + 'r' + R
+        if (l === 'ṛ') return leftText.slice(0, -1) + 'r' + rightText
     }
-    if (l === 't' && R.startsWith('bh')) return L.slice(0, -1) + 'd' + R
-    if (l === 'd' && R.startsWith('s')) return L.slice(0, -1) + 't' + R
-    if (L.endsWith('dh')) {
-        const head = L.slice(0, -2)
-        if (R === 's') return head + 's'
-        if (R === 't') return head + 't'
-        if (R.startsWith('dhv')) return head + 'dhv' + R.slice(3)
-        if (R.startsWith('dh')) return head + 'ddh' + R.slice(2)
-        if (R.startsWith('s')) return head + 't' + R
-        if (R.startsWith('t')) return head + 'ddh' + R.slice(1)
+    if (l === 't' && rightText.startsWith('bh')) return leftText.slice(0, -1) + 'd' + rightText
+    if (l === 'd' && rightText.startsWith('s')) return leftText.slice(0, -1) + 't' + rightText
+    if (leftText.endsWith('dh')) {
+        const head = leftText.slice(0, -2)
+        if (rightText === 's') return head + 's'
+        if (rightText === 't') return head + 't'
+        if (rightText.startsWith('dhv')) return head + 'dhv' + rightText.slice(3)
+        if (rightText.startsWith('dh')) return head + 'ddh' + rightText.slice(2)
+        if (rightText.startsWith('s')) return head + 't' + rightText
+        if (rightText.startsWith('t')) return head + 'ddh' + rightText.slice(1)
     }
     if (l === 'ṣ') {
-        const head = L.slice(0, -1)
-        if (R === 's') return head + 'ṭ'
-        if (R === 't') return head + 'ṭ'
-        if (R.startsWith('s')) return head + 'kṣ' + R.slice(1)
-        if (R.startsWith('th')) return head + 'ṣṭh' + R.slice(2)
-        if (R.startsWith('t')) return head + 'ṣṭ' + R.slice(1)
-        if (R.startsWith('dh')) return head + 'ḍḍh' + R.slice(2)
+        const head = leftText.slice(0, -1)
+        if (rightText === 's') return head + 'ṭ'
+        if (rightText === 't') return head + 'ṭ'
+        if (rightText.startsWith('s')) return head + 'kṣ' + rightText.slice(1)
+        if (rightText.startsWith('th')) return head + 'ṣṭh' + rightText.slice(2)
+        if (rightText.startsWith('t')) return head + 'ṣṭ' + rightText.slice(1)
+        if (rightText.startsWith('dh')) return head + 'ḍḍh' + rightText.slice(2)
     }
-    return L + R
+    return leftText + rightText
 }
 
 function saWordFinal(text) {
     const s = String(text ?? '')
     if (!s) return s
     const last = s.slice(-1)
-    const mapped = SA_FINAL[last]
+    const mapped = saFinal[last]
     if (!mapped || mapped === last) return s
     return s.slice(0, -1) + mapped
 }
@@ -91,30 +91,30 @@ function applySaAccent(text, mode) {
     const units = toUnits(s)
     const vowels = []
     units.forEach((u, i) => {
-        if (SA_VOWEL.includes(u.ch) || SA_ACCENTED.includes(u.ch)) vowels.push(i)
+        if (saVowel.includes(u.ch) || saAccented.includes(u.ch)) vowels.push(i)
     })
     if (!vowels.length) return s
 
     let udatta = -1
     vowels.forEach((idx, k) => {
-        if (units[idx].marks.includes(ACUTE)) udatta = k
+        if (units[idx].marks.includes(acute)) udatta = k
     })
     if (udatta < 0 || udatta + 1 >= vowels.length) return s
 
     const next = units[vowels[udatta + 1]]
-    if (next.marks.includes(ACUTE)) return s
-    next.marks = next.marks.filter((m) => m !== CIRCUMFLEX && m !== ANUDATTA)
-    next.marks.push(SVARITA)
+    if (next.marks.includes(acute)) return s
+    next.marks = next.marks.filter((m) => m !== circumflex && m !== anudatta)
+    next.marks.push(svarita)
     return fromUnits(units)
 }
 
 
-const GUNA = { a: 'a', ā: 'ā', i: 'e', ī: 'e', u: 'o', ū: 'o', ṛ: 'ar', ṝ: 'ār', ḷ: 'al', ḹ: 'āl' }
-const VOWEL_RE = /[aāiīuūṛṝḷḹEO]/
+const guna = { a: 'a', ā: 'ā', i: 'e', ī: 'e', u: 'o', ū: 'o', ṛ: 'ar', ṝ: 'ār', ḷ: 'al', ḹ: 'āl' }
+const vowelRe = /[aāiīuūṛṝḷḹEO]/
 
 function lastVowel(root) {
     for (let i = root.length - 1; i >= 0; i--) {
-        if (VOWEL_RE.test(root[i])) return { index: i, vowel: root[i], head: root.slice(0, i), tail: root.slice(i + 1) }
+        if (vowelRe.test(root[i])) return { index: i, vowel: root[i], head: root.slice(0, i), tail: root.slice(i + 1) }
     }
     return null
 }
@@ -130,18 +130,18 @@ function gunaStem(root) {
     const hit = lastVowel(root)
     if (!hit) return root
     const { vowel, head, tail } = hit
-    if (tail) return head + (GUNA[vowel] || vowel) + tail
+    if (tail) return head + (guna[vowel] || vowel) + tail
     if (vowel === 'i' || vowel === 'ī') return head + 'ay'
     if (vowel === 'u' || vowel === 'ū') return head + 'av'
-    return head + (GUNA[vowel] || vowel)
+    return head + (guna[vowel] || vowel)
 }
 
-const IRREGULAR = {
+const irregular = {
     'verb-class1': { gam: 'gaccha', i: 'e', prach: 'pṛccha', han: 'hana' }
 }
 
 function class1Present(root) {
-    const fix = IRREGULAR['verb-class1'][root]
+    const fix = irregular['verb-class1'][root]
     if (fix) return fix
     return gunaStem(root) + 'a'
 }
@@ -157,9 +157,9 @@ function reduplicate(root, grade) {
     const vowel = firstVowel ? firstVowel[0] : 'a'
     const dupVowel = ('uū'.includes(vowel) ? 'u' : ('iī'.includes(vowel) ? 'i' : 'a'))
     const cons = root.slice(0, root.indexOf(vowel)) || ''
-    const mapped = cons ? cons.replace(/h$/, 'j').replace(/ṣ$/, 'ṣ') : ''
+    const mapped = cons ? cons.replace(/h$/, 'j') : ''
     const dup = mapped + dupVowel
-    const base = grade ? hit.head + (GUNA[hit.vowel] || hit.vowel) + hit.tail : root
+    const base = grade ? hit.head + (guna[hit.vowel] || hit.vowel) + hit.tail : root
     return dup + base
 }
 
@@ -179,13 +179,13 @@ function class6Present(root) {
     return root + 'a'
 }
 
-const FUTURE_FIX = { bhū: 'bhaviṣya', dviṣ: 'dveṣya', hu: 'hoṣya', div: 'deviṣya', su: 'soṣya', tud: 'totsya', rudh: 'rotsya', tan: 'taniṣya', krī: 'kreiṣya', cur: 'corayiṣya' }
-const PERI_FIX = { bhū: 'bhavit', dviṣ: 'dveṣit', hu: 'hot', div: 'devit', su: 'sot', tud: 'tott', rudh: 'roddh', tan: 'tant', krī: 'kret', cur: 'corayit' }
-const PERFECT_FIX = { bhū: 'babhūv' }
-const BEN_FIX = { bhū: 'bhūyā', dviṣ: 'dviṣyā', hu: 'huyā', div: 'divyā', su: 'suyā', tud: 'tudyā', rudh: 'rudhyā', tan: 'tanyā', krī: 'krīyā', cur: 'coryā' }
+const futureFix = { bhū: 'bhaviṣya', dviṣ: 'dveṣya', hu: 'hoṣya', div: 'deviṣya', su: 'soṣya', tud: 'totsya', rudh: 'rotsya', tan: 'taniṣya', krī: 'kreiṣya', cur: 'corayiṣya' }
+const periFix = { bhū: 'bhavit', dviṣ: 'dveṣit', hu: 'hot', div: 'devit', su: 'sot', tud: 'tott', rudh: 'roddh', tan: 'tant', krī: 'kret', cur: 'corayit' }
+const perfectFix = { bhū: 'babhūv' }
+const benFix = { bhū: 'bhūyā', dviṣ: 'dviṣyā', hu: 'huyā', div: 'divyā', su: 'suyā', tud: 'tudyā', rudh: 'rudhyā', tan: 'tanyā', krī: 'krīyā', cur: 'coryā' }
 
 function futureStem(root) {
-    if (FUTURE_FIX[root]) return FUTURE_FIX[root]
+    if (futureFix[root]) return futureFix[root]
     const g = gunaStem(root)
     if (g.endsWith('a')) return g + 'iṣya'
     if (/[eo]$/.test(g)) return g + 'ṣya'
@@ -194,7 +194,7 @@ function futureStem(root) {
 }
 
 function periStem(root) {
-    if (PERI_FIX[root]) return PERI_FIX[root]
+    if (periFix[root]) return periFix[root]
     return futureStem(root).replace(/ya$/, 'it')
 }
 
@@ -212,13 +212,6 @@ function vrddhiStem(root) {
     return head + (table[vowel] || vowel) + tail
 }
 
-function vrddhiVowel(root) {
-    const hit = lastVowel(root)
-    if (!hit) return root
-    const table = { a: 'ā', ā: 'ā', i: 'ai', ī: 'ai', u: 'au', ū: 'au', ṛ: 'ār', ḷ: 'āl' }
-    return hit.head + (table[hit.vowel] || hit.vowel) + hit.tail
-}
-
 function saAoristStem(root) {
     if (/[śṣs]$/.test(root)) return root.replace(/[śṣs]$/, 'kṣ')
     return root + 's'
@@ -232,13 +225,13 @@ function redupAoristStem(root) {
     const vowel = hit.vowel
     const dupVowel = 'uū'.includes(vowel) ? 'u' : ('iī'.includes(vowel) ? 'i' : 'a')
     const cons = root.slice(0, root.indexOf(vowel)).replace(/h$/, 'j')
-    const weak = hit.head + (vowel === 'a' || vowel === 'ā' ? '' : '') + hit.tail
+    const weak = hit.head + hit.tail
     const stem = cons + dupVowel + weak
     return /[aāiīuūeo]$/.test(stem) ? stem + 'ṣ' : stem + 's'
 }
 
 function benStem(root) {
-    if (BEN_FIX[root]) return BEN_FIX[root]
+    if (benFix[root]) return benFix[root]
     return root.replace(/ṛ$/, 'ri') + 'yā'
 }
 
@@ -246,7 +239,7 @@ function class10Present(root) {
     return gunaStem(root) + 'aya'
 }
 
-const STEM_RULES = {
+const stemRules = {
     'noun-ant': (weak) => ({ strong: weak.replace(/t$/, 'nt') }),
     'noun-vas': (weak) => ({
         middle: weak.replace(/uṣ$/, 'vad'),
@@ -267,8 +260,8 @@ const STEM_RULES = {
         peri: periStem(root),
         ben: benStem(root),
         aoristRoot: root,
-        perfStem: PERFECT_FIX[root] || '',
-        perfStemTha: (PERFECT_FIX[root] || '').replace(/v$/, ''),
+        perfStem: perfectFix[root] || '',
+        perfStemTha: (perfectFix[root] || '').replace(/v$/, ''),
         weakRoot: root,
         passive: root + 'y'
     }),
@@ -279,8 +272,8 @@ const STEM_RULES = {
         peri: periStem(root),
         ben: benStem(root),
         aoristRoot: root,
-        perfStem: PERFECT_FIX[root] || '',
-        perfStemTha: (PERFECT_FIX[root] || '').replace(/v$/, ''),
+        perfStem: perfectFix[root] || '',
+        perfStemTha: (perfectFix[root] || '').replace(/v$/, ''),
         weakRoot: root,
         passive: root + 'y'
     }),
@@ -344,8 +337,8 @@ const STEM_RULES = {
         peri: periStem(root),
         ben: benStem(root),
         aoristRoot: root,
-        perfStem: PERFECT_FIX[root] || '',
-        perfStemTha: (PERFECT_FIX[root] || '').replace(/v$/, ''),
+        perfStem: perfectFix[root] || '',
+        perfStemTha: (perfectFix[root] || '').replace(/v$/, ''),
         weakRoot: root,
         passive: root + 'y'
     }),
@@ -358,8 +351,8 @@ const STEM_RULES = {
         peri: periStem(root),
         ben: benStem(root),
         aoristRoot: root,
-        perfStem: PERFECT_FIX[root] || '',
-        perfStemTha: (PERFECT_FIX[root] || '').replace(/v$/, ''),
+        perfStem: perfectFix[root] || '',
+        perfStemTha: (perfectFix[root] || '').replace(/v$/, ''),
         weakRoot: root,
         passive: root + 'y'
     }),
@@ -459,14 +452,14 @@ function aoristStemFor(type, root) {
     }
 }
 
-const PERFECT_STEM_FIX = {
+const perfectStemFix = {
     '叠音型完成时': { bhū: 'babhūv' },
     '元音加强型完成时': { dā: 'dad' },
     '无叠音型完成时': { vid: 'vid' }
 }
 
 function perfectStemFor(type, root) {
-    const fix = (PERFECT_STEM_FIX[type] || {})[root]
+    const fix = (perfectStemFix[type] || {})[root]
     if (fix) return fix
     if (type === '迂说完成时') return root === 'vid' ? 'vid' : perfectStemFor('叠音型完成时', root)
     if (type === '元音加强型完成时') return reduplicate(root, false).replace(/[āīūṛ]$/, '')
@@ -475,7 +468,7 @@ function perfectStemFor(type, root) {
 }
 
 export function deriveStems(root, { spec, stems } = {}) {
-    const fn = STEM_RULES[spec && spec.stemDerive]
+    const fn = stemRules[spec && spec.stemDerive]
     if (!fn || !root) return {}
     const out = fn(String(root).trim())
     const text = String(root).trim()

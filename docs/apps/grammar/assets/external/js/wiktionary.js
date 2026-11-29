@@ -4,10 +4,10 @@
 
 import { requestJSON } from '../../js/services/http.js'
 
-const API = 'https://en.wiktionary.org/w/api.php'
+const api = 'https://en.wiktionary.org/w/api.php'
 
 /** 请求参数统一由 http.js 执行：按站点排队，跨源共享 */
-const HTTP = {
+const http = {
     timeout: 15000,
     retries: 2,
     minInterval: 250,
@@ -29,18 +29,18 @@ function stripLengthMarks(s) {
     return s.normalize('NFD').replace(/[\u0304\u0306]/g, '').normalize('NFC')
 }
 
-const QUERY_FORM = {
+const queryForm = {
     he: (s) => s.replace(/[\u0591-\u05C7]/g, '').replace(/\s+/g, ' ').trim(),
     la: stripLengthMarks,
     grc: stripLengthMarks
 }
 
 function queryFormOf(lemma, langCode) {
-    const transform = QUERY_FORM[langCode]
+    const transform = queryForm[langCode]
     return transform ? transform(lemma) : lemma
 }
 
-const LANG_TO_WIKTIONARY = {
+const langToWiktionary = {
     'la': 'Latin',
     'grc': 'Ancient Greek',
     'he': 'Hebrew',
@@ -53,7 +53,7 @@ const LANG_TO_WIKTIONARY = {
     'de': 'German'
 }
 
-const LANG_LABEL = {
+const langLabel = {
     'la': '拉丁语',
     'grc': '古希腊语',
     'he': '希伯来语',
@@ -66,7 +66,7 @@ const LANG_LABEL = {
     'de': '德语'
 }
 
-const POS_LABEL = {
+const posLabel = {
     noun: '名词',
     verb: '动词',
     adj: '形容词',
@@ -81,7 +81,7 @@ const POS_LABEL = {
     other: '其它'
 }
 
-const POS_MAP = {
+const posMap = {
     'Noun': 'noun',
     'Verb': 'verb',
     'Adjective': 'adj',
@@ -104,8 +104,8 @@ const POS_MAP = {
 /* ---------------- HTTP ---------------- */
 
 function apiGet(params) {
-    return requestJSON(API, {
-        ...HTTP,
+    return requestJSON(api, {
+        ...http,
         query: { ...params, origin: '*' }
     })
 }
@@ -203,7 +203,7 @@ function findLanguageSection(sections, langName) {
 function extractPosSections(wikitext, sections, langSection) {
     return sections
         .filter((s) => s.level > 2 && s.start > langSection.start && s.start < langSection.end)
-        .filter((s) => POS_MAP[s.line])
+        .filter((s) => posMap[s.line])
         .map((s) => ({
             pos: s.line,
             parent: s.parentLine === langSection.line ? '' : s.parentLine,
@@ -280,7 +280,7 @@ function extractTemplates(posContent) {
  * 从词头模板里抠「词干」：模板只报词形（regō、rēx），词干按各语言规则自己剪，
  * 剪不出来就留空，交给用户填。
  */
-const LA_VERB_ANCHORS = {
+const laVerbAnchors = {
     1: 'la-verb-1st-conj',
     2: 'la-verb-2nd-conj',
     3: 'la-verb-3rd-conj',
@@ -325,8 +325,8 @@ function parseLatinVerb({ args }) {
     const conj = Number(String(cls).charAt(0))
     return {
         stems,
-        inflectionType: LA_VERB_ANCHORS[conj]
-            ? { grammarRef: LA_VERB_ANCHORS[conj], label: '' }
+        inflectionType: laVerbAnchors[conj]
+            ? { grammarRef: laVerbAnchors[conj], label: '' }
             : null
     }
 }
@@ -382,7 +382,7 @@ function parseLatinNoun({ args }) {
     }
 }
 
-const HEADWORD_TEMPLATES = {
+const headwordTemplates = {
     'la-verb': { pos: 'verb', parse: parseLatinVerb },
     'la-noun': { pos: 'noun', parse: parseLatinNoun }
 }
@@ -390,12 +390,12 @@ const HEADWORD_TEMPLATES = {
 /** 该词性小节里的词头模板 → `{ stems, inflectionType }` */
 function extractHeadword(templates, pos) {
     const head = templates.find((t) => {
-        const def = HEADWORD_TEMPLATES[t.name]
+        const def = headwordTemplates[t.name]
         return def && def.pos === pos
     })
     if (!head) return { stems: {}, inflectionType: null, attributes: null }
     try {
-        return HEADWORD_TEMPLATES[head.name].parse(head)
+        return headwordTemplates[head.name].parse(head)
     } catch (err) {
         console.warn('[wiktionary] 词头模板解析失败', head.name, err)
         return { stems: {}, inflectionType: null, attributes: null }
@@ -404,11 +404,11 @@ function extractHeadword(templates, pos) {
 
 /* ---------------- 主入口 ---------------- */
 
-export async function lookupWord(lemma, langCode) {
+async function lookupWord(lemma, langCode) {
     const trimmed = String(lemma || '').trim()
     if (!trimmed) throw new Error('基本形态为空')
 
-    const wikiLang = LANG_TO_WIKTIONARY[langCode]
+    const wikiLang = langToWiktionary[langCode]
     if (!wikiLang) throw new Error(`不支持的语言：${langCode}`)
 
     const query = queryFormOf(trimmed, langCode)
@@ -427,7 +427,7 @@ export async function lookupWord(lemma, langCode) {
 
     const results = []
     for (const sec of posSections) {
-        const pos = POS_MAP[sec.pos]
+        const pos = posMap[sec.pos]
         if (!pos) continue
 
         const meanings = extractMeanings(sec.content)
@@ -440,7 +440,7 @@ export async function lookupWord(lemma, langCode) {
             lemma: trimmed,
             pos,
             wikiPos: sec.pos,
-            label: [LANG_LABEL[langCode] || wikiLang, POS_LABEL[pos] || sec.pos, sec.parent]
+            label: [langLabel[langCode] || wikiLang, posLabel[pos] || sec.pos, sec.parent]
                 .filter(Boolean)
                 .join(' · '),
             inflectionType: headword.inflectionType,
@@ -470,7 +470,7 @@ function buildPatch(result) {
         ? { ...result.attributes }
         : null
 
-    const parts = [`词性 ${POS_LABEL[result.pos] || result.pos}`]
+    const parts = [`词性 ${posLabel[result.pos] || result.pos}`]
     if (meanings.length) parts.push(`${meanings.length} 条释义`)
     if (stems) parts.push(`词干 ${Object.keys(stems).join(' / ')}`)
 

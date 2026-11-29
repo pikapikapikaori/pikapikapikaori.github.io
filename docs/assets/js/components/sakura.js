@@ -71,20 +71,6 @@ export function Sakura(selector, options = {}) {
         return Math.floor(Math.random() * (max - min + 1)) + min
     }
 
-    let prefixes = ['webkit', 'moz', 'MS', 'o', '',]
-
-    function PrefixedEvent(element, type, callback) {
-        for (let p = 0; p < prefixes.length; p += 1) {
-            let animType = type
-
-            if (!prefixes[p]) {
-                animType = type.toLowerCase()
-            }
-
-            onListen(element, prefixes[p] + animType, callback, false)
-        }
-    }
-
     function elementInViewport(el) {
         let rect = el.getBoundingClientRect()
 
@@ -125,11 +111,11 @@ export function Sakura(selector, options = {}) {
         petal.style.marginTop = ''.concat(-(Math.floor(Math.random() * 20) + 15), 'px')
         petal.style.width = ''.concat(width, 'px')
 
-        PrefixedEvent(petal, 'AnimationEnd', function () {
+        onListen(petal, 'animationend', function () {
             petal.remove()
         })
 
-        PrefixedEvent(petal, 'AnimationIteration', function () {
+        onListen(petal, 'animationiteration', function () {
             if (!elementInViewport(petal)) {
                 petal.remove()
             }

@@ -3,20 +3,20 @@ import { bdiNode } from '../utils/bdi.js'
 import { appStore } from '../app-state.js'
 import { listAll } from '../store/word-store.js'
 import { getSettings, saveSettings } from '../store/settings-store.js'
-import { LANGUAGES, LANGUAGE_MAP } from '../data/languages.js'
+import { languages, languageMap } from '../data/languages.js'
 import { formatRelative } from '../utils/date.js'
 
-const GROUP_DEFS = {
+const groupDefs = {
     classical: { key: 'classical', title: '古典语言', match: (l) => !!l.classical },
     modern: { key: 'modern',    title: '现代语言', match: (l) => !l.classical }
 }
-const DEFAULT_GROUP_ORDER = ['classical', 'modern']
+const defaultGroupOrder = ['classical', 'modern']
 
 export default {
     needsUser: true,
     layout: 'shell',
 
-    async mount(main, ctx) {
+    async mount(main) {
         const state = appStore.get()
         const { userId, user } = state
         if (!userId || !user) return
@@ -64,11 +64,11 @@ export default {
             const ordered = orderedLanguages(settings.languageOrder)
             const groupOrder = Array.isArray(settings.groupOrder) && settings.groupOrder.length
                 ? settings.groupOrder
-                : DEFAULT_GROUP_ORDER
+                : defaultGroupOrder
 
             const sections = []
             for (const key of groupOrder) {
-                const def = GROUP_DEFS[key]
+                const def = groupDefs[key]
                 if (!def) continue
                 const list = ordered.filter(def.match)
                 const section = buildGroup(def.title, list, key)
@@ -148,7 +148,7 @@ export default {
             )
             )
 
-            attachDragHandlers(card, lang, groupKey)
+            attachDragHandlers(card, lang)
             return card
         }
 
@@ -206,7 +206,7 @@ export default {
         async function reorderGroup(fromKey, toKey) {
             const cur = Array.isArray(settings.groupOrder) && settings.groupOrder.length
                 ? [...settings.groupOrder]
-                : [...DEFAULT_GROUP_ORDER]
+                : [...defaultGroupOrder]
 
             const fromIdx = cur.indexOf(fromKey)
             const toIdx = cur.indexOf(toKey)
@@ -221,7 +221,7 @@ export default {
             renderGroups()
         }
 
-        function attachDragHandlers(card, lang, groupKey) {
+        function attachDragHandlers(card, lang) {
             card.addEventListener('dragstart', (e) => {
                 dragCode = lang.code
                 e.dataTransfer.effectAllowed = 'move'
@@ -237,7 +237,7 @@ export default {
             card.addEventListener('dragover', (e) => {
                 if (dragGroupKey) return   
                 if (!dragCode || dragCode === lang.code) return
-                const dragMeta = LANGUAGE_MAP[dragCode]
+                const dragMeta = languageMap[dragCode]
                 if (!dragMeta) return
                 if (Boolean(dragMeta.classical) !== Boolean(lang.classical)) {
                     e.dataTransfer.dropEffect = 'none'
@@ -259,7 +259,7 @@ export default {
                 if (dragGroupKey) return 
                 if (!dragCode || dragCode === lang.code) return
 
-                const dragMeta = LANGUAGE_MAP[dragCode]
+                const dragMeta = languageMap[dragCode]
                 if (!dragMeta) return
                 if (Boolean(dragMeta.classical) !== Boolean(lang.classical)) return
 
@@ -306,18 +306,18 @@ function orderedLanguages(order) {
     const arr = Array.isArray(order) ? order : []
     const posMap = new Map(arr.map((c, i) => [c, i]))
 
-    return [...LANGUAGES].sort((a, b) => {
+    return [...languages].sort((a, b) => {
         const ai = posMap.has(a.code) ? posMap.get(a.code) : Infinity
         const bi = posMap.has(b.code) ? posMap.get(b.code) : Infinity
         if (ai !== bi) return ai - bi
-        return LANGUAGES.indexOf(a) - LANGUAGES.indexOf(b)
+        return languages.indexOf(a) - languages.indexOf(b)
     })
 }
 
 function buildFullOrder(order) {
     const arr = Array.isArray(order) ? [...order] : []
     const seen = new Set(arr)
-    for (const l of LANGUAGES) {
+    for (const l of languages) {
         if (!seen.has(l.code)) {
             arr.push(l.code)
             seen.add(l.code)

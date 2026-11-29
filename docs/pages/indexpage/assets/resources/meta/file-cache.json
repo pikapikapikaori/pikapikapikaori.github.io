@@ -1,6 +1,6 @@
 {
     "version": "4.8.0",
-    "hash": "c1e2ade4890c5bb4",
+    "hash": "608f6db7f807756d",
     "schemaVersion": 2,
     "batches": [
         {
@@ -12,11 +12,11 @@
                 {"path": "assets/css/styles.css", "hash": "4fac522ff26aeefe", "size": 17984},
                 {"path": "assets/css/tokens.css", "hash": "dbf7b092bc5aef99", "size": 1039},
                 {"path": "assets/js/app.js", "hash": "38b0b43b71b711c9", "size": 9366},
-                {"path": "assets/js/config.js", "hash": "02636a924799b3ff", "size": 8158},
+                {"path": "assets/js/config.js", "hash": "32067d139ce4bb8f", "size": 8395},
                 {"path": "assets/js/dom.js", "hash": "7ff39112a801087e", "size": 2442},
                 {"path": "assets/js/groups.js", "hash": "bd011a9b8b1f284d", "size": 10904},
                 {"path": "assets/js/search.js", "hash": "664597b6aeed9ffa", "size": 23363},
-                {"path": "assets/js/startup.js", "hash": "be5e22752a9eaa35", "size": 3845},
+                {"path": "assets/js/startup.js", "hash": "837e56e43b067aff", "size": 4045},
                 {"path": "assets/js/status.js", "hash": "d18908ed2ac202e1", "size": 7011},
                 {"path": "assets/js/theme.js", "hash": "411bf0de561f7535", "size": 1770},
                 {"path": "assets/resources/fonts/HYKaiTiS.woff2", "hash": "ca1ca2d70db1b5cc", "size": 10794948},

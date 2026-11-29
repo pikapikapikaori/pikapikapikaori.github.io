@@ -1,20 +1,20 @@
 import { h, replace } from '../utils/dom.js'
-import { THEME_ICONS } from './icons.js'
-import { LS_KEYS, getEnum, setEnum } from '../store/local-storage.js'
-import { THEMES } from '../config/config.js'
+import { themeIcons } from './icons.js'
+import { lsKeys, getEnum, setEnum } from '../store/local-storage.js'
+import { themes } from '../config/config.js'
 
-const KEY = LS_KEYS.theme
-const CYCLE = THEMES.map((t) => t.value)
-const LABELS = Object.fromEntries(THEMES.map((t) => [t.value, t.label]))
+const key = lsKeys.theme
+const cycle = themes.map((t) => t.value)
+const labels = Object.fromEntries(themes.map((t) => [t.value, t.label]))
 
 export function currentTheme() {
-    return getEnum(KEY, CYCLE, 'auto')
+    return getEnum(key, cycle, 'auto')
 }
 
 export function applyTheme(theme) {
-    const v = CYCLE.includes(theme) ? theme : 'auto'
+    const v = cycle.includes(theme) ? theme : 'auto'
     document.documentElement.setAttribute('data-theme', v)
-    setEnum(KEY, CYCLE, v)
+    setEnum(key, cycle, v)
     return v
 }
 
@@ -26,14 +26,14 @@ export function createThemeToggle({ onChange } = {}) {
 
     function refresh() {
         const t = currentTheme()
-        replace(btn, THEME_ICONS[t]())
-        btn.title = `主题：${LABELS[t]}（点击切换）`
+        replace(btn, themeIcons[t]())
+        btn.title = `主题：${labels[t]}（点击切换）`
         btn.setAttribute('aria-label', btn.title)
     }
 
     btn.addEventListener('click', () => {
         const cur = currentTheme()
-        const next = CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length]
+        const next = cycle[(cycle.indexOf(cur) + 1) % cycle.length]
         applyTheme(next)
         refresh()
         if (typeof onChange === 'function') onChange(next)

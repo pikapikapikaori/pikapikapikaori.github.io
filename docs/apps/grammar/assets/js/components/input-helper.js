@@ -1,7 +1,7 @@
 import { h } from '../utils/dom.js'
 import { adaptField } from '../adapters/text-field.js'
 import {
-    applyMark, insertAt, deleteBefore, isMark, previewChar, splitTail, sanitizeOriginal, WORD_TAIL
+    applyMark, insertAt, deleteBefore, isMark, previewChar, splitTail, sanitizeOriginal, wordTail
 } from '../utils/ime-compose.js'
 import { loadIme } from '../services/ime-service.js'
 import { getLanguage } from '../data/languages.js'
@@ -10,7 +10,7 @@ import {
     getBool, setBool, getString, setString, imeModeKey, imeEnabledKey, imeFollowKey
 } from '../store/local-storage.js'
 
-const KEY_ROWS = [
+const keyRows = [
     [
         { k: '`' },
         { k: '1' }, { k: '2' }, { k: '3' }, { k: '4' }, { k: '5' },
@@ -40,7 +40,7 @@ const KEY_ROWS = [
     ]
 ]
 
-const CODE_SLOT = {
+const codeSlot = {
     Backquote: '`',
     Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5',
     Digit6: '6', Digit7: '7', Digit8: '8', Digit9: '9', Digit0: '0',
@@ -70,7 +70,6 @@ let oneShotShift = false
 let osCapsLock = null
 
 function noteModifiers(e) {
-    if (typeof e.getModifierState !== 'function') return
     osCapsLock = e.getModifierState('CapsLock')
     // 只有真的按了 CapsLock 才改面板的 Caps（点屏幕上的 Caps 不该被别的事件覆盖）。
     // macOS 上「开」发 keydown、「关」只发 keyup，所以两个方向都要在这里处理。
@@ -309,7 +308,7 @@ function keepTargetVisible() {
 }
 
 
-const MODE_LABEL = { marks: '修饰符', keyboard: '键盘' }
+const modeLabel = { marks: '修饰符', keyboard: '键盘' }
 
 function availableModes() {
     const c = state.config
@@ -357,12 +356,11 @@ function setMode(mode) {
     state.mode = mode
     state.shift = false
     oneShotShift = false
-    if (state.config) setString(imeModeKey(state.config.code), mode)
+    setString(imeModeKey(state.config.code), mode)
     render()
 }
 
 function render() {
-    const c = state.config
     const modes = availableModes()
     const mode = currentMode()
     state.mode = mode
@@ -376,9 +374,9 @@ function render() {
                 class: 'ime__tab',
                 'aria-pressed': String(m === mode),
                 'aria-keyshortcuts': `Control+Shift+${i + 1}`,
-                title: `${MODE_LABEL[m]}（Ctrl+Shift+${i + 1}）`,
+                title: `${modeLabel[m]}（Ctrl+Shift+${i + 1}）`,
                 onclick: () => setMode(m)
-            }, MODE_LABEL[m]))
+            }, modeLabel[m]))
         ),
         els.base
     )
@@ -387,7 +385,7 @@ function render() {
     if (mode === 'marks') {
         els.body.append(renderMarks())
     } else {
-        if (els.base) els.base.replaceChildren()
+        els.base.replaceChildren()
         if (mode === 'keyboard') els.body.append(renderKeyboard())
     }
     els.foot.textContent = modes.length > 1
@@ -510,10 +508,9 @@ function renderMarkItems(group, base) {
 }
 
 function renderKeyboard() {
-    const c = state.config
     const wrap = h('div', { class: 'ime__kb' })
 
-    for (const row of KEY_ROWS) {
+    for (const row of keyRows) {
         const rowEl = h('div', { class: 'ime__kb-row' })
         for (const slot of row) {
             if (!slot.action) {
@@ -644,7 +641,7 @@ function convertOnSpace(field, e) {
     if (typeof convert !== 'function') return false
     const caret = field.getCaret()
     const value = field.getValue()
-    const m = value.slice(0, caret).match(WORD_TAIL)
+    const m = value.slice(0, caret).match(wordTail)
     const word = m ? m[0] : ''
     if (!word) return false
     e.preventDefault()
@@ -738,12 +735,12 @@ function onPhysicalKey(e) {
         }
         if ([...e.key].length !== 1) return repaint()
         if (!state.follow) return repaint()
-        const latin = CODE_SLOT[e.code] || e.key.toLowerCase()
+        const latin = codeSlot[e.code] || e.key.toLowerCase()
         const map = state.config.keyboard?.map || {}
         const shiftMap = state.config.keyboard?.shift || {}
         if (!map[latin] && !shiftMap[latin]) return repaint()
         e.preventDefault()
-        const capsLock = e.getModifierState ? e.getModifierState('CapsLock') : false
+        const capsLock = e.getModifierState('CapsLock')
         const upper = capsLock !== e.shiftKey
         const char = upper ? (shiftMap[latin] || map[latin]) : (map[latin] || shiftMap[latin])
         applyResult(insertAt(state.target.getValue(), state.target.getCaret(), char))

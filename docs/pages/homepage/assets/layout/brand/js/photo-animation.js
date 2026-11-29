@@ -1,10 +1,10 @@
 import { createPin } from './scroll-pin.js'
 
-const App = window.App
-const U = App.utils
-const Photos = App.photos
+const app = window.App
+const utils = app.utils
+const photos = app.photos
 
-const P = {
+const photoConfig = {
     totalScreens: 6.875,
 
     phases: {
@@ -34,15 +34,15 @@ const P = {
     followBlendRange: 0.06
 }
 
-const GLOBAL_FOLLOW = 0.16
-const PHASE_C_FOLLOW = P.followPhaseC
-const BLEND_RANGE = P.followBlendRange
-const ZOOM_END = P.phases.zoom
+const globalFollow = 0.16
+const phaseCFollow = photoConfig.followPhaseC
+const blendRange = photoConfig.followBlendRange
+const zoomEnd = photoConfig.phases.zoom
 
 function renderPhoto(ph, i) {
-    const esc = U.escapeHtml
+    const esc = utils.escapeHtml
     const ratio = ph.ratio || '16/9'
-    const caption = App.i18n.t('photo.caption.' + ph.id) || ''
+    const caption = app.i18n.t('photo.caption.' + ph.id) || ''
     const img = ph.src
         ? '<img src="' + esc(ph.src) + '" alt="' + esc(caption) + '" ' +
         'loading="lazy" decoding="async" onerror="this.remove()">'
@@ -55,9 +55,9 @@ function renderPhoto(ph, i) {
 }
 
 function followFor(targetP) {
-    if (targetP <= ZOOM_END) return GLOBAL_FOLLOW
-    const blend = U.clamp01((targetP - ZOOM_END) / Math.max(0.0001, BLEND_RANGE))
-    return U.lerp(GLOBAL_FOLLOW, PHASE_C_FOLLOW, blend)
+    if (targetP <= zoomEnd) return globalFollow
+    const blend = utils.clamp01((targetP - zoomEnd) / Math.max(0.0001, blendRange))
+    return utils.lerp(globalFollow, phaseCFollow, blend)
 }
 
 export function createPhotoStack(options) {
@@ -72,7 +72,7 @@ export function createPhotoStack(options) {
     let resizeObserver = null
 
     let cards = []
-    let N = 0
+    let n = 0
     let mid = 0
     let seg = 1
     let entries = []
@@ -81,19 +81,19 @@ export function createPhotoStack(options) {
 
     function rebuildDerived() {
         cards = [].slice.call(stack.querySelectorAll('.photo-card'))
-        N = cards.length
-        mid = (N - 1) / 2
-        seg = N > 1 ? 1 / (N - 1) : 1
+        n = cards.length
+        mid = (n - 1) / 2
+        seg = n > 1 ? 1 / (n - 1) : 1
 
         entries = cards.map(function (_, i) {
-            return P.entries[i % P.entries.length]
+            return photoConfig.entries[i % photoConfig.entries.length]
         })
 
         stackPos = cards.map(function (_, i) {
             return {
-                x: (i - mid) * P.stackOffset.x,
-                y: (i - mid) * P.stackOffset.y,
-                r: (i - mid) * P.stackOffset.r
+                x: (i - mid) * photoConfig.stackOffset.x,
+                y: (i - mid) * photoConfig.stackOffset.y,
+                r: (i - mid) * photoConfig.stackOffset.r
             }
         })
     }
@@ -102,24 +102,24 @@ export function createPhotoStack(options) {
         baseH = cards.length ? (cards[0].offsetHeight || 300) : 300
 
         const vh = sticky.offsetHeight || window.innerHeight
-        const total = vh * P.totalScreens
+        const total = vh * photoConfig.totalScreens
         return { total: total, height: vh + total }
     }
 
-    function apply(p) {
-        const endA = P.phases.flyIn
-        const endB = P.phases.zoom
+    function apply(progress) {
+        const endA = photoConfig.phases.flyIn
+        const endB = photoConfig.phases.zoom
 
-        const tA = U.clamp01(p / endA)
-        const tB = U.clamp01((p - endA) / Math.max(0.0001, endB - endA))
-        const tCraw = U.clamp01((p - endB) / Math.max(0.0001, 1 - endB))
+        const tA = utils.clamp01(progress / endA)
+        const tB = utils.clamp01((progress - endA) / Math.max(0.0001, endB - endA))
+        const tCraw = utils.clamp01((progress - endB) / Math.max(0.0001, 1 - endB))
 
-        const tC = U.magnetize(tCraw, N, P.magnetFlat)
+        const tC = utils.magnetize(tCraw, n, photoConfig.magnetFlat)
 
-        const stageScale = 1 + (P.stackScaleMax - 1) * U.easeInOutCubic(tB)
+        const stageScale = 1 + (photoConfig.stackScaleMax - 1) * utils.easeInOutCubic(tB)
         stack.style.transform = 'scale(' + stageScale.toFixed(4) + ')'
 
-        for (let i = 0; i < N; i++) {
+        for (let i = 0; i < n; i++) {
             const card = cards[i]
             const entry = entries[i]
             const sp = stackPos[i]
@@ -129,25 +129,25 @@ export function createPhotoStack(options) {
             if (i === 0) {
                 x = sp.x; y = sp.y; r = sp.r; s = 1
             } else {
-                const staggerA = (i - 1) * P.entryStagger
-                const ltA = U.clamp01((tA - staggerA) / Math.max(0.001, 1 - staggerA))
-                const eA = U.easeOutCubic(ltA)
-                x = U.lerp(entry.x, sp.x, eA)
-                y = U.lerp(entry.y, sp.y, eA)
-                r = U.lerp(entry.r, sp.r, eA)
-                s = U.lerp(entry.s, 1, eA)
+                const staggerA = (i - 1) * photoConfig.entryStagger
+                const ltA = utils.clamp01((tA - staggerA) / Math.max(0.001, 1 - staggerA))
+                const eA = utils.easeOutCubic(ltA)
+                x = utils.lerp(entry.x, sp.x, eA)
+                y = utils.lerp(entry.y, sp.y, eA)
+                r = utils.lerp(entry.r, sp.r, eA)
+                s = utils.lerp(entry.s, 1, eA)
             }
 
             if (i > 0) {
-                const staggerB = (i - 1) * P.exitStagger
-                const ltB = U.clamp01((tB - staggerB) / Math.max(0.001, 1 - staggerB))
-                y = U.lerp(y, P.exitY, U.easeInOutCubic(ltB))
+                const staggerB = (i - 1) * photoConfig.exitStagger
+                const ltB = utils.clamp01((tB - staggerB) / Math.max(0.001, 1 - staggerB))
+                y = utils.lerp(y, photoConfig.exitY, utils.easeInOutCubic(ltB))
             }
 
             if (i > 0 && tC > 0) {
                 const start = (i - 1) * seg
-                const ltC = U.clamp01((tC - start) / seg)
-                y = U.lerp(P.exitY, 0, U.easeInOutCubic(ltC))
+                const ltC = utils.clamp01((tC - start) / seg)
+                y = utils.lerp(photoConfig.exitY, 0, utils.easeInOutCubic(ltC))
             }
 
             const dx = x / 100 * baseH
@@ -159,15 +159,15 @@ export function createPhotoStack(options) {
                 'scale(' + s.toFixed(4) + ')'
         }
 
-        if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')'
+        if (bar) bar.style.transform = 'scaleX(' + progress.toFixed(4) + ')'
     }
 
     function doRender() {
         stack.classList.remove('ready')
 
-        const photos = Photos.list()
-        stack.innerHTML = photos.map(renderPhoto).join('')
-        Photos.preload()
+        const photoList = photos.list()
+        stack.innerHTML = photoList.map(renderPhoto).join('')
+        photos.preload()
 
         rebuildDerived()
 

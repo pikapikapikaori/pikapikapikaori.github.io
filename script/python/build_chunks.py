@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-用于 bangumi-takeout-web 的本地 jsonlines 数据分片
+用于 takeout 的本地 jsonlines 数据分片
 
 把 bgm-data/subject.jsonlines 和 episode.jsonlines 切成多个分片 + 生成 manifest。
 
@@ -642,7 +642,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir",
                         default=str(Path(__file__).resolve().parents[2]
-                                    / "docs/apps/bangumi-takeout/data/bgm-data"),
+                                    / "docs/apps/takeout/data/bgm-data"),
                         help="bgm-data 目录（读取 subject.jsonlines 与 episode.jsonlines）")
     parser.add_argument("--out-dir", default=None,
                         help="只把分片与清单写入此目录，不覆盖 --data-dir")

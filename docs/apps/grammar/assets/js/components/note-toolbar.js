@@ -4,7 +4,7 @@ import {
     linkIcon, imageIcon
 } from './icons.js'
 
-const HEADINGS = [
+const headingDefs = [
     { value: 'paragraph', label: 'T', title: '正文' },
     { value: 'h1', label: 'h1', title: '一级标题' },
     { value: 'h2', label: 'h2', title: '二级标题' },
@@ -26,7 +26,7 @@ export function createNoteToolbar({ onCommand, getState, stateEl = null } = {}) 
     marks.strike = glyphButton('strike', 'S', '删除线（⌘ + Shift + X）', 'note-tool__glyph--s')
     marks.underline = glyphButton('underline', 'U', '下划线', 'note-tool__glyph--u')
 
-    const headingButtons = HEADINGS.map((item) => {
+    const headingButtons = headingDefs.map((item) => {
         const btn = h('button', {
             class: 'note-tool note-tool--letter',
             type: 'button',

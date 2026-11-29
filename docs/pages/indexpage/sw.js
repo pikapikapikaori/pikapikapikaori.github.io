@@ -4,8 +4,9 @@ const failureLimit = 3
 const cacheLimitMB = 500
 const scopeUrl = new URL(self.registration.scope)
 const scopePath = pathKey(scopeUrl.pathname)
-const cachePrefix = 'pikapikapi:indexpage:static:'
+const cachePrefix = 'indexpage:cache:'
 const manifestUrl = new URL('assets/resources/meta/file-cache.json', scopeUrl).href
+const manifestPath = pathKey(new URL(manifestUrl).pathname)
 const recordUrl = new URL('__cache-record__', scopeUrl).href
 const entryDirs = ['']
 
@@ -77,7 +78,7 @@ async function readJson (cache, url) {
 }
 
 function emptyRecord () {
-    return { schemaVersion: 2, files: {}, metadata: {}, missing: {}, visits: {}, rounds: {}, clients: {}, stage: 'pending', full: false, updatedAt: 0 }
+    return { schemaVersion: 2, files: {}, metadata: {}, missing: {}, visits: {}, rounds: {}, clients: {}, full: false, updatedAt: 0 }
 }
 
 function recordOf (record) {
@@ -98,8 +99,8 @@ async function save (ctx) {
     }
 }
 
-async function makeContext (manifest) {
-    const entries = entriesOf(manifest)
+// entries 必须来自 entriesOf，本函数不再校验。
+async function makeContext (manifest, entries) {
     const name = cachePrefix + manifest.version + ':' + manifest.hash
     const cache = await caches.open(name)
     const record = recordOf(await readJson(cache, recordUrl))
@@ -138,11 +139,12 @@ async function loadState () {
     for (const name of await ownCacheNames()) {
         const cache = await caches.open(name)
         const manifest = await readJson(cache, manifestUrl)
-        try { entriesOf(manifest) } catch { continue }
+        let entries
+        try { entries = entriesOf(manifest) } catch { continue }
         const record = recordOf(await readJson(cache, recordUrl))
-        if (!newest || record.updatedAt > newest.record.updatedAt) newest = { manifest: manifest, record: record }
+        if (!newest || record.updatedAt > newest.record.updatedAt) newest = { manifest: manifest, entries: entries, record: record }
     }
-    if (newest) context = await makeContext(newest.manifest)
+    if (newest) context = await makeContext(newest.manifest, newest.entries)
     return context
 }
 
@@ -155,17 +157,18 @@ async function refresh (resumeOnly) {
     await ensureState()
     if (resumeOnly || runPromise) return context
     let manifest
+    let entries
     try {
         const response = await fetch(manifestUrl, { cache: 'no-store' })
         if (response.status !== 200) throw new Error('Manifest unavailable')
         manifest = await response.json()
-        entriesOf(manifest)
+        entries = entriesOf(manifest)
     } catch {
         return context
     }
     return locked(async function () {
         if (!context || context.name !== cachePrefix + manifest.version + ':' + manifest.hash) {
-            context = await makeContext(manifest)
+            context = await makeContext(manifest, entries)
             await migrate(context)
         }
         return context
@@ -189,18 +192,20 @@ async function reserve (ctx, entry) {
     const limit = cacheLimitMB * 1024 * 1024
     if (entry.priority === 2 && ctx.p1Size + entry.size > limit) return false
     const needed = entry.priority === 2 ? entry.size : 0
+    let p2Total = p2Used(ctx) + p2Reserved(ctx) + needed
     const victims = Object.keys(ctx.record.metadata).filter(function (path) {
         return ctx.record.metadata[path].priority === 2 && !reservations.has(ctx.name + ':' + path)
     }).sort(function (a, b) {
         return ctx.record.metadata[a].lastAccess - ctx.record.metadata[b].lastAccess || a.localeCompare(b)
     })
-    while (ctx.p1Size + p2Used(ctx) + p2Reserved(ctx) + needed > limit && victims.length) {
+    while (ctx.p1Size + p2Total > limit && victims.length) {
         const path = victims.shift()
         if (!await ctx.cache.delete(urlFor(path))) continue
+        p2Total -= ctx.record.metadata[path].size
         delete ctx.record.files[path]
         delete ctx.record.metadata[path]
     }
-    if (entry.priority === 2 && ctx.p1Size + p2Used(ctx) + p2Reserved(ctx) + needed > limit) {
+    if (entry.priority === 2 && ctx.p1Size + p2Total > limit) {
         await save(ctx)
         return false
     }
@@ -362,7 +367,8 @@ function transfer (ctx, entry, roundId) {
 }
 
 function visitKey (data, source) {
-    if (typeof data.visitId === 'string' && data.visitId.length > 0 && data.visitId.length <= 200) return data.visitId
+    // 生成方只会产生 UUID 长度的标识，故取消长度上限。
+    if (typeof data.visitId === 'string' && data.visitId.length > 0) return data.visitId
     return 'client:' + (source && source.id ? source.id : 'unknown')
 }
 
@@ -374,7 +380,7 @@ async function roundFor (ctx, key, source, join) {
             const navigation = previous && previous.indexOf('navigation:') === 0 && ctx.record.visits[previous]
             id = join || navigation || key
             ctx.record.visits[key] = id
-            if (!ctx.record.rounds[id]) ctx.record.rounds[id] = { attempts: {}, stage: 'pending' }
+            if (!ctx.record.rounds[id]) ctx.record.rounds[id] = { attempts: {} }
             if (navigation && navigation !== id && ctx.record.rounds[navigation]) {
                 const attempts = ctx.record.rounds[id].attempts
                 const previousAttempts = ctx.record.rounds[navigation].attempts
@@ -403,19 +409,10 @@ async function pruneOthers (ctx) {
     }
 }
 
-function projectOf (value) {
-    return typeof value === 'string' && entryDirs.indexOf(value) !== -1 && value ? value : null
-}
-
-async function precache (ctx, roundId, project) {
+async function precache (ctx, roundId) {
     const entries = Array.from(ctx.entries.values()).filter(function (entry) { return entry.priority === 1 })
-    if (project) entries.sort(function (a, b) {
-        return Number(b.path.indexOf(project) === 0) - Number(a.path.indexOf(project) === 0)
-    })
     await locked(async function () {
         ctx.record.full = true
-        ctx.record.stage = 'precache'
-        ctx.record.rounds[roundId].stage = 'precache'
         await save(ctx)
     })
     for (const entry of entries) {
@@ -432,9 +429,6 @@ async function precache (ctx, roundId, project) {
     }
     if (!activeVisits.size) return
     await locked(async function () {
-        ctx.record.stage = 'done'
-        ctx.record.rounds[roundId].stage = 'done'
-        ctx.record.offlineComplete = !entries.some(function (entry) { return ctx.record.files[entry.path] !== entry.hash })
         if (await save(ctx)) await pruneOthers(ctx)
     })
     try {
@@ -460,7 +454,7 @@ function start (data, source) {
         const roundId = await roundFor(ctx, currentKey, source, runPromise ? activeRound : null)
         if (!runPromise) {
             activeRound = roundId
-            runPromise = precache(ctx, roundId, projectOf(data.project)).catch(function () {}).finally(function () {
+            runPromise = precache(ctx, roundId).catch(function () {}).finally(function () {
                 runPromise = null
                 activeRound = null
             })
@@ -502,8 +496,26 @@ async function rangeResponse (response, range) {
     return new Response(bytes.slice(start, end + 1), { status: 206, headers: headers })
 }
 
+async function cachedManifest () {
+    if (context) {
+        const response = await context.cache.match(manifestUrl)
+        if (response) return response
+    }
+    for (const name of await ownCacheNames()) {
+        const response = await (await caches.open(name)).match(manifestUrl)
+        if (response) return response
+    }
+    return null
+}
+
 async function serve (event) {
     await ensureState()
+    // 清单不在缓存清单内，离线时须由缓存回应，否则页面读不到版本。
+    if (pathKey(new URL(event.request.url).pathname) === manifestPath) {
+        const response = await cachedManifest()
+        if (response) return response
+        return network(event.request)
+    }
     const ctx = context
     if (!ctx) return network(event.request)
     const entry = entryFor(ctx, new URL(event.request.url).pathname)

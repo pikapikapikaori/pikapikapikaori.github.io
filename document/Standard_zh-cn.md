@@ -45,12 +45,20 @@
 
 ## PWA 设置
 
-- 每个项目一个缓存前缀，`manifest.json` 的 `id` 与前缀一致。自有 `localStorage`、`sessionStorage` 键与 IndexedDB 库名带同一项目前缀。
-- Service Worker 缓存名为 `<前缀>:static:<版本>:<hash>`。`hash` ：把排序后的 `路径:文件哈希` 首尾相接，再取 SHA-256 的前 16 位十六进制，文件哈希取该文件 SHA-256 的前 16 位十六进制。
+- 每个项目有一个缓存前缀。
+- 子项目嵌入主站时，自有 `localStorage`、`sessionStorage` 键与 IndexedDB 库名带 `pikapikapi:` 前缀，例如 `pikapikapi:takeout:theme`；独立部署时不带该前缀，例如 `takeout:theme`。
+- Service Worker 缓存名为 `<项目>:cache:<版本>:<hash>`，根项目为 `pikapikapi:main:cache:<版本>:<hash>`。`hash`：对含 `schemaVersion` 与三个批次的清单 JSON 取 SHA-256 的前 16 位十六进制，批次含 `priority`、`mode` 与 `files`，文件项含 `path`、`hash` 与 `size`；文件哈希取该文件 SHA-256 的前 16 位十六进制。
+- 数据库版本：取 `file-cache.json` 中 `version` 的整数主版本，如 `1.1.0` 取 `1`。
 
 ## 保留地址
 
-所有项目保留地址统一使用路径 `/_cross_origin`，其相对 `base_url`，因为完整路径为 `<domain-base-url>/_cross_origin`。
+所有项目的保留地址为 `/_cross_origin`，相对 `base_url`，完整路径为 `<domain-base-url>/_cross_origin`。
+
+### 请求身份
+
+- 除 `oauth=callback` 外，请求都需带 `identity` 查询参数，取值由项目配置给出。
+- 缺少或未知取值返回 400 与 `unknown_identity`。
+- 每个 `identity` 登记允许的回跳地址与允许调用该路径的来源域名。
 
 ### 跨域请求
 
@@ -58,14 +66,14 @@
 
 ### 授权
 
-- 页面只提供挑战值与 `state`，授权地址与客户端参数由中间件拼装。
-- 回调地址只登记一条，`state` 里带返回页。
-- 令牌交换同样经中间件完成。
-- 指向该地址的页面导航一律拒绝。
+- 页面只提供挑战值与 `state`，其中 `state` 携带返回页。
+- 令牌交换经中间件完成。
 
 ## 代码规范
 
-- 命名风格：优先使用首字母小写的驼峰式命名，也允许全大写加下划线的命名风格。
+- 命名：一律使用首字母小写的驼峰式。
+- 来自语言或浏览器接口的名字保持原样，例如 `JSON`、`URL`、`DOM`、`CSS`、`ID`，以及 `Node` 与 `NodeFilter` 的成员名。
+- 类名使用首字母大写的驼峰式。类名与常量名分属不同类别。
 - 注释风格：优先使用英语注释，也允许中文；优先使用 `/** */` 的多行注释，也允许使用 `/* */` 与 `//`。
 - `js` 代码风格：不允许使用任何 `var` 来声明。
 
@@ -152,6 +160,6 @@ bash script/blog.sh help
 | indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 1 |
 | light | `index.html` | 根项目的样式、脚本与订阅源 | 10 |
 | light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
-| bangumi-takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 1 |
+| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 1 |
 
-这些地址按页面相对写法保存。独立部署时由中间件替换为主站地址。
+这些地址按页面相对写法保存，替换方式见[部署说明](./Deploy_zh-cn.md#中间件职责)。

@@ -28,7 +28,6 @@ import { createSakura } from '../components/sakura.js'
 
 let widgetsOptions = {
     enable: false,
-    useSwitchMode: true,
     top: 0,
     topOffset: 500,
     defaultTheme: '',
@@ -461,7 +460,6 @@ class ThemeController {
         const group = this.groups[this.themeIndex]
 
         return {
-            version: 1,
             mode: this.modes[this.modeIndex],
             theme: group ? group.name : '',
             colorHue: this.colorHue,
@@ -478,7 +476,7 @@ class ThemeController {
     }
 
     restore(record) {
-        const data = record && typeof record === 'object' && record.version === 1 ? record : null
+        const data = record && typeof record === 'object' ? record : null
 
         const mode = data && this.modes.includes(data.mode) ? data.mode : 'auto'
         this.modeIndex = Math.max(0, this.modes.indexOf(mode))
@@ -497,26 +495,22 @@ class ThemeController {
     }
 
     applyRestored() {
-        if (this.hooks.onMode) this.hooks.onMode(this.modeIndex)
-        if (this.hooks.onFont) this.hooks.onFont(this.fontSize)
-        if (this.hooks.onSakura) this.hooks.onSakura(this.sakura)
-        if (this.hooks.onLive2d) this.hooks.onLive2d(this.live2d)
+        this.hooks.onMode(this.modeIndex)
+        this.hooks.onFont(this.fontSize)
+        this.hooks.onSakura(this.sakura)
+        this.hooks.onLive2d(this.live2d)
 
         return this.applyColorOnce()
     }
 
     applyColor() {
-        if (this.hooks.beforeColor) this.hooks.beforeColor()
+        this.hooks.beforeColor()
 
         return Promise.resolve()
-            .then(() => {
-                if (this.hooks.applyColor) return this.hooks.applyColor()
-
-                return true
-            })
+            .then(() => this.hooks.applyColor())
             .then(applied => {
                 if (this.deferringUi) return applied
-                if (this.hooks.onColor) this.hooks.onColor(this.colorHue)
+                this.hooks.onColor(this.colorHue)
 
                 return applied
             })
@@ -532,8 +526,6 @@ class ThemeController {
         return this.applyColorOnce()
             .then(cssApplied => {
                 const cssOk = cssApplied !== false
-
-                if (!this.hooks.renderTheme) return cssOk
 
                 return Promise.resolve(this.hooks.renderTheme())
                     .then(rendered => cssOk && rendered !== false)
@@ -635,16 +627,16 @@ class ThemeController {
     }
 
     flushUi() {
-        if (this.hooks.onMode) this.hooks.onMode(this.modeIndex)
-        if (this.hooks.onColor) this.hooks.onColor(this.colorHue)
+        this.hooks.onMode(this.modeIndex)
+        this.hooks.onColor(this.colorHue)
     }
 
     setColorHue(hue) {
         const next = Number.isInteger(hue) && hue >= 0 && hue <= 360 ? hue : null
         this.colorHue = next
 
-        if (this.hooks.applyHue) this.hooks.applyHue(next)
-        if (this.hooks.onColor) this.hooks.onColor(next)
+        this.hooks.applyHue(next)
+        this.hooks.onColor(next)
 
         this.persist()
     }
@@ -654,7 +646,7 @@ class ThemeController {
 
         this.fontSize = px
 
-        if (this.hooks.onFont) this.hooks.onFont(px)
+        this.hooks.onFont(px)
 
         this.persist()
     }
@@ -662,7 +654,7 @@ class ThemeController {
     setSakura(value) {
         this.sakura = Boolean(value)
 
-        if (this.hooks.onSakura) this.hooks.onSakura(this.sakura)
+        this.hooks.onSakura(this.sakura)
 
         this.persist()
     }
@@ -670,7 +662,7 @@ class ThemeController {
     setLive2d(value) {
         this.live2d = Boolean(value)
 
-        if (this.hooks.onLive2d) this.hooks.onLive2d(this.live2d)
+        this.hooks.onLive2d(this.live2d)
 
         this.persist()
     }
@@ -684,10 +676,6 @@ class ThemeController {
 
 function plugin(hook, vm) {
     if (!widgetsOptions.enable) {
-        return
-    }
-
-    if (!widgetsOptions.useSwitchMode) {
         return
     }
 
@@ -1449,7 +1437,7 @@ function plugin(hook, vm) {
 
         onListen(window, 'scroll', schedule, { passive: true })
         onListen(window, 'resize', schedule)
-        if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body)
+        new ResizeObserver(schedule).observe(document.body)
     }
 
     let initScrollToTop = function () {

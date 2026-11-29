@@ -23,18 +23,18 @@ import { toast } from '../components/toast.js'
 import { confirmModal, openModal } from '../components/modal.js'
 import { setBreadcrumbs } from '../utils/breadcrumbs.js'
 import {
-    EXTERNAL_BASE, EXTERNAL_SOURCES
+    externalBase, externalSources
 } from '../config/config.js'
 import { posOptions } from '../utils/pos.js'
-import { NO_SPACE, EDGE_SPACE, watchSpaceFields } from '../utils/space-filter.js'
+import { noSpace, edgeSpace, watchSpaceFields } from '../utils/space-filter.js'
 import { takePendingLookup } from '../store/pending-lookup.js'
 import { createPageTools } from '../components/page-tools.js'
 import { annotateDualText, setDualTextVisible } from '../utils/dual-text.js'
 import { annotateBreves, setBreveVisible } from '../utils/breve.js'
 import { deleteWord } from '../store/word-store.js'
 
-const SPECIAL_REF = '__special__'
-const INDECL_REF = '__indeclinable__'
+const specialRef = '__special__'
+const indeclRef = '__indeclinable__'
 
 
 export default {
@@ -62,9 +62,9 @@ export default {
         const grammarDoc = await loadGrammar(lang)
         const grammarMeta = await loadGrammarMeta(lang)
 
-        const externalSources = (await Promise.all(EXTERNAL_SOURCES.map(async (src) => {
+        const loadedSources = (await Promise.all(externalSources.map(async (src) => {
             try {
-                const mod = await import(new URL(`${src.file}.js`, EXTERNAL_BASE))
+                const mod = await import(new URL(`${src.file}.js`, externalBase))
                 if (typeof mod.lookupWordForForm !== 'function') {
                     return null
                 }
@@ -207,7 +207,7 @@ export default {
         let exampleSource = 'manual'
 
         function sourceIds(items = []) {
-            const ids = ['manual', ...externalSources.map((src) => src.id)]
+            const ids = ['manual', ...loadedSources.map((src) => src.id)]
             for (const it of items) {
                 const id = it.source || 'manual'
                 if (!ids.includes(id)) ids.push(id)
@@ -222,11 +222,6 @@ export default {
                 lang,
                 onChange: onPick
             }).el
-        }
-
-        function firstSourceWithContent(items) {
-            const hit = sourceIds(items).find((id) => items.some((it) => (it.source || 'manual') === id && Object.values(it).some((v) => typeof v === 'string' && v.trim())))
-            return hit || 'manual'
         }
 
         function indexCell() {
@@ -251,7 +246,7 @@ export default {
             value: data.lemma,
             spaceKey: hasScript,
             lang,
-            dataset: { space: NO_SPACE },
+            dataset: { space: noSpace },
             placeholder: currentTerms().lemma.placeholder,
             disabled: isEdit,
             onInput: () => {
@@ -283,7 +278,7 @@ export default {
         }, '从来源查询')
 
         function refreshLookupBtn() {
-            const has = Boolean(lemmaInput.value.trim()) && externalSources.length > 0
+            const has = Boolean(lemmaInput.value.trim()) && loadedSources.length > 0
             lookupBtn.disabled = !has
             lookupBtn.title = has
                 ? '从外部来源查询'
@@ -306,8 +301,8 @@ export default {
             nowrap: true,
             onChange: (v) => {
                 const opt = currentOptionsById[v]
-                if (v === SPECIAL_REF) inflectionLabel.value = ''
-                else if (v === INDECL_REF) inflectionLabel.value = stripBdi(currentTerms().indeclinable)
+                if (v === specialRef) inflectionLabel.value = ''
+                else if (v === indeclRef) inflectionLabel.value = stripBdi(currentTerms().indeclinable)
                 else if (opt) inflectionLabel.value = stripBdi(opt.short || opt.label)
                 autoInflectionLabel = inflectionLabel.value
                 renderExtraParts()
@@ -340,11 +335,11 @@ export default {
             const ids = new Set(opts.map((o) => o.id))
             const selected = (prev && ids.has(prev))
                 ? prev
-                : (prev === INDECL_REF ? INDECL_REF : SPECIAL_REF)
+                : (prev === indeclRef ? indeclRef : specialRef)
 
             inflectionRef.setOptions([
-                { value: SPECIAL_REF, label: currentTerms().special },
-                { value: INDECL_REF, label: currentTerms().indeclinable },
+                { value: specialRef, label: currentTerms().special },
+                { value: indeclRef, label: currentTerms().indeclinable },
                 ...opts.map((o) => ({ value: o.id, label: o.label }))
             ], selected)
             renderExtraParts()
@@ -404,7 +399,7 @@ export default {
         const inflectionField = createGhostInput({
             value: data.inflectionType.label,
             lang,
-            dataset: { space: EDGE_SPACE },
+            dataset: { space: edgeSpace },
             placeholder: currentTerms().inflectionTypePlaceholder
         })
         const inflectionLabel = inflectionField.input
@@ -413,7 +408,7 @@ export default {
             value: data.stems.base || '',
             spaceKey: hasScript,
             lang,
-            dataset: { space: NO_SPACE },
+            dataset: { space: noSpace },
             placeholder: currentTerms().stems.placeholder,
             getGhost: () => derivedBase(),
             onInput: () => { refreshStemGhosts(); refreshGenerateBtn() }
@@ -521,7 +516,7 @@ export default {
         form.appendChild(h('div', {},
             h('div', { class: 'word-form__group-title' },
                 termNode('basicTitle'),
-                externalSources.length ? lookupBar : null
+                loadedSources.length ? lookupBar : null
             ),
             h('div', { class: 'word-form__row word-form__card' },
                 fieldRow(termNode('lemma.label'), lemmaField.el),
@@ -634,7 +629,7 @@ export default {
         }
         if (pageTools.isBreveOn()) setBreveVisible(true)
 
-        rebuildRefOptions(data.inflectionType.grammarRef || SPECIAL_REF)
+        rebuildRefOptions(data.inflectionType.grammarRef || specialRef)
         replace(main, head, form)
 
         renderGenderField()
@@ -647,8 +642,8 @@ export default {
 
         function currentDeriveSpec() {
             const ref = inflectionRef.value
-            if (!ref || ref === INDECL_REF) return null
-            if (ref === SPECIAL_REF) return getDeriveSpec(grammarDoc, `${lang}-${posSelect.value}`)
+            if (!ref || ref === indeclRef) return null
+            if (ref === specialRef) return getDeriveSpec(grammarDoc, `${lang}-${posSelect.value}`)
             return getDeriveSpec(grammarDoc, ref) || getDeriveSpec(grammarDoc, `${lang}-${posSelect.value}`)
         }
 
@@ -721,7 +716,7 @@ export default {
                         value: data.stems[part.key] || '',
                         spaceKey: hasScript,
                         lang,
-                        dataset: { partKey: part.key, space: NO_SPACE },
+                        dataset: { partKey: part.key, space: noSpace },
                         getGhost: () => derivedPart(part.key),
                         onInput: (e) => {
                             setValue(normalizeStem(e.target.value))
@@ -921,7 +916,7 @@ export default {
         function renderParadigmBlock() {
             paradigmSlot.replaceChildren()
             if (grammarDoc?.paradigm === false) return
-            if (inflectionRef.value === INDECL_REF) {
+            if (inflectionRef.value === indeclRef) {
                 paradigmSlot.hidden = true
                 return
             }
@@ -939,7 +934,7 @@ export default {
 
             const ref = inflectionRef.value
             const anchored = (tpl.tables || []).some((t) => Array.isArray(t?.anchors))
-            const noAnchor = !ref || ref === SPECIAL_REF || ref === INDECL_REF
+            const noAnchor = !ref || ref === specialRef || ref === indeclRef
             let tables = (tpl.tables || []).filter((t) => {
                 if (skip.includes(t.key)) return false
                 if (!anchored) return true
@@ -954,13 +949,11 @@ export default {
                 return
             }
 
-            const singleTable = tables.length <= 1
-
             const wrap = h('div', { class: 'word-form__group' }, stemsBlock,
                 tables.length ? titleRow : null)
 
             const panels = []
-            const hiddenGender = hiddenGenderCells(tpl, data.pos, data)
+            const hiddenGender = hiddenGenderCells(tpl, data)
             for (const tableTpl of tables) {
                 const tableData = data.paradigm[tableTpl.key] || {}
                 const tbl = createParadigmTable(tableTpl, tableData, {
@@ -1134,14 +1127,14 @@ export default {
                 lemmaInput.focus()
                 return
             }
-            if (!externalSources.length) return
+            if (!loadedSources.length) return
 
             lookupBtn.disabled = true
             lookupStatus.textContent = '查询中…'
             lookupStatus.style.color = ''
 
             try {
-                const settled = await Promise.all(externalSources.map(async (source) => {
+                const settled = await Promise.all(loadedSources.map(async (source) => {
                     try {
                         const patch = await source.lookupWordForForm({
                             lemma,
@@ -1225,7 +1218,7 @@ export default {
             )
 
             function meaningSources() {
-                const ids = ['manual', ...externalSources.map((s) => s.id)]
+                const ids = ['manual', ...loadedSources.map((s) => s.id)]
                 for (const m of data.meanings) {
                     const src = m.source || 'manual'
                     if (!ids.includes(src)) ids.push(src)
@@ -1265,14 +1258,14 @@ export default {
 
                 const renumber = () => renumberItems(list, (i) => String(rows[i]?.m.text || '').trim() !== '')
 
-                rows.forEach(({ m, idx }, order) => {
+                rows.forEach(({ m, idx }) => {
                     list.appendChild(h('div', { class: 'word-form__item word-form__item--meaning' },
                         indexCell(),
                         createGhostInput({
                             value: m.text,
                             lang: m.lang === 'en' ? 'en' : null,
                             bdiLang: lang,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             placeholder: currentTerms().meaningPlaceholder,
                             onInput: (e) => {
                                 m.text = e.target.value
@@ -1330,19 +1323,19 @@ export default {
                         indexCell(),
                         h('input', {
                             class: 'input', placeholder: currentTerms().inflectionGroupPlaceholder, value: it.group || '',
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             oninput: (e) => { it.group = e.target.value }
                         }),
                         h('input', {
                             class: 'input', placeholder: currentTerms().inflectionLabelPlaceholder, value: it.label,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             oninput: (e) => { it.label = e.target.value }
                         }),
                         ((f) => { attachScriptNormalize(f.input); return f.el })(createGhostInput({
                             value: it.form,
                             spaceKey: hasScript,
                             lang,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             placeholder: currentTerms().inflectionFormPlaceholder,
                             onInput: (e) => {
                                 it.form = e.target.value
@@ -1406,7 +1399,7 @@ export default {
                             value: it.text,
                             spaceKey: hasScript,
                             lang,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             placeholder: currentTerms().collocationTextPlaceholder,
                             onInput: (e) => {
                                 it.text = e.target.value
@@ -1415,7 +1408,7 @@ export default {
                         })),
                         h('input', {
                             class: 'input', placeholder: currentTerms().collocationGlossPlaceholder, value: it.gloss,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             oninput: (e) => { it.gloss = e.target.value }
                         }),
                         h('button', {
@@ -1529,7 +1522,7 @@ export default {
                             value: it.text,
                             spaceKey: hasScript,
                             lang,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             placeholder: currentTerms().exampleTextPlaceholder,
                             onInput: (e) => {
                                 it.text = e.target.value
@@ -1538,12 +1531,12 @@ export default {
                         })),
                         h('input', {
                             class: 'input', placeholder: currentTerms().exampleCitationPlaceholder, value: it.citation,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             oninput: (e) => { it.citation = e.target.value }
                         }),
                         h('input', {
                             class: 'input word-form__cell--translation', placeholder: currentTerms().exampleTranslationPlaceholder, value: it.translation,
-                            dataset: { space: EDGE_SPACE },
+                            dataset: { space: edgeSpace },
                             oninput: (e) => { it.translation = e.target.value }
                         }),
                         createSelect({
@@ -1574,7 +1567,7 @@ export default {
 
             const searchField = createGhostInput({
                 lang,
-                dataset: { space: EDGE_SPACE },
+                dataset: { space: edgeSpace },
                 placeholder: currentTerms().derivativeSearchPlaceholder,
                 onInput: () => scheduleSearch()
             })
@@ -1678,13 +1671,13 @@ export default {
             tagsInput = h('input', {
                 class: 'input',
                 placeholder: currentTerms().tagsPlaceholder,
-                dataset: { space: EDGE_SPACE },
+                dataset: { space: edgeSpace },
                 value: data.tags.join(', ')
             })
             const notesInput = h('textarea', {
                 class: 'textarea',
                 placeholder: currentTerms().notesPlaceholder,
-                dataset: { space: EDGE_SPACE },
+                dataset: { space: edgeSpace },
                 value: data.notes,
                 oninput: (e) => { data.notes = e.target.value }
             })
@@ -1724,7 +1717,7 @@ export default {
             const tags = tagsInput.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean)
             data.tags = tags
             const refValue = inflectionRef.value
-            const grammarRef = (refValue && refValue !== SPECIAL_REF && refValue !== INDECL_REF)
+            const grammarRef = (refValue && refValue !== specialRef && refValue !== indeclRef)
                 ? refValue
                 : null
 

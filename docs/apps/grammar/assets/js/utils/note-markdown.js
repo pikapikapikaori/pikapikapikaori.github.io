@@ -3,19 +3,19 @@ import { annotateBdi } from './bdi.js'
 import { checkMarkIcon } from '../components/icons.js'
 import { splitRow } from './markdown.js'
 
-const HEADING = /^(#{1,6})\s+(.*)$/
-const RULE = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
-const CHECK = /^[-*+]\s+\[([ xX])\]\s*(.*)$/
-const BULLET = /^[-*+]\s+(.*)$/
-const NUMBERED = /^\d{1,3}[.)]\s+(.*)$/
-const QUOTE = /^>\s?(.*)$/
-const IMAGE_ONLY = /^!\[([^\]]*)\]\(([^)\s]+)\)$/
-const DETAILS_LINE = /^<(details|summary)\b/i
+const headingRe = /^(#{1,6})\s+(.*)$/
+const rule = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
+const checkRe = /^[-*+]\s+\[([ xX])\]\s*(.*)$/
+const bulletRe = /^[-*+]\s+(.*)$/
+const numberedRe = /^\d{1,3}[.)]\s+(.*)$/
+const quoteRe = /^>\s?(.*)$/
+const imageOnly = /^!\[([^\]]*)\]\(([^)\s]+)\)$/
+const detailsLine = /^<(details|summary)\b/i
 
-const PIPE_START = /^\s*\|/
-const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/
+const pipeStart = /^\s*\|/
+const tableSep = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/
 
-export const INDENT_WIDTH = 2
+export const indentWidth = 2
 
 export function leadingIndent(source) {
     const m = /^[ \t]*/.exec(String(source ?? ''))
@@ -23,26 +23,26 @@ export function leadingIndent(source) {
 }
 
 export function indentLevel(source) {
-    return Math.floor(leadingIndent(source).replace(/\t/g, '  ').length / INDENT_WIDTH)
+    return Math.floor(leadingIndent(source).replace(/\t/g, '  ').length / indentWidth)
 }
 
 export function lineInfo(source) {
     const raw = String(source ?? '')
     const level = indentLevel(raw)
     const text = raw.slice(leadingIndent(raw).length).trim()
-    if (CHECK.test(text)) return { kind: 'todo', level }
-    if (BULLET.test(text)) return { kind: 'ul', level }
-    if (NUMBERED.test(text)) return { kind: 'ol', level }
+    if (checkRe.test(text)) return { kind: 'todo', level }
+    if (bulletRe.test(text)) return { kind: 'ul', level }
+    if (numberedRe.test(text)) return { kind: 'ol', level }
     return { kind: 'none', level }
 }
 
-export function isPipeLine(source) {
-    return PIPE_START.test(String(source ?? ''))
+function isPipeLine(source) {
+    return pipeStart.test(String(source ?? ''))
 }
 
-export function isTableSeparator(source) {
+function isTableSeparator(source) {
     const text = String(source ?? '').trim()
-    return text.startsWith('|') && TABLE_SEP.test(text)
+    return text.startsWith('|') && tableSep.test(text)
 }
 
 export function isTableBlock(source) {
@@ -65,7 +65,7 @@ function tableLines(source) {
 
 export function isQuoteLine(source) {
     const first = String(source ?? '').split('\n', 1)[0].replace(/^[ \t]+/, '')
-    return QUOTE.test(first)
+    return quoteRe.test(first)
 }
 
 function safeUrl(raw) {
@@ -78,7 +78,7 @@ function safeUrl(raw) {
     return url
 }
 
-const INLINE_SOURCE = [
+const inlineSource = [
     '(<bdi[^>]*>[^<]*<\\/bdi>)',
     '(<kbd>[^<]*<\\/kbd>)',
     '(<u>[^<]*<\\/u>)',
@@ -118,9 +118,9 @@ function blankLine(placeholder) {
 function buildLine(text, level, marker) {
     if (!text) return h('div', { class: 'note-line note-line--blank' })
 
-    if (RULE.test(text)) return h('hr', { class: 'note-line note-rule' })
+    if (rule.test(text)) return h('hr', { class: 'note-line note-rule' })
 
-    const heading = HEADING.exec(text)
+    const heading = headingRe.exec(text)
     if (heading) {
         const size = Math.min(6, heading[1].length)
         return h(`h${size}`, {
@@ -129,11 +129,11 @@ function buildLine(text, level, marker) {
         }, ...inline(heading[2]))
     }
 
-    if (DETAILS_LINE.test(text)) {
+    if (detailsLine.test(text)) {
         return h('div', { class: 'note-line note-details' }, htmlFragment(text))
     }
 
-    const image = IMAGE_ONLY.exec(text)
+    const image = imageOnly.exec(text)
     if (image) {
         const src = safeUrl(image[2])
         if (src) {
@@ -144,19 +144,19 @@ function buildLine(text, level, marker) {
         }
     }
 
-    const check = CHECK.exec(text)
+    const check = checkRe.exec(text)
     if (check) {
         const done = check[1] !== ' '
         return itemNode('todo', level, null, check[2], { done })
     }
 
-    const quote = QUOTE.exec(text)
+    const quote = quoteRe.exec(text)
     if (quote) return h('blockquote', { class: 'note-line note-quote' }, ...inline(quote[1]))
 
-    const bullet = BULLET.exec(text)
+    const bullet = bulletRe.exec(text)
     if (bullet) return itemNode('ul', level, marker ? marker.label : '•', bullet[1])
 
-    const numbered = NUMBERED.exec(text)
+    const numbered = numberedRe.exec(text)
     if (numbered) {
         const label = marker ? marker.label : '1.'
         return itemNode('ol', level, label, numbered[1])
@@ -244,7 +244,7 @@ function alignClass(align) {
 function inline(text) {
     const out = []
     const source = String(text ?? '')
-    const re = new RegExp(INLINE_SOURCE, 'gu')
+    const re = new RegExp(inlineSource, 'gu')
     let last = 0
     for (;;) {
         const m = re.exec(source)

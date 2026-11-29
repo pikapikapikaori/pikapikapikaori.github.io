@@ -45,27 +45,35 @@ English | [简体中文](./Standard_zh-cn.md)
 
 ## PWA Settings
 
-- Each project owns one cache prefix, and the `id` in `manifest.json` equals that prefix. Own `localStorage` / `sessionStorage` keys and IndexedDB database names carry the same project prefix.
-- A service worker cache name is `<prefix>:static:<version>:<hash>`. `hash`: join the sorted entries as `path:file hash` with no separator, then take the first 16 hex characters of the SHA-256, each file hash is the first 16 hex characters of the SHA-256 of that file.
+- Each project has one cache prefix.
+- When a sub-project is embedded in the main site, its own `localStorage` and `sessionStorage` keys and IndexedDB database names carry the `pikapikapi:` prefix, e.g. `pikapikapi:takeout:theme`; a standalone deployment omits it, e.g. `takeout:theme`.
+- A service worker cache is named `<project>:cache:<version>:<hash>`; the root project uses `pikapikapi:main:cache:<version>:<hash>`. `hash`: take the first 16 hex characters of the SHA-256 of the manifest JSON that holds `schemaVersion` and the three batches; a batch holds `priority`, `mode` and `files`, and a file entry holds `path`, `hash` and `size`. Each file hash is the first 16 hex characters of that file's SHA-256.
+- Database version: take the integer major version of `version` in `file-cache.json`, e.g. `1.1.0` gives `1`.
 
 ## Reserved Path
 
-Every project uses the path `/_cross_origin` as its reserved path. It is relative to `base_url`, so the full path is `<domain-base-url>/_cross_origin`.
+Every project uses `/_cross_origin` as its reserved path. It is relative to `base_url`, so the full path is `<domain-base-url>/_cross_origin`.
+
+### Request Identity
+
+- Except for `oauth=callback`, every request carries an `identity` query parameter. The value comes from the project configuration.
+- A missing or unknown value returns 400 with `unknown_identity`.
+- Each `identity` registers the allowed return addresses and the source domains allowed to call this path.
 
 ### Cross-Origin Requests
 
-Cross-origin access goes through this address and is handled by the [deployment middleware](./Deploy.md#middleware-duties).
+Cross-origin access goes through this path and is handled by the [deployment middleware](./Deploy.md#middleware-duties).
 
 ### Authorization
 
-- The page provides only the challenge and `state`; the middleware builds the authorize address and the client parameters.
-- Only one callback address is registered, and `state` carries the return page.
-- The token exchange also goes through the middleware.
-- Page navigations to this address are always rejected.
+- The page provides only the challenge and `state`, and `state` carries the return page.
+- The token exchange goes through the middleware.
 
 ## Coding Standards
 
-- Naming style: Prefer lower camel case (lowerCamelCase); all-uppercase with underscores is also allowed.
+- Naming: always lower camel case.
+- Names taken from the language or browser APIs stay as they are, e.g. `JSON`, `URL`, `DOM`, `CSS`, `ID`, and members of `Node` and `NodeFilter`.
+- Class names use upper camel case. Class names are not constant names.
 - Comment style: Prefer English comments; Chinese is also allowed. Prefer `/** */` multi-line comments; `/* */` and `//` are also allowed.
 - `js` code style: Do not use `var` for any declaration.
 
@@ -152,6 +160,6 @@ Dates in project data files are stored as UTC+8.
 | indexpage | `data/apps.json` | Blog root link, homepage address | 1 |
 | light | `index.html` | Styles, scripts, and feed from the root project | 10 |
 | light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
-| bangumi-takeout | `assets/resources/meta/default-source.json` | Default archive in the root project | 1 |
+| takeout | `assets/resources/meta/default-source.json` | Default archive in the root project | 1 |
 
-These addresses are stored as page-relative paths. An independent deployment replaces them with main site addresses in the middleware.
+These addresses are stored as page-relative paths; see [Deployment](./Deploy.md#middleware-duties) for how they are replaced.

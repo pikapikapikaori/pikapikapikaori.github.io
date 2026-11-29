@@ -13,8 +13,43 @@
         meta.setAttribute('content', dark ? colorDark : colorLight)
     }
 
+    const parts = location.pathname.split('/').filter(Boolean)
+    if (parts[parts.length - 1] === 'index.html') parts.pop()
+    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    const deploymentPrefix = embedded ? 'pikapikapi:' : ''
+    const storagePrefix = deploymentPrefix + 'grammar:'
+    const themeStorageKey = storagePrefix + 'theme'
+
+    // 读取挂住时须及时报错，页面不能无限等待。
+    const versionTimeoutMs = 10000
+
+    function loadVersion() {
+        const versionUrl = new URL('assets/resources/meta/file-cache.json', document.baseURI)
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), versionTimeoutMs)
+        return fetch(versionUrl, { cache: 'no-store', signal: controller.signal })
+            .then((response) => {
+                if (!response.ok) throw new Error(`无法读取项目版本文件（${response.status}）`)
+                return response.json()
+            })
+            .then((data) => {
+                const version = typeof data?.version === 'string' ? data.version.trim() : ''
+                if (!/^\d+(?:\.\d+)*$/.test(version)) throw new Error('项目版本文件格式错误')
+                return version
+            })
+            .catch((error) => {
+                if (error?.name === 'AbortError') throw new Error('无法读取项目版本文件（等待超时）')
+                throw error
+            })
+            .finally(() => clearTimeout(timer))
+    }
+
+    const versionPromise = loadVersion()
+    versionPromise.catch(() => {   })
+    window.appRuntime = { deploymentPrefix, storagePrefix, themeStorageKey, versionPromise }
+
     try {
-        let theme = localStorage.getItem('grammar:theme') || 'auto'
+        let theme = localStorage.getItem(themeStorageKey) || 'auto'
         if (theme !== 'auto' && theme !== 'light' && theme !== 'dark') theme = 'auto'
         document.documentElement.setAttribute('data-theme', theme)
     } catch {   }
@@ -30,10 +65,6 @@
 
     const observer = new MutationObserver(applyThemeColor)
     observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
-
-    const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
-    const embedded = parts.length > 1 &&
-        (parts[parts.length - 2] === 'pages' || parts[parts.length - 2] === 'apps')
 
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return
 

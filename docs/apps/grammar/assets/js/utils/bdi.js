@@ -1,7 +1,7 @@
 import { h, frag, htmlFragment } from './dom.js'
 import { getLanguage } from '../data/languages.js'
 
-const SCRIPTS = [
+const scripts = [
     ['mnc', /[\u1800-\u18AF\u{11660}-\u{1167F}]/u],
     ['he', /[\u0590-\u05FF\uFB1D-\uFB4F]/u],
     ['sa-siddham', /[\u{11580}-\u{115FF}]/u],
@@ -9,30 +9,30 @@ const SCRIPTS = [
     ['grc', /[\u0370-\u03FF\u1F00-\u1FFF]/u]
 ]
 
-const LATIN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/u
-const CJK = /[\u3200-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u30FF]/u
+const latin = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/u
+const cjk = /[\u3200-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u30FF]/u
 
-const EXTEND = /[\u0300-\u036F\u200C-\u200D]/u
+const extend = /[\u0300-\u036F\u200C-\u200D]/u
 
-const LATIN_LANGS = new Set(['la', 'fr', 'de', 'en'])
+const latinLangs = new Set(['la', 'fr', 'de', 'en'])
 
-const KANA = /[\u3040-\u30FF\u31F0-\u31FF]/u
+const kanaRe = /[\u3040-\u30FF\u31F0-\u31FF]/u
 
-const INLINE_MARKUP = /<\/?[a-z][a-z0-9-]*(\s[^>]*)?>/i
+const inlineMarkup = /<\/?[a-z][a-z0-9-]*(\s[^>]*)?>/i
 
-export function bdiDir(lang) {
+function bdiDir(lang) {
     const meta = getLanguage(lang)
     return meta && meta.rtl ? 'rtl' : 'auto'
 }
 
 function scriptOfChar(ch) {
-    for (const [lang, re] of SCRIPTS) {
+    for (const [lang, re] of scripts) {
         if (re.test(ch)) return lang
     }
     return null
 }
 
-export function scriptLangOf(text) {
+function scriptLangOf(text) {
     for (const ch of String(text ?? '')) {
         const lang = scriptOfChar(ch)
         if (lang) return lang
@@ -42,22 +42,22 @@ export function scriptLangOf(text) {
 
 function matchesLang(text, lang) {
     if (!lang) return false
-    if (LATIN_LANGS.has(lang)) return LATIN.test(text)
-    if (lang === 'ja') return KANA.test(text)
-    if (lang === 'zh-cls') return CJK.test(text)
-    const re = SCRIPTS.find(([code]) => code === lang)?.[1]
+    if (latinLangs.has(lang)) return latin.test(text)
+    if (lang === 'ja') return kanaRe.test(text)
+    if (lang === 'zh-cls') return cjk.test(text)
+    const re = scripts.find(([code]) => code === lang)?.[1]
     if (re) return re.test(text)
     return false
 }
 
-export function splitRuns(text, ctxLang = null) {
+function splitRuns(text, ctxLang = null) {
     const chars = [...String(text ?? '')]
-    const ext = chars.map((ch) => EXTEND.test(ch))
+    const ext = chars.map((ch) => extend.test(ch))
     const langs = chars.map((ch, i) => {
         if (ext[i]) return undefined
         const script = scriptOfChar(ch)
         if (script) return script
-        return LATIN_LANGS.has(ctxLang) && LATIN.test(ch) ? ctxLang : null
+        return latinLangs.has(ctxLang) && latin.test(ch) ? ctxLang : null
     })
 
     for (let i = 0; i < chars.length; i += 1) {
@@ -76,11 +76,11 @@ export function splitRuns(text, ctxLang = null) {
     if (ctxLang === 'ja' || ctxLang === 'zh-cls') {
         let i = 0
         while (i < chars.length) {
-            if (!CJK.test(chars[i])) { i += 1; continue }
+            if (!cjk.test(chars[i])) { i += 1; continue }
             let j = i
             let kana = false
-            while (j < chars.length && CJK.test(chars[j])) {
-                if (KANA.test(chars[j])) kana = true
+            while (j < chars.length && cjk.test(chars[j])) {
+                if (kanaRe.test(chars[j])) kana = true
                 j += 1
             }
             const hit = ctxLang === 'ja' ? kana : true
@@ -114,7 +114,7 @@ export function bdiNode(text, lang = null, props = null) {
 export function bdiFragment(text, ctxLang = null) {
     const source = String(text ?? '')
     if (!source) return document.createTextNode('')
-    if (INLINE_MARKUP.test(source)) {
+    if (inlineMarkup.test(source)) {
         const out = htmlFragment(source)
         annotateBdi(out, ctxLang)
         return out
@@ -122,7 +122,7 @@ export function bdiFragment(text, ctxLang = null) {
     const runs = splitRuns(source, ctxLang)
     if (!runs.some((run) => run.lang)) return document.createTextNode(source)
     const single = new Set(runs.map((run) => run.lang).filter(Boolean))
-    if (single.size === 1 && runs.every((run) => run.lang || !CJK.test(run.text))) {
+    if (single.size === 1 && runs.every((run) => run.lang || !cjk.test(run.text))) {
         return bdiNode(source, [...single][0])
     }
     return frag(...runs.map((run) => (run.lang ? bdiNode(run.text, run.lang) : run.text)))
@@ -135,9 +135,9 @@ export function stripBdi(text) {
 function resolveLang(text, ctxLang) {
     const script = scriptLangOf(text)
     if (script) return script
-    if (LATIN_LANGS.has(ctxLang) && LATIN.test(text)) return ctxLang
-    if (ctxLang === 'ja' && KANA.test(text)) return ctxLang
-    if (ctxLang === 'zh-cls' && CJK.test(text)) return ctxLang
+    if (latinLangs.has(ctxLang) && latin.test(text)) return ctxLang
+    if (ctxLang === 'ja' && kanaRe.test(text)) return ctxLang
+    if (ctxLang === 'zh-cls' && cjk.test(text)) return ctxLang
     return null
 }
 
@@ -174,7 +174,7 @@ function annotateOne(bdi, ctxLang) {
 }
 
 export function annotateBdi(root, ctxLang = null) {
-    if (!root || !root.querySelectorAll) return root
+    if (!root) return root
     const targets = []
     if (root.nodeType === 1 && root.tagName === 'BDI') targets.push(root)
     for (const el of root.querySelectorAll('bdi')) targets.push(el)
@@ -190,12 +190,12 @@ export function hasScript(text, lang = null) {
     const source = String(text ?? '')
     if (!source) return false
     if (!lang) return !!scriptLangOf(source)
-    const re = SCRIPTS.find(([code]) => code === lang)?.[1]
+    const re = scripts.find(([code]) => code === lang)?.[1]
     return re ? re.test(source) : matchesLang(source, lang)
 }
 
 export function wrapScriptText(root) {
-    if (!root || !root.querySelectorAll) return root
+    if (!root) return root
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
             if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT

@@ -2,7 +2,7 @@ import { h } from '../utils/dom.js'
 import { createTabBar } from './tabs.js'
 import { annotateBdi, bdiFragment, stripBdi } from '../utils/bdi.js'
 
-const EMPTY_CELL = /^\s*(?:[—–-]|)\s*$/u
+const emptyCell = /^\s*(?:[—–-]|)\s*$/u
 
 function cellText(value) {
     return value && typeof value === 'object' ? String(value.text ?? '') : String(value ?? '')
@@ -14,14 +14,14 @@ function cellDisabled(value) {
 
 function isEmptyCell(value) {
     if (cellDisabled(value)) return false
-    return EMPTY_CELL.test(stripBdi(cellText(value)))
+    return emptyCell.test(stripBdi(cellText(value)))
 }
 
 function plainText(value) {
     return String(value ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
 }
 
-export function createGrammarTable(spec) {
+function createGrammarTable(spec) {
     if (!spec || !Array.isArray(spec.headers) || !Array.isArray(spec.rows)) {
         return null
     }

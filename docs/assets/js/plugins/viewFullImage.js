@@ -72,7 +72,7 @@ function plugin(hook) {
     function preventWheel(e) {
         e.preventDefault()
 
-        if (!switchImageDirection || wheelSwitchTimer !== null) return
+        if (wheelSwitchTimer !== null) return
 
         const absX = Math.abs(e.deltaX)
         const absY = Math.abs(e.deltaY)

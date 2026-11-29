@@ -1,10 +1,10 @@
-import { LANGUAGES } from '../data/languages.js'
-import { POS_LIST } from '../config/config.js'
+import { languages } from '../data/languages.js'
+import { posList } from '../config/config.js'
 import { normalizeParadigm, normalizeStems } from '../models/word.js'
 import { addOrMerge, findByKey } from '../store/word-store.js'
 
-const POS_VALUES = new Set(POS_LIST.map((p) => p.value))
-const langValues = () => new Set(LANGUAGES.map((l) => l.code))
+const posValues = new Set(posList.map((p) => p.value))
+const langValues = () => new Set(languages.map((l) => l.code))
 
 export function parseWordJson(text) {
     const s = String(text || '').trim()
@@ -24,7 +24,7 @@ export function parseWordJson(text) {
     return { words: [], error: '无法识别的 JSON 结构（应为对象、数组或 { words: [...] }）' }
 }
 
-export function validateWord(raw) {
+function validateWord(raw) {
     if (!raw || typeof raw !== 'object') return '不是对象'
 
     const language = String(raw.language || '').trim()
@@ -36,7 +36,7 @@ export function validateWord(raw) {
 
     const pos = String(raw.pos || '').trim()
     if (!pos) return 'pos 字段为空'
-    if (!POS_VALUES.has(pos)) return `未知词性：${pos}`
+    if (!posValues.has(pos)) return `未知词性：${pos}`
 
     if (raw.meanings != null && !Array.isArray(raw.meanings)) return 'meanings 不是数组'
     if (raw.stems != null && typeof raw.stems !== 'object') return 'stems 不是对象'

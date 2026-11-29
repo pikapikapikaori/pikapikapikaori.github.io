@@ -1,7 +1,7 @@
-import { ANALYZE_SOURCES, EXTERNAL_BASE } from '../config/config.js'
+import { analyzeSources, externalBase } from '../config/config.js'
 
 function sourcesFor(langCode) {
-    return ANALYZE_SOURCES.filter((s) => !s.langs || s.langs.includes(langCode))
+    return analyzeSources.filter((s) => !s.langs || s.langs.includes(langCode))
 }
 
 export function hasAnalyzer(langCode) {
@@ -11,7 +11,7 @@ export function hasAnalyzer(langCode) {
 export async function loadAnalyzers(langCode) {
     const loaded = await Promise.all(sourcesFor(langCode).map(async (src) => {
         try {
-            const mod = await import(new URL(`${src.file}.js`, EXTERNAL_BASE))
+            const mod = await import(new URL(`${src.file}.js`, externalBase))
             if (typeof mod.analyzeWord !== 'function') {
                 return null
             }

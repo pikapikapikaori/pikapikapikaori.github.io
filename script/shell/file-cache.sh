@@ -2,16 +2,16 @@
 
 docs_base=docs
 version_global=4.8.0
-projects=(root homepage indexpage grammar bangumi_takeout)
+projects=(root homepage indexpage grammar takeout)
 dir_root=''
 dir_homepage=pages/homepage
 dir_indexpage=pages/indexpage
 dir_grammar=apps/grammar
-dir_bangumi_takeout=apps/bangumi-takeout
+dir_takeout=apps/takeout
 version_grammar=1.0.0
-version_bangumi_takeout=1.1.0
+version_takeout=1.1.0
 
-exclude_paths_builtin=(node_modules Thumbs.db desktop.ini sw.js assets/resources/meta/file-cache.json)
+exclude_paths_builtin=(node_modules Thumbs.db desktop.ini sw.js)
 
 p1_exts=(html js mjs css md json woff woff2 ttf otf eot cmo3 moc3 can3)
 p2_exts=(svg png jpg jpeg gif webp avif ico bmp apng tif tiff heic heif jxl mp4 webm ogv ogg mov m4v avi mkv mpg mpeg m2ts 3gp zip csv)
@@ -21,12 +21,45 @@ p2_exts=(svg png jpg jpeg gif webp avif ico bmp apng tif tiff heic heif jxl mp4 
 # batch_paths_1、batch_paths_2、batch_paths_3 为相对 docs 的精确文件路径。
 
 check_mode=0
-case "${1:-}" in
-    '') ;;
-    --check) check_mode=1 ;;
-    *) echo '用法：bash script/shell/file-cache.sh [--check]' >&2; exit 1 ;;
-esac
-if [ "$#" -gt 1 ]; then exit 1; fi
+project_arg=''
+usage='用法：bash script/shell/file-cache.sh [--check] [--project <项目名>]'
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --check)
+            if [ "$check_mode" -eq 1 ]; then echo "重复选项 --check" >&2; echo "$usage" >&2; exit 1; fi
+            check_mode=1
+            shift ;;
+        --project)
+            if [ -n "$project_arg" ]; then echo "重复选项 --project" >&2; echo "$usage" >&2; exit 1; fi
+            case "${2:-}" in
+                ''|-*) echo "选项 --project 缺少项目名" >&2; echo "$usage" >&2; exit 1 ;;
+            esac
+            project_arg="$2"
+            shift 2 ;;
+        -*)
+            echo "未知选项 $1" >&2
+            echo "$usage" >&2
+            exit 1 ;;
+        *)
+            # 项目名只经 --project 传入，位置参数一律报错。
+            echo "不支持位置参数 $1" >&2
+            echo "$usage" >&2
+            exit 1 ;;
+    esac
+done
+targets=("${projects[@]}")
+if [ -n "$project_arg" ]; then
+    # 只处理指定项目，缺省处理全部。
+    targets=()
+    for project in "${projects[@]}"; do
+        if [ "$project" = "$project_arg" ]; then targets=("$project"); break; fi
+    done
+    if [ "${#targets[@]}" -eq 0 ]; then
+        echo "未知项目 $project_arg" >&2
+        echo "可用项目：${projects[*]}" >&2
+        exit 1
+    fi
+fi
 
 export LC_ALL=C
 created_build_lib=0
@@ -108,6 +141,8 @@ load_project() {
 is_excluded() {
     local rel="$1" frag
     case "/$rel" in */.*) return 0 ;; esac
+    # 只排除本项目自身的清单，其他项目清单须登记以供离线读取。
+    if [ "$rel" = 'assets/resources/meta/file-cache.json' ]; then return 0; fi
     for frag in "${exclude_paths_builtin[@]}" "${exclude_paths_global[@]}" "${exclude_paths[@]}"; do
         if [ -n "$frag" ] && is_fragment "$rel" "$frag"; then return 0; fi
     done
@@ -140,7 +175,7 @@ for priority in 1 2 3; do
     done
 done
 
-for project in "${projects[@]}"; do
+for project in "${targets[@]}"; do
     load_project "$project"
     if ! find "$base" -type f -print0 > "$work_dir/all"; then failed=1; break; fi
     : > "$work_dir/list"
@@ -205,7 +240,7 @@ for project in "${projects[@]}"; do
 done
 
 if [ "$failed" -ne 0 ]; then echo '清单生成失败' >&2; exit 1; fi
-for project in "${projects[@]}"; do
+for project in "${targets[@]}"; do
     load_project "$project"
     manifest_path="$base/assets/resources/meta/file-cache.json"
     if [ "$check_mode" -eq 1 ]; then

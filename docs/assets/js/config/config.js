@@ -250,6 +250,7 @@
             gitalkConfig: {
                 clientID: '6a54e5946401951488d1',
                 clientSecret: '5ca9de120592a9908348d09480cea6917112a4ec',
+                proxy: '/_cross_origin?identity=main&url=https://github.com/login/oauth/access_token',
                 repo: 'pikapikapi-blog',
                 owner: 'pikapikapikaori',
                 admin: ['pikapikapikaori'],
@@ -260,7 +261,6 @@
         // 添加字数统计，并能够 i18n 国际化
         countWords: {
             enable: true,
-            countable: true,
             position: 'top',
             float: 'right',
             fontsize: '0.9rem',
@@ -318,7 +318,6 @@
         // 添加小组件
         widgets: {
             enable: true,
-            useSwitchMode: true,
             top: 20,
             topOffset: 500,
             defaultTheme: 'swiss',

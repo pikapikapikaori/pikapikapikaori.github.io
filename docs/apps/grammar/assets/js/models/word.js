@@ -1,4 +1,4 @@
-import { POS_LIST, WORD_SOURCE_OPTIONS } from '../config/config.js'
+import { posList, wordSourceOptions } from '../config/config.js'
 import { wordId } from '../utils/id.js'
 import { nowIso } from '../utils/date.js'
 import { toStringArray } from '../utils/text-normalize.js'
@@ -20,7 +20,7 @@ export function normalizeAttributes(input) {
 }
 
 export function posLabel(pos) {
-    const hit = POS_LIST.find((p) => p.value === pos)
+    const hit = posList.find((p) => p.value === pos)
     return hit ? hit.label : pos || ''
 }
 
@@ -146,7 +146,7 @@ export function otherStems(word) {
         .map(([key, value]) => [key, normalizeStem(value)])
 }
 
-export function mergeStems(existing, incoming) {
+function mergeStems(existing, incoming) {
     const merged = normalizeStems(existing)
     for (const [key, value] of Object.entries(normalizeStems(incoming))) {
         if (!merged[key]) merged[key] = value
@@ -154,7 +154,7 @@ export function mergeStems(existing, incoming) {
     return merged
 }
 
-export function isParadigmEmpty(p) {
+function isParadigmEmpty(p) {
     if (!p || typeof p !== 'object') return true
     for (const table of Object.values(p)) {
         if (table && typeof table === 'object' && Object.keys(table).length) return false
@@ -168,7 +168,7 @@ export function allSources(word) {
         for (const it of word[k] || []) set.add(it.source || 'manual')
     }
     if (set.size === 0) set.add('manual')
-    const order = WORD_SOURCE_OPTIONS.map((o) => o.value)
+    const order = wordSourceOptions.map((o) => o.value)
     const rank = (v) => {
         const i = order.indexOf(v)
         return i === -1 ? order.length : i
@@ -181,22 +181,22 @@ export function allSources(word) {
 
 export function sourceLabel(source) {
     if (!source) return '未知'
-    const hit = WORD_SOURCE_OPTIONS.find((o) => o.value === source)
+    const hit = wordSourceOptions.find((o) => o.value === source)
     if (hit) return hit.label
     if (source.startsWith('url:')) return source.slice(4)
     return source
 }
 
-export function mergeParadigm(existing, incoming) {
-    const A = normalizeParadigm(existing)
-    const B = normalizeParadigm(incoming)
-    if (isParadigmEmpty(A)) return B
-    if (isParadigmEmpty(B)) return A
+function mergeParadigm(existing, incoming) {
+    const a = normalizeParadigm(existing)
+    const b = normalizeParadigm(incoming)
+    if (isParadigmEmpty(a)) return b
+    if (isParadigmEmpty(b)) return a
 
     const out = {}
-    for (const tkey of new Set([...Object.keys(A), ...Object.keys(B)])) {
-        const ta = A[tkey] || {}
-        const tb = B[tkey] || {}
+    for (const tkey of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        const ta = a[tkey] || {}
+        const tb = b[tkey] || {}
         const rows = {}
         for (const rkey of new Set([...Object.keys(ta), ...Object.keys(tb)])) {
             const cells = { ...(ta[rkey] || {}), ...(tb[rkey] || {}) }
@@ -242,7 +242,7 @@ export function mergeWordContent(existing, incoming, {
     return merged
 }
 
-export function appendUnique(base = [], extra = []) {
+function appendUnique(base = [], extra = []) {
     const out = [...(base || [])]
     for (const item of extra || []) {
         if (!item) continue
@@ -252,14 +252,14 @@ export function appendUnique(base = [], extra = []) {
     return out
 }
 
-export function entryKey(e) {
+function entryKey(e) {
     return [
         e.text ?? '', e.form ?? '', e.label ?? '', e.group ?? '',
         e.translation ?? '', e.citation ?? '', e.source ?? ''
     ].join('\u0001')
 }
 
-export function uniqArray(arr) {
+function uniqArray(arr) {
     const seen = new Set()
     const out = []
     for (const x of arr) {

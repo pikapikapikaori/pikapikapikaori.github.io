@@ -352,11 +352,6 @@ export function renderTheme(options) {
 
     const stopPlugin = setupPlugin(root)
 
-    if (typeof onCleanup !== 'function') {
-        stopPlugin()
-        return
-    }
-
     onCleanup(() => {
         window.clearTimeout(titleTimer)
         if (observer) observer.disconnect()

@@ -1,10 +1,10 @@
-const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
+const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789'
 
-export function randomChunk(len = 10) {
+function randomChunk(len = 10) {
     let s = ''
     const bytes = new Uint8Array(len);
     (crypto || window.crypto).getRandomValues(bytes)
-    for (let i = 0; i < len; i++) s += ALPHABET[bytes[i] % ALPHABET.length]
+    for (let i = 0; i < len; i++) s += alphabet[bytes[i] % alphabet.length]
     return s
 }
 

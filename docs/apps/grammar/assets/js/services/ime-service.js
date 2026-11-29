@@ -3,7 +3,7 @@ import { loadGrammarMeta, loadScriptProfile } from './grammar-service.js'
 const cache = new Map()
 const pending = new Map()
 
-const LANGS_BASE = new URL('../../../data/language/', import.meta.url)
+const langsBase = new URL('../../../data/language/', import.meta.url)
 
 export function loadIme(code) {
     if (!code) return Promise.resolve(null)
@@ -17,7 +17,7 @@ export function loadIme(code) {
 
         let config = null
         try {
-            const mod = await import(new URL(`${encodeURIComponent(code)}/${path}`, LANGS_BASE).href)
+            const mod = await import(new URL(`${encodeURIComponent(code)}/${path}`, langsBase).href)
             config = mod.default || mod
         } catch {
             return null

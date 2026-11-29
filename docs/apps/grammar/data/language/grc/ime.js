@@ -1,12 +1,12 @@
-const VOWELS = 'αεηιουω'
-const LENGTH_VOWELS = 'αιυ'
-const isVowel = (base) => VOWELS.includes(String(base || '').normalize('NFD')[0])
-const isLengthVowel = (base) => LENGTH_VOWELS.includes(String(base || '').normalize('NFD')[0])
-const IOTA_VOWELS = 'αηω'
-const isIotaVowel = (base) => IOTA_VOWELS.includes(String(base || '').normalize('NFD')[0])
+const vowels = 'αεηιουω'
+const lengthVowels = 'αιυ'
+const isVowel = (base) => vowels.includes(String(base || '').normalize('NFD')[0])
+const isLengthVowel = (base) => lengthVowels.includes(String(base || '').normalize('NFD')[0])
+const iotaVowels = 'αηω'
+const isIotaVowel = (base) => iotaVowels.includes(String(base || '').normalize('NFD')[0])
 const isVowelOrRho = (base) => {
     const b = String(base || '').normalize('NFD')[0]
-    return VOWELS.includes(b) || b === 'ρ'
+    return vowels.includes(b) || b === 'ρ'
 }
 
 export default {
@@ -49,7 +49,7 @@ export default {
     restoreRow: 0,
     applies(base, group) {
         const b = String(base || '').normalize('NFD')[0]
-        if (group === 'accent') return VOWELS.includes(b) || b === 'ι' || b === 'υ'
+        if (group === 'accent') return vowels.includes(b) || b === 'ι' || b === 'υ'
         if (group === 'length') return isLengthVowel(base)
         if (group === 'iota') return isIotaVowel(base)
         return isVowelOrRho(base)

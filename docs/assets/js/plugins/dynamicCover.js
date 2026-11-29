@@ -144,17 +144,11 @@ function plugin(hook, vm) {
 
         onListen(document, 'visibilitychange', onVisibilityChange)
 
-        let observer = null
-        if ('IntersectionObserver' in window) {
-            observer = new IntersectionObserver(function (entries) {
-                onScreen = entries.some(entry => entry.isIntersecting)
-                sync()
-            }, { threshold: 0 })
-            observer.observe(cover)
-        }
-        else {
-            onScreen = true
-        }
+        const observer = new IntersectionObserver(function (entries) {
+            onScreen = entries.some(entry => entry.isIntersecting)
+            sync()
+        }, { threshold: 0 })
+        observer.observe(cover)
 
         onScreen = cover.getBoundingClientRect().bottom > 0
         sync()
@@ -162,7 +156,7 @@ function plugin(hook, vm) {
         coverCleanup = function () {
             stopTimer()
             offListen(document, 'visibilitychange', onVisibilityChange)
-            if (observer) observer.disconnect()
+            observer.disconnect()
         }
     })
 }

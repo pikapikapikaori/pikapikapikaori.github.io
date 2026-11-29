@@ -1,10 +1,10 @@
-import { DEFAULT_SETTINGS } from '../config/config.js'
+import { defaultSettings } from '../config/config.js'
 import { normalizeSettings } from '../store/settings-store.js'
 
-export const EXPORT_KIND = 'langnotebook-user'
-export const CURRENT_VERSION = 1
+const exportKind = 'langnotebook-user'
+const currentVersion = 1
 
-export function isUserShape(obj) {
+function isUserShape(obj) {
     return obj
     && typeof obj === 'object'
     && typeof obj.id === 'string'
@@ -14,10 +14,10 @@ export function isUserShape(obj) {
 
 export function buildExportPayload({ user, settings, words, notes }) {
     return {
-        version: CURRENT_VERSION,
-        kind: EXPORT_KIND,
+        version: currentVersion,
+        kind: exportKind,
         user: { ...user },
-        settings: normalizeSettings(settings || DEFAULT_SETTINGS),
+        settings: normalizeSettings(settings || defaultSettings),
         words: Array.isArray(words) ? words : [],
         notes: Array.isArray(notes) ? notes : []
     }
@@ -28,11 +28,11 @@ export function validateExportPayload(payload) {
     if (!payload || typeof payload !== 'object') {
         return { ok: false, errors: ['文件内容不是 JSON 对象'] }
     }
-    if (payload.kind !== EXPORT_KIND) {
-        errors.push(`kind 不匹配，期望 "${EXPORT_KIND}"，实际 "${payload.kind}"`)
+    if (payload.kind !== exportKind) {
+        errors.push(`kind 不匹配，期望 "${exportKind}"，实际 "${payload.kind}"`)
     }
-    if (payload.version !== CURRENT_VERSION) {
-        errors.push(`version 不匹配，期望 ${CURRENT_VERSION}，实际 ${payload.version}`)
+    if (payload.version !== currentVersion) {
+        errors.push(`version 不匹配，期望 ${currentVersion}，实际 ${payload.version}`)
     }
     if (!isUserShape(payload.user)) {
         errors.push('user 字段缺失或格式不正确')

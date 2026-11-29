@@ -126,16 +126,11 @@ function createController(models) {
     function watchVisibility() {
         listen(document, 'visibilitychange', syncVisibility)
 
-        if ('IntersectionObserver' in window) {
-            visibilityObserver = new IntersectionObserver(function (entries) {
-                onScreen = entries.some(entry => entry.isIntersecting)
-                syncVisibility()
-            }, { threshold: 0 })
-            visibilityObserver.observe(canvas)
-        }
-        else {
-            onScreen = true
-        }
+        visibilityObserver = new IntersectionObserver(function (entries) {
+            onScreen = entries.some(entry => entry.isIntersecting)
+            syncVisibility()
+        }, { threshold: 0 })
+        visibilityObserver.observe(canvas)
 
         onScreen = canvas.getBoundingClientRect().bottom > 0
         syncVisibility()

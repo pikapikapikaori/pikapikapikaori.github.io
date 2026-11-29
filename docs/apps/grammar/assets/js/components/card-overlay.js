@@ -3,7 +3,7 @@ import { annotateBdi, bdiFragment, bdiNode, stripBdi } from '../utils/bdi.js'
 import { posLabel, allSources, sourceLabel, stemDisplay, primaryStem, otherStems } from '../models/word.js'
 import { fieldDefsOfTemplate, fieldValues, hiddenGenderCells, termsOf } from '../models/grammar.js'
 import { getLanguage } from '../data/languages.js'
-import { BREVE_LANGS } from '../config/config.js'
+import { breveLangs } from '../config/config.js'
 import { createTabBar, createTabGroup } from './tabs.js'
 import { createParadigmTable } from './paradigm-table.js'
 import { collocationList, exampleList } from './entry-lists.js'
@@ -47,7 +47,7 @@ export function openCardOverlay(word, opts = {}) {
     const scriptRange = toRoman && scriptProfile?.scriptRange instanceof RegExp
         ? scriptProfile.scriptRange
         : null
-    const showBreve = BREVE_LANGS.includes(language)
+    const showBreve = breveLangs.includes(language)
 
     const sources = allSources(word)
     if (!sources.includes('manual')) sources.unshift('manual')
@@ -122,7 +122,7 @@ export function openCardOverlay(word, opts = {}) {
                     : null
             }, posLabel(word.pos))
         )
-        for (const def of fieldDefsOfTemplate(paradigmTpl, word.pos)) {
+        for (const def of fieldDefsOfTemplate(paradigmTpl)) {
             for (const value of fieldValues(word, def.key)) {
                 const label = (def.options.find((o) => o.value === value) || {}).label || value
                 badges.appendChild(h('span', { class: 'badge', title: def.label }, label))
@@ -193,7 +193,7 @@ export function openCardOverlay(word, opts = {}) {
         if (paradigmTpl && word.paradigm && typeof word.paradigm === 'object') {
             const panels = []
             const candidates = (paradigmTpl.tables || []).filter((t) => word.paradigm[t.key])
-            const hiddenGender = hiddenGenderCells(paradigmTpl, word.pos, word)
+            const hiddenGender = hiddenGenderCells(paradigmTpl, word)
             for (const tableTpl of candidates) {
                 const tableData = word.paradigm[tableTpl.key]
                 const tbl = createParadigmTable(tableTpl, tableData, {

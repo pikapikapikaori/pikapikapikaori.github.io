@@ -1,4 +1,4 @@
-const LETTERS = [
+const letters = [
     ['ts\'i', '\u186E\u185F'], ['cy', '\u1871\u1873'],
     ['jy', '\u1877\u1873'], ['sy', '\u1830\u185F'],
     ['k\'', '\u183A'], ['g\'', '\u186C'], ['h\'', '\u186D'],
@@ -14,18 +14,18 @@ const LETTERS = [
     ['w', '\u1838'], ['y', '\u1836']
 ]
 
-const MAX_KEY = Math.max(...LETTERS.map(([roman]) => [...roman].length))
+const maxKey = Math.max(...letters.map(([roman]) => [...roman].length))
 
-const SCRIPT_TABLE = [...LETTERS, ['y', '\u185F']]
+const scriptTable = [...letters, ['y', '\u185F']]
     .sort((a, b) => [...b[1]].length - [...a[1]].length)
-const MAX_SCRIPT = Math.max(...SCRIPT_TABLE.map(([, script]) => [...script].length))
+const maxScript = Math.max(...scriptTable.map(([, script]) => [...script].length))
 
-export const SCRIPT_RANGE = /[\u1800-\u18AF]/
+export const scriptRangePattern = /[\u1800-\u18AF]/
 
-export const scriptRange = SCRIPT_RANGE
+export const scriptRange = scriptRangePattern
 
 export function hasScript(text) {
-    return SCRIPT_RANGE.test(String(text ?? ''))
+    return scriptRangePattern.test(String(text ?? ''))
 }
 
 function normalizeRoman(text) {
@@ -45,9 +45,9 @@ export function toScript(text) {
     let i = 0
     while (i < chars.length) {
         let matched = false
-        for (let len = MAX_KEY; len >= 1; len -= 1) {
+        for (let len = maxKey; len >= 1; len -= 1) {
             const chunk = chars.slice(i, i + len).join('')
-            const hit = LETTERS.find(([roman]) => roman === chunk)
+            const hit = letters.find(([roman]) => roman === chunk)
             if (hit) {
                 out += hit[1]
                 i += len
@@ -69,9 +69,9 @@ export function toRoman(text) {
     let i = 0
     while (i < chars.length) {
         let matched = false
-        for (let len = MAX_SCRIPT; len >= 1; len -= 1) {
+        for (let len = maxScript; len >= 1; len -= 1) {
             const chunk = chars.slice(i, i + len).join('')
-            const hit = SCRIPT_TABLE.find(([, script]) => script === chunk)
+            const hit = scriptTable.find(([, script]) => script === chunk)
             if (hit) {
                 out += hit[0]
                 i += len

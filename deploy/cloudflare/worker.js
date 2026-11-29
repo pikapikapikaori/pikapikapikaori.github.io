@@ -1,35 +1,53 @@
-// /_cross_origin 为保留路径，只发起授权与转发 Bangumi 接口，不读 R2。
-
 // ========== 0. Bangumi 接口转发 ==========
-const CROSS_ORIGIN_PATH = '/_cross_origin'
+const crossOriginPath = '/_cross_origin'
+const bangumiTokenUrl = 'https://bgm.tv/oauth/access_token'
+const githubTokenUrl = 'https://github.com/login/oauth/access_token'
 
-// 前端据这个头区分中转响应；缺失该头的 404 与 5xx 视为代理不可达。
-const CROSS_ORIGIN_HEADER = 'x-cross-origin'
-
-const PROXY_PREFIX = 'https://api.bgm.tv/'
-
-const PROXY_TOKEN_URL = 'https://bgm.tv/oauth/access_token'
-
-const PROXY_AUTHORIZE_URL = 'https://bgm.tv/oauth/authorize'
-
-// 回调固定落在主域名的中转路径
-const PROXY_REDIRECT_URI = 'https://pikapikapi.com/_cross_origin?oauth=callback'
-
-// 回调只回到博客自己的页面；state 里的地址按原样或下面几种写法之一命中即可。
-const OAUTH_RETURN_URLS = new Set([
-    'https://pikapikapi.com/apps/bangumi-takeout/index.html',
-    'https://pikapikapi.com/apps/bangumi-takeout/',
-    'https://bgmtv.pikapikapi.com/index.html',
-    'https://bgmtv.pikapikapi.com/',
+// 每个项目一条：允许的回跳地址与允许调用本路径的来源。
+const identities = new Map([
+    ['main', {
+        returnUrls: [
+            'https://pikapikapi.com/',
+            'https://pikapikapi.com/index.html',
+            'https://home.pikapikapi.com/',
+            'https://home.pikapikapi.com/index.html',
+            'https://index.pikapikapi.com/',
+            'https://index.pikapikapi.com/index.html',
+            'https://bgmtv.pikapikapi.com/',
+            'https://bgmtv.pikapikapi.com/index.html',
+        ],
+        origins: [
+            'https://pikapikapi.com',
+            'https://home.pikapikapi.com',
+            'https://index.pikapikapi.com',
+            'https://bgmtv.pikapikapi.com',
+        ],
+        tokenUrls: [githubTokenUrl],
+    }],
+    ['takeout', {
+        returnUrls: [
+            'https://pikapikapi.com/apps/takeout/',
+            'https://pikapikapi.com/apps/takeout/index.html',
+            'https://bgmtv.pikapikapi.com/',
+            'https://bgmtv.pikapikapi.com/index.html',
+        ],
+        origins: [
+            'https://pikapikapi.com',
+            'https://home.pikapikapi.com',
+            'https://index.pikapikapi.com',
+            'https://bgmtv.pikapikapi.com',
+        ],
+    }],
 ])
 
-const PROXY_METHODS = new Set(['GET', 'HEAD', 'POST', 'OPTIONS'])
+const proxyTokenHosts = new Set(['bgm.tv'])
+const relayHosts = new Set(['accounts.douban.com', 'm.douban.com', 'movie.douban.com', 'www.douban.com'])
+const imageHosts = new Set(['img1.doubanio.com', 'img2.doubanio.com', 'img3.doubanio.com', 'img9.doubanio.com'])
 
-// 5 次跳转足够 OAuth 端点使用；越过即停止。
-const PROXY_REDIRECT_LIMIT = 5
+const proxyMaxRequestBytes = 64 * 1024
 
 // 这些头按上游站点写就，转发到本站源会让浏览器误信。
-const PROXY_STRIPPED_HEADERS = [
+const proxyStrippedHeaders = [
     'set-cookie',
     'clear-site-data',
     'www-authenticate',
@@ -37,35 +55,30 @@ const PROXY_STRIPPED_HEADERS = [
     'content-security-policy-report-only',
 ]
 
-const PROXY_CLIENT_ID = 'bgm71356aa8a71822b75'
-
-const PROXY_CLIENT_SECRET = '84b443fcb27f06906a7cce10eca9aa7a'
+function applySecurityHeaders(headers, extras = {}) {
+    for (const name of [...headers.keys()]) {
+        if (name.toLowerCase().startsWith('access-control-')) headers.delete(name)
+    }
+    headers.set('Cache-Control', 'no-store')
+    headers.set('X-Content-Type-Options', 'nosniff')
+    for (const [name, value] of Object.entries(extras)) headers.set(name, value)
+}
 
 function proxyError(message, status) {
-    return new Response(message, {
-        status,
-        headers: {
-            'Access-Control-Allow-Origin': '*',
-            [CROSS_ORIGIN_HEADER]: '1',
-        },
-    })
+    const headers = new Headers()
+    applySecurityHeaders(headers, { 'Referrer-Policy': 'no-referrer' })
+    return new Response(message, { status, headers })
 }
 
-function isRedirectStatus(status) {
-    return status === 301 || status === 302 || status === 303 || status === 307 || status === 308
-}
-
-function relayResponse(response, { stripLocation = false } = {}) {
+function relayResponse(response, { stripLocation = false, headers: overrides } = {}) {
     const headers = new Headers(response.headers)
-    for (const name of PROXY_STRIPPED_HEADERS) headers.delete(name)
-    headers.set('Access-Control-Allow-Origin', '*')
-    headers.set('Access-Control-Allow-Headers', '*')
-    headers.set('Access-Control-Expose-Headers', '*')
-    headers.set(CROSS_ORIGIN_HEADER, '1')
+    for (const name of proxyStrippedHeaders) headers.delete(name)
     // 中转内容只作数据读取，禁嗅探并让文档失去同源身份。
-    headers.set('X-Content-Type-Options', 'nosniff')
-    headers.set('Content-Security-Policy', 'sandbox')
+    applySecurityHeaders(headers, { 'Content-Security-Policy': 'sandbox' })
     if (stripLocation) headers.delete('Location')
+    if (overrides) {
+        for (const [name, value] of overrides) headers.set(name, value)
+    }
     return new Response(response.body, {
         status: response.status,
         statusText: response.statusText,
@@ -73,101 +86,72 @@ function relayResponse(response, { stripLocation = false } = {}) {
     })
 }
 
-function isAllowedTarget(target) {
-    if (target.username || target.password) return false
-    if (target.origin + target.pathname === PROXY_TOKEN_URL) return true
-    return target.href.startsWith(PROXY_PREFIX)
+function isAllowedTarget(target, hosts) {
+    return target.protocol === 'https:' && !target.username && !target.password && hosts.has(target.host)
 }
 
-function isNavigation(request) {
-    const destination = (request.headers.get('Sec-Fetch-Dest') || '').toLowerCase()
-    if (destination === 'document' || destination === 'iframe') return true
-    const mode = (request.headers.get('Sec-Fetch-Mode') || '').toLowerCase()
-    if (mode === 'navigate') return true
-    const accept = request.headers.get('Accept') || ''
-    return accept.split(',')[0].split(';')[0].trim().toLowerCase() === 'text/html'
+function isAllowedProxyTarget(target, identity) {
+    if (isAllowedTarget(target, proxyTokenHosts)) return true
+    // GitHub 只开换令牌这一条地址，其余路径仍拒绝。
+    return Boolean(identity?.tokenUrls?.includes(target.href))
 }
 
-function redirectResponse(location) {
+function isTokenEndpoint(target) {
+    return target.href === bangumiTokenUrl || target.href === githubTokenUrl
+}
+
+function identityOf(url) {
+    return identities.get(url.searchParams.get('identity'))
+}
+
+function identityOrigins(identity) {
+    return identity ? identity.origins : [...identities.values()].flatMap(entry => entry.origins)
+}
+
+function identityReturnUrls(identity) {
+    return identity ? identity.returnUrls : [...identities.values()].flatMap(entry => entry.returnUrls)
+}
+
+const oauthCallback = 'https://pikapikapi.com/_cross_origin?oauth=callback'
+
+function callbackRedirect(request, url, returnUrls) {
+    if (request.method !== 'GET') return proxyError('method not allowed', 405)
+    const state = url.searchParams.get('state')
+    const code = url.searchParams.get('code')
+    const error = url.searchParams.get('error')
+    if (!state || (!code && !error)) return proxyError('invalid callback', 400)
+    const dot = state.indexOf('.')
+    if (dot < 0) return proxyError('invalid state', 400)
+    let destination
+    try {
+        const encoded = state.slice(dot + 1).replace(/-/g, '+').replace(/_/g, '/')
+        destination = new URL(new TextDecoder().decode(Uint8Array.from(atob(encoded), char => char.charCodeAt(0))))
+    } catch { return proxyError('invalid state', 400) }
+    if (!returnUrls.includes(destination.href)) return proxyError('forbidden', 403)
+    destination.searchParams.set(code ? 'code' : 'error', code || error)
+    destination.searchParams.set('state', state)
     return new Response(null, {
         status: 302,
         headers: {
-            Location: location,
-            'Access-Control-Allow-Origin': '*',
-            [CROSS_ORIGIN_HEADER]: '1',
+            Location: destination.href,
+            'Cache-Control': 'no-store',
+            'Referrer-Policy': 'no-referrer',
+            'X-Content-Type-Options': 'nosniff',
         },
     })
 }
 
-function oauthStart(url) {
-    const challenge = url.searchParams.get('code_challenge') || ''
-    const state = url.searchParams.get('state') || ''
-    if (!challenge || !state) {
-        return proxyError('missing oauth parameter', 400)
+async function crossOrigin(request, url, identity, env) {
+    if (url.searchParams.get('oauth') === 'metadata') {
+        return new Response(JSON.stringify({
+            callback: oauthCallback,
+            returnUrls: identity.returnUrls,
+            clientId: env.BANGUMI_CLIENT_ID || '',
+        }), {
+            headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+        })
     }
-    const params = new URLSearchParams({
-        client_id: PROXY_CLIENT_ID,
-        response_type: 'code',
-        redirect_uri: PROXY_REDIRECT_URI,
-        code_challenge: challenge,
-        code_challenge_method: 'S256',
-        state,
-    })
-    return redirectResponse(PROXY_AUTHORIZE_URL + '?' + params)
-}
-
-function decodeBase64Url(text) {
-    const base64 = text.replace(/-/g, '+').replace(/_/g, '/')
-    const padded = base64 + '='.repeat((4 - base64.length % 4) % 4)
-    const binary = atob(padded)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-    return new TextDecoder().decode(bytes)
-}
-
-function oauthCallback(url) {
-    const state = url.searchParams.get('state') || ''
-    if (state.length > 512) return proxyError('invalid state', 400)
-    const separator = state.lastIndexOf('.')
-    if (separator <= 0) {
-        return proxyError('invalid state', 400)
-    }
-    let target
-    try {
-        target = decodeBase64Url(state.slice(separator + 1))
-    } catch {
-        return proxyError('invalid state', 400)
-    }
-    const withSlash = target.replace(/index\.html$/, '').replace(/\/?$/, '/')
-    if (!OAUTH_RETURN_URLS.has(target)) {
-        if (!OAUTH_RETURN_URLS.has(withSlash)) return proxyError('forbidden', 400)
-        // 无结尾斜杠的地址在静态托管上不一定有目录页，改跳到带斜杠的形式。
-        target = withSlash
-    }
-    const params = new URLSearchParams()
-    for (const name of ['code', 'error', 'error_description', 'state']) {
-        const value = url.searchParams.get(name)
-        if (value !== null) params.set(name, value)
-    }
-    const query = params.toString()
-    return redirectResponse(query ? target + '?' + query : target)
-}
-
-async function crossOrigin(request, url) {
-    if (!PROXY_METHODS.has(request.method)) {
-        return proxyError('method not allowed', 405)
-    }
-    // 授权入口与回调都是页面跳转，须在拦截文档导航之前处理。
-    const oauth = url.searchParams.get('oauth')
-    if (oauth === 'start') {
-        return oauthStart(url)
-    }
-    if (oauth === 'callback') {
-        return oauthCallback(url)
-    }
-    if (isNavigation(request)) {
-        return proxyError('navigation not allowed', 400)
-    }
+    if (url.searchParams.get('oauth') === 'callback') return callbackRedirect(request, url, identityReturnUrls(identity))
 
     const target = url.searchParams.get('url')
     if (!target) {
@@ -180,145 +164,249 @@ async function crossOrigin(request, url) {
     } catch {
         return proxyError('forbidden', 403)
     }
-    if (current.protocol !== 'https:' || !isAllowedTarget(current)) {
+    if (!isAllowedProxyTarget(current, identity)) {
+        return proxyError('forbidden', 403)
+    }
+    // 令牌地址只接受站点页面的请求，缺来源的调用无法确认发起方。
+    if (isTokenEndpoint(current) && !request.headers.get('Origin')) {
         return proxyError('forbidden', 403)
     }
 
-    if (request.method === 'OPTIONS') {
-        return new Response(null, {
-            status: 204,
-            headers: {
-                'Access-Control-Allow-Origin': '*',
-                'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-                'Access-Control-Allow-Headers': '*',
-                [CROSS_ORIGIN_HEADER]: '1',
-            },
-        })
-    }
-
-    const isTokenEndpoint = current.origin + current.pathname === PROXY_TOKEN_URL
-
+    // 只带令牌交换需要的头，其余请求头一律不外发。
     const headers = new Headers()
-    const authorization = isTokenEndpoint ? null : request.headers.get('Authorization')
-    if (authorization) headers.set('Authorization', authorization)
     const accept = request.headers.get('Accept')
     if (accept) headers.set('Accept', accept)
-    headers.set('User-Agent', 'bangumi-takeout-web/1.0')
-
-    let method = request.method
-    let body
-    if (method !== 'GET' && method !== 'HEAD') {
-        const incomingType = request.headers.get('Content-Type') || ''
-        const incomingBody = await request.arrayBuffer()
-        // 令牌交换必须带应用身份，故只在这一端点改写表单，请求体里的同名字段被覆盖。
-        if (isTokenEndpoint) {
-            const params = new URLSearchParams(new TextDecoder().decode(incomingBody))
-            // 只有授权码交换需要回调地址，其余请求即使带了也去掉。
-            if (params.get('grant_type') === 'authorization_code') {
-                params.set('redirect_uri', PROXY_REDIRECT_URI)
-            } else {
-                params.delete('redirect_uri')
-            }
-            params.set('client_id', PROXY_CLIENT_ID)
-            params.set('client_secret', PROXY_CLIENT_SECRET)
-            body = params.toString()
-            headers.set('Content-Type', 'application/x-www-form-urlencoded')
-        } else {
-            body = incomingBody
-            if (incomingType) headers.set('Content-Type', incomingType)
-        }
+    const contentType = request.headers.get('Content-Type')
+    if (contentType) headers.set('Content-Type', contentType)
+    const userAgent = url.searchParams.get('user_agent')
+    if (userAgent) {
+        try { headers.set('User-Agent', userAgent) }
+        catch { return proxyError('invalid user agent', 400) }
     }
 
-    let redirects = 0
-    for (;;) {
-        const response = await fetch(current.href, {
-            method,
-            headers,
-            body,
-            // 手动跟跳转，才能逐个检查目标主机并控制授权头与请求体的去向。
-            redirect: 'manual',
-        })
+    let body
+    try {
+        body = await readLimited(request.body, proxyMaxRequestBytes, true)
+        body = replaceTokenSecrets(current, contentType, body, env)
+    } catch (error) { return proxyError(error.message, error.status || 400) }
 
-        if (!isRedirectStatus(response.status)) {
-            return relayResponse(response)
-        }
-
-        const location = response.headers.get('Location')
-        if (!location) {
-            return relayResponse(response, { stripLocation: true })
-        }
-
-        let next
-        try {
-            next = new URL(location, current)
-        } catch {
-            return relayResponse(response, { stripLocation: true })
-        }
-
-        if (redirects >= PROXY_REDIRECT_LIMIT
-            || next.origin !== current.origin
-            || !isAllowedTarget(next)) {
-            return relayResponse(response, { stripLocation: true })
-        }
-
-        redirects += 1
-        if ((response.status === 303 || response.status === 301 || response.status === 302)
-            && method !== 'GET' && method !== 'HEAD') {
-            method = 'GET'
-            body = undefined
-            headers.delete('Content-Type')
-        }
-        if (response.body) {
-            try {
-                await response.body.cancel()
-            } catch {}
-        }
-        current = next
+    try {
+        const result = await fetchUpstream(request, current.href, { method: request.method, headers, body })
+        if (result.upstream.status >= 300 && result.upstream.status < 400) return proxyError('upstream redirect', 502)
+        return relayResponse(bufferedResponse(result.upstream, result.bytes))
+    } catch (error) {
+        return proxyError(error.message, error.status || 502)
     }
 }
 
-// ========== 1. Host 重写 ==========
+class RelayError extends Error {
+    constructor(status, code) {
+        super(code)
+        this.status = status
+    }
+}
 
-const HOST_PREFIX = {
+// 前端配置里的值仅为占位，真实值由本文件在转发令牌请求时注入。
+function replaceTokenSecrets(target, contentType, body, env) {
+    const mediaType = (contentType || '').split(';', 1)[0].trim().toLowerCase()
+    if (target.href === bangumiTokenUrl && mediaType === 'application/x-www-form-urlencoded') {
+        const form = new URLSearchParams(new TextDecoder().decode(body))
+        form.set('client_id', env.BANGUMI_CLIENT_ID || '')
+        form.set('client_secret', env.BANGUMI_CLIENT_SECRET || '')
+        return new TextEncoder().encode(form.toString())
+    }
+    if (target.href === githubTokenUrl && (mediaType === 'application/json' || mediaType.endsWith('+json'))) {
+        let payload
+        try { payload = JSON.parse(new TextDecoder().decode(body)) } catch { return body }
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return body
+        payload.client_id = env.GITHUB_CLIENT_ID || ''
+        payload.client_secret = env.GITHUB_CLIENT_SECRET || ''
+        return new TextEncoder().encode(JSON.stringify(payload))
+    }
+    return body
+}
+
+async function readLimited(stream, limit, binary = false) {
+    if (!stream) return binary ? new Uint8Array() : ''
+    const reader = stream.getReader()
+    const chunks = []
+    let size = 0
+    try {
+        while (true) {
+            const { done, value } = await reader.read()
+            if (done) break
+            size += value.byteLength
+            if (size > limit) {
+                await reader.cancel()
+                throw new RelayError(413, 'body_too_large')
+            }
+            chunks.push(value)
+        }
+    } finally { reader.releaseLock() }
+    const bytes = new Uint8Array(size)
+    let offset = 0
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength }
+    return binary ? bytes : new TextDecoder().decode(bytes)
+}
+
+async function fetchUpstream(request, target, init, { maxBytes = 4 * 1024 * 1024, timeoutMs = 20_000 } = {}) {
+    const controller = new AbortController()
+    let rejectCancelled
+    const cancelled = new Promise((_, reject) => { rejectCancelled = reject })
+    const abort = () => { controller.abort(); rejectCancelled(new RelayError(499, 'request_aborted')) }
+    request.signal.addEventListener('abort', abort, { once: true })
+    if (request.signal.aborted) abort()
+    let timer
+    try {
+        return await Promise.race([
+            cancelled,
+            (async () => {
+                const upstream = await fetch(target, { ...init, redirect: 'manual', cache: 'no-store', signal: controller.signal })
+                let bytes
+                try { bytes = await readLimited(upstream.body, maxBytes, true) }
+                catch (error) { if (error instanceof RelayError) throw new RelayError(502, 'upstream_body_too_large'); throw error }
+                return { upstream, bytes }
+            })(),
+            new Promise((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new RelayError(504, 'upstream_timeout')) }, timeoutMs) }),
+        ])
+    } catch (error) {
+        if (error instanceof RelayError) throw error
+        throw new RelayError(502, 'upstream_network_error')
+    } finally {
+        clearTimeout(timer)
+        controller.abort()
+        request.signal.removeEventListener('abort', abort)
+    }
+}
+
+function bufferedResponse(upstream, bytes) {
+    const headers = new Headers(upstream.headers)
+    headers.delete('content-length')
+    headers.delete('content-encoding')
+    return new Response([204, 205, 304].includes(upstream.status) ? null : bytes, { status: upstream.status, statusText: upstream.statusText, headers })
+}
+
+const doubanRelay = (() => {
+    function imageTarget(raw) {
+        let target
+        try { target = new URL(raw) } catch { throw new RelayError(400, 'image_not_allowed') }
+        if (!isAllowedTarget(target, imageHosts)) throw new RelayError(400, 'image_not_allowed')
+        return target
+    }
+
+    async function image(request, url, headers) {
+        const target = imageTarget(url.searchParams.get('url'))
+        let upstreamHeaders
+        try {
+            upstreamHeaders = new Headers()
+            const referer = url.searchParams.get('referer')
+            if (referer) upstreamHeaders.set('Referer', referer)
+            const accept = url.searchParams.get('accept')
+            if (accept) upstreamHeaders.set('Accept', accept)
+        } catch {
+            throw new RelayError(400, 'invalid_headers')
+        }
+        const { upstream, bytes } = await fetchUpstream(request, target.href, { method: 'GET', credentials: 'omit', headers: upstreamHeaders }, { maxBytes: 2 * 1024 * 1024 })
+        const responseHeaders = new Headers(headers)
+        responseHeaders.delete('Content-Type')
+        responseHeaders.set('Referrer-Policy', 'no-referrer')
+        return relayResponse(bufferedResponse(upstream, bytes), { stripLocation: true, headers: responseHeaders })
+    }
+
+    function validateInput(input) {
+        if (typeof input !== 'object' || input === null) throw new RelayError(400, 'invalid_request')
+        const { url, method, cookie = '', body, headers = {} } = input
+        let target
+        try {
+            target = new URL(url)
+        } catch {
+            throw new RelayError(400, 'invalid_target')
+        }
+        if (!isAllowedTarget(target, relayHosts)) throw new RelayError(400, 'target_not_allowed')
+        return { target, method, cookie, body, headers }
+    }
+
+    function getSetCookies(headers) {
+        if (typeof headers.getSetCookie === 'function') return headers.getSetCookie()
+        // Workers exposes getAll specifically for Set-Cookie; commas can occur in Expires.
+        if (typeof headers.getAll === 'function') return headers.getAll('Set-Cookie')
+        if (headers.has('Set-Cookie')) throw new RelayError(502, 'cookie_headers_unavailable')
+        return []
+    }
+
+    async function relay(request) {
+        let input
+        const raw = await readLimited(request.body, proxyMaxRequestBytes)
+        try {
+            input = JSON.parse(raw)
+        } catch {
+            throw new RelayError(400, 'invalid_json')
+        }
+        const { target, method, cookie, body, headers: upstreamHeaders } = validateInput(input)
+        let headers
+        try {
+            headers = new Headers(upstreamHeaders)
+            if (cookie) headers.set('Cookie', cookie)
+        } catch {
+            throw new RelayError(400, 'invalid_headers')
+        }
+        const { upstream, bytes } = await fetchUpstream(request, target.href, { method, headers, body })
+        return {
+            upstreamStatus: upstream.status,
+            contentType: upstream.headers.get('Content-Type') || '',
+            body: new TextDecoder().decode(bytes),
+            setCookies: getSetCookies(upstream.headers),
+            location: upstream.headers.get('Location'),
+            retryAfter: upstream.headers.get('Retry-After'),
+        }
+    }
+
+    return {
+        async fetch(request) {
+            const url = new URL(request.url)
+            const headers = new Headers({
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': 'no-store',
+                'X-Content-Type-Options': 'nosniff',
+            })
+            const json = (value, status = 200) => relayResponse(new Response(JSON.stringify(value), { status }), { headers })
+            if (url.pathname === '/image') {
+                try { return await image(request, url, headers) }
+                catch (error) { return json({ error: error instanceof RelayError ? error.message : 'image_error' }, error instanceof RelayError ? error.status : 500) }
+            }
+            if (url.pathname !== '/relay') return json({ error: 'not_found' }, 404)
+            try {
+                return json(await relay(request))
+            } catch (error) {
+                if (error instanceof RelayError) return json({ error: error.message }, error.status)
+                return json({ error: 'relay_error' }, 500)
+            }
+        },
+    }
+})()
+
+
+// ========== 1. Host 重写 ==========
+const hostPrefix = {
     'home.pikapikapi.com': 'pages/homepage/',
     'index.pikapikapi.com': 'pages/indexpage/',
-    'bgmtv.pikapikapi.com': 'apps/bangumi-takeout/',
+    'bgmtv.pikapikapi.com': 'apps/takeout/',
 }
 
 // 需要自动补 index.html 的目录路径（含默认域名和子域名下的相对路径）
-const DIR_INDEX_PATHS = new Set([
+const dirIndexPaths = new Set([
     'pages/light/',
 ])
 
 function rewriteHost(host, filePath) {
-    const prefix = HOST_PREFIX[host]
-
-    // ---- 默认域名（base domain @）----
-    if (!prefix) {
-        if (filePath === '') {
-            return 'index.html'
-        }
-        if (DIR_INDEX_PATHS.has(filePath)) {
-            return filePath + 'index.html'
-        }
-        return filePath
-    }
-
-    // ---- 子域名 ----
-    if (filePath === '') {
-        return prefix + 'index.html'
-    }
-
-    if (DIR_INDEX_PATHS.has(filePath)) {
-        return prefix + filePath + 'index.html'
-    }
-
-    return prefix + filePath
+    const prefix = hostPrefix[host] || ''
+    if (filePath === '') return prefix + 'index.html'
+    return prefix + (dirIndexPaths.has(filePath) ? filePath + 'index.html' : filePath)
 }
 
 // ========== 2. 浏览器缓存策略 ==========
 function applyCacheControl(headers, filePath) {
-    const file = filePath.split('/').pop()?.toLowerCase() || ''
+    const file = filePath.split('/').pop().toLowerCase()
 
     // SW 脚本与缓存清单文件不进 HTTP 缓存，保证更新检查总能拿到最新
     if (file === 'sw.js' || file === 'file-cache.json') {
@@ -326,10 +414,9 @@ function applyCacheControl(headers, filePath) {
         return
     }
 
-    const ext = filePath.split('.').pop()?.toLowerCase() || ''
+    const ext = filePath.split('.').pop().toLowerCase()
 
     switch (ext) {
-        // Font: 1 year
         case 'woff':
         case 'woff2':
         case 'ttf':
@@ -338,7 +425,6 @@ function applyCacheControl(headers, filePath) {
             headers.set('Cache-Control', 'public, max-age=31536000, immutable')
             break
 
-        // MD / HTML / CSS / JS: 3 hours
         case 'md':
         case 'html':
         case 'css':
@@ -347,147 +433,211 @@ function applyCacheControl(headers, filePath) {
             headers.set('Cache-Control', 'public, max-age=10800')
             break
 
-        // Other: 1 day
         default:
             headers.set('Cache-Control', 'public, max-age=86400')
     }
 }
 
 // ========== 3. 内容替换 ==========
-function rewriteContent(filePath, text) {
-    switch (filePath) {
-        // ---- indexpage ----
-        case 'pages/indexpage/data/apps.json':
-            return text
-                .replaceAll('"../homepage/index.html?lang=zh-Hans"', '"https://home.pikapikapi.com/?lang=zh-Hans"')
-                .replaceAll('"../../#/"', '"https://pikapikapi.com/#/"')
+const manifestSuffix = 'assets/resources/meta/manifest.json'
+const cacheManifestSuffix = 'assets/resources/meta/file-cache.json'
 
-        // ---- homepage ----
-        case 'pages/homepage/assets/js/config.js':
-            return text.replaceAll("'../../", "'https://pikapikapi.com/")
+function hexPrefix(buffer, length) {
+    return [...new Uint8Array(buffer)].map(value => value.toString(16).padStart(2, '0')).join('').slice(0, length)
+}
 
-        case 'pages/homepage/assets/js/i18n.js':
-            return text.replaceAll("'../../", "'https://pikapikapi.com/")
+// 生成器 script/shell/file-cache.sh 对固定格式的策略正文取 hash，故 worker 必须逐字节复现该格式：
+// 四空格缩进，文件项单行，批次按 priority 升序且字段顺序固定，末尾保留换行。
+function buildCachePolicy(data) {
+    const batches = [...data.batches].sort((a, b) => a.priority - b.priority)
+    const lines = ['{', '    "schemaVersion": 2,', '    "batches": [']
+    batches.forEach((batch, index) => {
+        lines.push('        {')
+        lines.push('            "priority": ' + batch.priority + ',')
+        lines.push('            "mode": "' + batch.mode + '",')
+        lines.push('            "files": [')
+        batch.files.forEach((entry, entryIndex) => {
+            const tail = entryIndex === batch.files.length - 1 ? '' : ','
+            lines.push('                {"path": ' + JSON.stringify(entry.path) + ', "hash": ' + JSON.stringify(entry.hash) + ', "size": ' + JSON.stringify(entry.size) + '}' + tail)
+        })
+        lines.push('            ]')
+        lines.push('        }' + (index === batches.length - 1 ? '' : ','))
+    })
+    lines.push('    ]', '}')
+    return lines.join('\n') + '\n'
+}
 
-        // ---- bangumi-takeout ----
-        case 'apps/bangumi-takeout/assets/resources/meta/default-source.json':
-            return text.replaceAll('"../../../../', '"https://pikapikapi.com/')
-
-        default:
-            return text
+// 主站清单会登记子项目清单，故沿清单路径递归重写；以已访问集合记录当前处理链上的清单路径，
+// 再次命中同一路径即判为环并报错，不写死层数。
+async function rewriteCacheManifest(text, host, filePath, bucket, visiting = new Set()) {
+    const data = JSON.parse(text)
+    if (data?.schemaVersion !== 2 || !Array.isArray(data.batches)) throw new Error('invalid_cache_manifest')
+    const prefix = hostPrefix[host] || ''
+    if (!filePath.startsWith(prefix)) throw new Error('invalid_cache_manifest_scope')
+    const scope = filePath.slice(prefix.length, -cacheManifestSuffix.length)
+    visiting.add(filePath)
+    try {
+        for (const batch of data.batches) {
+            if (!Number.isInteger(batch.priority) || typeof batch.mode !== 'string' || !Array.isArray(batch.files)) throw new Error('invalid_cache_manifest_batch')
+            for (const entry of batch.files) {
+                if (typeof entry?.path !== 'string' || entry.path.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('invalid_cache_manifest_path')
+                const target = rewriteHost(host, scope + entry.path)
+                if (isCacheManifestPath(target) && visiting.has(target)) throw new Error('recursive_cache_manifest')
+                // 清单会登记其他文件的最终内容，故需按同样规则重写后再算 hash 与大小。
+                const rewrite = contentRewriter(target)
+                if (!rewrite) continue
+                const object = await bucket.get(target)
+                if (!object) throw new Error('cache_manifest_target_missing')
+                const body = await rewrite(await object.text(), host, target, bucket, visiting)
+                const bytes = new TextEncoder().encode(body)
+                entry.hash = await sha256Prefix(bytes)
+                entry.size = bytes.byteLength
+            }
+        }
+        const policy = buildCachePolicy(data)
+        const total = await sha256Prefix(new TextEncoder().encode(policy))
+        const version = typeof data.version === 'string' ? data.version : ''
+        // 与生成器一致：先写 version 与 hash，再拼策略正文去掉首行后的其余行。
+        return '{\n    "version": ' + JSON.stringify(version) + ',\n    "hash": "' + total + '",\n' + policy.slice(policy.indexOf('\n') + 1)
+    } finally {
+        visiting.delete(filePath)
     }
-}
-
-// 需要做内容替换的文件清单
-const REWRITE_PATHS = new Set([
-    'pages/indexpage/data/apps.json',
-    'pages/homepage/assets/js/config.js',
-    'pages/homepage/assets/js/i18n.js',
-    'apps/bangumi-takeout/assets/resources/meta/default-source.json',
-])
-
-const MANIFEST_SUFFIX = 'assets/resources/meta/manifest.json'
-
-function isManifestPath(filePath) {
-    return filePath === MANIFEST_SUFFIX || filePath.endsWith('/' + MANIFEST_SUFFIX)
-}
-
-function manifestId(host, filePath) {
-    if (HOST_PREFIX[host]) return 'https://' + host + '/'
-    const dir = filePath.slice(0, filePath.length - MANIFEST_SUFFIX.length)
-    return 'https://' + host + '/' + dir + (dir ? 'index.html' : '')
 }
 
 function rewriteManifest(text, host, filePath) {
     let data
-    try {
-        data = JSON.parse(text)
-    } catch (error) {
-        return text
-    }
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return text
-    data.id = manifestId(host, filePath)
+    try { data = JSON.parse(text) } catch { return text }
+    const dir = filePath.slice((hostPrefix[host] || '').length, -manifestSuffix.length)
+    data.id = 'https://' + host + '/' + dir + (dir ? 'index.html' : '')
     return JSON.stringify(data, null, 4) + '\n'
 }
 
-// 根首页的社交预览保持相对地址，交付前展开为绝对地址。
-function rewriteRootIndex(text, host) {
-    const base = 'https://' + host
-    return text
-        .replace('property="og:url" content="./"', 'property="og:url" content="' + base + '/"')
-        .replace('property="og:image" content="./assets/resources/logo/og.jpg"', 'property="og:image" content="' + base + '/assets/resources/logo/og.jpg"')
+// 固定路径的内容替换表；清单与缓存清单在 contentRewriter 中另作分支。
+const contentRewriters = new Map([
+    ['index.html', (text, host) => {
+        const base = 'https://' + host
+        return text
+            .replace('property="og:url" content="./"', 'property="og:url" content="' + base + '/"')
+            .replace('property="og:image" content="./assets/resources/logo/og.jpg"', 'property="og:image" content="' + base + '/assets/resources/logo/og.jpg"')
+    }],
+    ['pages/indexpage/data/apps.json', text => text
+        .replaceAll('"../homepage/index.html?lang=zh-Hans"', '"https://home.pikapikapi.com/?lang=zh-Hans"')
+        .replaceAll('"../../#/"', '"https://pikapikapi.com/#/"')],
+    ['pages/homepage/assets/js/config.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
+    ['pages/homepage/assets/js/i18n.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
+    ['apps/takeout/assets/resources/meta/default-source.json', text => text.replaceAll('"../../../../', '"https://pikapikapi.com/')],
+    ['assets/js/config/config.js', text => text.replace('use: \'builtin\'', 'use: \'gitalk\'')],
+    ['apps/takeout/assets/external/bangumi/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],
+    ['apps/takeout/assets/external/douban/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],
+])
+
+function contentRewriter(filePath) {
+    if (isCacheManifestPath(filePath)) return rewriteCacheManifest
+    if (isManifestPath(filePath)) return rewriteManifest
+    return contentRewriters.get(filePath)
+}
+
+async function sha256Prefix(bytes) {
+    return hexPrefix(await crypto.subtle.digest('SHA-256', bytes), 16)
+}
+
+function isCacheManifestPath(filePath) {
+    return filePath === cacheManifestSuffix || filePath.endsWith('/' + cacheManifestSuffix)
+}
+
+function isManifestPath(filePath) {
+    return filePath === manifestSuffix || filePath.endsWith('/' + manifestSuffix)
 }
 
 // ========== 4. 生成 etag ==========
 async function makeEtag(text) {
     const data = new TextEncoder().encode(text)
     const hash = await crypto.subtle.digest('SHA-1', data)
-    const hex = [...new Uint8Array(hash)]
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('')
-    return `"${hex.slice(0, 16)}"`
+    return `"${hexPrefix(hash, 16)}"`
 }
 
 // ========== 5. 统一入口：body in / body out，headers in / headers out ==========
-async function prepareResponse(filePath, object, headers, host) {
-    const isManifest = isManifestPath(filePath)
-    const isRootIndex = filePath === 'index.html'
-    if (!REWRITE_PATHS.has(filePath) && !isManifest && !isRootIndex) {
+async function prepareResponse(filePath, object, headers, host, bucket) {
+    const rewrite = contentRewriter(filePath)
+    if (!rewrite) {
         return { body: object.body, headers }
     }
 
-    const text = await object.text()
-    let body = text
-    if (REWRITE_PATHS.has(filePath)) body = rewriteContent(filePath, text)
-    else if (isManifest) body = rewriteManifest(text, host, filePath)
-    else body = rewriteRootIndex(text, host)
+    const body = await rewrite(await object.text(), host, filePath, bucket)
 
-    // 内容变了，这几个头不能再沿用
+    // 凡进入重写的响应都需丢弃原长度与编码头；非 no-store 响应再按新内容重算 etag。
     const newHeaders = new Headers(headers)
     newHeaders.delete('content-length')
     newHeaders.delete('content-encoding')
-    newHeaders.set('etag', await makeEtag(body))
+    if (newHeaders.get('Cache-Control') !== 'no-store') newHeaders.set('etag', await makeEtag(body))
 
     return { body, headers: newHeaders }
 }
 
 // ========== Worker ==========
+function notFound() {
+    // no-store 防止中间缓存把一次缺失固化成长期 404。
+    return new Response('404 - File Not Found', {
+        status: 404,
+        headers: {
+            'Cache-Control': 'no-store',
+            'Access-Control-Allow-Origin': '*',
+        },
+    })
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url)
         const host = url.hostname
 
-        if (url.pathname === CROSS_ORIGIN_PATH) {
-            return crossOrigin(request, url)
+        if (url.pathname === crossOriginPath) {
+            const callback = url.searchParams.get('oauth') === 'callback'
+            const identity = callback ? undefined : identityOf(url)
+            if (!callback && !identity) return proxyError('unknown_identity', 400)
+            const origin = request.headers.get('Origin')
+            if (origin && !identityOrigins(identity).includes(origin)) return proxyError('forbidden', 403)
+            if (url.searchParams.get('source') === 'douban') {
+                const image = url.searchParams.has('image')
+                const target = new URL(image ? '/image' : '/relay', url.origin)
+                if (image) {
+                    target.searchParams.set('url', url.searchParams.get('image'))
+                    for (const key of ['referer', 'accept']) {
+                        const value = url.searchParams.get(key)
+                        if (value !== null) target.searchParams.set(key, value)
+                    }
+                }
+                return doubanRelay.fetch(new Request(target, request))
+            }
+            return crossOrigin(request, url, identity, env)
         }
         const encodedFilePath = url.pathname.substring(1)
-        const rawPath = decodeURIComponent(encodedFilePath)
-
-        // 1. 按域名映射到 R2 里的实际路径
-        const filePath = rewriteHost(host, rawPath)
-
-        // 2. 从 R2 取文件
-        const object = await env.R2_BUCKET.get(filePath)
-        if (!object) {
-            // no-store 防止中间缓存把一次缺失固化成长期 404，前端以裸 404 判定代理不存在。
-            return new Response('404 - File Not Found', {
-                status: 404,
-                headers: {
-                    'Cache-Control': 'no-store',
-                    'Access-Control-Allow-Origin': '*',
-                },
-            })
+        let rawPath
+        try {
+            rawPath = decodeURIComponent(encodedFilePath)
+        } catch {
+            return notFound()
         }
 
-        // 3. 组装响应头
+        const filePath = rewriteHost(host, rawPath)
+
+        const object = await env.R2_BUCKET.get(filePath)
+        if (!object) return notFound()
+
         const headers = new Headers()
         object.writeHttpMetadata(headers)
-        headers.set('etag', object.httpEtag)
         headers.set('Access-Control-Allow-Origin', '*')
         applyCacheControl(headers, filePath)
+        if (headers.get('Cache-Control') !== 'no-store') headers.set('etag', object.httpEtag)
 
-        // 4. 需要的话做内容替换
-        const result = await prepareResponse(filePath, object, headers, host)
+        let result
+        try { result = await prepareResponse(filePath, object, headers, host, env.R2_BUCKET) }
+        catch {
+            return new Response('Content rewrite failed', {
+                status: 502,
+                headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' },
+            })
+        }
 
         return new Response(result.body, { headers: result.headers })
     }

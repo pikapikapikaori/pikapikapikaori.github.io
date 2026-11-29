@@ -1,3 +1,11 @@
+function getAppRuntime() {
+    if (!window.appRuntime) throw new Error('indexpage config requires window.appRuntime from startup.js')
+    return window.appRuntime
+}
+
+const appRuntime = getAppRuntime()
+const storagePrefix = appRuntime.storagePrefix
+
 const currentLocale = 'zh-Hans'
 
 export const config = {
@@ -7,9 +15,9 @@ export const config = {
     statusTimeout: 3000,
     statusConcurrency: 6,
     probePath: 'favicon.ico',
-    probeCacheKey: 'pikapikapi:indexpage:probe-cache:v1',
+    probeCacheKey: storagePrefix + 'probe-cache:v1',
     probeCacheTtlMs: 30 * 60 * 1000,
-    themeStorageKey: 'pikapikapi:indexpage:theme-mode',
+    themeStorageKey: appRuntime.themeStorageKey,
     themeLightColor: '#f7f3ea',
     themeDarkColor: '#15130f',
     themeModes: ['auto', 'light', 'dark'],

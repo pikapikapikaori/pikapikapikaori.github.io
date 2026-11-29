@@ -1,7 +1,7 @@
 import { readCache, writeCache } from '../store/http-cache.js'
 
-const DEFAULT_TIMEOUT = 15000
-const DEFAULT_RETRIES = 2
+const defaultTimeout = 15000
+const defaultRetries = 2
 
 const queues = new Map()
 
@@ -150,8 +150,8 @@ function cacheKey(url) {
 function normalizeOptions(options) {
     return {
         query: options.query || null,
-        timeout: Number(options.timeout) > 0 ? Number(options.timeout) : DEFAULT_TIMEOUT,
-        retries: Number.isFinite(options.retries) ? Math.max(0, options.retries) : DEFAULT_RETRIES,
+        timeout: Number(options.timeout) > 0 ? Number(options.timeout) : defaultTimeout,
+        retries: Number.isFinite(options.retries) ? Math.max(0, options.retries) : defaultRetries,
         minInterval: Number(options.minInterval) || 0,
         concurrency: Number(options.concurrency) || 1,
         cacheTtl: Number(options.cacheTtl) || 0,

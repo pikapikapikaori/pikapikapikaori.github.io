@@ -1,8 +1,8 @@
-import { GRAMMAR_FILES } from '../config/config.js'
+import { grammarFiles } from '../config/config.js'
 import { isGrammarDoc, grammarFlags, validateGrammarDoc } from '../models/grammar.js'
 import { verifyGrammarDoc } from '../models/paradigm-generate.js'
 
-const LANG_BASE = new URL('../../../data/language/', import.meta.url)
+const langBase = new URL('../../../data/language/', import.meta.url)
 
 const cache = new Map()
 const pending = new Map()
@@ -12,7 +12,7 @@ const chapterCache = new Map()
 const chapterPending = new Map()
 
 function langUrl(language, relative) {
-    return new URL(`${encodeURIComponent(language)}/${relative}`, LANG_BASE)
+    return new URL(`${encodeURIComponent(language)}/${relative}`, langBase)
 }
 
 async function fetchJSON(url) {
@@ -41,7 +41,7 @@ export function loadGrammarMeta(language) {
     return p
 }
 
-export function loadChapter(language, chapterId) {
+function loadChapter(language, chapterId) {
     if (!language || !chapterId) return Promise.resolve([])
     const key = `${language}/${chapterId}`
     if (chapterCache.has(key)) return Promise.resolve(chapterCache.get(key))
@@ -175,31 +175,7 @@ export async function preloadScriptProfiles(languages = []) {
     }))
 }
 
-export function clearScriptProfileCache(language) {
-    if (language) scriptProfiles.delete(language)
-    else scriptProfiles.clear()
-}
-
-export function clearProfileCache(language) {
-    if (language) profiles.delete(language)
-    else profiles.clear()
-}
-
-export function clearCache(language) {
-    if (language) {
-        cache.delete(language)
-        metaCache.delete(language)
-        for (const key of chapterCache.keys()) {
-            if (key.startsWith(`${language}/`)) chapterCache.delete(key)
-        }
-        return
-    }
-    cache.clear()
-    metaCache.clear()
-    chapterCache.clear()
-}
-
-export async function verifyGrammarFiles({ onProgress = null, codes = GRAMMAR_FILES } = {}) {
+export async function verifyGrammarFiles({ onProgress = null, codes = grammarFiles } = {}) {
     const list = [...codes]
     const out = []
 
@@ -296,3 +272,27 @@ export {
     collectInflectAnchors,
     stemLabelOf
 } from '../models/grammar.js'
+
+export function clearScriptProfileCache(language) {
+    if (language) scriptProfiles.delete(language)
+    else scriptProfiles.clear()
+}
+
+export function clearProfileCache(language) {
+    if (language) profiles.delete(language)
+    else profiles.clear()
+}
+
+export function clearCache(language) {
+    if (language) {
+        cache.delete(language)
+        metaCache.delete(language)
+        for (const key of chapterCache.keys()) {
+            if (key.startsWith(`${language}/`)) chapterCache.delete(key)
+        }
+        return
+    }
+    cache.clear()
+    metaCache.clear()
+    chapterCache.clear()
+}

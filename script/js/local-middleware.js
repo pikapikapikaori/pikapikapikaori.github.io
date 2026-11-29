@@ -13,6 +13,22 @@ const defaultPort = 4001
 const defaultSite = 'pikapikapi.com'
 const crossOriginPath = '/_cross_origin'
 
+// 本地授权回调地址须与 Bangumi 应用登记的回调一致；端口只在此定义，改端口仅改 defaultPort。
+function localCallbackUrl() {
+    return 'http://127.0.0.1:' + defaultPort + crossOriginPath + '?oauth=callback'
+}
+
+// worker 只给线上页面白名单，这里补上当前端口的本地页面，去重由调用方处理。
+function localReturnUrls(port) {
+    const urls = []
+    for (const host of ['127.0.0.1', 'localhost']) {
+        for (const page of ['/', '/apps/takeout/', '/apps/takeout/index.html']) {
+            urls.push('http://' + host + ':' + port + page)
+        }
+    }
+    return urls
+}
+
 // 本地中间件依赖这四个键，缺失即启动失败，避免带着残缺配置运行。
 const requiredEnvNames = ['BANGUMI_CLIENT_ID', 'BANGUMI_CLIENT_SECRET', 'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET']
 
@@ -190,7 +206,7 @@ function usage() {
         '缺文件或缺任一键即启动失败，可参照 .env.example 准备。',
         '固定只监听 127.0.0.1 与 ::1，不暴露到局域网。',
         '--allow-local-origin 把本机 Origin 改写为线上来源；默认保持原样，本机 Origin 会收到 403。',
-        'OAuth 回调本地不实现，命中 oauth=callback 时返回 501。',
+        'OAuth 回调由本地处理，回跳页面限本机当前端口，回调地址见 localCallbackUrl。',
         '建议用 ./blog.sh middleware 启动，其 node 参数含 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON，可消除模块类型警告。',
     ].join('\n')
 }
@@ -250,12 +266,80 @@ function buildRequest(req, incomingUrl, targetHost, allowLocalOrigin) {
     })
 }
 
-function oauthCallbackResponse() {
-    return new Response('本地中间件不实现 OAuth 回调，请在线上验证回调流程。\n', {
-        status: 501,
+function plainTextResponse(text, status) {
+    return new Response(text + '\n', {
+        status,
         headers: {
             'Content-Type': 'text/plain; charset=utf-8',
             'Cache-Control': 'no-store',
+            'Referrer-Policy': 'no-referrer',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    })
+}
+
+// worker 的 metadata 仍走原逻辑，仅改 callback 与 returnUrls 两项，其余字段原样保留。
+async function rewriteOAuthMetadata(response, port) {
+    const text = await response.text()
+    let data
+    try {
+        data = JSON.parse(text)
+    } catch {
+        return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers })
+    }
+    const returnUrls = Array.isArray(data.returnUrls) ? data.returnUrls.slice() : []
+    for (const url of localReturnUrls(port)) {
+        if (!returnUrls.includes(url)) returnUrls.push(url)
+    }
+    data.callback = localCallbackUrl()
+    data.returnUrls = returnUrls
+    const headers = new Headers(response.headers)
+    headers.set('Content-Type', 'application/json; charset=utf-8')
+    headers.set('Cache-Control', 'no-store')
+    return new Response(JSON.stringify(data), { status: response.status, headers })
+}
+
+// state 形如 随机串.base64url(返回页绝对地址)，取第二段还原返回页。
+function stateReturnUrl(state) {
+    const dot = state.indexOf('.')
+    if (dot < 0) return null
+    try {
+        return new URL(Buffer.from(state.slice(dot + 1), 'base64url').toString('utf8'))
+    } catch {
+        return null
+    }
+}
+
+// 只认本机回环地址与当前监听端口，避免回调被用作跳转到外部站点。
+function isLocalPageUrl(url, port) {
+    if (url.protocol !== 'http:') return false
+    if (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') return false
+    return url.port === String(port)
+}
+
+function oauthCallbackResponse(req, incomingUrl, port) {
+    if (req.method !== 'GET') {
+        const response = plainTextResponse('仅接受 GET 请求', 405)
+        response.headers.set('Allow', 'GET')
+        return response
+    }
+    const state = incomingUrl.searchParams.get('state')
+    const code = incomingUrl.searchParams.get('code')
+    const error = incomingUrl.searchParams.get('error')
+    if (!state) return plainTextResponse('缺少 state，无法确认返回页', 400)
+    if (!code && !error) return plainTextResponse('缺少 code 或 error，授权未完成', 400)
+    const destination = stateReturnUrl(state)
+    if (!destination) return plainTextResponse('state 中的返回页格式无效', 400)
+    if (!isLocalPageUrl(destination, port)) return plainTextResponse('返回页不是本机当前端口地址，已拒绝', 403)
+
+    destination.searchParams.set(code ? 'code' : 'error', code || error)
+    destination.searchParams.set('state', state)
+    return new Response(null, {
+        status: 302,
+        headers: {
+            Location: destination.href,
+            'Cache-Control': 'no-store',
+            'Referrer-Policy': 'no-referrer',
             'X-Content-Type-Options': 'nosniff',
         },
     })
@@ -284,14 +368,16 @@ async function writeResponse(res, response, method) {
 
 async function handle(req, res, context) {
     const incomingUrl = new URL(req.url || '/', 'http://' + (req.headers.host || 'localhost'))
+    const oauth = incomingUrl.pathname === crossOriginPath ? incomingUrl.searchParams.get('oauth') : null
 
-    if (incomingUrl.pathname === crossOriginPath && incomingUrl.searchParams.get('oauth') === 'callback') {
-        await writeResponse(res, oauthCallbackResponse(), req.method)
+    if (oauth === 'callback') {
+        await writeResponse(res, oauthCallbackResponse(req, incomingUrl, context.port), req.method)
         return
     }
 
     const targetHost = mapHost(incomingUrl.hostname, context.hostOverride)
-    const response = await worker.fetch(buildRequest(req, incomingUrl, targetHost, context.allowLocalOrigin), context.env)
+    let response = await worker.fetch(buildRequest(req, incomingUrl, targetHost, context.allowLocalOrigin), context.env)
+    if (oauth === 'metadata') response = await rewriteOAuthMetadata(response, context.port)
     await writeResponse(res, response, req.method)
 }
 
@@ -332,7 +418,7 @@ env.R2_BUCKET = createBucket(siteDir)
 
 // 固定只监听回环地址，不暴露到局域网。
 const binds = ['127.0.0.1', '::1']
-const context = { env, hostOverride: options.host, allowLocalOrigin: options.allowLocalOrigin }
+const context = { env, hostOverride: options.host, allowLocalOrigin: options.allowLocalOrigin, port: options.port }
 
 function listen(server, port, address) {
     return new Promise((resolve, reject) => {

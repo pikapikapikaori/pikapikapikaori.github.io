@@ -1,6 +1,6 @@
 {
     "version": "4.8.0",
-    "hash": "10f027fe3e0c2e11",
+    "hash": "345177abe7cff49e",
     "schemaVersion": 2,
     "batches": [
         {
@@ -249,7 +249,7 @@
                 {"path": "apps/takeout/assets/external/bangumi/css/detail.css", "hash": "60cf92cd9f4ff9d8", "size": 1913},
                 {"path": "apps/takeout/assets/external/bangumi/js/api.js", "hash": "51f4dd5cbbcda935", "size": 13907},
                 {"path": "apps/takeout/assets/external/bangumi/js/auth-ui.js", "hash": "487284f1486edd48", "size": 6156},
-                {"path": "apps/takeout/assets/external/bangumi/js/auth.js", "hash": "b8f6bdbb07160408", "size": 13161},
+                {"path": "apps/takeout/assets/external/bangumi/js/auth.js", "hash": "f16de5b2c6aa7f12", "size": 13532},
                 {"path": "apps/takeout/assets/external/bangumi/js/backup.js", "hash": "471faec80fda7a27", "size": 23156},
                 {"path": "apps/takeout/assets/external/bangumi/js/chunk-worker.js", "hash": "542576ce5e540e94", "size": 1627},
                 {"path": "apps/takeout/assets/external/bangumi/js/config.js", "hash": "384cf2dd6c277014", "size": 4777},
@@ -314,7 +314,7 @@
                 {"path": "apps/takeout/assets/js/worker/messages.js", "hash": "d944f117745b930e", "size": 1142},
                 {"path": "apps/takeout/assets/js/zip.js", "hash": "ef973e8aa6957dd1", "size": 7337},
                 {"path": "apps/takeout/assets/resources/meta/default-source.json", "hash": "e17c68396e93931d", "size": 152},
-                {"path": "apps/takeout/assets/resources/meta/file-cache.json", "hash": "7618c36686490352", "size": 28661},
+                {"path": "apps/takeout/assets/resources/meta/file-cache.json", "hash": "addaa3bf052dbd51", "size": 28661},
                 {"path": "apps/takeout/assets/resources/meta/manifest.json", "hash": "8cf9b6ac6166047a", "size": 732},
                 {"path": "apps/takeout/data/bgm-data/episodes/manifest.json", "hash": "c06bd10dd1c4f6f0", "size": 8307},
                 {"path": "apps/takeout/data/bgm-data/subjects/manifest.json", "hash": "3774daba9fcf7c50", "size": 18275},

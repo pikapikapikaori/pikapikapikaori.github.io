@@ -179,7 +179,9 @@ async function loadOAuthMetadata({ signal = null } = {}) {
     if (!validUrl(metadata?.callback) || !Array.isArray(metadata.returnUrls)
         || !metadata.returnUrls.length || !metadata.returnUrls.every(validUrl)) throw new Error('应用授权配置无效')
     if (signal?.aborted) throw abortError()
-    return { ...oauth, callback: metadata.callback, returnUrls: metadata.returnUrls }
+    const clientId = typeof metadata.clientId === 'string' && metadata.clientId
+        ? metadata.clientId : oauth.clientId
+    return { ...oauth, clientId, callback: metadata.callback, returnUrls: metadata.returnUrls }
 }
 
 function buildAuthorizeUrl({ state, challenge }, config = oauth) {

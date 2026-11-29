@@ -143,7 +143,11 @@ function callbackRedirect(request, url, returnUrls) {
 
 async function crossOrigin(request, url, identity, env) {
     if (url.searchParams.get('oauth') === 'metadata') {
-        return new Response(JSON.stringify({ callback: oauthCallback, returnUrls: identity.returnUrls }), {
+        return new Response(JSON.stringify({
+            callback: oauthCallback,
+            returnUrls: identity.returnUrls,
+            clientId: env.BANGUMI_CLIENT_ID || '',
+        }), {
             headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
         })
     }

@@ -1,11 +1,17 @@
 import { getCurrentSourceId } from './source-context.js'
 
+const runtimeScope = typeof self !== 'undefined' ? self : window
+const isWorkerScope = typeof document === 'undefined'
+
 function getAppRuntime() {
-    if (!window.appRuntime) throw new Error('takeout config requires window.appRuntime from startup.js')
-    return window.appRuntime
+    if (!runtimeScope.appRuntime) throw new Error('takeout config requires appRuntime injected by the startup script')
+    return runtimeScope.appRuntime
 }
 
-const appRuntime = getAppRuntime()
+// module worker 无 window，启动脚本也不注入 appRuntime，以空值占位供 worker 求值
+const appRuntime = isWorkerScope
+    ? runtimeScope.appRuntime || { storagePrefix: '', versionPromise: Promise.resolve(''), themeStorageKey: '' }
+    : getAppRuntime()
 
 export const storagePrefix = appRuntime.storagePrefix
 export const versionPromise = appRuntime.versionPromise

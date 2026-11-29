@@ -2,14 +2,10 @@ import { apiBase, authBase, proxyUrl, retryWaitMs, requestTimeoutMs, upstreamUse
 export { authBase, retryWaitMs } from './config.js'
 import { abortError, isAbortError } from '../../../js/abort.js'
 
-// Every request carries a deadline so a stalled proxy cannot hang a backup.
-// A larger Retry-After is clamped, so a hostile header cannot park a run for hours.
 const retryAfterMaxMs = 60000
 
-// /v0/episodes accepts these types only; asking for another one fails.
 const epTypeKeys = [0, 1, 2, 3, 4, 6]
 
-// An episode without a usable type still exists in the static snapshot. 
 const epTypeUnknown = 'unknown'
 
 function emptyEpisodeGroups() {
@@ -29,13 +25,23 @@ export function groupEpisodesByType(episodes) {
     return grouped
 }
 
-// `eps` counts main episodes, so only type 0 compares; a snapshot without types uses its total.
-// The static source returns episodes grouped by type, so the groups are flattened first.
 export function mainEpisodeCount(episodes) {
     const list = Array.isArray(episodes) ? episodes : Object.values(episodes).flat()
     const typed = list.some(episode => Number.isInteger(episode.type))
     if (!typed) return list.length
     return list.filter(episode => episode.type === 0).length
+}
+
+const progressPageLimit = 1000
+
+function toProgressEps(entries) {
+    const eps = []
+    for (const entry of entries) {
+        const id = entry?.episode?.id
+        if (id == null) continue
+        eps.push({ id, status: { id: entry.type } })
+    }
+    return eps
 }
 
 function sleep(ms, signal = null) {
@@ -283,8 +289,28 @@ export class BangumiApi {
         return this.getJson('/v0/episodes', { subject_id: subjectId, type: typeKey, limit, offset })
     }
 
-    getUserProgress(username, subjectId) {
-        return this.getJson(`/user/${encodeURIComponent(username)}/progress`, { subject_id: subjectId })
+    // The old /user/{username}/progress preflight replies without Access-Control-Allow-Headers,
+    // so a Bearer token is blocked by the browser. v0 answers the preflight and allows it.
+    // `-` addresses the user the token belongs to.
+    async getUserProgress(username, subjectId) {
+        const entries = []
+        let total = 0
+        do {
+            const page = await this.getJson(`/v0/users/-/collections/${subjectId}/episodes`, {
+                limit: progressPageLimit, offset: entries.length,
+            })
+            // v0 answers `{ data: null, total: 0 }` when the subject has no episode record.
+            if (page && page.data === null && page.total === 0) break
+            if (!page || !Array.isArray(page.data) || !Number.isInteger(page.total)) {
+                throw new Error(`进度列表响应异常 subject=${subjectId}`)
+            }
+            if (!page.data.length && entries.length < page.total) {
+                throw new Error(`进度列表分页为空 subject=${subjectId}: ${entries.length}/${page.total}`)
+            }
+            total = page.total
+            entries.push(...page.data)
+        } while (entries.length < total)
+        return { eps: toProgressEps(entries) }
     }
 }
 

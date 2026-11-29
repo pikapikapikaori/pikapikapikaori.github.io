@@ -1,6 +1,6 @@
 {
     "version": "1.1.0",
-    "hash": "e6a2172b13ddbb9d",
+    "hash": "9994eb3e84112f2d",
     "schemaVersion": 2,
     "batches": [
         {
@@ -18,7 +18,7 @@
                 {"path": "assets/css/variables.css", "hash": "6cf7dbc3f4752de8", "size": 1531},
                 {"path": "assets/external/bangumi/css/auth.css", "hash": "e71ac0070abe1f13", "size": 563},
                 {"path": "assets/external/bangumi/css/detail.css", "hash": "60cf92cd9f4ff9d8", "size": 1913},
-                {"path": "assets/external/bangumi/js/api.js", "hash": "b1d458eb27f61a81", "size": 13055},
+                {"path": "assets/external/bangumi/js/api.js", "hash": "51f4dd5cbbcda935", "size": 13907},
                 {"path": "assets/external/bangumi/js/auth-ui.js", "hash": "487284f1486edd48", "size": 6156},
                 {"path": "assets/external/bangumi/js/auth.js", "hash": "b8f6bdbb07160408", "size": 13161},
                 {"path": "assets/external/bangumi/js/backup.js", "hash": "471faec80fda7a27", "size": 23156},
@@ -51,7 +51,7 @@
                 {"path": "assets/js/backup/exporter.js", "hash": "afcc83d34e20736c", "size": 1434},
                 {"path": "assets/js/backup/runner.js", "hash": "4c77fe679d5c5d93", "size": 1999},
                 {"path": "assets/js/bootstrap.js", "hash": "2332ba07bfe34e3d", "size": 2209},
-                {"path": "assets/js/config.js", "hash": "1bb5930d29fa5e98", "size": 6156},
+                {"path": "assets/js/config.js", "hash": "28546996fa33cd3b", "size": 6530},
                 {"path": "assets/js/dom.js", "hash": "0a1623c9ac8c1616", "size": 790},
                 {"path": "assets/js/external.js", "hash": "76a324393b6e1985", "size": 4327},
                 {"path": "assets/js/guard.js", "hash": "72bbd308cd3c6ffe", "size": 253},

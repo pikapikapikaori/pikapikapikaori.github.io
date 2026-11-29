@@ -1,6 +1,8 @@
 import { identity, storagePrefix as appStoragePrefix } from '../../../js/config.js'
 
-export const upstreamUserAgent = 'takeout-web/1.0'
+export function upstreamUserAgent(version) {
+    return version ? 'pikapikapi-takeout-web/' + version : 'pikapikapi-takeout-web'
+}
 export const apiHeaders = { Accept: 'application/json' }
 export const tokenHeaders = { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }
 export const sourceIcon = new URL('../resources/icon/favicon.ico', import.meta.url).href

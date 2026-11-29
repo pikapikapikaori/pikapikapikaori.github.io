@@ -9,6 +9,7 @@ import {
 } from './api.js'
 
 import { oauth, tokenHeaders, apiHeaders } from './config.js'
+import { versionPromise } from '../../../js/config.js'
 
 let credentialRevision = 0
 let authorizationGeneration = 0
@@ -121,7 +122,8 @@ function tokenErrorForStatus(status) {
 }
 
 async function requestToken(params, { signal = null } = {}) {
-    const { response, text } = await fetchWithTimeout(tokenRelayUrl(), {
+    const version = await versionPromise
+    const { response, text } = await fetchWithTimeout(tokenRelayUrl(version), {
         method: 'POST',
         headers: { ...tokenHeaders },
         body: params,

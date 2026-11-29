@@ -66,8 +66,9 @@ function sleep(ms, signal = null) {
     })
 }
 
-export function tokenRelayUrl() {
-    return proxyUrl + encodeURIComponent(authBase + '/access_token') + '&user_agent=' + encodeURIComponent(upstreamUserAgent)
+export function tokenRelayUrl(version) {
+    return proxyUrl + encodeURIComponent(authBase + '/access_token')
+        + '&user_agent=' + encodeURIComponent(upstreamUserAgent(version))
 }
 
 let storagePrefix = ''

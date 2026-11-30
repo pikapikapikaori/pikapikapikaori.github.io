@@ -1,15 +1,12 @@
 #!/bin/bash
 
 docs_base=docs
-version_global=4.8.0
-projects=(root homepage indexpage grammar takeout)
+projects=(homepage indexpage grammar takeout root)
 dir_root=''
 dir_homepage=pages/homepage
 dir_indexpage=pages/indexpage
 dir_grammar=apps/grammar
 dir_takeout=apps/takeout
-version_grammar=1.0.0
-version_takeout=1.1.0
 
 exclude_paths_builtin=(node_modules Thumbs.db desktop.ini sw.js)
 
@@ -128,11 +125,15 @@ hash16() {
 load_project() {
     local project="$1"
     dir=''
-    version="$version_global"
     exclude_paths=()
     exclude_exts=()
     eval 'dir=${dir_'"$project"'-}'
-    eval 'version=${version_'"$project"'-"$version_global"}'
+    version=$(node -e '
+        const config = require("./package.json")
+        const dir = process.argv[1]
+        const value = dir ? dir.split("/").reduce((value, key) => value[key], config.projectVersions) : config.version
+        console.log(value === "global" ? config.version : value)
+    ' "$dir") || exit 1
     eval 'exclude_paths=("${exclude_paths_'"$project"'[@]}")'
     eval 'exclude_exts=("${exclude_exts_'"$project"'[@]}")'
     base="$docs_base${dir:+/$dir}"
@@ -237,21 +238,23 @@ for project in "${targets[@]}"; do
         tail -n +2 "$work_dir/policy"
     } > "$work_dir/$project.json"
     echo "[$project] $count 个文件 hash $total"
+    if [ "$check_mode" -eq 0 ] && ! cp "$work_dir/$project.json" "$base/assets/resources/meta/file-cache.json"; then
+        failed=1
+        break
+    fi
 done
 
 if [ "$failed" -ne 0 ]; then echo '清单生成失败' >&2; exit 1; fi
-for project in "${targets[@]}"; do
-    load_project "$project"
-    manifest_path="$base/assets/resources/meta/file-cache.json"
-    if [ "$check_mode" -eq 1 ]; then
+if [ "$check_mode" -eq 1 ]; then
+    for project in "${targets[@]}"; do
+        load_project "$project"
+        manifest_path="$base/assets/resources/meta/file-cache.json"
         if cmp -s "$work_dir/$project.json" "$manifest_path"; then
             echo "[$project] 已是最新"
         else
             echo "[$project] 需要更新"
             failed=1
         fi
-    elif ! cp "$work_dir/$project.json" "$manifest_path"; then
-        failed=1
-    fi
-done
+    done
+fi
 exit "$failed"

@@ -1,21 +1,20 @@
 import { sourceContext, isCurrentContext, scopedKey, onSourceChange } from '../source-context.js'
 import { storageFor } from '../storage.js'
 import { tasksFor } from '../tasks.js'
-import { state, loadUser, selectUser, viewSelection, isCurrentSelection } from '../app.js'
+import { state, refreshAfterBackup } from '../app.js'
 import { items, meta } from '../storage.js'
 import { discardTask, getTask, taskStatus } from '../tasks.js'
 import { getExternal } from '../external.js'
 import { startBackup } from '../backup/runner.js'
 import { isAbortError } from '../abort.js'
 import {
-    getDefaultSource, viewClearedKey,
+    getDefaultSource,
     requestIntervalKey, requestIntervalLimits, requestIntervalOptions,
     requestRetryKey, requestRetryLimits, requestRetryOptions,
 } from '../config.js'
 import { escapeHtml, makeMenuButton, paintMenuButton, unique } from '../dom.js'
 import { closeMenu, openMenu } from './menu.js'
 import { beginLoading } from './loading.js'
-import { syncHeader } from '../layout.js'
 
 let stageLabels = []
 let stageIndexByName = {}
@@ -495,7 +494,6 @@ async function startRun(mode) {
 }
 
 async function runBackup(mode, markReady) {
-    const selection = viewSelection()
     const context = sourceContext(targetValue.trim())
     const { getTask } = tasksFor(context.sourceId)
     const target = targetValue.trim()
@@ -569,9 +567,6 @@ async function runBackup(mode, markReady) {
     paintLog()
     paintStatus()
 
-    const viewAtStart = state.data?.user?.username || ''
-    const clearedAtStart = localStorage.getItem(scopedKey(viewClearedKey)) || ''
-
     const handle = startBackup({
         sourceId: context.sourceId,
         username: target,
@@ -611,11 +606,11 @@ async function runBackup(mode, markReady) {
     })
     runHandle = handle
 
-    let completed = false
     try {
         await handle.promise
         if (!isCurrentContext(context)) return
-        completed = true
+        await refreshAfterBackup(target, context.sourceId)
+        if (!isCurrentContext(context)) return
         setNotice('备份完成', 'run')
     } catch (error) {
         if (!isCurrentContext(context)) return
@@ -629,23 +624,7 @@ async function runBackup(mode, markReady) {
         running = false
         runHandle = null
         await refreshTask()
-        const viewed = state.data?.user?.username || ''
-        const viewUnchanged = viewed === viewAtStart
-            && (localStorage.getItem(scopedKey(viewClearedKey)) || '') === clearedAtStart
-        if (viewed === target || (!viewed && viewUnchanged)) {
-            const hit = await loadUser(target, context.sourceId)
-            if (isCurrentContext(context) && isCurrentSelection(selection) && hit) {
-                state.data = hit
-                selectUser(target)
-            }
-        }
-        await renderBackup()
-        if (completed) {
-            syncHeader()
-            if (document.getElementById('main')?.dataset.route === 'overview') {
-                window.dispatchEvent(new Event('app:rerender'))
-            }
-        }
+        if (isCurrentContext(context) && document.getElementById('main')?.dataset.route === 'backup') await renderBackup()
     }
 }
 

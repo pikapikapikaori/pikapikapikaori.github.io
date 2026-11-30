@@ -1,6 +1,17 @@
 {
     "name": "pikapikapi-blog",
     "version": "4.8.0",
+    "projectVersions": {
+        "apps": {
+            "grammar": "1.0.0",
+            "takeout": "1.1.0"
+        },
+        "pages": {
+            "light": "global",
+            "indexpage": "global",
+            "homepage": "global"
+        }
+    },
     "scripts": {
         "start": "hostthis --dir ./docs --dev --port 4000",
         "lint": "eslint .",

@@ -7,7 +7,7 @@ import { listCredentials, prepareLogin, submit, logout, cancelPending } from './
 import { allScopes } from './backup.js'
 import { displayAvatarUrl } from './media.js'
 import { openMenu, closeMenu } from '../../../js/ui/menu.js'
-import { captchaTimeoutMs, smsCooldownMs, captchaHosts, requestIntervalKey, requestRetryKey, requestIntervalOptions, requestRetryOptions, normalizeRequestSettings, stageLabels } from './config.js'
+import { captchaTimeoutMs, smsCooldownMs, captchaHosts, requestIntervalKey, requestRetryKey, requestIntervalOptions, requestRetryOptions, normalizeRequestSettings, stageLabels, categories, statusLabels } from './config.js'
 
 let activeChallenge
 let activeController
@@ -103,7 +103,28 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
     const username = credentials[0]?.username || ''
     const task = username ? (await storageFor('douban').meta.get(username))?.task : null
     if (!current()) return
-    let busy = !!runHandle
+    if (!runHandle) {
+        let restored = { index: -1, label: '就绪', done: 0, total: null, group: null }
+        if (task?.incomplete) {
+            const data = await storageFor('douban').stagedBackup.load(username, task.task_id)
+            if (!current()) return
+            const position = task.scope.findIndex(key => !data.groups.find(group => group.key === key)?.complete)
+            if (position !== -1) {
+                const key = task.scope[position]
+                const saved = data.groups.find(group => group.key === key)
+                const [category, status] = key.split(':')
+                restored = { index: 1, label: stageLabels[1], done: saved?.start ?? 0, total: saved?.total ?? null,
+                    group: { step: position + 1, steps: task.scope.length, name: categories.find(item => item.key === category).label + ' ' + statusLabels[category][status] } }
+            } else {
+                restored = { index: 2, label: stageLabels[2], done: data.records.filter(record => record.detail).length, total: data.records.length, group: null }
+            }
+        } else if (task) {
+            restored = { index: stageLabels.length, label: '完成', done: task.progress.done, total: task.progress.total, group: null }
+        }
+        backupProgress = restored
+    }
+    let running = !!runHandle
+    let busy = running
     const settings = readSettings()
     const avatar = displayAvatarUrl(credentials[0]?.avatar?.small)
     const account = () => `${avatar ? `<img class="avatar" src="${escapeHtml(avatar)}" alt="">` : ''}<span class="d-account-text"><span class="account-name">${escapeHtml(credentials[0]?.nickname || username || '未登录')}</span>${credentials[0]?.nickname ? `<span class="account-sub">${escapeHtml(username)}</span>` : ''}</span>`
@@ -133,7 +154,7 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
                     <div class="settings-row"><span>请求间隔</span><span id="d-interval-slot"></span></div>
                     <div class="settings-row"><span>失败后额外重试</span><span id="d-retry-slot"></span></div>
                 </section>
-                <section class="panel"><h2 class="panel-title">任务记录</h2><div id="d-task">${task?.incomplete ? '任务未完成，可继续或放弃。' : '暂无未完成任务。'}</div>${task?.incomplete ? '<button class="btn" id="d-discard">放弃断点</button>' : ''}</section>
+                <section class="panel"><h2 class="panel-title">任务记录</h2><div id="d-task"></div>${task?.incomplete ? '<button class="btn" id="d-discard">放弃断点</button>' : ''}</section>
             </div>
             <div class="backup-col"><section class="panel"><h2 class="panel-title">执行</h2>
                 <div class="stage-strip" id="d-stage-strip">${stageStripHtml()}</div>
@@ -183,6 +204,9 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
     }
     backupView = {
         paintProgress,
+        async refresh() {
+            if (current()) await renderAcquire({ isCurrent })
+        },
         appendLog(line) {
             if (!current()) return
             const element = document.createElement('div')
@@ -224,6 +248,7 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
     const identity = () => (byId('d-area')?.value.trim() || '') + '|' + (byId('d-phone')?.value.trim() || '')
     const paint = () => {
         if (!current()) return
+        byId('d-task').textContent = running ? '运行中' : task?.incomplete ? '已中断，可继续或放弃。' : task ? '已完成' : '暂无任务。'
         for (const id of ['d-area', 'd-phone', 'd-code', 'd-send', 'd-logout', 'd-discard', 'b-full', 'b-resume']) {
             const element = byId(id)
             if (element) element.disabled = busy || (id === 'd-send' && Date.now() < cooldownUntil)
@@ -296,10 +321,14 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
         if (busy) return
         const { tasksFor } = await import('../../../js/tasks.js')
         await tasksFor('douban').discardTask(username)
+        if (!isCurrentContext(context)) return
+        runNotice = ''
+        logs = []
         if (current()) await renderAcquire({ isCurrent })
     })
     const run = async mode => {
         if (busy) return
+        running = true
         busy = true
         runNotice = ''
         logs = []
@@ -310,9 +339,7 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
         backupProgress = { index: -1, label: '准备中', done: 0, total: null, group: null }
         paintProgress()
         const app = await import('../../../js/app.js')
-        if (!current()) { busy = false; return }
-        const selection = app.viewSelection()
-        const viewed = app.state.data?.user?.username || ''
+        if (!current()) { running = false; busy = false; return }
         const handle = startBackup({ sourceId: 'douban', username, mode, scope: allScopes, ...settings,
             onStage: (label, total, group) => {
                 if (!isCurrentContext(context)) return
@@ -329,10 +356,8 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
         runHandle = handle
         try {
             await handle.promise
-            if (isCurrentContext(context) && app.isCurrentSelection(selection) && (!viewed || viewed === username)) {
-                const hit = await app.loadUser(username, 'douban')
-                if (isCurrentContext(context) && app.isCurrentSelection(selection) && hit) { app.state.data = hit; app.selectUser(username, 'douban') }
-            }
+            if (!isCurrentContext(context)) return
+            await app.refreshAfterBackup(username, 'douban')
             if (!isCurrentContext(context)) return
             runNotice = '三类九组收藏及详情备份完成。'
             if (current()) byId('d-result').textContent = runNotice
@@ -344,8 +369,9 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
             if (current()) byId('d-result').textContent = runNotice
         } finally {
             if (runHandle === handle) runHandle = null
+            running = false
             busy = false
-            if (isCurrentContext(context)) { if (current()) { byId('b-stop').disabled = true; paint() }; window.dispatchEvent(new Event('app:rerender')) }
+            if (isCurrentContext(context)) await backupView?.refresh()
         }
     }
     byId('b-full').addEventListener('click', () => run('full'))

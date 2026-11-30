@@ -30,6 +30,16 @@ export async function loadUser(username, sourceId = getCurrentSourceId()) {
     return { sourceId, user: record.user, generatedAt: record.generated_at || 0, items: external.model.toViewItems(records) }
 }
 
+export async function refreshAfterBackup(username, sourceId) {
+    const context = sourceContext('', '', sourceId)
+    const selection = viewSelection()
+    if (!isCurrentContext(context) || state.data?.sourceId !== sourceId || state.data.user?.username !== username) return
+    const hit = await loadUser(username, sourceId)
+    if (!isCurrentContext(context) || !isCurrentSelection(selection) || !hit) return
+    state.data = hit
+    window.dispatchEvent(new Event('app:rerender'))
+}
+
 export async function tryCache() {
     const selection = selectionRevision
     const context = sourceContext()

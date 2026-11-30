@@ -135,44 +135,16 @@ cmd_serve() {
 
 cmd_middleware() {
     require_file "$MIDDLEWARE_SCRIPT"
-    # 首个纯数字参数视为端口；未显式给 --port 时补上缺省端口 4001。
-    local port=4001
-    local args=("$@")
-    if [[ "${#args[@]}" -gt 0 && "${args[0]}" =~ ^[0-9]+$ ]]; then
-        port="${args[0]}"
-        args=("${args[@]:1}")
-    fi
-    local has_port=0
-    local arg
-    for arg in "${args[@]+"${args[@]}"}"; do
-        case "$arg" in
-            --port|-p) has_port=1 ;;
-        esac
-    done
-    local node_args=()
-    if [[ "$has_port" -eq 0 ]]; then
-        node_args=(--port "$port")
-    fi
     confirm_run "启动本地中间件（模拟线上中间件）" \
         node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
-        "$MIDDLEWARE_SCRIPT" "${node_args[@]+"${node_args[@]}"}" "${args[@]+"${args[@]}"}"
+        "$MIDDLEWARE_SCRIPT" "$@"
 }
 
 cmd_middleware_allow() {
     require_file "$MIDDLEWARE_SCRIPT"
-    if [[ "$#" -gt 2 ]]; then
-        echo -e "${RED}错误: middleware:allow 最多接收端口与主机两个参数${NC}" >&2
-        echo "用法: ./blog.sh middleware:allow [端口] [主机]" >&2
-        return 1
-    fi
-    local port="${1:-4001}"
-    local node_args=(--port "$port" --allow-local-origin)
-    if [[ -n "${2:-}" ]]; then
-        node_args+=(--host "$2")
-    fi
     confirm_run "启动本地中间件（允许本机来源）" \
         node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
-        "$MIDDLEWARE_SCRIPT" "${node_args[@]}"
+        "$MIDDLEWARE_SCRIPT" --allow-local-origin "$@"
 }
 
 cmd_lint() {
@@ -263,30 +235,12 @@ FILE_CACHE_SCRIPT="$SCRIPTS_DIR/shell/file-cache.sh"
 
 cmd_file_cache() {
     require_file "$FILE_CACHE_SCRIPT"
-    if [[ "$#" -gt 1 ]]; then
-        echo -e "${RED}错误: file-cache 至多接受一个项目名${NC}" >&2
-        echo "用法: ./blog.sh file-cache[:check] [项目名]" >&2
-        return 1
-    fi
-    local args=()
-    if [[ "$#" -eq 1 ]]; then
-        args=(--project "$1")
-    fi
-    confirm_run "生成 PWA 预缓存清单" bash "$FILE_CACHE_SCRIPT" "${args[@]+"${args[@]}"}"
+    confirm_run "生成 PWA 预缓存清单" bash "$FILE_CACHE_SCRIPT" "$@"
 }
 
 cmd_file_cache_check() {
     require_file "$FILE_CACHE_SCRIPT"
-    if [[ "$#" -gt 1 ]]; then
-        echo -e "${RED}错误: file-cache:check 至多接受一个项目名${NC}" >&2
-        echo "用法: ./blog.sh file-cache[:check] [项目名]" >&2
-        return 1
-    fi
-    local args=(--check)
-    if [[ "$#" -eq 1 ]]; then
-        args+=(--project "$1")
-    fi
-    confirm_run "校验 PWA 预缓存清单是否需要更新" bash "$FILE_CACHE_SCRIPT" "${args[@]}"
+    confirm_run "校验 PWA 预缓存清单是否需要更新" bash "$FILE_CACHE_SCRIPT" --check "$@"
 }
 
 cmd_prebuild() {
@@ -375,34 +329,128 @@ cmd_release() {
 
     if [[ -z "$ver" ]]; then
         echo -e "${RED}错误: 缺少版本号参数${NC}" >&2
-        echo "用法: ./blog.sh release <version|major|minor|patch> [commit-message]" >&2
+        echo "用法: ./blog.sh release <version|major|minor|patch> [--project 项目名] [--msg 消息]" >&2
         return 1
     fi
+
+    shift
+    local project='' msg='' msgSet=0
+    while [[ "$#" -gt 0 ]]; do
+        case "$1" in
+            --project)
+                if [[ -n "$project" ]]; then echo "重复选项 --project" >&2; return 1; fi
+                case "${2:-}" in
+                    ''|-*) echo "选项 --project 缺少项目名" >&2; return 1 ;;
+                esac
+                project="$2"
+                shift 2 ;;
+            --msg)
+                if [[ "$msgSet" -eq 1 ]]; then echo "重复选项 --msg" >&2; return 1; fi
+                case "${2:-}" in
+                    '') echo "选项 --msg 缺少消息" >&2; return 1 ;;
+                esac
+                msg="$2"
+                msgSet=1
+                shift 2 ;;
+            -*) echo "未知选项 $1" >&2; return 1 ;;
+            *) echo "不支持位置参数 $1" >&2; return 1 ;;
+        esac
+    done
 
     case "$ver" in
         major|minor|patch) ;;
         *)
-            if [[ ! "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
-                echo -e "${RED}错误: 无效的版本号 '$ver'${NC}" >&2
-                echo "      应为 major / minor / patch，或 semver 格式（如 1.2.3）" >&2
-                return 1
-            fi
+            node -e '
+                const number = "(?:0|[1-9][0-9]*)"
+                const prerelease = "(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+                const version = new RegExp(`^${number}\\.${number}\\.${number}(?:-${prerelease}(?:\\.${prerelease})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`)
+                if (!version.test(process.argv[1])) {
+                    console.error("无效的版本号 " + process.argv[1])
+                    process.exit(1)
+                }
+            ' "$ver" || return 1
             ;;
     esac
 
-    local current new_ver
-    current=$(node -p "require('./package.json').version")
-    case "$ver" in
-        major) new_ver=$(awk -F. '{printf "%d.0.0", $1+1}' <<<"$current") ;;
-        minor) new_ver=$(awk -F. '{printf "%d.%d.0", $1, $2+1}' <<<"$current") ;;
-        patch) new_ver=$(awk -F. '{printf "%d.%d.%d", $1, $2, $3+1}' <<<"$current") ;;
-        *)     new_ver="$ver" ;;
-    esac
+    local projectPath='' current new_ver
+    if [[ -n "$project" ]]; then
+        projectPath=$(node -e '
+            const config = require("./package.json")
+            const project = process.argv[1]
+            function findProject(branch, path) {
+                for (const [key, value] of Object.entries(branch)) {
+                    const nextPath = [...path, key]
+                    if (typeof value === "object") {
+                        const found = findProject(value, nextPath)
+                        if (found) return found
+                    } else if (key === project) return nextPath.join("/")
+                }
+            }
+            const path = findProject(config.projectVersions, [])
+            if (!path) {
+                console.error("未知项目 " + project)
+                process.exit(1)
+            }
+            console.log(path)
+        ' "$project") || return 1
+    fi
+    current=$(node -e '
+        const config = require("./package.json")
+        const path = process.argv[1]
+        console.log(path ? path.split("/").reduce((value, key) => value[key], config.projectVersions) : config.version)
+    ' "$projectPath") || return 1
+    if [[ "$current" = global ]]; then
+        echo "该项目无独立版本号，随全局更新，请不指定项目更新全局版本号" >&2
+        return 1
+    fi
+    new_ver=$(node -e '
+        const [current, operation] = process.argv.slice(1)
+        let [major, minor, patch] = current.split(/[+-]/, 1)[0].split(".").map(BigInt)
+        const prerelease = current.split("+", 1)[0].includes("-")
+        switch (operation) {
+            case "major":
+                if (minor !== 0n || patch !== 0n || !prerelease) major++
+                minor = patch = 0n
+                break
+            case "minor":
+                if (patch !== 0n || !prerelease) minor++
+                patch = 0n
+                break
+            case "patch":
+                if (!prerelease) patch++
+                break
+            default:
+                console.log(operation)
+                process.exit(0)
+        }
+        console.log(`${major}.${minor}.${patch}`)
+    ' "$current" "$ver") || return 1
 
-    local msg="${2:-version: bump to %s}"
-
-    confirm_run "发布新版本（输入: ${ver} → 实际: ${new_ver}, 当前: ${current}）" \
-        npm version "$ver" -m "$msg"
+    if [[ "$msgSet" -eq 0 ]]; then
+        msg="version: bump to $new_ver"
+        if [[ -n "$project" ]]; then msg+=" ($project)"; fi
+    fi
+    if [[ -n "$project" ]]; then
+        confirm_run "更新并提交 ${project} 版本（输入: ${ver} → 实际: ${new_ver}, 当前: ${current}）" \
+            node -e '
+                const fs = require("node:fs")
+                const { execFileSync } = require("node:child_process")
+                if (execFileSync("git", ["status", "--porcelain", "--", "package.json"], { encoding: "utf8" }).trim()) {
+                    console.error("package.json 存在未提交的修改，请先处理再发行")
+                    process.exit(1)
+                }
+                const config = JSON.parse(fs.readFileSync("package.json", "utf8"))
+                const path = process.argv[1].split("/")
+                const key = path.pop()
+                const parent = path.reduce((value, key) => value[key], config.projectVersions)
+                parent[key] = process.argv[2]
+                fs.writeFileSync("package.json", JSON.stringify(config, null, 4) + "\n")
+                execFileSync("git", ["commit", "--only", "-m", process.argv[3], "--", "package.json"], { stdio: "inherit" })
+            ' "$projectPath" "$new_ver" "$msg"
+    else
+        confirm_run "发布新版本（输入: ${ver} → 实际: ${new_ver}, 当前: ${current}）" \
+            env npm_config_message="$msg" npm version "$ver"
+    fi
 }
 
 cmd_help() {
@@ -418,13 +466,10 @@ cmd_help() {
 
     serve                       启动 docsify 本地服务 (npm start)
 
-    middleware[:allow] [port] [host]
+    middleware[:allow] [--port <port>] [--host <host>]
                                 于默认的 4001 端口运行本地中间件脚本（导入 deploy/cloudflare/worker.js）
-                                例: ./blog.sh middleware
-                                    ./blog.sh middleware 4100
-                                    ./blog.sh middleware:allow 4001 pikapikapi.com
+                                例: ./blog.sh middleware:allow --port 4001 --host pikapikapi.com
                                 可以使用 :allow 来改写本机 Origin 为线上来源
-                                端口与主机须同时给出，缺一即报错
 
     lint[:fix]                  运行 ESLint 检查
                                 可以使用 :fix 来运行 ESLint 自动修复
@@ -441,12 +486,13 @@ cmd_help() {
                                     ./blog.sh clean-branches:real feat
                                     ./blog.sh clean-branches:real feat:prefix
 
-    release <version> [msg]     发布新版本（更新 package.json + git commit + tag）
+    release <version> [--project 项目名] [--msg 消息]
+                                默认发布全局版本（更新 package.json + git commit + tag）
+                                指定项目名时更新该项目版本并提交，不创建 tag
                                 version 为 major / minor / patch，或 semver（如 1.2.3）
-                                msg 缺省为 "version: bump to <新版本号>"
-                                例: ./blog.sh release patch
-                                    ./blog.sh release minor "feat: 新增 xxx"
-                                    ./blog.sh release 1.2.0 "chore: 固定版本"
+                                缺省消息为 "version: bump to <新版本号>"，独立项目追加 " (<项目名>)"
+                                --msg 可指定提交消息；独立发行前须先处理 package.json 的既有修改
+                                例: ./blog.sh release patch --project takeout
 
 ====================  网站内容相关  ====================
 
@@ -454,11 +500,10 @@ cmd_help() {
 
     sitemap                     生成 Sitemap
 
-    file-cache[:check] [project]  
+    file-cache[:check] [--project <项目名>]
                                 生成 PWA 预缓存文件清单 file-cache.json
                                 项目名可选 root homepage indexpage grammar takeout，默认全部项目
-                                例: ./blog.sh file-cache grammar
-                                    bash script/shell/file-cache.sh --check --project grammar
+                                例: ./blog.sh file-cache:check --project grammar
                                 可以使用 :check 校验预缓存清单是否需要更新
 
     prebuild                    依次生成 Feed Sitemap 预缓存清单

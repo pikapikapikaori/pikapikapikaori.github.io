@@ -1,6 +1,6 @@
 {
-    "version": "1.1.0",
-    "hash": "be366642f800eb47",
+    "version": "1.2.0",
+    "hash": "ca525750367d02fb",
     "schemaVersion": 2,
     "batches": [
         {
@@ -34,7 +34,7 @@
                 {"path": "assets/external/douban/css/auth.css", "hash": "086a0eb8767ebc5c", "size": 2280},
                 {"path": "assets/external/douban/css/backup.css", "hash": "2b5aff815e6120ef", "size": 385},
                 {"path": "assets/external/douban/js/api.js", "hash": "1ac24a03ba405395", "size": 7379},
-                {"path": "assets/external/douban/js/auth-ui.js", "hash": "7860ea285c560244", "size": 20831},
+                {"path": "assets/external/douban/js/auth-ui.js", "hash": "e49909f03a55332b", "size": 22082},
                 {"path": "assets/external/douban/js/auth.js", "hash": "bbdca24159fe6297", "size": 9732},
                 {"path": "assets/external/douban/js/backup.js", "hash": "b29382ac1bcea9e3", "size": 8026},
                 {"path": "assets/external/douban/js/config.js", "hash": "55b75f3713d57cc0", "size": 4558},
@@ -47,7 +47,7 @@
                 {"path": "assets/external/douban/js/records.js", "hash": "9378b623112c4e7b", "size": 1498},
                 {"path": "assets/external/douban/js/session.js", "hash": "1433d2c9c037b795", "size": 3657},
                 {"path": "assets/js/abort.js", "hash": "25958311c6b2780f", "size": 394},
-                {"path": "assets/js/app.js", "hash": "8c4bd28c80f5f408", "size": 3968},
+                {"path": "assets/js/app.js", "hash": "0cec4f7bc5f4e843", "size": 4455},
                 {"path": "assets/js/backup/exporter.js", "hash": "afcc83d34e20736c", "size": 1434},
                 {"path": "assets/js/backup/runner.js", "hash": "4c77fe679d5c5d93", "size": 1999},
                 {"path": "assets/js/bootstrap.js", "hash": "2332ba07bfe34e3d", "size": 2209},
@@ -74,7 +74,7 @@
                 {"path": "assets/js/tasks.js", "hash": "3bcd933805f49218", "size": 6649},
                 {"path": "assets/js/theme.js", "hash": "cfbcc557c478ca2d", "size": 1269},
                 {"path": "assets/js/ui/about.js", "hash": "00c6710a13df5d0f", "size": 2208},
-                {"path": "assets/js/ui/backup.js", "hash": "77613d671b67a1a5", "size": 28800},
+                {"path": "assets/js/ui/backup.js", "hash": "f9072558c76594cb", "size": 27954},
                 {"path": "assets/js/ui/data.js", "hash": "eb9a1491a474f833", "size": 8941},
                 {"path": "assets/js/ui/detail.js", "hash": "8698b2b0e8718a33", "size": 2781},
                 {"path": "assets/js/ui/import.js", "hash": "7755177cf56044a6", "size": 5643},

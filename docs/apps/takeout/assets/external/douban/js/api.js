@@ -37,7 +37,7 @@ function retryDelay(value, now = Date.now()) {
     if (!Number.isFinite(delay) || delay > retryWaitMaxMs) throw new Error('上游要求等待过久，备份已停止。')
     return delay
 }
-async function requestData(target, options) {
+async function requestData(target, options, read) {
     const settings = normalizeRequestSettings(options)
     for (let retry = 0; ; retry++) {
         checkRequest(options)
@@ -46,7 +46,7 @@ async function requestData(target, options) {
             // Rebuild the URL after each response may have updated the session cookie.
             const data = await relay(typeof target === 'function' ? target() : target, options)
             checkRequest(options)
-            if (data.upstreamStatus === 200) return data
+            if (data.upstreamStatus === 200) return read(data)
             let payload
             try { payload = JSON.parse(data.body) } catch {}
             if (payload?.code || payload?.error) throw new Error('豆瓣接口未接受请求，备份已停止。')
@@ -64,9 +64,14 @@ async function requestData(target, options) {
     }
 }
 
-export function validatePage(payload, category, status, expectedTotal = null) {
+export function validatePage(payload, category, status, start, expectedTotal, seen) {
     if (!payload || !Number.isInteger(payload.total) || payload.total < 0 || !Array.isArray(payload.interests)
         || expectedTotal !== null && payload.total !== expectedTotal) throw new Error('收藏数量发生变化或响应无效，请重新开始。')
+    if (payload.start !== start || payload.count !== pageSize || start > payload.total
+        || payload.interests.length !== Math.min(pageSize, payload.total - start)) {
+        throw Object.assign(new Error('收藏分页不完整，备份已停止。'), { retryable: true })
+    }
+    const pageIds = new Set()
     const records = payload.interests.map(item => {
         if (item?.status !== status) throw new Error('收藏状态与请求不符。')
         if (!item.subject?.id) throw new Error('收藏条目缺少编号。')
@@ -76,16 +81,21 @@ export function validatePage(payload, category, status, expectedTotal = null) {
             isPrivate: item.is_private, isEditable: item.is_editable, createTime: item.create_time, rating: item.rating, comment: item.comment, tags: item.tags,
             detail: item.is_editable === false ? item.subject : undefined })
         if (!result) throw new Error('收藏条目无效。')
+        const identity = result.category + ':' + result.subject_id
+        if (seen.has(identity) || pageIds.has(identity)) throw Object.assign(new Error('收藏分页出现重复条目，备份已停止。'), { retryable: true })
+        pageIds.add(identity)
         return result
     })
     return { total: payload.total, records }
 }
-export async function readJson(url, options) {
-    const data = await requestData(url, options)
+function parseJson(data) {
     let payload
     try { payload = JSON.parse(data.body) } catch { throw new Error('豆瓣响应需要验证，备份已停止。') }
     if (payload?.code || payload?.error) throw new Error('豆瓣接口未接受请求，备份已停止。')
     return payload
+}
+export async function readJson(url, options) {
+    return requestData(url, options, parseJson)
 }
 function pageUrl(username, category, status, start, ck) {
     if (typeof username !== 'string' || !/^[1-9]\d{0,19}$/.test(username) || !['movie', 'book', 'music'].includes(category)
@@ -99,7 +109,8 @@ export async function readPage(username, category, status, start, options) {
     assertSession(options.snapshot)
     if (username !== accountId()) throw new Error('只能备份本人账号。')
     const endpoint = mobileOrigin + '/rexxar/api/v2/user/' + username + '/interests'
-    return readJson(() => pageUrl(username, category, status, start, requestCk(endpoint)), options)
+    return requestData(() => pageUrl(username, category, status, start, requestCk(endpoint)), options,
+        data => validatePage(parseJson(data), category, status, start, options.expectedTotal, options.seen))
 }
 function parseMovieHtml(html, id) {
     const doc = new DOMParser().parseFromString(html, 'text/html')
@@ -116,8 +127,7 @@ function parseMovieHtml(html, id) {
 }
 export async function readDetail(record, options) {
     if (record.category === 'movie') {
-        const data = await requestData(movieOrigin + '/subject/' + record.subject_id + '/', options)
-        return parseMovieHtml(data.body, record.subject_id)
+        return requestData(movieOrigin + '/subject/' + record.subject_id + '/', options, data => parseMovieHtml(data.body, record.subject_id))
     }
     const detail = await readJson(mobileOrigin + '/rexxar/api/v2/' + record.category + '/' + record.subject_id, options)
     if (String(detail?.id) !== record.subject_id || typeof detail.title !== 'string' || !detail.title

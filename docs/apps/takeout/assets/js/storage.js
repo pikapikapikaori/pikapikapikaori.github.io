@@ -965,6 +965,7 @@ function createStorage(sourceId) {
                 const start = options.start ?? 0
                 const end = options.end ?? data.records.length
                 if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > data.records.length) throw new Error('暂存范围无效。')
+                staged.delete(IDBKeyRange.bound([taskId, data.records.length + 1], [taskId, Infinity]))
                 staged.put({ task_id: taskId, offset: 0, sourceId, owner: username, scope: data.scope, groups: data.groups, recordCount: data.records.length })
                 for (let index = start; index < end; index++) staged.put({ task_id: taskId, offset: index + 1, record: data.records[index] })
                 const completedGroups = data.groups.filter(group => group.complete).length

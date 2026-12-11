@@ -1,9 +1,9 @@
 import { storageFor } from '../../../js/storage.js'
 import { abortError, isAbortError } from '../../../js/abort.js'
-import { categories, statusOrder, statusLabels, normalizeRequestSettings, stageLabels } from './config.js'
+import { categories, statusOrder, statusLabels, normalizeRequestSettings, stageLabels, pageSize } from './config.js'
 import { sessionSnapshot, assertSession, initialize, listCredentials, verifyServerIdentity, currentUser } from './auth.js'
 import { normalizeEntry } from './model.js'
-import { readPage, readDetail, validatePage } from './api.js'
+import { readPage, readDetail } from './api.js'
 
 export const allScopes = categories.flatMap(category => statusOrder.map(status => category.key + ':' + status))
 export function createRun(options, signal) {
@@ -50,13 +50,18 @@ export function createRun(options, signal) {
                 onRetry: (attempt, total, delay) => log(requestLabel + '请求失败 · ' + delay + 'ms 后重试 ' + attempt + '/' + total, 'warn'),
             }
             const save = async (start, end) => { check(); await storage.stagedBackup.save(username, task.task_id, data, { ...transactionOptions, start, end }) }
-            const seen = new Set(data.records.map(item => item.category + ':' + item.subject_id))
             for (const [position, key] of scope.entries()) {
                 const [category, status] = key.split(':')
                 let group = data.groups.find(group => group.key === key)
                 if (!group) { group = { key, total: null, start: 0, complete: false }; data.groups.push(group) }
                 const label = categories.find(item => item.key === category).label + ' ' + statusLabels[category][status]
                 if (group.complete) { log(label + '沿用断点 ' + group.start + ' 条'); continue }
+                if (group.start < group.total && group.start % pageSize !== 0) {
+                    data.records = data.records.filter(item => item.category + ':' + item.status !== key)
+                    group.start = 0
+                    await save(0, data.records.length)
+                }
+                const seen = new Set(data.records.map(item => item.category + ':' + item.subject_id))
                 requestLabel = label
                 onStage(stageLabels[1], group.total, { step: position + 1, steps: scope.length, name: label })
                 await onProgress(group.start)
@@ -64,15 +69,10 @@ export function createRun(options, signal) {
                 while (!group.complete) {
                     check()
                     log(label + '分页起点 ' + group.start)
-                    const page = validatePage(await readPage(username, category, status, group.start, requestOptions), category, status, group.total)
+                    const page = await readPage(username, category, status, group.start, { ...requestOptions, expectedTotal: group.total, seen })
                     check()
                     group.total = page.total
-                    for (const record of page.records) {
-                        const identity = record.category + ':' + record.subject_id
-                        if (seen.has(identity)) throw new Error('收藏分页出现重复条目，请重新开始。')
-                        seen.add(identity)
-                    }
-                    if (group.start + page.records.length > group.total || !page.records.length && group.start !== group.total) throw new Error('收藏分页缺失，请重新开始。')
+                    for (const record of page.records) seen.add(record.category + ':' + record.subject_id)
                     const savedCount = data.records.length
                     data.records.push(...page.records)
                     group.start += page.records.length

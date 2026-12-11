@@ -37,9 +37,9 @@ function retryDelay(value, now = Date.now()) {
     if (!Number.isFinite(delay) || delay > retryWaitMaxMs) throw new Error('上游要求等待过久，备份已停止。')
     return delay
 }
-async function requestData(target, options, read) {
+async function requestData(target, options, read, retries = { used: 0 }) {
     const settings = normalizeRequestSettings(options)
-    for (let retry = 0; ; retry++) {
+    for (;;) {
         checkRequest(options)
         await waitForRequest(settings.interval, options)
         try {
@@ -56,19 +56,20 @@ async function requestData(target, options, read) {
             throw error
         } catch (error) {
             checkRequest(options)
-            if (isAbortError(error) || error.retryable !== true || retry >= settings.maxRetries) throw error
+            if (isAbortError(error) || error.retryable !== true || retries.used >= settings.maxRetries) throw error
             const delay = retryDelay(error.retryAfter)
-            options.onRetry?.(retry + 1, settings.maxRetries, delay)
+            retries.used++
+            options.onRetry?.(retries.used, settings.maxRetries, delay)
             await waitForRequest(delay, options)
         }
     }
 }
 
-export function validatePage(payload, category, status, start, expectedTotal, seen) {
+export function validatePage(payload, category, status, start, count, expectedTotal, seen) {
     if (!payload || !Number.isInteger(payload.total) || payload.total < 0 || !Array.isArray(payload.interests)
         || expectedTotal !== null && payload.total !== expectedTotal) throw new Error('收藏数量发生变化或响应无效，请重新开始。')
-    if (payload.start !== start || payload.count !== pageSize || start > payload.total
-        || payload.interests.length !== Math.min(pageSize, payload.total - start)) {
+    if (payload.start !== start || payload.count !== count || start > payload.total
+        || payload.interests.length > Math.min(count, payload.total - start)) {
         throw Object.assign(new Error('收藏分页不完整，备份已停止。'), { retryable: true })
     }
     const pageIds = new Set()
@@ -97,20 +98,42 @@ function parseJson(data) {
 export async function readJson(url, options) {
     return requestData(url, options, parseJson)
 }
-function pageUrl(username, category, status, start, ck) {
+function pageUrl(username, category, status, start, count, ck) {
     if (typeof username !== 'string' || !/^[1-9]\d{0,19}$/.test(username) || !['movie', 'book', 'music'].includes(category)
         || !['mark', 'doing', 'done'].includes(status) || !Number.isInteger(start) || start < 0 || start > 9999999
         || typeof ck !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(ck)) throw new Error('收藏请求参数无效。')
     const endpoint = mobileOrigin + '/rexxar/api/v2/user/' + username + '/interests'
-    const params = new URLSearchParams({ type: category, status, start: String(start), count: String(pageSize), ck, for_mobile: '1' })
+    const params = new URLSearchParams({ type: category, status, start: String(start), count: String(count), ck, for_mobile: '1' })
     return endpoint + '?' + params
 }
 export async function readPage(username, category, status, start, options) {
     assertSession(options.snapshot)
     if (username !== accountId()) throw new Error('只能备份本人账号。')
     const endpoint = mobileOrigin + '/rexxar/api/v2/user/' + username + '/interests'
-    return requestData(() => pageUrl(username, category, status, start, requestCk(endpoint)), options,
-        data => validatePage(parseJson(data), category, status, start, options.expectedTotal, options.seen))
+    const seen = new Set(options.seen)
+    const retries = { used: 0 }
+    let total = options.expectedTotal
+    const readRange = async (start, count) => {
+        const page = await requestData(() => pageUrl(username, category, status, start, count, requestCk(endpoint)), options, data => {
+            const page = validatePage(parseJson(data), category, status, start, count, total, seen)
+            total = page.total
+            if (Math.min(count, total - start) === 1 && !page.records.length) {
+                throw Object.assign(new Error('收藏分页不完整，备份已停止。'), { retryable: true })
+            }
+            return page
+        }, retries)
+        const expected = Math.min(count, total - start)
+        if (page.records.length === expected) {
+            for (const record of page.records) seen.add(record.category + ':' + record.subject_id)
+            return page.records
+        }
+        const half = Math.floor(expected / 2)
+        const left = await readRange(start, half)
+        const right = await readRange(start + half, expected - half)
+        return [...left, ...right]
+    }
+    const records = await readRange(start, pageSize)
+    return { total, records }
 }
 function parseMovieHtml(html, id) {
     const doc = new DOMParser().parseFromString(html, 'text/html')

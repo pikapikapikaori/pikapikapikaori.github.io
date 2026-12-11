@@ -568,15 +568,6 @@
     font-size: var(--fs-xs);
 }
 
-.task-discard {
-    margin-top: var(--space-2);
-}
-
-.task-discard .task-btn {
-    width: 100%;
-    color: var(--color-error);
-}
-
 .task-btn {
     display: inline-flex;
     align-items: center;

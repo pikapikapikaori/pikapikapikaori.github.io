@@ -24,7 +24,7 @@ export function normalizeEntry(entry) {
     const record = {
         source: 'douban', category: entry.category, subject_id: id, subjectId: id,
         interestId: Number.isInteger(entry.interestId) ? entry.interestId : null,
-        status: entry.status, isPrivate: entry.isPrivate === true,
+        status: entry.status, isPrivate: entry.isPrivate === true, isEditable: entry.isEditable,
         createTime: typeof entry.createTime === 'string' ? entry.createTime : '',
         rating: rated ? { max: 5, value } : null,
         comment: typeof entry.comment === 'string' ? entry.comment : '',

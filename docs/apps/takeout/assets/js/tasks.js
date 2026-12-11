@@ -136,9 +136,9 @@ function createTasks(sourceId) {
         })
     }
 
-    async function discardTask(username) {
+    async function discardTask(username, taskId) {
         return updateMeta(username, record => {
-            if (!record?.task) return { record: null, value: false }
+            if (!record?.task?.incomplete || record.task.task_id !== taskId) return { record: null, value: false }
             record.task = null
             record.updated_at = Date.now()
             return { record, value: true }

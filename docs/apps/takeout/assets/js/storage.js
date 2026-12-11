@@ -967,7 +967,13 @@ function createStorage(sourceId) {
                 if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > data.records.length) throw new Error('暂存范围无效。')
                 staged.put({ task_id: taskId, offset: 0, sourceId, owner: username, scope: data.scope, groups: data.groups, recordCount: data.records.length })
                 for (let index = start; index < end; index++) staged.put({ task_id: taskId, offset: index + 1, record: data.records[index] })
-                record.task.progress = { done: data.done || 0, total: data.records.length }
+                const completedGroups = data.groups.filter(group => group.complete).length
+                const collectionsComplete = completedGroups === data.scope.length
+                record.task.stage = collectionsComplete ? 'details' : 'collections'
+                record.task.progress = collectionsComplete
+                    ? { done: data.records.filter(item => item.detail).length, total: data.records.length }
+                    : { done: completedGroups, total: data.scope.length }
+                record.task.updated_at = Date.now()
                 metaStore.put(record)
             })
         },
@@ -1017,6 +1023,7 @@ function createStorage(sourceId) {
                                 if (user !== undefined) record.user = user
                                 record.task.incomplete = false
                                 record.task.progress = { done: data.records.length, total: data.records.length }
+                                record.task.updated_at = Date.now()
                                 record.generated_at = new Date().toISOString()
                                 record.completeness = { done: retained + data.records.length, total: retained + data.records.length }
                                 const finalWrite = metaStore.put(record)

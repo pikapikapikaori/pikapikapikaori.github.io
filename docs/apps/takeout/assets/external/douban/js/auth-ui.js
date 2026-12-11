@@ -101,7 +101,7 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
     const credentials = await listCredentials()
     if (!current() || !main) return
     const username = credentials[0]?.username || ''
-    const task = username ? (await storageFor('douban').meta.get(username))?.task : null
+    let task = username ? (await storageFor('douban').meta.get(username))?.task : null
     if (!current()) return
     if (!runHandle) {
         let restored = { index: -1, label: '就绪', done: 0, total: null, group: null }
@@ -115,8 +115,12 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
                 const [category, status] = key.split(':')
                 restored = { index: 1, label: stageLabels[1], done: saved?.start ?? 0, total: saved?.total ?? null,
                     group: { step: position + 1, steps: task.scope.length, name: categories.find(item => item.key === category).label + ' ' + statusLabels[category][status] } }
+                task.stage = 'collections'
+                task.progress = { done: data.groups.filter(group => group.complete).length, total: task.scope.length }
             } else {
                 restored = { index: 2, label: stageLabels[2], done: data.records.filter(record => record.detail).length, total: data.records.length, group: null }
+                task.stage = 'details'
+                task.progress = { done: restored.done, total: restored.total }
             }
         } else if (task) {
             restored = { index: stageLabels.length, label: '完成', done: task.progress.done, total: task.progress.total, group: null }
@@ -154,7 +158,7 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
                     <div class="settings-row"><span>请求间隔</span><span id="d-interval-slot"></span></div>
                     <div class="settings-row"><span>失败后额外重试</span><span id="d-retry-slot"></span></div>
                 </section>
-                <section class="panel"><h2 class="panel-title">任务记录</h2><div id="d-task"></div>${task?.incomplete ? '<button class="btn" id="d-discard">放弃断点</button>' : ''}</section>
+                <section class="panel"><h2 class="panel-title">任务记录</h2><div id="d-task"></div></section>
             </div>
             <div class="backup-col"><section class="panel"><h2 class="panel-title">执行</h2>
                 <div class="stage-strip" id="d-stage-strip">${stageStripHtml()}</div>
@@ -163,12 +167,25 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
                     <div class="progress-bar" id="d-progress-bar" role="progressbar" aria-label="豆瓣备份进度"><div class="progress-fill" id="d-progress-fill"></div></div>
                     <div class="progress-meta"><span id="d-progress-count"></span></div>
                 </div>
-                <div class="row-actions"><button class="task-btn" id="b-full" ${username && !task?.incomplete ? '' : 'disabled'}>全量备份</button><button class="task-btn" id="b-resume" ${username && task?.incomplete ? '' : 'disabled'}>继续</button><button class="task-btn" id="b-stop" ${busy ? '' : 'disabled'}>停止备份</button></div>
+                <div class="row-actions"><button class="task-btn" id="b-full" ${username && !task?.incomplete ? '' : 'disabled'}>全量备份</button><button class="task-btn" id="b-resume" ${username && task?.incomplete ? '' : 'disabled'}>继续</button><button class="task-btn" id="d-discard" ${task?.incomplete && !busy ? '' : 'disabled'}>放弃断点</button><button class="task-btn" id="b-stop" ${busy ? '' : 'disabled'}>停止备份</button></div>
                 <div id="d-result" class="form-status" role="status">${escapeHtml(runNotice)}</div>
             </section><section class="panel"><h2 class="panel-title">日志</h2><div id="d-log" class="log">${logs.map(line => `<div class="log-line is-${line.type}">${escapeHtml(line.message)}</div>`).join('')}</div></section></div>
         </div>`
     const byId = id => main.querySelector('#' + id)
     const show = text => { if (current()) byId('auth-status').textContent = text }
+    const paintTask = () => {
+        if (!current()) return
+        const state = running ? '运行中' : task?.incomplete ? '未完成' : task ? '已完成' : '无任务'
+        const count = task ? task.progress.done + ' / ' + task.progress.total + (task.incomplete && task.stage === 'collections' ? ' 组' : ' 条') : '—'
+        byId('d-task').innerHTML = `
+            <div class="task-row"><span>状态</span><strong>${state}</strong></div>
+            <div class="task-row"><span>模式</span><strong>${task || running ? '全量备份' : '—'}</strong></div>
+            <div class="task-row"><span>授权与目标</span><strong>${escapeHtml(username || '—')}</strong></div>
+            <div class="task-row"><span>进度</span><strong>${count}</strong></div>
+            <div class="task-row"><span>更新</span><strong>${task ? escapeHtml(new Date(task.updated_at).toLocaleString()) : '—'}</strong></div>
+            ${task?.incomplete && !busy ? '<p class="hint">可继续该断点。</p>' : ''}
+        `
+    }
     const paintProgress = () => {
         if (!current()) return
         const { index, label, done, total, group } = backupProgress
@@ -204,6 +221,12 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
     }
     backupView = {
         paintProgress,
+        async refreshTask() {
+            const record = await storageFor('douban').meta.get(username)
+            if (!current()) return
+            task = record?.task
+            paintTask()
+        },
         async refresh() {
             if (current()) await renderAcquire({ isCurrent })
         },
@@ -248,11 +271,12 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
     const identity = () => (byId('d-area')?.value.trim() || '') + '|' + (byId('d-phone')?.value.trim() || '')
     const paint = () => {
         if (!current()) return
-        byId('d-task').textContent = running ? '运行中' : task?.incomplete ? '已中断，可继续或放弃。' : task ? '已完成' : '暂无任务。'
+        paintTask()
         for (const id of ['d-area', 'd-phone', 'd-code', 'd-send', 'd-logout', 'd-discard', 'b-full', 'b-resume']) {
             const element = byId(id)
             if (element) element.disabled = busy || (id === 'd-send' && Date.now() < cooldownUntil)
                 || (id === 'b-full' && (!username || task?.incomplete)) || (id === 'b-resume' && (!username || !task?.incomplete))
+                || (id === 'd-discard' && !task?.incomplete)
         }
         if (byId('d-verify')) byId('d-verify').disabled = busy || sentIdentity !== identity() || !sentIdentity
         for (const button of settingButtons) button.disabled = busy
@@ -317,15 +341,16 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
         generation++; activeController?.abort(); activeController = null; activeChallenge?.(); cancelPending(); busy = false; sentIdentity = ''; byId('d-code').value = ''; show('操作已取消。'); paint(); (byId('d-send').disabled ? byId('d-phone') : byId('d-send')).focus()
     })
     byId('d-logout')?.addEventListener('click', async () => { if (busy) return; logout(); sentIdentity = ''; runNotice = ''; logs = []; backupProgress = { index: -1, label: '就绪', done: 0, total: null, group: null }; await renderAcquire({ isCurrent }); main.querySelector('#d-phone')?.focus() })
-    byId('d-discard')?.addEventListener('click', async () => {
-        if (busy) return
+    byId('d-discard').addEventListener('click', () => execute(async () => {
+        const taskId = task.task_id
         const { tasksFor } = await import('../../../js/tasks.js')
-        await tasksFor('douban').discardTask(username)
+        if (!current()) return
+        await tasksFor('douban').discardTask(username, taskId)
         if (!isCurrentContext(context)) return
         runNotice = ''
         logs = []
         if (current()) await renderAcquire({ isCurrent })
-    })
+    }))
     const run = async mode => {
         if (busy) return
         running = true
@@ -350,7 +375,12 @@ export async function renderAcquire({ isCurrent = () => true } = {}) {
                 backupProgress.group = group || null
                 backupView?.paintProgress()
             },
-            onProgress: done => { if (isCurrentContext(context)) { backupProgress.done = done; backupView?.paintProgress() } },
+            onProgress: async done => {
+                if (!isCurrentContext(context)) return
+                backupProgress.done = done
+                backupView?.paintProgress()
+                if (backupProgress.label !== '完成') await backupView?.refreshTask()
+            },
             onLog: addLog,
         })
         runHandle = handle

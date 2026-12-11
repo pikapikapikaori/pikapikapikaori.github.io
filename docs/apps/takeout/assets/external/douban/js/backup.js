@@ -59,7 +59,7 @@ export function createRun(options, signal) {
                 if (group.complete) { log(label + '沿用断点 ' + group.start + ' 条'); continue }
                 requestLabel = label
                 onStage(stageLabels[1], group.total, { step: position + 1, steps: scope.length, name: label })
-                onProgress(group.start)
+                await onProgress(group.start)
                 log('开始读取' + label + ' · 断点 ' + group.start + ' 条')
                 while (!group.complete) {
                     check()
@@ -80,13 +80,13 @@ export function createRun(options, signal) {
                     group.complete = page.records.length === 0 && group.start === group.total
                     await save(savedCount, data.records.length)
                     onStage(stageLabels[1], group.total, { step: position + 1, steps: scope.length, name: label })
-                    onProgress(group.start)
+                    await onProgress(group.start)
                     log(label + '分页完成 ' + group.start + '/' + group.total + ' 条' + (group.complete ? ' · 本组完整' : ''))
                 }
             }
             onStage(stageLabels[2], data.records.length)
             let done = data.records.filter(record => record.detail).length
-            onProgress(done)
+            await onProgress(done)
             log('开始读取详情 · 已完成 ' + done + '/' + data.records.length + ' 条')
             for (const [index, record] of data.records.entries()) {
                 if (record.detail) continue
@@ -97,20 +97,20 @@ export function createRun(options, signal) {
                 check()
                 data.done = done + 1
                 await save(index, index + 1)
-                onProgress(++done)
+                await onProgress(++done)
                 log('详情完成 ' + done + '/' + data.records.length + ' 条')
             }
             check()
             onStage(stageLabels[3], null)
-            onProgress(data.records.length)
+            await onProgress(data.records.length)
             log('核验授权账号及九组数据完整性')
             await verifyServerIdentity(requestOptions)
             check()
             onStage(stageLabels[4], null)
-            onProgress(data.records.length)
+            await onProgress(data.records.length)
             await storage.stagedBackup.commit(username, task.task_id, { ...transactionOptions, user: currentUser() })
             onStage('完成', data.records.length)
-            onProgress(data.records.length)
+            await onProgress(data.records.length)
             log('备份完成 · 九组收藏共 ' + data.records.length + ' 条及详情已保存', 'success')
         } catch (error) {
             onLog(isAbortError(error) ? '备份已停止，旧备份保持不变。' : '备份失败 · ' + error.message + ' · 旧备份保持不变。', isAbortError(error) ? 'warn' : 'error')

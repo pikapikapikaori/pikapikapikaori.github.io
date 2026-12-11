@@ -68,11 +68,13 @@ export function validatePage(payload, category, status, expectedTotal = null) {
     if (!payload || !Number.isInteger(payload.total) || payload.total < 0 || !Array.isArray(payload.interests)
         || expectedTotal !== null && payload.total !== expectedTotal) throw new Error('收藏数量发生变化或响应无效，请重新开始。')
     const records = payload.interests.map(item => {
-        if (item?.is_editable !== true || item.status !== status || !item.subject?.id) throw new Error('无法确认本人收藏或状态，请重新登录。')
+        if (item?.status !== status) throw new Error('收藏状态与请求不符。')
+        if (!item.subject?.id) throw new Error('收藏条目缺少编号。')
         const subjectCategory = value => ['movie', 'tv'].includes(value) ? 'movie' : ['book', 'music'].includes(value) ? value : null
         if ([item.subject.type, item.subject.subtype].some(value => subjectCategory(value) && subjectCategory(value) !== category)) throw new Error('收藏类别与请求不符。')
         const result = normalizeEntry({ source: 'douban', category, status, subjectId: String(item.subject.id), interestId: item.id,
-            isPrivate: item.is_private, createTime: item.create_time, rating: item.rating, comment: item.comment, tags: item.tags })
+            isPrivate: item.is_private, isEditable: item.is_editable, createTime: item.create_time, rating: item.rating, comment: item.comment, tags: item.tags,
+            detail: item.is_editable === false ? item.subject : undefined })
         if (!result) throw new Error('收藏条目无效。')
         return result
     })

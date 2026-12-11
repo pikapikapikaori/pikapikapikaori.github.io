@@ -3,7 +3,7 @@ import { storageFor } from '../storage.js'
 import { tasksFor } from '../tasks.js'
 import { state, refreshAfterBackup } from '../app.js'
 import { items, meta } from '../storage.js'
-import { discardTask, getTask, taskStatus } from '../tasks.js'
+import { taskStatus } from '../tasks.js'
 import { getExternal } from '../external.js'
 import { startBackup } from '../backup/runner.js'
 import { isAbortError } from '../abort.js'
@@ -78,7 +78,7 @@ function hasAuth() {
 }
 
 function canStart() {
-    return !running && !verifying && !!targetValue.trim() && hasAuth()
+    return !running && !starting && !verifying && !!targetValue.trim() && hasAuth()
         && taskInfo.status !== taskStatus.unfinished
 }
 
@@ -87,7 +87,7 @@ function canStartIncremental() {
 }
 
 function canResume() {
-    return !running && !verifying && !!targetValue.trim() && hasAuth()
+    return !running && !starting && !verifying && !!targetValue.trim() && hasAuth()
         && taskTarget === targetValue.trim()
         && taskInfo.status === taskStatus.unfinished
         && (taskInfo.task?.auth_username || '') === selectedAuth
@@ -274,6 +274,7 @@ function renderShell(main) {
                         <button type="button" class="task-btn" id="b-full" ${canStart() ? '' : 'disabled'}>全量备份</button>
                         <button type="button" class="task-btn" id="b-inc" ${canStartIncremental() ? '' : 'disabled'}>增量备份</button>
                         <button type="button" class="task-btn" id="b-resume" ${canResume() ? '' : 'disabled'}>继续</button>
+                        <button type="button" class="task-btn" id="b-discard" ${canDiscard() ? '' : 'disabled'}>放弃断点</button>
                         <button type="button" class="task-btn" id="b-stop" ${running ? '' : 'disabled'}>停止备份</button>
                     </div>
                     <p class="hint" id="inc-hint" hidden>本机没有该用户的收藏缓存，需先做一次全量备份。</p>
@@ -427,41 +428,27 @@ function bindActions(main) {
     main.querySelector('#b-inc').addEventListener('click', () => startRun('incremental'))
     main.querySelector('#b-resume').addEventListener('click', () => startRun('resume'))
     main.querySelector('#b-stop').addEventListener('click', () => runHandle?.stop())
-    main.addEventListener('click', event => {
-        if (event.target.closest('#b-discard')) discardCheckpoint()
-    })
+    main.querySelector('#b-discard').addEventListener('click', discardCheckpoint)
 }
 
 async function discardCheckpoint() {
-    const button = document.getElementById('b-discard')
-    const target = button?.dataset.target || ''
-    const taskId = button?.dataset.taskId || ''
-    if (running || starting || verifying) return
-    if (!target || target !== targetValue.trim() || !canDiscard()) return
-    if (!window.confirm(`放弃断点会丢失目标「${target}」当前的续传进度，之后只能重新开始备份。确定放弃吗？`)) {
-        return
-    }
+    if (!canDiscard()) return
+    const target = taskTarget
+    const taskId = taskInfo.task.task_id
+    const context = sourceContext(target)
+    const { discardTask } = tasksFor(context.sourceId)
     starting = true
     paintButtons()
     try {
-        const latest = await getTask(target, { includeCompleted: true })
-        if (latest.status !== taskStatus.unfinished || !latest.task) {
-            setNotice('目标「' + target + '」没有可放弃的断点', 'run')
-            return
-        }
-        if (!taskId || latest.task.task_id !== taskId) {
-            setNotice('任务已变化，未放弃「' + target + '」的断点', 'run')
-            return
-        }
-        if (target !== targetValue.trim()) {
-            setNotice('目标已切换，未放弃「' + target + '」的断点', 'run')
-            return
-        }
-        await discardTask(target)
-        setNotice('已放弃断点（目标「' + target + '」），可以重新开始备份', 'run')
+        await discardTask(target, taskId)
+        if (!isCurrentContext(context)) return
+        notice = ''
+        logs = []
     } catch (error) {
+        if (!isCurrentContext(context)) return
         setNotice('放弃断点失败：' + (error?.message || error), 'run')
     } finally {
+        if (!isCurrentContext(context)) return
         starting = false
         await renderBackup()
     }
@@ -470,6 +457,7 @@ async function discardCheckpoint() {
 async function startRun(mode) {
     if (running || starting || verifying) return
     starting = true
+    paintButtons()
     const loading = beginLoading('正在启动备份…', {
         onCancel: () => runHandle?.stop(),
         returnFocus: () => document.getElementById('b-full'),
@@ -488,6 +476,7 @@ async function startRun(mode) {
         paintStatus()
     } finally {
         starting = false
+        paintTaskRecord()
         paintButtons()
         loading.close()
     }
@@ -656,26 +645,14 @@ function paintTaskRecord() {
     const authMismatch = unfinished
         && (task.auth_username || '') !== selectedAuth
     const resumeReady = unfinished && hasAuth() && !authMismatch
-    const hint = !unfinished
-        ? ''
-        : resumeReady
-            ? '<p class="hint">可继续该断点。</p>'
-            : `<p class="hint">${hasAuth()
-                ? `断点属于授权账号 ${escapeHtml(task.auth_username || '—')}，当前授权不同`
-                : '当前没有有效授权，无法继续该断点'}；可放弃断点后重新开始。放弃会丢失断点进度。</p>`
-    const discardHtml = unfinished && !resumeReady
-        ? `<div class="task-discard">
-                <button type="button" class="task-btn" id="b-discard" ${canDiscard() ? '' : 'disabled'}>放弃断点</button>
-            </div>`
-        : ''
+    const hint = resumeReady && !running && !starting ? '<p class="hint">可继续该断点。</p>' : ''
     el.innerHTML = `
         <div class="task-row"><span>状态</span><strong>${stateLabel}</strong></div>
         <div class="task-row"><span>模式</span><strong>${modeLabels[task.mode] || task.mode}</strong></div>
-        <div class="task-row"><span>授权 → 目标</span><strong>${escapeHtml((task.auth_username || '—') + ' → ' + targetValue)}</strong></div>
+        <div class="task-row"><span>授权与目标</span><strong>${escapeHtml((task.auth_username || '—') + ' → ' + task.username)}</strong></div>
         <div class="task-row"><span>进度</span><strong>${done} / ${total}</strong></div>
         <div class="task-row"><span>更新</span><strong>${escapeHtml(updated)}</strong></div>
         ${hint}
-        ${discardHtml}
     `
 }
 
@@ -697,12 +674,6 @@ function paintButtons() {
     set('target-select-btn', running)
     set('auth-select-btn', running || !credentials.length)
 
-    const discard = document.getElementById('b-discard')
-    if (discard) {
-        const task = taskInfo.status === taskStatus.unfinished ? taskInfo.task : null
-        discard.dataset.target = task ? taskTarget : ''
-        discard.dataset.taskId = task?.task_id || ''
-    }
     const input = document.getElementById('target-input')
     if (input) input.disabled = running
     const incHint = document.getElementById('inc-hint')

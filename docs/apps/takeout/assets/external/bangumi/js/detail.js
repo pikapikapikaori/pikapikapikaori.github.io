@@ -1,8 +1,7 @@
 import { categories, statusLabels } from './config.js'
-import { href } from '../../../js/config.js'
 import { escapeHtml } from '../../../js/dom.js'
 
-export function render(main, item) {
+export function describe(item) {
     const displayName = item.nameCn || item.name
     const catLabel = categories.find(c => c.key === item.cat)?.label || item.cat
     const statusLabel = item.status === 'onhold' ? '搁置'
@@ -21,84 +20,24 @@ export function render(main, item) {
             : watchedEps > 0 ? `${watchedEps}${eps ? ' / ' + eps : ''} 集`
                 : `${volStatus}${volumes ? ' / ' + volumes : ''} 卷`
 
-    main.innerHTML = `
-        <a class="back-link" href="${href.index}" id="detail-back">← 返回总览</a>
-        <div class="detail">
-            <aside>
-                <div class="detail-cover"></div>
-            </aside>
-
-            <div class="detail-main">
-                <h1 class="detail-title">${escapeHtml(displayName)}</h1>
-                ${item.nameCn && item.name !== item.nameCn
-                    ? `<div class="detail-subtitle">${escapeHtml(item.name)}</div>` : ''}
-
-                <div class="detail-meta">
-                <span>${escapeHtml(catLabel)}</span>
-                ${item.date ? `<span class="sep">·</span><span>${escapeHtml(item.date)}</span>` : ''}
-                ${eps ? `<span class="sep">·</span><span>${eps} 集</span>` : ''}
-                ${score != null ? `<span class="sep">·</span><span>大众评分 ${score.toFixed(1)}</span>` : ''}
-                ${rank ? `<span class="sep">·</span><span>Rank #${rank}</span>` : ''}
-                </div>
-
-                <section class="detail-section">
-                <div class="detail-section-title">我的收藏</div>
-                <div class="my-grid">
-                    <div class="my-item">
-                    <div class="my-item-label">状态</div>
-                    <div class="my-item-value">${escapeHtml(statusLabel)}</div>
-                    </div>
-                    <div class="my-item">
-                    <div class="my-item-label">我的评分</div>
-                    <div class="my-item-value">
-                        <span class="stars stars-lg">${stars(rate)}</span>
-                        ${rate > 0 ? `<span class="dim"> ${rate} / 10</span>` : ''}
-                    </div>
-                    </div>
-                    <div class="my-item">
-                    <div class="my-item-label">进度</div>
-                    <div class="my-item-value">${progressText}</div>
-                    </div>
-                    ${item.progressFetched && watchedEps > 0 && volStatus ? `
-                    <div class="my-item">
-                        <div class="my-item-label">卷进度</div>
-                        <div class="my-item-value">${volStatus}${volumes ? ' / ' + volumes : ''} 卷</div>
-                    </div>` : ''}
-                    <div class="my-item">
-                    <div class="my-item-label">最后更新</div>
-                    <div class="my-item-value">${escapeHtml((item.updatedAt || '').slice(0, 10))}</div>
-                    </div>
-                </div>
-                ${item.myTags.length ? `
-                    <div style="margin-top:var(--space-3)">
-                    <div class="my-item-label">我的标签</div>
-                    <div class="tag-list" style="margin-top:4px">
-                        ${item.myTags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
-                    </div>
-                    </div>` : ''}
-                ${item.comment ? `
-                    <div style="margin-top:var(--space-3)">
-                    <div class="my-item-label">我的评论</div>
-                    <div class="detail-summary" style="margin-top:4px">${escapeHtml(item.comment)}</div>
-                    </div>` : ''}
-                </section>
-
-                <section class="detail-section">
-                <div class="detail-section-title">简介</div>
-                <div class="detail-summary">${escapeHtml(item.summary || '暂无简介')}</div>
-                </section>
-
-                ${item.scoreDetails ? renderScoreHistogram(item.scoreDetails) : ''}
-                ${item.favorite ? renderFavorite(item.favorite) : ''}
-                ${item.episodes?.length ? renderEpisodes(item.episodes, item.progressFetched) : ''}
-                ${item.subjectTags?.length ? renderSubjectTags(item.subjectTags) : ''}
-                ${item.infobox ? renderInfobox(item.infobox) : ''}
-            </div>
-        </div>
-    `
-
-    bindEpisodeToggles(main)
-    return { displayName, coverUrl }
+    return {
+        displayName, coverUrl, subtitle: item.nameCn && item.name !== item.nameCn ? item.name : '',
+        meta: [catLabel, item.date, eps ? eps + ' 集' : '', score != null ? '大众评分 ' + score.toFixed(1) : '', rank ? 'Rank #' + rank : ''].filter(Boolean),
+        status: statusLabel, rating: { value: rate, max: 10 },
+        fields: [
+            { label: '进度', value: progressText },
+            ...(item.progressFetched && watchedEps > 0 && volStatus ? [{ label: '卷进度', value: volStatus + (volumes ? ' / ' + volumes : '') + ' 卷' }] : []),
+            { label: '最后更新', value: (item.updatedAt || '').slice(0, 10) },
+        ],
+        tags: item.myTags, comment: item.comment, commentLabel: '我的评论', summary: item.summary || '暂无简介',
+        sections: [
+            item.scoreDetails ? renderScoreHistogram(item.scoreDetails) : '',
+            item.favorite ? renderFavorite(item.favorite) : '',
+            item.episodes?.length ? renderEpisodes(item.episodes, item.progressFetched) : '',
+            item.subjectTags?.length ? renderSubjectTags(item.subjectTags) : '',
+            item.infobox ? renderInfobox(item.infobox) : '',
+        ].join(''),
+    }
 }
 
 function renderScoreHistogram(details) {
@@ -173,7 +112,7 @@ function renderEpisodes(eps, progressFetched) {
     `
 }
 
-function bindEpisodeToggles(root) {
+export function bind(root) {
     root.querySelectorAll('.ep-item').forEach(li => {
         const btn = li.querySelector('.ep-toggle')
         if (!btn) return
@@ -214,15 +153,6 @@ function renderInfobox(text) {
 function toNumber(value, fallback = 0) {
     const n = Number(value)
     return Number.isFinite(n) ? n : fallback
-}
-
-function stars(value) {
-    const n = Math.max(0, Math.min(10, toNumber(value)))
-    let out = ''
-    for (let i = 1; i <= 10; i++) {
-        out += `<span class="star ${i <= n ? '' : 'is-empty'}">★</span>`
-    }
-    return out
 }
 
 export async function missingDetail(storage, username, id, category) {

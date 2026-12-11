@@ -1,728 +1,290 @@
-import { sourceContext, isCurrentContext, scopedKey, onSourceChange } from '../source-context.js'
+import { sourceContext, isCurrentContext, onSourceChange } from '../source-context.js'
 import { storageFor } from '../storage.js'
 import { tasksFor } from '../tasks.js'
-import { state, refreshAfterBackup } from '../app.js'
-import { items, meta } from '../storage.js'
-import { taskStatus } from '../tasks.js'
 import { getExternal } from '../external.js'
+import { refreshAfterBackup } from '../app.js'
 import { startBackup } from '../backup/runner.js'
 import { isAbortError } from '../abort.js'
-import {
-    getDefaultSource,
-    requestIntervalKey, requestIntervalLimits, requestIntervalOptions,
-    requestRetryKey, requestRetryLimits, requestRetryOptions,
-} from '../config.js'
-import { escapeHtml, makeMenuButton, paintMenuButton, unique } from '../dom.js'
-import { closeMenu, openMenu } from './menu.js'
-import { beginLoading } from './loading.js'
+import { escapeHtml, makeMenuButton, paintMenuButton } from '../dom.js'
+import { openMenu, closeMenu } from './menu.js'
 
-let stageLabels = []
-let stageIndexByName = {}
-let taskStageIndex = {}
-const modeLabels = {
-    full: '全量备份',
-    incremental: '增量备份',
-    resume: '继续中断',
-}
+const modeLabels = { full: '全量备份', incremental: '增量备份' }
+let active
+let viewSequence = 0
 
-let selectedAuth = ''
-let preferredAuth = ''
-let targetValue = ''
-let defaultUsername = ''
-let credentials = []
-let usernames = []
-let taskInfo = { status: taskStatus.missingMeta, task: null }
-let running = false
-let starting = false
-let verifying = false
-let verifyController = null
-let runHandle = null
-let notice = ''
-let noticeTarget = 'auth'
-let progress = { index: -1, label: '就绪', done: 0, total: 0 }
-let logs = []
-let targetTimer = null
-let taskTarget = ''
-let taskSeq = 0
-let cacheCount = 0
-let cacheTarget = ''
 onSourceChange(() => {
-    runHandle?.stop()
-    verifyController?.abort()
-    taskSeq++
-    selectedAuth = ''
-    preferredAuth = ''
-    targetValue = ''
-    credentials = []
-    usernames = []
-    taskInfo = { status: taskStatus.missingMeta, task: null }
-    running = false
-    starting = false
-    verifying = false
-    runHandle = null
-    logs = []
-    notice = ''
+    active?.handle?.stop()
+    active?.account.dispose()
+    active = null
+    viewSequence++
 })
 
-let interval = readSetting(requestIntervalKey, requestIntervalLimits)
-let maxRetries = readSetting(requestRetryKey, requestRetryLimits)
+const current = session => active === session && isCurrentContext(session.context)
+const busy = session => !!session.operation || session.account.busy
 
-function readSetting(key, limits) {
-    const stored = Number(localStorage.getItem(scopedKey(key)))
-    if (Number.isFinite(stored) && stored >= limits.min && stored <= limits.max) return stored
-    return limits.fallback
-}
-
-function hasAuth() {
-    return credentials.some(item => item.username === selectedAuth)
-}
-
-function canStart() {
-    return !running && !starting && !verifying && !!targetValue.trim() && hasAuth()
-        && taskInfo.status !== taskStatus.unfinished
-}
-
-function canStartIncremental() {
-    return canStart() && cacheTarget === targetValue.trim() && cacheCount > 0
-}
-
-function canResume() {
-    return !running && !starting && !verifying && !!targetValue.trim() && hasAuth()
-        && taskTarget === targetValue.trim()
-        && taskInfo.status === taskStatus.unfinished
-        && (taskInfo.task?.auth_username || '') === selectedAuth
-}
-
-function canDiscard() {
-    return !running && !starting && !verifying
-        && !!targetValue.trim()
-        && taskTarget === targetValue.trim()
-        && taskInfo.status === taskStatus.unfinished
-}
-
-export function setPreferredAuth(username) {
-    preferredAuth = username || ''
-}
-
-export function setNotice(message, target = 'auth') {
-    notice = message || ''
-    noticeTarget = target
-}
-
-async function refreshTask() {
+function createSession() {
     const context = sourceContext()
-    const { meta } = storageFor(context.sourceId)
-    const { getTask } = tasksFor(context.sourceId)
-    const username = targetValue.trim()
-    const seq = ++taskSeq
-    if (!username) {
-        taskInfo = { status: taskStatus.missingMeta, task: null, count: 0 }
-        taskTarget = ''
-        return
+    const external = getExternal(context.sourceId)
+    const session = { context, external, task: null, taskTarget: '', taskSequence: 0, cacheCount: 0,
+        operation: '', handle: null, notice: '', logs: [], view: null,
+        progress: { index: -1, label: '就绪', done: 0, total: null }, settings: {} }
+    for (const [name, key, limits] of [
+        ['interval', external.config.requestIntervalKey, external.config.requestIntervalLimits],
+        ['maxRetries', external.config.requestRetryKey, external.config.requestRetryLimits],
+    ]) {
+        let value
+        try {
+            const stored = localStorage.getItem(external.backupUi.settingKey(key))
+            value = stored === null ? limits.fallback : Number(stored)
+        } catch {}
+        session.settings[name] = Number.isFinite(value) && value >= limits.min && value <= limits.max ? value : limits.fallback
     }
-    const [info, record] = await Promise.all([
-        getTask(username, { includeCompleted: true }),
-        meta.get(username),
-    ])
-    if (!isCurrentContext(context) || seq !== taskSeq || username !== targetValue.trim()) return
-    taskInfo = { ...info, count: record?.completeness?.done || 0 }
-    taskTarget = username
+    session.account = external.backupUi.createAccount({
+        isCurrent: () => current(session),
+        isBusy: () => !!session.operation,
+        paint: () => session.view?.paint(),
+        refresh: reset => refreshView(session, reset),
+        changed: (load = true) => {
+            session.taskTarget = ''
+            session.task = null
+            session.view?.paint()
+            if (load) updateTask(session, true).catch(error => showError(session, error))
+        },
+    })
+    return session
 }
 
-async function readCacheCount(username) {
-    if (!username) return 0
-    try {
-        return await items.countByOwner(username)
-    } catch {
-        return 0
-    }
+function showError(session, error) {
+    if (!current(session)) return
+    session.notice = error.message
+    session.view?.paint()
 }
 
-function taskCounts(task) {
-    const done = task?.progress?.done || 0
-    const total = task?.progress?.total || 0
-    if (taskInfo.status === taskStatus.completed && !total) {
-        const finished = taskInfo.count || done
-        return { done: finished, total: finished }
-    }
-    return { done, total }
+async function updateTask(session, restore) {
+    const username = session.account.username
+    const ticket = ++session.taskSequence
+    const storage = storageFor(session.context.sourceId)
+    const record = username ? await storage.meta.get(username) : null
+    const task = record?.task || null
+    const progress = restore ? await session.external.backupUi.restoreTask(task, record) : null
+    const count = restore && username ? await storage.items.countByOwner(username) : 0
+    if (!current(session) || ticket !== session.taskSequence || username !== session.account.username) return
+    session.task = task
+    session.taskTarget = username
+    if (restore) { session.progress = progress; session.cacheCount = count }
+    session.view?.paint()
 }
 
-function syncProgressFromTask() {
-    if (running) return
-    const task = taskInfo.task
-    if (taskInfo.status === taskStatus.unfinished && task) {
-        const index = taskStageIndex[task.stage] ?? -1
-        progress = {
-            index,
-            label: index >= 0 ? stageLabels[index] : '就绪',
-            done: task.progress?.done || 0,
-            total: task.progress?.total || 0,
-        }
-        return
-    }
-    if (taskInfo.status === taskStatus.completed && task) {
-        const counts = taskCounts(task)
-        progress = {
-            index: stageLabels.length,
-            label: '完成',
-            done: counts.done,
-            total: counts.total,
-        }
-        return
-    }
-    progress = { index: -1, label: '就绪', done: 0, total: 0 }
+async function refreshView(session, reset = false) {
+    if (!current(session)) return
+    if (reset) { session.notice = ''; session.logs = []; session.task = null; session.taskTarget = '' }
+    if (session.view?.current()) await renderBackup({ isCurrent: session.view.isCurrent })
 }
 
-export async function renderBackup() {
-    const context = sourceContext()
-    const { meta } = storageFor(context.sourceId)
-    const main = document.getElementById('main')
-    if (main.dataset.route !== 'backup') return
+function availability(session) {
+    const { account, task } = session
+    const idle = !busy(session) && !!account.username && session.taskTarget === account.username
+    const start = idle && account.ready && !task?.incomplete
+    return { full: start, incremental: start && session.cacheCount > 0,
+        resume: idle && account.ready && !!task?.incomplete && task.auth_username === account.authUsername,
+        discard: idle && !!task?.incomplete, stop: !!session.handle }
+}
+
+export async function renderBackup({ isCurrent }) {
+    const session = active || (active = createSession())
+    const ticket = ++viewSequence
+    if (!session.operation) await session.account.load()
+    if (!current(session) || ticket !== viewSequence || !isCurrent()) return
+    await updateTask(session, !session.operation)
+    if (!current(session) || ticket !== viewSequence || !isCurrent()) return
     closeMenu()
-
-    defaultUsername = getDefaultSource()?.username || ''
-    const preferredTarget = state.data?.user?.username || defaultUsername
-    if (!targetValue && preferredTarget) targetValue = preferredTarget
-
-    const external = getExternal()
-    ;({ stageLabels, stageIndexByName, taskStageIndex } = external.config)
-    interval = readSetting(requestIntervalKey, requestIntervalLimits)
-    maxRetries = readSetting(requestRetryKey, requestRetryLimits)
-    const [records, stored] = await Promise.all([meta.list(), external.listCredentials()])
-    if (!isCurrentContext(context)) return
-    credentials = stored
-    usernames = unique([defaultUsername, ...records.map(record => record.username)])
-
-    if (preferredAuth && credentials.some(item => item.username === preferredAuth)) {
-        selectedAuth = preferredAuth
-        preferredAuth = ''
-    } else if (!credentials.some(item => item.username === selectedAuth)) {
-        const viewUser = state.data?.user?.username
-        selectedAuth = credentials.find(item => item.username === viewUser)?.username
-            || credentials[0]?.username
-            || ''
-    }
-
-    const initialTarget = targetValue.trim()
-    cacheCount = await readCacheCount(initialTarget)
-    cacheTarget = initialTarget === targetValue.trim() ? initialTarget : ''
-    await refreshTask()
-    syncProgressFromTask()
-    if (!isCurrentContext(context) || main.dataset.route !== 'backup') return
-    renderShell(main)
-    bindTarget(main)
-    bindAuth(main)
-    bindSettings(main)
-    bindActions(main)
-    paintAll()
-}
-
-function stageStripHtml() {
-    const parts = []
-    for (let i = 0; i < stageLabels.length; i += 1) {
-        parts.push(`<span class="stage-node" data-stage="${i}" title="${stageLabels[i]}"></span>`)
-        if (i < stageLabels.length - 1) parts.push('<span class="stage-bar"></span>')
-    }
-    return parts.join('')
-}
-
-function renderShell(main) {
-
+    const main = document.getElementById('main')
+    const { config } = session.external
+    const modes = config.capabilities.incremental ? ['full', 'incremental'] : ['full']
     main.innerHTML = `
-        <div class="backup-head"><h1>备份</h1></div>
-        <div class="backup-grid">
-            <div class="backup-col">
-                <section class="panel">
-                    <h2 class="panel-title">备份目标</h2>
-                    <div class="field field-target">
-                        <span class="field-label">username</span>
-                        <div class="target-control">
-                            <span id="target-select-slot"></span>
-                            <input type="text" id="target-input" value="${escapeHtml(targetValue)}"
-                                placeholder="${escapeHtml(getExternal().config.targetPlaceholder)}" autocomplete="off"
-                                aria-label="备份目标 username" ${running ? 'disabled' : ''}>
-                        </div>
-                    </div>
-                </section>
-
-                ${getExternal().authUi.renderPanel({ selectedAuth, credentials, running })}
-
-                <section class="panel">
-                    <h2 class="panel-title">任务记录</h2>
-                    <div id="task-record"></div>
-                </section>
-
-                <section class="panel">
-                    <h2 class="panel-title">请求设置</h2>
-                    <div class="settings-row">
-                        <span>请求间隔</span>
-                        <span class="inline-select-slot" id="interval-slot"></span>
-                    </div>
-                    <div class="settings-row">
-                        <span>失败重试</span>
-                        <span class="inline-select-slot" id="retry-slot"></span>
-                    </div>
-                </section>
-            </div>
-
-            <div class="backup-col">
-                <section class="panel">
-                    <h2 class="panel-title">执行</h2>
-                    <div class="stage-strip" id="stage-strip">${stageStripHtml()}</div>
-                    <div class="row-actions">
-                        <button type="button" class="task-btn" id="b-full" ${canStart() ? '' : 'disabled'}>全量备份</button>
-                        <button type="button" class="task-btn" id="b-inc" ${canStartIncremental() ? '' : 'disabled'}>增量备份</button>
-                        <button type="button" class="task-btn" id="b-resume" ${canResume() ? '' : 'disabled'}>继续</button>
-                        <button type="button" class="task-btn" id="b-discard" ${canDiscard() ? '' : 'disabled'}>放弃断点</button>
-                        <button type="button" class="task-btn" id="b-stop" ${running ? '' : 'disabled'}>停止备份</button>
-                    </div>
-                    <p class="hint" id="inc-hint" hidden>本机没有该用户的收藏缓存，需先做一次全量备份。</p>
-                    <div class="progress-block">
-                        <div class="progress-line">
-                            <span id="progress-stage">就绪</span>
-                            <span id="progress-ratio">0%</span>
-                        </div>
-                        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-                        <div class="progress-meta"><span id="progress-count">0 / 0</span></div>
-                    </div>
-                    <div class="form-status" id="run-status" role="status" aria-live="polite"></div>
-                </section>
-
-                <section class="panel">
-                    <h2 class="panel-title">日志</h2>
-                    <div class="log" id="backup-log"></div>
-                </section>
-            </div>
-        </div>
-    `
-}
-
-function bindTarget(main) {
-    const slot = main.querySelector('#target-select-slot')
-    const input = main.querySelector('#target-input')
-    const button = makeMenuButton(usernames.includes(targetValue) ? targetValue : '其他', { disabled: running })
-    button.id = 'target-select-btn'
-    slot.appendChild(button)
-
+        <div class="backup-head"><h1>备份</h1></div><div class="backup-grid">
+            <div class="backup-col" id="backup-account">${session.account.render()}</div>
+            <section class="panel"><h2 class="panel-title">请求设置</h2>
+                <div class="settings-row"><span>请求间隔</span><span id="interval-slot"></span></div>
+                <div class="settings-row"><span>失败后额外重试</span><span id="retry-slot"></span></div>
+            </section>
+            <section class="panel"><h2 class="panel-title">任务记录</h2><div id="task-record"></div></section>
+            <section class="panel"><h2 class="panel-title">执行</h2>
+                <div class="stage-strip" id="stage-strip">${config.stageLabels.map((label, index) => `${index ? '<span class="stage-bar"></span>' : ''}<span class="stage-node" data-stage="${index}" title="${escapeHtml(label)}"></span>`).join('')}</div>
+                <div class="progress-block"><div class="progress-line"><span id="progress-stage"></span><span id="progress-ratio"></span></div>
+                    <div class="progress-bar" id="progress-bar" role="progressbar" aria-label="备份进度"><div class="progress-fill" id="progress-fill"></div></div>
+                    <div class="progress-meta"><span id="progress-count"></span></div></div>
+                <div class="row-actions">
+                    ${modes.map(mode => `<button class="task-btn" data-mode="${mode}">${modeLabels[mode]}</button>`).join('')}
+                    <span class="resume-actions"><button class="task-btn" data-mode="resume">继续</button><button class="task-btn" id="b-discard">放弃断点</button></span><button class="task-btn" id="b-stop">停止备份</button>
+                </div><div class="form-status" id="run-status" role="status" aria-live="polite"></div>
+            </section>
+            <section class="panel"><h2 class="panel-title">日志</h2><div class="log" id="backup-log"></div></section>
+        </div>`
+    const root = main.querySelector('.backup-grid')
+    const accountRoot = main.querySelector('#backup-account')
+    const byId = id => root.querySelector('#' + id)
+    const viewCurrent = () => current(session) && ticket === viewSequence && isCurrent() && root.isConnected
+    const settingButtons = []
+    const appendLog = line => {
+        if (!viewCurrent()) return
+        const log = byId('backup-log')
+        const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 4
+        const element = document.createElement('div')
+        element.className = 'log-line is-' + line.type
+        element.textContent = line.message
+        log.append(element)
+        while (log.children.length > 120) log.firstElementChild.remove()
+        if (atBottom) log.scrollTop = log.scrollHeight
+    }
     const paint = () => {
-        paintMenuButton(button, usernames.includes(targetValue) ? targetValue : '其他')
+        if (!viewCurrent()) return
+        const available = availability(session)
+        const { task, account, progress } = session
+        const state = session.operation === 'running' || session.operation === 'starting' ? '运行中' : task?.incomplete ? '未完成' : task ? '已完成' : '无任务'
+        const rows = [
+            ['状态', state], ['模式', task ? modeLabels[task.mode] : session.operation ? modeLabels[session.mode] : '—'],
+            ['授权与目标', session.external.backupUi.taskAccount(task, account)],
+            ['进度', task ? session.external.backupUi.taskCount(task) : '—'],
+            ['更新', task ? new Date(task.updated_at).toLocaleString() : '—'],
+        ]
+        byId('task-record').innerHTML = rows.map(([label, value]) => `<div class="task-row"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`).join('')
+            + (available.resume ? '<p class="hint">可继续该断点。</p>' : '')
+        root.querySelectorAll('[data-mode]').forEach(button => { button.disabled = !available[button.dataset.mode] })
+        byId('b-discard').disabled = !available.discard
+        byId('b-stop').disabled = !available.stop
+        settingButtons.forEach(button => { button.disabled = busy(session) })
+        account.paint(accountRoot, busy(session))
+        root.querySelectorAll('.stage-node').forEach((node, index) => {
+            node.classList.toggle('is-done', index < progress.index)
+            node.classList.toggle('is-cur', index === progress.index)
+        })
+        root.querySelectorAll('.stage-bar').forEach((bar, index) => bar.classList.toggle('is-fill', index < progress.index))
+        const known = Number.isFinite(progress.total) && progress.total > 0
+        const emptyComplete = progress.label === '完成' && progress.total === 0
+        const ratio = emptyComplete ? 100 : known ? Math.min(100, Math.round(progress.done / progress.total * 100)) : null
+        const count = known ? progress.done + ' / ' + progress.total + ' 条' : progress.total === 0 ? '0 条' : '已完成 ' + progress.done + ' 条'
+        const group = progress.group
+        byId('progress-stage').textContent = progress.label
+        byId('progress-ratio').textContent = ratio === null ? '' : ratio + '%'
+        byId('progress-fill').style.width = (ratio ?? 0) + '%'
+        byId('progress-count').textContent = group ? group.step + ' / ' + group.steps + ' 组 · ' + group.name + (progress.total === null ? '' : ' ' + count) : count
+        const bar = byId('progress-bar')
+        bar.setAttribute('aria-valuetext', progress.label + ' · ' + byId('progress-count').textContent)
+        for (const [key, value] of [['aria-valuenow', emptyComplete ? 100 : progress.done], ['aria-valuemin', 0], ['aria-valuemax', emptyComplete ? 100 : progress.total]]) {
+            if (ratio === null) bar.removeAttribute(key)
+            else bar.setAttribute(key, String(value))
+        }
+        byId('run-status').textContent = session.notice
     }
+    session.view = { current: viewCurrent, isCurrent, paint, appendLog }
+    session.account.bind(accountRoot)
+    for (const [name, key, choices, slot] of [
+        ['interval', config.requestIntervalKey, config.requestIntervalOptions, 'interval-slot'],
+        ['maxRetries', config.requestRetryKey, config.requestRetryOptions, 'retry-slot'],
+    ]) {
+        const label = () => choices.find(item => item.value === session.settings[name])?.label || String(session.settings[name])
+        const button = makeMenuButton(label())
+        settingButtons.push(button)
+        byId(slot).append(button)
+        const settingName = byId(slot).previousElementSibling.textContent
+        button.setAttribute('aria-label', settingName + ' ' + label())
+        button.addEventListener('click', () => {
+            if (!viewCurrent() || busy(session)) return
+            openMenu({ anchor: button, items: choices.map(item => ({ ...item, value: String(item.value) })), current: String(session.settings[name]),
+                onPick: value => {
+                    if (!viewCurrent() || busy(session)) return
+                    session.settings[name] = Number(value)
+                    try { localStorage.setItem(session.external.backupUi.settingKey(key), value) } catch {}
+                    paintMenuButton(button, label())
+                    button.setAttribute('aria-label', settingName + ' ' + label())
+                },
+            })
+        })
+    }
+    root.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => run(session, button.dataset.mode)))
+    byId('b-discard').addEventListener('click', () => discard(session))
+    byId('b-stop').addEventListener('click', () => session.handle?.stop())
+    session.logs.forEach(appendLog)
+    paint()
+}
 
-    button.addEventListener('click', () => {
-        if (running) return
-        openMenu({
-            anchor: button,
-            items: [
-                { value: '__other__', label: '其他' },
-                ...usernames.map(name => ({
-                    value: name,
-                    label: name,
-                    tag: name === defaultUsername ? '默认' : '',
-                })),
-            ],
-            current: usernames.includes(targetValue) ? targetValue : '__other__',
-            onPick: value => {
-                if (value === '__other__') {
-                    paintMenuButton(button, '其他')
-                    input.focus()
-                    return
-                }
-                targetValue = value
-                input.value = value
-                paint()
-                cacheTarget = ''
-                paintButtons()
-                updateTaskState()
+async function discard(session) {
+    if (!current(session) || !availability(session).discard) return
+    const username = session.account.username
+    const taskId = session.task.task_id
+    session.operation = 'discarding'
+    session.view?.paint()
+    try {
+        await tasksFor(session.context.sourceId).discardTask(username, taskId)
+        if (!current(session)) return
+        session.notice = ''
+        session.logs = []
+    } catch (error) { showError(session, error) } finally {
+        if (current(session)) {
+            session.operation = ''
+            await refreshView(session)
+        }
+    }
+}
+
+async function run(session, mode) {
+    if (!current(session) || !availability(session)[mode]) return
+    session.mode = mode
+    session.operation = 'starting'
+    session.notice = ''
+    session.logs = []
+    session.view?.paint()
+    session.view?.current() && document.getElementById('backup-log').replaceChildren()
+    try {
+        await session.account.load()
+        await updateTask(session, true)
+        if (!current(session)) return
+        const { account, task } = session
+        if (!account.ready) throw new Error('没有有效授权，不能开始备份')
+        if (mode === 'resume') {
+            if (!task?.incomplete) throw new Error('该目标没有可继续的断点')
+            if (task.auth_username !== account.authUsername) throw new Error('断点属于授权账号 ' + task.auth_username + '，可先放弃断点再重新开始')
+        } else if (task?.incomplete) throw new Error('该目标已有未完成任务，请先继续或放弃断点')
+        if (mode === 'incremental' && !session.cacheCount) throw new Error('本机没有该目标的收藏缓存，无法增量备份')
+        const username = account.username
+        session.operation = 'running'
+        session.progress = { index: -1, label: '准备中', done: 0, total: null }
+        const handle = startBackup({ sourceId: session.context.sourceId, username, authUsername: account.authUsername,
+            mode, ...session.settings, ...session.external.backupUi.runOptions(),
+            onStage: (label, total, group) => {
+                if (!current(session)) return
+                session.progress = session.external.backupUi.stageProgress(label, total, group, session.progress)
+                session.view?.paint()
+            },
+            onProgress: done => {
+                if (!current(session)) return
+                session.progress.done = done
+                session.view?.paint()
+                if (session.progress.label !== '完成') updateTask(session, false).catch(error => showError(session, error))
+            },
+            onLog: (message, type = 'info') => {
+                if (!current(session)) return
+                const line = { message, type }
+                session.logs.push(line)
+                if (session.logs.length > 120) session.logs.shift()
+                session.view?.appendLog(line)
             },
         })
-    })
-
-    input.addEventListener('input', () => {
-        targetValue = input.value
-        paint()
-        cacheTarget = ''
-        paintButtons()
-        clearTimeout(targetTimer)
-        targetTimer = setTimeout(updateTaskState, 250)
-    })
-}
-
-async function updateTaskState() {
-    const target = targetValue.trim()
-    await refreshTask()
-    if (target !== targetValue.trim()) return
-    cacheCount = await readCacheCount(target)
-    if (target !== targetValue.trim()) return
-    cacheTarget = target
-    syncProgressFromTask()
-    paintTaskRecord()
-    paintButtons()
-    paintProgress()
-}
-
-function bindAuth(main) {
-    getExternal().authUi.bindAuth(main, {
-        get selectedAuth() { return selectedAuth },
-        set selectedAuth(value) { selectedAuth = value },
-        get credentials() { return credentials },
-        set credentials(value) { credentials = value },
-        get running() { return running },
-        set running(value) { running = value },
-        get verifying() { return verifying },
-        set verifying(value) { verifying = value },
-        get verifyController() { return verifyController },
-        set verifyController(value) { verifyController = value },
-    }, { renderBackup, setNotice, paintStatus, paintButtons })
-}
-
-function bindSettings(main) {
-    const intervalSlot = main.querySelector('#interval-slot')
-    const retrySlot = main.querySelector('#retry-slot')
-    const intervalButton = makeMenuButton(
-        requestIntervalOptions.find(item => item.value === interval)?.label || String(interval)
-    )
-    const retryButton = makeMenuButton(
-        requestRetryOptions.find(item => item.value === maxRetries)?.label || String(maxRetries)
-    )
-    intervalSlot.appendChild(intervalButton)
-    retrySlot.appendChild(retryButton)
-
-    intervalButton.addEventListener('click', () => {
-        openMenu({
-            anchor: intervalButton,
-            items: requestIntervalOptions.map(item => ({
-                value: String(item.value),
-                label: item.label,
-            })),
-            current: String(interval),
-            onPick: value => {
-                interval = Number(value)
-                localStorage.setItem(scopedKey(requestIntervalKey), String(interval))
-                paintMenuButton(intervalButton, requestIntervalOptions
-                    .find(item => item.value === interval)?.label || value)
-            },
-        })
-    })
-
-    retryButton.addEventListener('click', () => {
-        openMenu({
-            anchor: retryButton,
-            items: requestRetryOptions.map(item => ({
-                value: String(item.value),
-                label: item.label,
-            })),
-            current: String(maxRetries),
-            onPick: value => {
-                maxRetries = Number(value)
-                localStorage.setItem(scopedKey(requestRetryKey), String(maxRetries))
-                paintMenuButton(retryButton, requestRetryOptions
-                    .find(item => item.value === maxRetries)?.label || value)
-            },
-        })
-    })
-}
-
-function bindActions(main) {
-    main.querySelector('#b-full').addEventListener('click', () => startRun('full'))
-    main.querySelector('#b-inc').addEventListener('click', () => startRun('incremental'))
-    main.querySelector('#b-resume').addEventListener('click', () => startRun('resume'))
-    main.querySelector('#b-stop').addEventListener('click', () => runHandle?.stop())
-    main.querySelector('#b-discard').addEventListener('click', discardCheckpoint)
-}
-
-async function discardCheckpoint() {
-    if (!canDiscard()) return
-    const target = taskTarget
-    const taskId = taskInfo.task.task_id
-    const context = sourceContext(target)
-    const { discardTask } = tasksFor(context.sourceId)
-    starting = true
-    paintButtons()
-    try {
-        await discardTask(target, taskId)
-        if (!isCurrentContext(context)) return
-        notice = ''
-        logs = []
-    } catch (error) {
-        if (!isCurrentContext(context)) return
-        setNotice('放弃断点失败：' + (error?.message || error), 'run')
-    } finally {
-        if (!isCurrentContext(context)) return
-        starting = false
-        await renderBackup()
-    }
-}
-
-async function startRun(mode) {
-    if (running || starting || verifying) return
-    starting = true
-    paintButtons()
-    const loading = beginLoading('正在启动备份…', {
-        onCancel: () => runHandle?.stop(),
-        returnFocus: () => document.getElementById('b-full'),
-        fallbackFocus: () => document.getElementById('b-stop'),
-    })
-    let ready = false
-    const markReady = () => {
-        if (ready) return
-        ready = true
-        loading.close()
-    }
-    try {
-        await runBackup(mode, markReady)
-    } catch (error) {
-        setNotice('备份启动失败：' + (error?.message || error), 'run')
-        paintStatus()
-    } finally {
-        starting = false
-        paintTaskRecord()
-        paintButtons()
-        loading.close()
-    }
-}
-
-async function runBackup(mode, markReady) {
-    const context = sourceContext(targetValue.trim())
-    const { getTask } = tasksFor(context.sourceId)
-    const target = targetValue.trim()
-    if (!target) {
-        setNotice('请填写备份目标', 'run')
-        paintStatus()
-        return
-    }
-
-    try {
-        const external = getExternal()
-        const stored = await external.listCredentials()
-        if (!isCurrentContext(context)) return
-        credentials = stored
-        taskInfo = await getTask(target, { includeCompleted: true })
-    } catch (error) {
-        setNotice('读取本地凭证或任务失败：' + (error?.message || error), 'run')
-        paintButtons()
-        paintStatus()
-        return
-    }
-
-    if (!credentials.some(item => item.username === selectedAuth)) {
-        setNotice('没有有效授权，不能开始备份', 'run')
-        paintButtons()
-        paintStatus()
-        return
-    }
-
-    if (mode === 'resume') {
-        if (taskInfo.status !== taskStatus.unfinished) {
-            setNotice('该目标没有可继续的断点', 'run')
-            paintButtons()
-            paintStatus()
-            return
-        }
-        if ((taskInfo.task?.auth_username || '') !== selectedAuth) {
-            setNotice('断点属于授权账号 ' + (taskInfo.task?.auth_username || '—')
-                + '，可先放弃断点再重新开始', 'run')
-            paintButtons()
-            paintStatus()
-            return
-        }
-    } else if (taskInfo.status === taskStatus.unfinished) {
-        setNotice('该目标已有未完成任务，请先继续或放弃断点', 'run')
-        paintButtons()
-        paintStatus()
-        return
-    } else if (mode === 'incremental') {
-        const count = await readCacheCount(target)
-        if (!count) {
-            cacheCount = 0
-            cacheTarget = target
-            setNotice('本机没有该目标的收藏缓存，无法增量备份', 'run')
-            paintButtons()
-            paintStatus()
-            return
-        }
-        cacheCount = count
-        cacheTarget = target
-    }
-
-    if (!isCurrentContext(context)) return
-    running = true
-    notice = ''
-    logs = []
-    progress = { index: -1, name: '', label: '准备中', done: 0, total: 0 }
-    paintTaskRecord()
-    paintButtons()
-    paintProgress()
-    paintLog()
-    paintStatus()
-
-    const handle = startBackup({
-        sourceId: context.sourceId,
-        username: target,
-        authUsername: selectedAuth,
-        mode,
-        interval,
-        maxRetries,
-        onStage: (name, total) => {
-            if (!isCurrentContext(context)) return
-            if (name === '完成') {
-                progress = { index: stageLabels.length, label: '完成', done: 1, total: 1 }
-            } else {
-                const base = name.split('（')[0]
-                const mapped = stageIndexByName[base]
-                const index = mapped ?? progress.index
-                if (name !== progress.name || index !== progress.index) progress.done = 0
-                progress.name = name
-                progress.index = index
-                progress.total = total || 0
-                progress.label = mapped === undefined ? name : stageLabels[mapped] + name.slice(base.length)
-            }
-            markReady()
-            paintProgress()
-        },
-        onProgress: done => {
-            if (!isCurrentContext(context)) return
-            progress.done = done
-            markReady()
-            paintProgress()
-        },
-        onLog: (message, type) => {
-            if (!isCurrentContext(context)) return
-            logs.push({ message, type })
-            if (logs.length > 120) logs = logs.slice(-120)
-            paintLog()
-        },
-    })
-    runHandle = handle
-
-    try {
+        session.handle = handle
+        session.view?.paint()
         await handle.promise
-        if (!isCurrentContext(context)) return
-        await refreshAfterBackup(target, context.sourceId)
-        if (!isCurrentContext(context)) return
-        setNotice('备份完成', 'run')
+        if (!current(session)) return
+        await refreshAfterBackup(username, session.context.sourceId)
+        if (current(session)) session.notice = session.external.backupUi.completionNotice
     } catch (error) {
-        if (!isCurrentContext(context)) return
-        if (isAbortError(error)) {
-            setNotice('已停止，任务保持未完成', 'run')
-        } else {
-            setNotice('备份失败：' + (error?.message || error), 'run')
-        }
+        if (current(session)) session.notice = isAbortError(error) ? session.external.backupUi.stoppedNotice : error.message
     } finally {
-        if (!isCurrentContext(context)) return
-        running = false
-        runHandle = null
-        await refreshTask()
-        if (isCurrentContext(context) && document.getElementById('main')?.dataset.route === 'backup') await renderBackup()
+        if (current(session)) {
+            session.handle = null
+            session.operation = ''
+            await updateTask(session, true)
+            await refreshView(session)
+        }
     }
-}
-
-function paintAll() {
-    paintTaskRecord()
-    paintButtons()
-    paintProgress()
-    paintLog()
-    paintStatus()
-}
-
-function paintTaskRecord() {
-    const el = document.getElementById('task-record')
-    if (!el) return
-    const task = taskInfo.task
-    let stateLabel = '无任务'
-    if (running) stateLabel = '运行中'
-    else if (taskInfo.status === taskStatus.unfinished) stateLabel = '未完成'
-    else if (taskInfo.status === taskStatus.completed) stateLabel = '已完成'
-
-    if (!task) {
-        el.innerHTML = `<p class="hint">${stateLabel === '运行中' ? '正在执行备份。' : '尚无任务记录。'}</p>`
-        return
-    }
-
-    const { done, total } = taskCounts(task)
-    const updated = task.updated_at ? new Date(task.updated_at).toLocaleString() : '—'
-    const unfinished = taskInfo.status === taskStatus.unfinished
-    const authMismatch = unfinished
-        && (task.auth_username || '') !== selectedAuth
-    const resumeReady = unfinished && hasAuth() && !authMismatch
-    const hint = resumeReady && !running && !starting ? '<p class="hint">可继续该断点。</p>' : ''
-    el.innerHTML = `
-        <div class="task-row"><span>状态</span><strong>${stateLabel}</strong></div>
-        <div class="task-row"><span>模式</span><strong>${modeLabels[task.mode] || task.mode}</strong></div>
-        <div class="task-row"><span>授权与目标</span><strong>${escapeHtml((task.auth_username || '—') + ' → ' + task.username)}</strong></div>
-        <div class="task-row"><span>进度</span><strong>${done} / ${total}</strong></div>
-        <div class="task-row"><span>更新</span><strong>${escapeHtml(updated)}</strong></div>
-        ${hint}
-    `
-}
-
-function paintButtons() {
-    const set = (id, disabled) => {
-        const el = document.getElementById(id)
-        if (el) el.disabled = disabled
-    }
-    set('b-full', !canStart())
-    set('b-inc', !canStartIncremental())
-    set('b-resume', !canResume())
-    set('b-discard', !canDiscard())
-    set('b-stop', !running)
-    set('b-login', running || verifying)
-    set('b-paste', running || verifying)
-    set('paste-input', running || verifying)
-    set('paste-save', running || verifying)
-    set('paste-cancel', running)
-    set('target-select-btn', running)
-    set('auth-select-btn', running || !credentials.length)
-
-    const input = document.getElementById('target-input')
-    if (input) input.disabled = running
-    const incHint = document.getElementById('inc-hint')
-    if (incHint) {
-        const known = cacheTarget === targetValue.trim()
-        incHint.hidden = !canStart() || !known || cacheCount > 0
-    }
-}
-
-function paintProgress() {
-    const nodes = document.querySelectorAll('#stage-strip .stage-node')
-    nodes.forEach(node => {
-        const index = Number(node.dataset.stage)
-        node.classList.toggle('is-done', index < progress.index)
-        node.classList.toggle('is-cur', index === progress.index)
-    })
-    const bars = document.querySelectorAll('#stage-strip .stage-bar')
-    bars.forEach((bar, index) => bar.classList.toggle('is-fill', index < progress.index))
-
-    const finished = progress.index >= stageLabels.length
-    const ratio = progress.total > 0
-        ? Math.min(100, Math.round(progress.done / progress.total * 100))
-        : finished ? 100 : 0
-    const stageEl = document.getElementById('progress-stage')
-    const ratioEl = document.getElementById('progress-ratio')
-    const fillEl = document.getElementById('progress-fill')
-    const countEl = document.getElementById('progress-count')
-    if (stageEl) stageEl.textContent = progress.label || '就绪'
-    if (ratioEl) ratioEl.textContent = ratio + '%'
-    if (fillEl) fillEl.style.width = ratio + '%'
-    if (countEl) {
-        countEl.textContent = finished && !progress.total
-            ? `${progress.done} 条`
-            : `${progress.done} / ${progress.total}`
-    }
-}
-
-function paintLog() {
-    const el = document.getElementById('backup-log')
-    if (!el) return
-    el.innerHTML = logs.length
-        ? logs.map(line => `<div class="log-line ${line.type ? 'is-' + line.type : ''}">${escapeHtml(line.message)}</div>`).join('')
-        : '<div class="log-line">等待操作…</div>'
-    el.scrollTop = el.scrollHeight
-}
-
-function paintStatus() {
-    const authEl = document.getElementById('auth-status')
-    const runEl = document.getElementById('run-status')
-    if (authEl) authEl.textContent = noticeTarget === 'auth' ? notice : ''
-    if (runEl) runEl.textContent = noticeTarget === 'run' ? notice : ''
 }

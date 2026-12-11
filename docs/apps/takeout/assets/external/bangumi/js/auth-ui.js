@@ -4,10 +4,10 @@ import { makeMenuButton, escapeHtml } from '../../../js/dom.js'
 import { openMenu } from '../../../js/ui/menu.js'
 import { isAbortError } from '../../../js/abort.js'
 
-export function renderPanel({ selectedAuth, credentials, running }) {
-    const authName = selectedAuth || '未选择'
-    const authInitial = selectedAuth ? selectedAuth.slice(0, 1) : '?'
-    const authState = credentials.some(item => item.username === selectedAuth) ? '有效凭证' : '远程备份不可用'
+export function renderPanel({ authUsername, credentials, running }) {
+    const authName = authUsername || '未选择'
+    const authInitial = authUsername ? authUsername.slice(0, 1) : '?'
+    const authState = credentials.some(item => item.username === authUsername) ? '有效凭证' : '远程备份不可用'
     return `
                 <section class="panel">
                     <h2 class="panel-title">授权账号</h2>
@@ -43,7 +43,7 @@ export function bindAuth(main, state, { renderBackup, setNotice, paintStatus, pa
     const context = sourceContext()
     const slot = main.querySelector('#auth-select-slot')
     const button = makeMenuButton(
-        state.selectedAuth || (state.credentials.length ? '选择授权账号' : '暂无账号'),
+        state.authUsername || (state.credentials.length ? '选择授权账号' : '暂无账号'),
         { disabled: state.running || !state.credentials.length }
     )
     button.id = 'auth-select-btn'
@@ -58,9 +58,9 @@ export function bindAuth(main, state, { renderBackup, setNotice, paintStatus, pa
                 label: item.username,
                 tag: '有效凭证',
             })),
-            current: state.selectedAuth,
+            current: state.authUsername,
             onPick: value => {
-                state.selectedAuth = value
+                state.authUsername = value
                 return renderBackup()
             },
         })
@@ -130,7 +130,7 @@ export function bindAuth(main, state, { renderBackup, setNotice, paintStatus, pa
         state.verifying = false
         state.verifyController = null
         if (state.running) return
-        state.selectedAuth = result.username
+        state.authUsername = result.username
         setNotice('已添加 ' + result.username)
         form.hidden = true
         input.value = ''
@@ -138,3 +138,12 @@ export function bindAuth(main, state, { renderBackup, setNotice, paintStatus, pa
     })
 }
 
+export function paintAuth(main, state) {
+    const set = (id, disabled) => { main.querySelector('#' + id).disabled = disabled }
+    set('b-login', state.running || state.verifying)
+    set('b-paste', state.running || state.verifying)
+    set('paste-input', state.running || state.verifying)
+    set('paste-save', state.running || state.verifying)
+    set('paste-cancel', state.running)
+    set('auth-select-btn', state.running || state.verifying || !state.credentials.length)
+}

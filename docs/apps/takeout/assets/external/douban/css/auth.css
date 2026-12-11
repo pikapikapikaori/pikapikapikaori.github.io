@@ -102,3 +102,19 @@
         transparent 4px 6px
     );
 }
+
+.douban-account .account-line {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.douban-account .d-account-text {
+    flex: 1 1 120px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.douban-account .account-name,
+.douban-account .account-sub {
+    display: block;
+}

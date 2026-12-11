@@ -7,9 +7,10 @@ export { collectionVersionField } from './config.js'
 export { buildBlob } from './export.js'
 export const styles = [
     new URL('../css/auth.css', import.meta.url).href,
-    new URL('../css/backup.css', import.meta.url).href,
 ]
 
 export * as authUi from './auth-ui.js'
 export { listCredentials, logout as removeCredential } from './auth.js'
 export { createRun } from './backup.js'
+
+export * as backupUi from './backup-ui.js'

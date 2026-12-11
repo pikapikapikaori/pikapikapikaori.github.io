@@ -31,10 +31,10 @@ export async function renderUsers() {
     defaultDataUrl = source?.dataUrl || ''
 
     const external = getExternal()
-    const [records, credentials] = await Promise.all([meta.list(), external.config.capabilities.credentials ? external.listCredentials() : Promise.resolve([])])
-    const credentialNames = new Set(credentials.map(item => item.username))
+    const [records, accounts] = await Promise.all([meta.list(), external.credentialUi ? external.credentialUi.listAccounts() : []])
+    const accountNames = new Set(accounts)
     const recordNameSet = new Set(records.map(record => record.username).filter(Boolean))
-    const names = unique([defaultUsername, ...recordNameSet, ...credentials.map(item => item.username)])
+    const names = unique([defaultUsername, ...recordNameSet, ...accounts])
         .filter(Boolean)
     const counts = await Promise.all(names.map(name => items.countByOwner(name)))
     if (!isCurrentContext(context) || token !== viewToken || main.dataset.route !== 'users') return
@@ -46,20 +46,15 @@ export async function renderUsers() {
             <div class="user-pick-list" role="listbox" aria-label="本地用户">
                 ${names.map((name, index) => {
                     const count = counts[index] || 0
-                    const hasCredential = credentialNames.has(name)
-                    const onlyCredential = hasCredential && count === 0
-                    const metaText = count > 0
-                        ? '本地缓存 ' + count + ' 条' + (hasCredential ? ' · 已保存凭证' : '')
-                        : hasCredential
-                            ? '无本地缓存 · 已保存凭证'
-                            : '无本地缓存'
-                    const tags = []
-                    if (name === defaultUsername) tags.push('默认')
-                    if (onlyCredential) tags.push('仅有凭证')
+                    const hasAccount = accountNames.has(name)
+                    const description = hasAccount ? external.credentialUi.describeUser(count)
+                        : { text: count ? '本地缓存 ' + count + ' 条' : '无本地缓存', tags: [] }
+                    const metaText = description.text
+                    const tags = name === defaultUsername ? ['默认', ...description.tags] : description.tags
                     return `
                         <button type="button" class="user-pick ${name === current ? 'is-current' : ''}"
                             role="option" aria-selected="${name === current}" data-user="${escapeHtml(name)}"
-                            data-credential="${hasCredential ? '1' : '0'}">
+                            data-local-account="${hasAccount ? '1' : '0'}">
                             <span class="avatar avatar-fallback">${escapeHtml(name.slice(0, 1))}</span>
                             <span>
                                 <span class="user-pick-name">${escapeHtml(name)}</span>
@@ -77,25 +72,8 @@ export async function renderUsers() {
     const buttons = Array.from(main.querySelectorAll('[data-user]'))
     buttons.forEach(button => {
         button.addEventListener('click', () => choose(
-            button.dataset.user, buttons, button.dataset.credential === '1', main, token, button, context
+            button.dataset.user, buttons, button.dataset.localAccount === '1', main, token, button, context
         ))
-    })
-}
-
-async function ensureEmptyUser(name, sourceId) {
-    await storageFor(sourceId).updateMeta(name, record => {
-        if (record) return { record: null, value: false }
-        return {
-            record: {
-                username: name,
-                user: { username: name },
-                generated_at: 0,
-                updated_at: Date.now(),
-                completeness: { total: 0, done: 0 },
-                task: null,
-            },
-            value: true,
-        }
     })
 }
 
@@ -105,7 +83,7 @@ function redirectIfCurrent(main, token) {
     return true
 }
 
-async function choose(name, buttons, hasCredential, main, token, trigger, context) {
+async function choose(name, buttons, hasAccount, main, token, trigger, context) {
     if (!name || busy || !isCurrentContext(context)) return
     const dataUrl = defaultDataUrl
     const defaultName = defaultUsername
@@ -125,16 +103,15 @@ async function choose(name, buttons, hasCredential, main, token, trigger, contex
                 hit = await loadUser(name, context.sourceId)
                 activeName = hit?.user?.username || name
             } catch (error) {
-                if (!hasCredential) throw error
+                if (!hasAccount) throw error
                 hit = null
             }
         }
         if (!hit) {
-            if (hasCredential) {
-                await ensureEmptyUser(name, context.sourceId)
-                const empty = await loadUser(name, context.sourceId)
+            if (hasAccount) {
+                const empty = await getExternal(context.sourceId).credentialUi.loadEmptyUser(name)
                 if (!current()) return
-                state.data = empty || { user: { username: name }, generatedAt: 0, items: [] }
+                state.data = empty
                 selectUser(name, context.sourceId)
                 redirectIfCurrent(main, token)
                 return

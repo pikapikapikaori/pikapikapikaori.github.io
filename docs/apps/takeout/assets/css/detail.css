@@ -143,3 +143,12 @@
     color: var(--color-text-dim);
     text-align: right;
 }
+
+.detail-note {
+    margin-top: var(--space-3);
+}
+
+.detail-note .tag-list,
+.detail-note .detail-summary {
+    margin-top: 4px;
+}

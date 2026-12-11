@@ -6,6 +6,7 @@ import {
     href,
 } from '../config.js'
 import { escapeHtml } from '../dom.js'
+import { renderDetailContent } from './detail-view.js'
 
 export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
     const context = sourceContext(state.data?.user?.username)
@@ -51,7 +52,10 @@ export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
         return null
     }
 
-    const { displayName, coverUrl } = external.detail.render(main, item)
+    const view = external.detail.describe(item)
+    const { displayName, coverUrl } = view
+    main.innerHTML = renderDetailContent(view)
+    external.detail.bind?.(main)
 
     paintCover(main, coverUrl)
     bindBack(main, goBack)

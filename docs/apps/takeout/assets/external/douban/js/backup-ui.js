@@ -1,6 +1,7 @@
 import { storageFor } from '../../../js/storage.js'
 import { stageLabels, categories, statusLabels } from './config.js'
 import { allScopes } from './backup.js'
+import { detailComplete } from './records.js'
 
 export { createAccount } from './auth-ui.js'
 export const settingKey = key => key
@@ -30,6 +31,6 @@ export async function restoreTask(task) {
             group: { step: position + 1, steps: task.scope.length, name: categories.find(item => item.key === category).label + ' ' + statusLabels[category][status] } }
     }
     task.stage = 'details'
-    task.progress = { done: data.records.filter(record => record.detail).length, total: data.records.length }
+    task.progress = { done: data.records.filter(detailComplete).length, total: data.records.length }
     return { index: 2, label: stageLabels[2], ...task.progress }
 }

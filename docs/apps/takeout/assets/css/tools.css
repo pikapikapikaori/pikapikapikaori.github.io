@@ -561,8 +561,8 @@
 }
 
 .stage-node.is-done {
-    border-color: var(--color-ok);
-    background: var(--color-ok);
+    border-color: var(--color-primary);
+    background: var(--color-primary);
 }
 
 .stage-node.is-cur {
@@ -579,7 +579,7 @@
 }
 
 .stage-bar.is-fill {
-    background: var(--color-ok);
+    background: var(--color-primary);
 }
 
 .progress-block {

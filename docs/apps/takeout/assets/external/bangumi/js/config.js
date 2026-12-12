@@ -51,7 +51,7 @@ export const categories = [
     { key: 'real', label: '三次元' },
 ]
 
-export const statusOrder = ['doing', 'done', 'wish', 'onhold', 'dropped']
+export const statusOrder = ['doing', 'done', 'wish', 'onhold', 'dropped', 'deleted']
 
 export const statusLabels = {
     anime: { doing: '在看', done: '已看', wish: '想看' },
@@ -64,6 +64,7 @@ export const statusLabels = {
 export const commonStatusLabels = {
     onhold: '搁置',
     dropped: '抛弃',
+    deleted: '已删除',
 }
 
 

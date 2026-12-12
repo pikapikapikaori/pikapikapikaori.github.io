@@ -33,18 +33,12 @@ export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
     const stale = () => !isCurrentContext(context) || main.dataset.route !== 'detail'
         || (isCurrent && !isCurrent())
         || state.data?.user?.username !== username
-    const { record, hasDetail } = await items.getWithDetail(username, id, listed.cat)
+    const { record } = await items.getWithDetail(username, id, listed.cat)
     if (stale()) return null
 
     if (!record) {
         renderEmpty(main, '未找到该条目。', goBack)
         return null
-    }
-    if (!hasDetail) {
-        const message = await external.detail.missingDetail(storage, username, id, listed.cat)
-        if (stale()) return null
-        renderEmpty(main, message, goBack)
-        return listed.nameCn || listed.name
     }
     const item = external.model.toDetailItem(record)
     if (!item) {

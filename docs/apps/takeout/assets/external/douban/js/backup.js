@@ -1,11 +1,12 @@
 import { storageFor } from '../../../js/storage.js'
 import { abortError, isAbortError } from '../../../js/abort.js'
-import { categories, statusOrder, statusLabels, normalizeRequestSettings, stageLabels, pageSize } from './config.js'
+import { categories, collectionStatuses, statusLabels, normalizeRequestSettings, stageLabels, pageSize } from './config.js'
 import { sessionSnapshot, assertSession, initialize, listCredentials, verifyServerIdentity, currentUser } from './auth.js'
 import { normalizeEntry } from './model.js'
+import { identity, detailComplete } from './records.js'
 import { readPage, readDetail } from './api.js'
 
-export const allScopes = categories.flatMap(category => statusOrder.map(status => category.key + ':' + status))
+export const allScopes = categories.flatMap(category => collectionStatuses.map(status => category.key + ':' + status))
 export function createRun(options, signal) {
     return async () => {
         const username = options.username
@@ -38,13 +39,14 @@ export function createRun(options, signal) {
                 task = (await storage.meta.get(username))?.task
                 if (!task?.incomplete || task.sourceId !== 'douban' || task.auth_username !== username || JSON.stringify(task.scope) !== JSON.stringify(scope)) throw new Error('断点身份或范围不符。')
             } else {
-                if (options.mode !== 'full') throw new Error('豆瓣仅支持全量备份。')
-                task = { task_id: crypto.randomUUID(), sourceId: 'douban', username, auth_username: username, mode: 'full', scope,
+                task = { task_id: crypto.randomUUID(), sourceId: 'douban', username, auth_username: username, mode: options.mode, scope,
                     incomplete: true, stage: 'collections', progress: { done: 0, total: 0 }, updated_at: Date.now() }
                 await storage.stagedBackup.begin(username, task, transactionOptions)
             }
             let data = await storage.stagedBackup.load(username, task.task_id)
             if (!data) throw new Error('任务暂存数据缺失。')
+            const previous = task.mode === 'incremental'
+                ? new Map((await storage.readUserExport(username)).items.map(record => [identity(record), record])) : new Map()
             let requestLabel = ''
             const requestOptions = { signal, snapshot, ...settings,
                 onRetry: (attempt, total, delay) => log(requestLabel + '请求失败 · ' + delay + 'ms 后重试 ' + attempt + '/' + total, 'warn'),
@@ -72,7 +74,14 @@ export function createRun(options, signal) {
                     const page = await readPage(username, category, status, group.start, { ...requestOptions, expectedTotal: group.total, seen })
                     check()
                     group.total = page.total
-                    for (const record of page.records) seen.add(record.category + ':' + record.subject_id)
+                    for (const record of page.records) {
+                        seen.add(record.category + ':' + record.subject_id)
+                        const prior = previous.get(identity(record))
+                        if (!record.isDeleted && prior && !prior.isDeleted && prior.isEditable !== false && prior.status === record.status) {
+                            if (prior.detail !== undefined) record.detail = structuredClone(prior.detail)
+                            record.detailReused = true
+                        }
+                    }
                     const savedCount = data.records.length
                     data.records.push(...page.records)
                     group.start += page.records.length
@@ -85,17 +94,16 @@ export function createRun(options, signal) {
                 }
             }
             onStage(stageLabels[2], data.records.length)
-            let done = data.records.filter(record => record.detail).length
+            let done = data.records.filter(detailComplete).length
             await onProgress(done)
             log('开始读取详情 · 已完成 ' + done + '/' + data.records.length + ' 条')
             for (const [index, record] of data.records.entries()) {
-                if (record.detail) continue
+                if (detailComplete(record)) continue
                 check()
                 requestLabel = '详情 ' + record.category + ':' + record.subject_id
                 log('开始读取' + requestLabel)
                 record.detail = normalizeEntry({ ...record, detail: await readDetail(record, requestOptions) }).detail
                 check()
-                data.done = done + 1
                 await save(index, index + 1)
                 await onProgress(++done)
                 log('详情完成 ' + done + '/' + data.records.length + ' 条')

@@ -1,7 +1,9 @@
 import { normalizeEntry } from './model.js'
+import { fillMissingFields } from '../../../js/records.js'
 
 export function categoryFor(record) { return record.category || '' }
 export function identity(record) { return JSON.stringify([categoryFor(record), record.subject_id]) }
+export function detailComplete(record) { return !!(record.detail || record.isDeleted || record.isEditable === false || record.detailReused) }
 export function prepareRecord(owner, record) {
     const normalized = normalizeEntry(record)
     if (!normalized) throw new Error('豆瓣条目格式无效')
@@ -23,7 +25,7 @@ export function joinRecord(list, detail) {
     return detail?.detail === undefined ? { ...list } : { ...list, detail: detail.detail }
 }
 export function mergeRecords(previous, record) {
-    const merged = { ...previous, ...record }
+    const merged = record.isDeleted ? fillMissingFields(record, previous) : { ...previous, ...record }
     delete merged.progress
     delete merged.ep_data
     return merged

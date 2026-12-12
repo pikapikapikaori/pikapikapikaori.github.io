@@ -1,12 +1,10 @@
-import { categories, statusLabels } from './config.js'
+import { categories, statusLabels, commonStatusLabels } from './config.js'
 import { escapeHtml } from '../../../js/dom.js'
 
 export function describe(item) {
-    const displayName = item.nameCn || item.name
+    const displayName = item.nameCn || item.name || '未命名条目'
     const catLabel = categories.find(c => c.key === item.cat)?.label || item.cat
-    const statusLabel = item.status === 'onhold' ? '搁置'
-        : item.status === 'dropped' ? '抛弃'
-            : statusLabels[item.cat]?.[item.status] || item.status
+    const statusLabel = statusLabels[item.cat]?.[item.status] || commonStatusLabels[item.status] || item.status
     const eps = toNumber(item.eps)
     const volumes = toNumber(item.volumes)
     const volStatus = toNumber(item.volStatus)
@@ -29,7 +27,7 @@ export function describe(item) {
             ...(item.progressFetched && watchedEps > 0 && volStatus ? [{ label: '卷进度', value: volStatus + (volumes ? ' / ' + volumes : '') + ' 卷' }] : []),
             { label: '最后更新', value: (item.updatedAt || '').slice(0, 10) },
         ],
-        tags: item.myTags, comment: item.comment, commentLabel: '我的评论', summary: item.summary || '暂无简介',
+        tags: item.myTags, comment: item.comment, commentLabel: '我的评论', summary: item.summary || (item.status === 'deleted' ? '' : '暂无简介'),
         sections: [
             item.scoreDetails ? renderScoreHistogram(item.scoreDetails) : '',
             item.favorite ? renderFavorite(item.favorite) : '',
@@ -153,13 +151,4 @@ function renderInfobox(text) {
 function toNumber(value, fallback = 0) {
     const n = Number(value)
     return Number.isFinite(n) ? n : fallback
-}
-
-export async function missingDetail(storage, username, id, category) {
-    try {
-        await storage.items.invalidateDetail(username, id, category)
-        return '详情数据未取得，下次备份时补全。'
-    } catch {
-        return '详情数据未取得，下次备份时补全；清除进度有效期失败，下次备份可能仍跳过该条目。'
-    }
 }

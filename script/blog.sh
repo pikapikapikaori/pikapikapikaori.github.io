@@ -21,7 +21,7 @@ if [[ -f "$ROOT_DIR/.venv/bin/activate" ]]; then
     source "$ROOT_DIR/.venv/bin/activate"
 fi
 
-# ---------- 外部脚本路径（按需修改）----------
+# ---------- 脚本路径----------
 SCRIPTS_DIR="$ROOT_DIR/script"
 PYTHON_DIR="$SCRIPTS_DIR/python"
 GIT_CLEAN="$SCRIPTS_DIR/shell/git-clean.sh"
@@ -31,15 +31,8 @@ UNICODE_GAP="$PYTHON_DIR/unicode_gap.py"
 FONT_RANGE="$PYTHON_DIR/font_range.py"
 FONTS_TO_WOFF2="$PYTHON_DIR/fonts_to_woff2.py"
 PY_REQUIREMENTS="$PYTHON_DIR/requirements.txt"
-
-# ---------- 本地中间件（模拟线上 Worker）----------
+PREBUILD_SCRIPT="$PYTHON_DIR/prebuild.py"
 MIDDLEWARE_SCRIPT="$SCRIPTS_DIR/js/local-middleware.js"
-
-# ---------- Feed 生成脚本（必须在 docs/ 下运行）----------
-FEED_SCRIPT="$SCRIPTS_DIR/shell/feed.sh"
-
-# ---------- Sitemap 生成脚本（必须在 docs/ 下运行）----------
-SITEMAP_SCRIPT="$SCRIPTS_DIR/shell/sitemap.sh"
 
 # ---------- rclone 配置 ----------
 RCLONE_SRC="docs/"
@@ -216,39 +209,9 @@ cmd_fonts_woff2() {
     confirm_run "把原字体转换为 woff2" python3 "$FONTS_TO_WOFF2" "$@"
 }
 
-cmd_feed() {
-    require_file "$FEED_SCRIPT"
-    local inner
-    printf -v inner 'exec bash script/shell/feed.sh'
-    confirm_run "生成 Feed feed" bash -c "$inner"
-}
-
-cmd_sitemap() {
-    require_file "$SITEMAP_SCRIPT"
-    local inner
-    printf -v inner 'exec bash script/shell/sitemap.sh'
-    confirm_run "生成 Sitemap sitemap" bash -c "$inner"
-}
-
-# ---------- PWA 预缓存 ----------
-FILE_CACHE_SCRIPT="$SCRIPTS_DIR/shell/file-cache.sh"
-
-cmd_file_cache() {
-    require_file "$FILE_CACHE_SCRIPT"
-    confirm_run "生成 PWA 预缓存清单" bash "$FILE_CACHE_SCRIPT" "$@"
-}
-
-cmd_file_cache_check() {
-    require_file "$FILE_CACHE_SCRIPT"
-    confirm_run "校验 PWA 预缓存清单是否需要更新" bash "$FILE_CACHE_SCRIPT" --check "$@"
-}
-
 cmd_prebuild() {
-    require_file "$FEED_SCRIPT"
-    require_file "$SITEMAP_SCRIPT"
-    require_file "$FILE_CACHE_SCRIPT"
-    confirm_run "依次生成 Feed Sitemap PWA 预缓存清单" bash -c \
-        "bash script/shell/feed.sh && bash script/shell/sitemap.sh && bash script/shell/file-cache.sh"
+    require_file "$PREBUILD_SCRIPT"
+    confirm_run "生成或检查 Feed Sitemap 预缓存清单" python3 "$PREBUILD_SCRIPT" "$@"
 }
 
 # ---------- Python 依赖管理 ----------
@@ -496,18 +459,11 @@ cmd_help() {
 
 ====================  网站内容相关  ====================
 
-    feed                        生成 Feed
-
-    sitemap                     生成 Sitemap
-
-    file-cache[:check] [--project <项目名>]
-                                生成 PWA 预缓存文件清单 file-cache.json
-                                项目名可选 root homepage indexpage grammar takeout，默认全部项目
-                                例: ./blog.sh file-cache:check --project grammar
-                                可以使用 :check 校验预缓存清单是否需要更新
-
-    prebuild                    依次生成 Feed Sitemap 预缓存清单
-                                等价 feed + sitemap + file-cache
+    prebuild[:check] [--project <项目名>]
+                                默认依次生成 Feed Sitemap 和全部预缓存清单
+                                :check 只检查，不写入文件
+                                --project 只处理指定项目的缓存清单
+                                项目名可选 root homepage indexpage grammar takeout
 
 ====================  Python 脚本辅助  ====================
 
@@ -558,11 +514,8 @@ case "${1:-help}" in
     unicode-gap)        shift; cmd_unicode_gap "$@" ;;
     font-range)         shift; cmd_font_range "$@" ;;
     fonts-woff2)        shift; cmd_fonts_woff2 "$@" ;;
-    feed)                cmd_feed ;;
-    sitemap)             cmd_sitemap ;;
-    file-cache)          shift; cmd_file_cache "$@" ;;
-    file-cache:check)    shift; cmd_file_cache_check "$@" ;;
-    prebuild)            cmd_prebuild ;;
+    prebuild)           shift; cmd_prebuild "$@" ;;
+    prebuild:check)     shift; cmd_prebuild --check "$@" ;;
     py-freeze)          cmd_py_freeze ;;
     py-install)         cmd_py_install ;;
     release)            shift; cmd_release "$@" ;;

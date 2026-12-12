@@ -219,14 +219,14 @@ cmd_fonts_woff2() {
 cmd_feed() {
     require_file "$FEED_SCRIPT"
     local inner
-    printf -v inner 'exec bash ./script/shell/feed.sh'
+    printf -v inner 'exec bash script/shell/feed.sh'
     confirm_run "生成 Feed feed" bash -c "$inner"
 }
 
 cmd_sitemap() {
     require_file "$SITEMAP_SCRIPT"
     local inner
-    printf -v inner 'exec bash ./script/shell/sitemap.sh'
+    printf -v inner 'exec bash script/shell/sitemap.sh'
     confirm_run "生成 Sitemap sitemap" bash -c "$inner"
 }
 
@@ -248,7 +248,7 @@ cmd_prebuild() {
     require_file "$SITEMAP_SCRIPT"
     require_file "$FILE_CACHE_SCRIPT"
     confirm_run "依次生成 Feed Sitemap PWA 预缓存清单" bash -c \
-        "bash ./script/shell/feed.sh && bash ./script/shell/sitemap.sh && bash ./script/shell/file-cache.sh"
+        "bash script/shell/feed.sh && bash script/shell/sitemap.sh && bash script/shell/file-cache.sh"
 }
 
 # ---------- Python 依赖管理 ----------
@@ -523,14 +523,14 @@ cmd_help() {
 
     get-cdn <url> [...args]     从 jsDelivr CDN 下载整个文件夹
                                 例: ./blog.sh get-cdn https://cdn.jsdelivr.net/npm/pkg/
-                                    ./blog.sh get-cdn https://cdn.jsdelivr.net/npm/pkg/ -o ./out -j 8
+                                    ./blog.sh get-cdn https://cdn.jsdelivr.net/npm/pkg/ -o out -j 8
 
     unicode-gap   [...args]     查找 Unicode 码位空缺
-                                例: ./blog.sh unicode-gap -i ./assets/list.txt -v
+                                例: ./blog.sh unicode-gap -i assets/list.txt -v
 
     font-range    [...args]     提取字体 unicode-range
-                                例: ./blog.sh font-range ./fonts
-                                    ./blog.sh font-range ./fonts -o all.md
+                                例: ./blog.sh font-range fonts
+                                    ./blog.sh font-range fonts -o all.md
 
     fonts-woff2   [...args]     把 resource/fonts 的原字体转成 woff2
                                 例: ./blog.sh fonts-woff2

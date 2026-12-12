@@ -108,7 +108,7 @@ html .markdown-section .img-caption {
     color: var(--sw-ink-muted);
     font-size: var(--sw-fs-small);
     line-height: 1.55;
-    text-align: left;
+    text-align: center;
 }
 
 html pre .docsify-copy-code-button {

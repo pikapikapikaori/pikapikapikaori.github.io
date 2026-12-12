@@ -132,7 +132,7 @@ export async function renderBackup({ isCurrent }) {
         const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 4
         const element = document.createElement('div')
         element.className = 'log-line is-' + line.type
-        element.textContent = line.message
+        element.textContent = '[' + line.time + '] ' + line.message
         log.append(element)
         while (log.children.length > 120) log.firstElementChild.remove()
         if (atBottom) log.scrollTop = log.scrollHeight
@@ -265,7 +265,7 @@ async function run(session, mode) {
             },
             onLog: (message, type = 'info') => {
                 if (!current(session)) return
-                const line = { message, type }
+                const line = { message, type, time: new Date().toLocaleString() }
                 session.logs.push(line)
                 if (session.logs.length > 120) session.logs.shift()
                 session.view?.appendLog(line)

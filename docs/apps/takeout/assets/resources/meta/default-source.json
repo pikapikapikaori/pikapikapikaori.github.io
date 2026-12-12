@@ -1,5 +1,10 @@
 {
-    "sourceId": "bangumi",
-    "username": "inuyasha559",
-    "dataPath": "../../../../writings/_media/Beginning/bgm-20260906.json.zip"
+    "bangumi": {
+        "username": "inuyasha559",
+        "dataPath": "../../../../writings/_media/Preface/bgm-20261212.json.zip"
+    },
+    "douban": {
+        "username": "160339816",
+        "dataPath": "../../../../writings/_media/Preface/douban-20261212.json"
+    }
 }

@@ -2,7 +2,7 @@
   - [最近发布](/archive/ZhiArchive/)
 
 - 序
-  - [前言](/archive/ZhiArchive/Beginning)
+  - [前言](/archive/ZhiArchive/Preface)
 
 - 知乎回答
   - [如何评价日本动画电影《企鹅高速公路》？](/archive/ZhiArchive/PenguinCriticize-20190205)

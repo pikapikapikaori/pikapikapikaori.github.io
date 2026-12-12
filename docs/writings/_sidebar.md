@@ -39,13 +39,8 @@
   - [日本旅行随拍 令和六年三月](/writings/JPTra-20240328)
   - [日本旅行随拍 令和六年二月](/writings/JPTra-20240217)
   - [宝可梦晶灿钻石／明亮珍珠与宝可梦 Home 联动相关](/writings/PokemonBDSP-20230624)
-  - [记第 25 届上海国际电影节](/writings/Siff25-20230604)
 
 - 哲学实践
   - [字体测试](/writings/FontTest-20260813)
   - [国际音标（IPA）速查](/writings/Linguistic-20250603)
-  - [再看巴门尼德与笛卡尔：从「是」谈起](/writings/Phila-20241127)
   - [二维语义学 阅读笔记](/writings/Phila-20240719)
-  - [赋诗 贰](/writings/Poem-20240701)
-  - [赋诗 壹](/writings/Poem-20240628)
-  - [退学日记 壹](/writings/Phila-20240526)

@@ -2,4 +2,4 @@
   - [最近のポースト](/jp/archive/ITtech/)
 
 - 序文
-  - [序文](/jp/archive/ITtech/Beginning)
+  - [序文](/jp/archive/ITtech/Preface)

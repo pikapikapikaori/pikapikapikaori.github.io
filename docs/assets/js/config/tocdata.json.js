@@ -8,7 +8,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.07.09',
         'cover': '',
-        'href': '/Beginning',
+        'href': '/Usage',
         'baseUrl': '/'
     },
     {
@@ -43,7 +43,7 @@ export default [
         'title': '个人十佳榜单',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2025.08.19',
+        'editedTime': '2026.09.08',
         'cover': '',
         'href': '/writings/PersonalTenBest',
         'baseUrl': '/writings'
@@ -337,15 +337,6 @@ export default [
         'baseUrl': '/writings'
     },
     {
-        'title': '记第 25 届上海国际电影节',
-        'createdTime': '2023.06.17',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Siff25-20230604/cover-picture.jpg',
-        'href': '/writings/Siff25-20230604',
-        'baseUrl': '/writings'
-    },
-    {
         'title': '字体测试',
         'createdTime': '2026.08.13',
         'type': 'content',
@@ -364,48 +355,12 @@ export default [
         'baseUrl': '/writings'
     },
     {
-        'title': '再看巴门尼德与笛卡尔：从「是」谈起',
-        'createdTime': '2024.11.27',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Phila-20241127/cover-picture.jpg',
-        'href': '/writings/Phila-20241127',
-        'baseUrl': '/writings'
-    },
-    {
         'title': '二维语义学 阅读笔记',
         'createdTime': '2024.07.19',
         'type': 'content',
         'editedTime': '2026.08.17',
         'cover': '/writings/_media/Phila-20240719/cover-picture.jpg',
         'href': '/writings/Phila-20240719',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '赋诗 贰',
-        'createdTime': '2024.07.01',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Poem-20240701/cover-picture.jpg',
-        'href': '/writings/Poem-20240701',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '赋诗 壹',
-        'createdTime': '2024.06.28',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Poem-20240628/cover-picture.jpg',
-        'href': '/writings/Poem-20240628',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '退学日记 壹',
-        'createdTime': '2024.05.26',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Phila-20240526/cover-picture.jpg',
-        'href': '/writings/Phila-20240526',
         'baseUrl': '/writings'
     },
     // Archive pages
@@ -483,15 +438,6 @@ export default [
     },
     // Archive: ACGN pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/ACGN/Beginning',
-        'baseUrl': '/archive/ACGN'
-    },
-    {
         'title': '动画资料 叁',
         'createdTime': '2025.05.11',
         'type': 'content',
@@ -538,24 +484,15 @@ export default [
     },
     // Archive: Film pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Film/Beginning',
+        'title': '记第 25 届上海国际电影节',
+        'createdTime': '2023.06.17',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': '/archive/Film/_media/Siff25-20230604/cover-picture.jpg',
+        'href': '/archive/Film/Siff25-20230604',
         'baseUrl': '/archive/Film'
     },
     // Archive: Photography pages
-    {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Photo/Beginning',
-        'baseUrl': '/archive/Photo'
-    },
     {
         'title': '随记：图集 庚子年庚辰月甲午日',
         'createdTime': '2020.04.21',
@@ -621,22 +558,40 @@ export default [
     },
     // Archive: Writings pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Anthology/Beginning',
+        'title': '赋诗 贰',
+        'createdTime': '2024.07.01',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': '/archive/Anthology/_media/Poem-20240701/cover-picture.jpg',
+        'href': '/archive/Anthology/Poem-20240701',
+        'baseUrl': '/archive/Anthology'
+    },
+    {
+        'title': '赋诗 壹',
+        'createdTime': '2024.06.28',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': '/archive/Anthology/_media/Poem-20240628/cover-picture.jpg',
+        'href': '/archive/Anthology/Poem-20240628',
+        'baseUrl': '/archive/Anthology'
+    },
+    {
+        'title': '退学日记 壹',
+        'createdTime': '2024.05.26',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': '/archive/Anthology/_media/Phila-20240526/cover-picture.jpg',
+        'href': '/archive/Anthology/Phila-20240526',
         'baseUrl': '/archive/Anthology'
     },
     // Archive: Philosophy pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Dialectic/Beginning',
+        'title': '再看巴门尼德与笛卡尔：从「是」谈起',
+        'createdTime': '2024.11.27',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': '/archive/Dialectic/_media/Phila-20241127/cover-picture.jpg',
+        'href': '/archive/Dialectic/Phila-20241127',
         'baseUrl': '/archive/Dialectic'
     },
     // Archive: Zhihu pages
@@ -646,7 +601,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/archive/ZhiArchive/Beginning',
+        'href': '/archive/ZhiArchive/Preface',
         'baseUrl': '/archive/ZhiArchive'
     },
     {
@@ -746,7 +701,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/archive/ITtech/Beginning',
+        'href': '/archive/ITtech/Preface',
         'baseUrl': '/archive/ITtech'
     },
     {
@@ -858,7 +813,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.07.09',
         'cover': '',
-        'href': '/jp/Beginning',
+        'href': '/jp/Usage',
         'baseUrl': '/jp'
     },
     {
@@ -889,6 +844,15 @@ export default [
         'baseUrl': '/jp'
     },
     // Writings pages
+    {
+        'title': '個人ベスト10リスト',
+        'createdTime': '2023.4.5',
+        'type': 'intro',
+        'editedTime': '2026.09.08',
+        'cover': '',
+        'href': '/jp/writings/PersonalTenBest',
+        'baseUrl': '/jp/writings'
+    },
     {
         'title': '日本旅行写真　令和 6 年 3 月',
         'createdTime': '2024.03.28',
@@ -960,7 +924,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/jp/archive/ITtech/Beginning',
+        'href': '/jp/archive/ITtech/Preface',
         'baseUrl': '/jp/archive/ITtech'
     },
 
@@ -973,7 +937,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.07.09',
         'cover': '',
-        'href': '/en-us/Beginning',
+        'href': '/en-us/Usage',
         'baseUrl': '/en-us'
     },
     {
@@ -1005,6 +969,15 @@ export default [
     },
     // Writings pages
     {
+        'title': 'Personal Ten Best List',
+        'createdTime': '2023.4.5',
+        'type': 'intro',
+        'editedTime': '2026.09.08',
+        'cover': '',
+        'href': '/en-us/writings/PersonalTenBest',
+        'baseUrl': '/en-us/writings'
+    },
+    {
         'title': 'Birthday E-card for GF',
         'createdTime': '2022.05.17',
         'type': 'content',
@@ -1025,12 +998,12 @@ export default [
     },
     // Archive: ITTech pages
     {
-        'title': 'Beginning',
+        'title': 'Preface',
         'createdTime': '2023.4.5',
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/en-us/archive/ITtech/Beginning',
+        'href': '/en-us/archive/ITtech/Preface',
         'baseUrl': '/en-us/archive/ITtech'
     }
 ]

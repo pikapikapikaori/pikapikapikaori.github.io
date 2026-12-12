@@ -1,9 +1,6 @@
 - 最近发布
   - [最近发布](/archive/Photo/)
 
-- 序
-  - [前言](/archive/Photo/Beginning)
-
 - 旅行
   - [随记：图集 庚子年庚辰月甲午日](/archive/Photo/Notes-20200421)
 

@@ -17,13 +17,13 @@ git_pathspecs=(
     ':!:docs/About.md'
     ':!:docs/Personal*.md'
     ':!:docs/BriefComments.md'
-    ':!:docs/Beginning.md'
+    ':!:docs/Preface.md'
     ':!:docs/Sites.md'
     ':!:docs/**/README.md'
     ':!:docs/**/About.md'
     ':!:docs/**/Personal*.md'
     ':!:docs/**/BriefComments.md'
-    ':!:docs/**/Beginning.md'
+    ':!:docs/**/Preface.md'
     ':!:docs/**/Sites.md'
     ':!:docs/pages/**/*.md'
     ':!:docs/apps/**/*.md'
@@ -69,6 +69,8 @@ for file in "${newest_files[@]}"; do
     prefix="${suffix%/*}"
     html=$(pandoc -f markdown -t html "$file" | tr -d '\n')
     newhtml="${html//src=\"_media/src=\"$website_link/$prefix/_media}"
+    newhtml="${newhtml//src=\"\//src=\"$website_link/}"
+    newhtml="${newhtml//href=\"\//href=\"$website_link/}"
     date=$(git log -1 --format="%cI" -- "$file")
 
     title_escaped="${title:2}"

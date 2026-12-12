@@ -2,4 +2,4 @@
   - [Latest Posts](/en-us/archive/ITtech/)
 
 - Preface
-  - [Beginning](/en-us/archive/ITtech/Beginning)
+  - [Preface](/en-us/archive/ITtech/Preface)

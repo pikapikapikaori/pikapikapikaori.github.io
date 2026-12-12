@@ -2,7 +2,7 @@
   - [最近发布](/archive/ITtech/)
 
 - 序
-  - [前言](/archive/ITtech/Beginning)
+  - [前言](/archive/ITtech/Preface)
   - [实用工具整理](/archive/ITtech/UsefulToolsOrApps)
 
 - 文章

@@ -23,19 +23,13 @@ export const sourceIds = ['bangumi', 'douban']
 
 const defaultSourceFile = new URL('../resources/meta/default-source.json', import.meta.url)
 
-let defaultSource = null
+let defaultSources = {}
 let defaultSourcePromise = null
 
-function resolveDefaultSource(source) {
-    const value = source && typeof source === 'object' ? source : {}
-    const username = String(value.username || '')
-    const dataUrl = String(value.dataPath || '')
-    if (!username || !dataUrl) return null
-    return { sourceId: String(value.sourceId || defaultSourceId), username, dataUrl }
-}
-
 export function getDefaultSource() {
-    return defaultSource?.sourceId === getCurrentSourceId() ? defaultSource : null
+    const sourceId = getCurrentSourceId()
+    const source = defaultSources[sourceId]
+    return source ? { sourceId, username: source.username, dataUrl: source.dataPath } : null
 }
 
 export function loadDefaultSource() {
@@ -46,8 +40,8 @@ export function loadDefaultSource() {
                 return response.json()
             })
             .then(data => {
-                defaultSource = resolveDefaultSource(data)
-                return defaultSource
+                defaultSources = data
+                return getDefaultSource()
             })
             .catch(() => null)
     }

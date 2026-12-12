@@ -7,7 +7,6 @@ on:
     paths:
       - "docs/**"
       - "script/shell/file-cache.sh"
-      - "!docs/**/file-cache.json"
 
 permissions:
   contents: write

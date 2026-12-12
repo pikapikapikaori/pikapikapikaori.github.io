@@ -40,6 +40,15 @@ export default [
     },
     // Writings pages
     {
+        'title': '个人十佳榜单',
+        'createdTime': '2023.4.5',
+        'type': 'intro',
+        'editedTime': '2025.08.19',
+        'cover': '',
+        'href': '/writings/PersonalTenBest',
+        'baseUrl': '/writings'
+    },
+    {
         'title': '短评集',
         'createdTime': '2023.4.5',
         'type': 'intro',

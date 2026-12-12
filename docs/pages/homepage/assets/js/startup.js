@@ -78,7 +78,7 @@
         return
     }
 
-    const swUrl = './sw.js'
+    const swUrl = 'sw.js'
     const visitId = window.crypto && typeof window.crypto.randomUUID === 'function'
         ? window.crypto.randomUUID()
         : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)

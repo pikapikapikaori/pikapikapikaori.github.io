@@ -1,5 +1,5 @@
 @import url('../base-light.css');
-@import url('./cross.css');
+@import url('cross.css');
 
 :root {
     --theme-color: #d3a2ec;

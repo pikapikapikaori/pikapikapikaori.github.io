@@ -41,13 +41,13 @@ def main():
     )
     parser.add_argument(
         '-i', '--input',
-        default='./assets/list.txt',
-        help='输入文件路径，包含 U+XXXX 或 U+XXXX-XXXX 格式的码位列表（默认：./assets/list.txt）'
+        default='assets/list.txt',
+        help='输入文件路径，包含 U+XXXX 或 U+XXXX-XXXX 格式的码位列表（默认：assets/list.txt）'
     )
     parser.add_argument(
         '-o', '--output',
-        default='./assets/gap.txt',
-        help='输出文件路径，用于保存空缺区间（默认：./assets/gap.txt）'
+        default='assets/gap.txt',
+        help='输出文件路径，用于保存空缺区间（默认：assets/gap.txt）'
     )
     parser.add_argument(
         '--range-start', type=lambda x: int(x, 16), default=None,

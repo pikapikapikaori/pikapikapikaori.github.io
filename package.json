@@ -13,7 +13,7 @@
         }
     },
     "scripts": {
-        "start": "hostthis --dir ./docs --dev --port 4000",
+        "start": "hostthis --dir docs --dev --port 4000",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "blog": "bash script/blog.sh"

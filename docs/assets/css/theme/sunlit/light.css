@@ -1,5 +1,5 @@
 @import url('../base-light.css');
-@import url('./sunlit.css');
+@import url('sunlit.css');
 
 :root {
     --theme-color: #eca2ae;

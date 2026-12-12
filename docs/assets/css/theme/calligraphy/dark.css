@@ -1,5 +1,5 @@
 @import url('../base-dark.css');
-@import url('./calligraphy.css');
+@import url('calligraphy.css');
 
 :root {
     --theme-color: #a2c7ec;

@@ -1,6 +1,6 @@
 # 开发规范
 
-[English](./Standard.md) | 简体中文
+[English](Standard.md) | 简体中文
 
 > 本文档中的「支持性」「项目结构」与「PWA 设置」对根项目及所有子项目同样适用。
 
@@ -62,7 +62,7 @@
 
 ### 跨域请求
 
-跨域访问统一经这个地址转发，由[部署中间件](./Deploy_zh-cn.md#中间件职责)实现。
+跨域访问统一经这个地址转发，由[部署中间件](Deploy_zh-cn.md#中间件职责)实现。
 
 ### 授权
 
@@ -171,6 +171,7 @@ bash script/blog.sh help
 | indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 1 |
 | light | `index.html` | 根项目的样式、脚本与订阅源 | 10 |
 | light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
-| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 1 |
+| light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
+| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |
 
-这些地址按页面相对写法保存，替换方式见[部署说明](./Deploy_zh-cn.md#中间件职责)。
+这些地址按页面相对写法保存，替换方式见[部署说明](Deploy_zh-cn.md#中间件职责)。

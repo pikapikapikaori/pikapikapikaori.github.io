@@ -508,7 +508,7 @@ const contentRewriters = new Map([
         const base = 'https://' + host
         return text
             .replace('property="og:url" content="./"', 'property="og:url" content="' + base + '/"')
-            .replace('property="og:image" content="./assets/resources/logo/og.jpg"', 'property="og:image" content="' + base + '/assets/resources/logo/og.jpg"')
+            .replace('property="og:image" content="assets/resources/logo/og.jpg"', 'property="og:image" content="' + base + '/assets/resources/logo/og.jpg"')
     }],
     ['pages/indexpage/data/apps.json', text => text
         .replaceAll('"../homepage/index.html?lang=zh-Hans"', '"https://home.pikapikapi.com/?lang=zh-Hans"')

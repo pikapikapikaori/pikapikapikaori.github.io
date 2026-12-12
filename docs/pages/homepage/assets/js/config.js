@@ -15,7 +15,7 @@
         },
 
         emailHref: 'mailto:Lyy8759@outlook.com',
-        logoSrc: './assets/resources/logo/logo.jpg',
+        logoSrc: 'assets/resources/logo/logo.jpg',
         startYear: 2023,
 
         photoLimit: 10,

@@ -22,7 +22,7 @@
     }
 
     function layoutUrl(id, file) {
-        return new URL('./assets/layout/' + id + '/' + file, document.baseURI).href
+        return new URL('assets/layout/' + id + '/' + file, document.baseURI).href
     }
 
     function fetchHtml(url) {

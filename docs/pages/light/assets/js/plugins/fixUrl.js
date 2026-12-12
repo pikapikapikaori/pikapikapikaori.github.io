@@ -1,4 +1,4 @@
-import { getAllEls, setAttrs } from '../utils/dom.js'
+import { getAllEls, setAttrs } from '../../../../../assets/js/utils/dom.js'
 
 let fixUrlOptions = {
     enable: false,

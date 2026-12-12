@@ -1,6 +1,6 @@
 # 设计范式
 
-[English](./Design.md) | 简体中文
+[English](Design.md) | 简体中文
 
 > 短评集（`writings/BriefComments.md`）是特殊页面，设计独立，不跟随本文档的全局设计。
 

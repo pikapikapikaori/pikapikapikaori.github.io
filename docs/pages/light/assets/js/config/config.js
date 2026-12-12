@@ -120,7 +120,7 @@
             links: {
                 github: 'https://github.com/pikapikapikaori/',
                 email: 'mailto:Lyy8759@outlook.com',
-                feed: './assets/resources/meta/feed.atom'
+                feed: 'assets/resources/meta/feed.atom'
             },
             tags: [
                 /* Footnote */

@@ -1,6 +1,6 @@
 # Develop Standard
 
-English | [简体中文](./Standard_zh-cn.md)
+English | [简体中文](Standard_zh-cn.md)
 
 > The "Support", "Project Structure" and "PWA Settings" sections in this document apply equally to the root project and all sub-projects.
 
@@ -62,7 +62,7 @@ Every project uses `/_cross_origin` as its reserved path. It is relative to `bas
 
 ### Cross-Origin Requests
 
-Cross-origin access goes through this path and is handled by the [deployment middleware](./Deploy.md#middleware-duties).
+Cross-origin access goes through this path and is handled by the [deployment middleware](Deploy.md#middleware-duties).
 
 ### Authorization
 
@@ -171,6 +171,7 @@ Dates in project data files are stored as UTC+8.
 | indexpage | `data/apps.json` | Blog root link, homepage address | 1 |
 | light | `index.html` | Styles, scripts, and feed from the root project | 10 |
 | light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
-| takeout | `assets/resources/meta/default-source.json` | Default archive in the root project | 1 |
+| light | `assets/js/plugins/fixUrl.js` | Shared DOM utilities from the root project | 1 |
+| takeout | `assets/resources/meta/default-source.json` | Default archives in the root project | 2 |
 
-These addresses are stored as page-relative paths; see [Deployment](./Deploy.md#middleware-duties) for how they are replaced.
+These addresses are stored as page-relative paths; see [Deployment](Deploy.md#middleware-duties) for how they are replaced.

@@ -4,9 +4,9 @@ import { onListen, offListen, addClass, createEl, getAllEls, getElByClass } from
 let dynamicCoverOptions = {
     enable: false,
     backgrounds: [
-        './assets/resources/img/cover/cover-1.jpg',
-        './assets/resources/img/cover/cover-2.jpg',
-        './assets/resources/img/cover/cover-3.jpg',
+        'assets/resources/img/cover/cover-1.jpg',
+        'assets/resources/img/cover/cover-2.jpg',
+        'assets/resources/img/cover/cover-3.jpg',
     ]
 }
 

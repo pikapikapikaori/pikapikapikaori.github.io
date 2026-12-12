@@ -30,7 +30,7 @@ jobs:
           fetch-depth: 0
 
       - name: Build Sitemap
-        run: bash ./script/shell/sitemap.sh
+        run: bash script/shell/sitemap.sh
 
       - name: Commit Updated
         uses: stefanzweifel/git-auto-commit-action@v5

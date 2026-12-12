@@ -26,10 +26,10 @@ jobs:
           fetch-depth: 0
 
       - name: Build File Cache
-        run: bash ./script/shell/file-cache.sh
+        run: bash script/shell/file-cache.sh
 
       - name: Check File Cache
-        run: bash ./script/shell/file-cache.sh --check
+        run: bash script/shell/file-cache.sh --check
 
       - name: Commit File Cache
         uses: stefanzweifel/git-auto-commit-action@v5

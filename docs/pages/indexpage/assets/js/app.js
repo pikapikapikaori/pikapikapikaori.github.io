@@ -192,9 +192,9 @@ function init () {
     groups.setupRails()
 
     Promise.all([
-        fetchJson('./data/links.json'),
-        optionalJson('./data/providers.json'),
-        optionalJson('./data/apps.json')
+        fetchJson('data/links.json'),
+        optionalJson('data/providers.json'),
+        optionalJson('data/apps.json')
     ]).then(function (data) {
         const providers = data[1]
         const apps = data[2]

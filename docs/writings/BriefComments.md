@@ -86,7 +86,9 @@
 
 小魔女 doremi 25 周年新的特别映像，音乐选自四期最终话 ED 曲。比起上次更加聚焦于长大了的どれみ，别有味道。
 
-<!-- iframe-video-link:https://www.youtube.com/embed/4AMf-7R7B0k?si=jbtwVbIocQbh5ZXX -->
+<!-- figure:start -->
+<!-- video-link:writings/_media/BriefComments/doremi-1.mp4" alt="おジャ魔女どれみ ED -->
+<!-- figure:end -->
 
 <!-- brief-comments-divider:2024.07.31 -->
 <!-- brief-comments-comments-container:end -->
@@ -168,7 +170,9 @@
 
 小魔女 doremi 25 周年特别映像。比起前两年那个做作的「寻找见习魔女」还是这种看到成长后的 doremi 他们的方式更令人感动。虽然似乎要有新作，不过我想小说中那成长后的他们的故事大抵也不会再变成动画了。这几年这种成长为大人后的大家的动画片也未免太多了。作为已经成长为可悲大人的我而言，看到成长后的大家真是有种说不出的滋味。
 
-<!-- iframe-video-link:https://www.youtube.com/embed/i3mzMFy3dBg?si=FLPAmelZry08wb65 -->
+<!-- figure:start -->
+<!-- video-link:writings/_media/BriefComments/doremi-2.mp4" alt="おジャ魔女どれみ OP -->
+<!-- figure:end -->
 
 音符，好喜欢。
 

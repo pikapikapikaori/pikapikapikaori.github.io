@@ -1126,6 +1126,11 @@ html .footnote-div ol li::marker {
     color: var(--sw-ink-strong);
 }
 
+html .markdown-section .article-video {
+    width: min(100%, calc(var(--sw-plate-h) * var(--global-aspect-ratio-tv)));
+    margin: 0 auto;
+}
+
 html .brief-comments-in-blog-comments-container {
     padding: 1.25rem;
 }

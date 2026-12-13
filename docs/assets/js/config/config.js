@@ -443,21 +443,18 @@
                 {
                     type: 'block',
                     tag: 'brief-comments-year',
-
                     startHtml: '<details class="brief-comments-in-blog-title-year">',
                     endHtml: '</details>'
                 },
                 {
                     type: 'block',
                     tag: 'brief-comments-comments',
-
                     startHtml: '<div class="brief-comments-in-blog">',
                     endHtml: '</div>'
                 },
                 {
                     type: 'block',
                     tag: 'brief-comments-comments-container',
-
                     startHtml: '<div class="brief-comments-in-blog-comments-container">',
                     endHtml: '</div>'
                 },
@@ -681,6 +678,26 @@
                     tag: 'minor-lang-cjkext-wrap',
                     startHtml: '<span class="minority-language-font-cjkext">',
                     endHtml: '</span>'
+                },
+
+                /* Video */
+                {
+                    type: 'block',
+                    tag: 'figure',
+                    startHtml: '<figure><center>',
+                    endHtml: '</center></figure>'
+                },
+                {
+                    type: 'inline',
+                    tag: 'figcaption',
+                    startHtml: '<br><figcaption class="img-caption">',
+                    endHtml: '</figcaption>'
+                },
+                {
+                    type: 'inline',
+                    tag: 'video-link',
+                    startHtml: '<video class="article-video" controls preload="metadata" playsinline src="',
+                    endHtml: '"></video>'
                 },
 
                 /* Frame */

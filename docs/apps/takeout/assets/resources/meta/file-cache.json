@@ -1,6 +1,6 @@
 {
     "version": "1.3.0",
-    "hash": "ea8eb0fd971f3988",
+    "hash": "31ca222944f292e2",
     "schemaVersion": 2,
     "batches": [
         {
@@ -303,8 +303,6 @@
             "priority": 3,
             "mode": "network-only",
             "files": [
-                {"path": "data/bgm-data/episode.jsonlines", "hash": "a893ff3a834a8071", "size": 347832496},
-                {"path": "data/bgm-data/subject.jsonlines", "hash": "1a931f28ac835251", "size": 1036408039}
             ]
         }
     ]

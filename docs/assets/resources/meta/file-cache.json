@@ -1,6 +1,6 @@
 {
     "version": "4.10.0",
-    "hash": "b227a1bb0922584e",
+    "hash": "da757cc484c03842",
     "schemaVersion": 2,
     "batches": [
         {
@@ -318,7 +318,7 @@
                 {"path": "apps/takeout/assets/js/worker/messages.js", "hash": "d944f117745b930e", "size": 1142},
                 {"path": "apps/takeout/assets/js/zip.js", "hash": "ef973e8aa6957dd1", "size": 7337},
                 {"path": "apps/takeout/assets/resources/meta/default-source.json", "hash": "ce0625be99d7037b", "size": 277},
-                {"path": "apps/takeout/assets/resources/meta/file-cache.json", "hash": "3e1a58a9bf9fb64d", "size": 30250},
+                {"path": "apps/takeout/assets/resources/meta/file-cache.json", "hash": "4bfcc81cc249bc9e", "size": 30034},
                 {"path": "apps/takeout/assets/resources/meta/manifest.json", "hash": "8cf9b6ac6166047a", "size": 732},
                 {"path": "apps/takeout/data/bgm-data/episodes/manifest.json", "hash": "ff8bfb0b3f68f41f", "size": 8486},
                 {"path": "apps/takeout/data/bgm-data/subjects/manifest.json", "hash": "0ed2bc98fbd1d32f", "size": 19339},
@@ -3502,11 +3502,9 @@
             "priority": 3,
             "mode": "network-only",
             "files": [
-                {"path": "apps/takeout/data/bgm-data/episode.jsonlines", "hash": "a893ff3a834a8071", "size": 347832496},
-                {"path": "apps/takeout/data/bgm-data/subject.jsonlines", "hash": "1a931f28ac835251", "size": 1036408039},
                 {"path": "archive/Film/_media/Siff25-20230604/siff-25-20230604.xlsx", "hash": "ed2d3109b3201dc6", "size": 139568},
-                {"path": "assets/resources/meta/feed.atom", "hash": "42c0939e4f686e87", "size": 81411},
-                {"path": "assets/resources/meta/sitemap.xml", "hash": "0e0290e358c77b28", "size": 17070},
+                {"path": "assets/resources/meta/feed.atom", "hash": "938f81f121d42307", "size": 81411},
+                {"path": "assets/resources/meta/sitemap.xml", "hash": "f69216190c1d0e4f", "size": 17070},
                 {"path": "assets/sources/npm/@alertbox/docsify-footer@1.0.0-0/dist/docsify-footer.min.js.map", "hash": "35e4cc0aef0fd111", "size": 1995},
                 {"path": "assets/sources/npm/@sy-records/docsify-loading/dist/index.min.js.map", "hash": "e9d58fd4c3e7f8e7", "size": 444},
                 {"path": "assets/sources/npm/docsify-example-panels@1/dist/docsify-example-panels.js.map", "hash": "c1d206980ba35362", "size": 9616},

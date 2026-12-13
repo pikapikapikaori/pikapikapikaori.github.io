@@ -9,7 +9,6 @@ import { closeMenu, openMenu } from './menu.js'
 import { beginLoading } from './loading.js'
 
 let exportTarget = ''
-let credentialTarget = ''
 let busy = false
 
 function setStatus(message, kind = '') {
@@ -27,7 +26,7 @@ export async function renderData() {
     const context = sourceContext()
     const { clearCachedData, items, meta } = storageFor(context.sourceId)
     const external = getExternal(context.sourceId)
-    const [records, credentials] = await Promise.all([meta.list(), external.config.capabilities.credentials ? external.listCredentials() : Promise.resolve([])])
+    const [records, accounts] = await Promise.all([meta.list(), external.credentialUi ? external.credentialUi.listAccounts() : []])
     const recordNames = records.map(record => record.username).filter(Boolean)
     const counts = await Promise.all(recordNames.map(name => items.countByOwner(name)))
     if (!isCurrentContext(context) || main.dataset.route !== 'data') return
@@ -37,16 +36,10 @@ export async function renderData() {
     })
     const cacheNames = Array.from(cache.keys())
     const totalItems = cacheNames.reduce((sum, name) => sum + cache.get(name), 0)
-    const credentialNames = credentials.map(item => item.username)
 
     if (!cache.has(exportTarget)) {
         const viewUser = state.data?.user?.username
         exportTarget = cache.has(viewUser) ? viewUser : (cacheNames[0] || '')
-    }
-    if (!credentialNames.includes(credentialTarget)) {
-        credentialTarget = credentialNames.includes(state.data?.user?.username)
-            ? state.data.user.username
-            : (credentialNames[0] || '')
     }
 
     const exportCount = cache.get(exportTarget) || 0
@@ -75,22 +68,10 @@ export async function renderData() {
                     <h3>缓存数据</h3>
                     <button type="button" class="btn" id="clear-cache" ${cacheNames.length && !busy ? '' : 'disabled'}>清除缓存</button>
                 </div>
-                <div class="data-subline">有缓存账号 ${cacheNames.length} 个 · ${totalItems} 条${external.config.capabilities.credentials ? ' · 本地凭证 ' + credentialNames.length + ' 个' : ''}</div>
+                <div class="data-subline">有缓存账号 ${cacheNames.length} 个 · ${totalItems} 条${external.credentialUi ? external.credentialUi.countLabel(accounts.length) : ''}</div>
             </section>
 
-            ${external.config.capabilities.credentials ? `
-            <section class="data-card">
-                <h2>凭证管理</h2>
-                <div class="data-row">
-                    <span class="data-key">账号</span>
-                    <span id="credential-target-slot"></span>
-                </div>
-                <div class="data-action-row">
-                    <h3>本机凭证</h3>
-                    <button type="button" class="btn" id="remove-credential"
-                        ${credentialTarget && !busy ? '' : 'disabled'}>移除本地凭证</button>
-                </div>
-            </section>` : ''}
+            ${external.credentialUi ? external.credentialUi.renderPanel(accounts, busy) : ''}
 
             <div class="form-status" id="data-status" role="status" aria-live="polite"></div>
         </div>
@@ -145,7 +126,7 @@ export async function renderData() {
 
     main.querySelector('#clear-cache').addEventListener('click', async () => {
         if (busy || !isCurrentContext(context)) return
-        if (!window.confirm('确定清除当前来源的本地收藏缓存与断点吗？已保存凭证的账号会保留账号记录与凭证。')) return
+        if (!window.confirm('确定清除当前来源的本地收藏缓存与断点吗？' + (external.credentialUi?.cacheClearNote || ''))) return
         busy = true
         const loading = beginLoading('正在清除缓存…', {
             returnFocus: () => document.getElementById('clear-cache'),
@@ -156,11 +137,11 @@ export async function renderData() {
             clearCurrentUser(context.sourceId)
             if (!isCurrentContext(context)) return
             exportTarget = ''
-            credentialTarget = ''
+            external.credentialUi?.reset()
             busy = false
             syncHeader()
             await renderData()
-            setStatus('已清除缓存；已保存凭证的账号记录与凭证仍保留')
+            setStatus(external.credentialUi?.cacheClearedNotice || '已清除缓存')
         } catch (error) {
             busy = false
             setStatus(error?.message || String(error), 'error')
@@ -169,43 +150,9 @@ export async function renderData() {
         }
     })
 
-    if (!external.config.capabilities.credentials) return
-    const credentialSlot = main.querySelector('#credential-target-slot')
-    const credentialButton = makeMenuButton(
-        credentialTarget || '暂无账号',
-        { disabled: !credentialNames.length || busy }
-    )
-    credentialSlot.appendChild(credentialButton)
-    credentialButton.addEventListener('click', () => {
-        if (credentialButton.disabled) return
-        openMenu({
-            anchor: credentialButton,
-            items: credentialNames.map(name => ({ value: name, label: name })),
-            current: credentialTarget,
-            onPick: value => {
-                credentialTarget = value
-                paintMenuButton(credentialButton, value)
-                const remove = main.querySelector('#remove-credential')
-                if (remove) remove.disabled = busy
-            },
-        })
-    })
-
-    main.querySelector('#remove-credential').addEventListener('click', async () => {
-        if (!credentialTarget || busy || !isCurrentContext(context)) return
-        const name = credentialTarget
-        busy = true
-        setStatus('正在移除凭证…')
-        try {
-            await external.removeCredential(name)
-            if (!isCurrentContext(context)) return
-            credentialTarget = ''
-            busy = false
-            await renderData()
-            setStatus(`已移除 ${name} 的本地凭证；数据保留`)
-        } catch (error) {
-            busy = false
-            setStatus(error?.message || String(error), 'error')
-        }
+    external.credentialUi?.bindPanel(main, accounts, {
+        isBusy: () => busy, setBusy: value => { busy = value },
+        isCurrent: () => isCurrentContext(context) && main.dataset.route === 'data',
+        refresh: renderData, setStatus,
     })
 }

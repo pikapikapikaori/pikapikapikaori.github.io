@@ -27,3 +27,65 @@
     flex-shrink: 0;
     white-space: nowrap;
 }
+
+.field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.field-label {
+    flex-shrink: 0;
+    font-size: var(--fs-sm);
+    color: var(--color-text-dim);
+}
+
+.field input {
+    height: 30px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--fs-sm);
+    outline: none;
+}
+
+.field input:focus {
+    border-color: var(--color-primary);
+}
+
+.field-stack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.field-target .target-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    flex: 1;
+    min-width: 0;
+}
+
+.target-control .menu-btn {
+    flex: 0 0 148px;
+    width: 148px;
+}
+
+.target-control input {
+    flex: 1 1 160px;
+    width: auto;
+    min-width: 0;
+}
+
+@media screen and (max-width: 768px) {
+    .target-control .menu-btn {
+        flex-basis: 120px;
+        width: 120px;
+    }
+}

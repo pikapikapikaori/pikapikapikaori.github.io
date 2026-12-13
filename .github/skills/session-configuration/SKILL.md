@@ -125,10 +125,10 @@ This is a conversational convention for this workflow, not a native VS Code conf
 
 ```yaml
 session:
-  document_root: "./project-notes"
+  document_root: "project-notes"
   conventions:
-    - "./rules/general.md"
-    - "./rules/backend.md"
+    - "rules/general.md"
+    - "rules/backend.md"
   main_required_skills:
     - "architecture-guidelines"
   main_available_skills:

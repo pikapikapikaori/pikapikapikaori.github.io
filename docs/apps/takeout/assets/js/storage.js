@@ -548,14 +548,15 @@ function createStorage(sourceId) {
     } = {}) {
         requireOwner(username)
         if (!taskId) throw new Error('缺少任务令牌')
-        if (!(keep instanceof Set)) throw new Error('保留条目集合格式错误')
+        if (!(keep instanceof Map)) throw new Error('保留条目集合格式错误')
         assertCounts(completeness, '完成度')
         const stamp = Number.isFinite(now) ? now : Date.now()
         return run([storeItems, storeItemDetail, storeMeta, storeTaskList, storeTaskDone], 'readwrite', (t, fail) => {
             const metaStore = t.objectStore(storeMeta)
             const itemStore = t.objectStore(storeItems)
             const detailStore = t.objectStore(storeItemDetail)
-            let removed = 0
+            let archived = 0
+            let retained = 0
             let current = true
             const check = metaStore.get(username)
             check.onsuccess = () => {
@@ -574,8 +575,8 @@ function createStorage(sourceId) {
                             record.generated_at = Math.floor(stamp / 1000)
                             record.updated_at = stamp
                             record.completeness = {
-                                total: completeness.total,
-                                done: completeness.done,
+                                total: completeness.total + retained,
+                                done: completeness.done + retained,
                             }
                             validateMetaRecord(record)
                             metaStore.put(record)
@@ -593,12 +594,22 @@ function createStorage(sourceId) {
                                 const cursor = req.result
                                 if (cursor) {
                                     const list = cursor.value
-                                    if (keep.has(identity(list))) {
-                                        kept.add(identity(list))
-                                        if (getExternal(sourceId).records.hasDetailValidity(list)) pending.push(list)
-                                    } else {
+                                    if (keep.has(list.subject_id) && keep.get(list.subject_id) !== list.category) {
                                         itemStore.delete(cursor.primaryKey)
-                                        removed += 1
+                                        cursor.continue()
+                                        return
+                                    }
+                                    kept.add(identity(list))
+                                    if (getExternal(sourceId).records.hasDetailValidity(list)) pending.push(list)
+                                    if (keep.has(list.subject_id)) {
+                                        if (list.isDeleted) { list.isDeleted = false; cursor.update(list) }
+                                    } else {
+                                        retained++
+                                        if (!list.isDeleted && !(task.info_scope === infoScopes.public && list.private === true)) {
+                                            list.isDeleted = true
+                                            cursor.update(list)
+                                            archived++
+                                        }
                                     }
                                     cursor.continue()
                                     return
@@ -644,7 +655,7 @@ function createStorage(sourceId) {
             }
             return {
                 get result() {
-                    return current ? removed : null
+                    return current ? archived : null
                 },
             }
         })
@@ -935,7 +946,7 @@ function createStorage(sourceId) {
         async begin(username, task, options = {}) {
             requireOwner(username)
             const config = getExternal(sourceId).config
-            const validScope = new Set(config.categories.flatMap(category => config.statusOrder.map(status => category.key + ':' + status)))
+            const validScope = new Set(config.categories.flatMap(category => config.collectionStatuses.map(status => category.key + ':' + status)))
             if (task.sourceId !== sourceId || task.username !== username || task.auth_username !== username || !task.incomplete || !task.task_id
                 || !Array.isArray(task.scope) || !task.scope.length || new Set(task.scope).size !== task.scope.length || task.scope.some(key => !validScope.has(key))) throw new Error('备份任务身份或范围无效。')
             return stageTransaction(username, options, ({ transaction, metaStore, staged, record }) => {
@@ -965,9 +976,16 @@ function createStorage(sourceId) {
                 const start = options.start ?? 0
                 const end = options.end ?? data.records.length
                 if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > data.records.length) throw new Error('暂存范围无效。')
+                staged.delete(IDBKeyRange.bound([taskId, data.records.length + 1], [taskId, Infinity]))
                 staged.put({ task_id: taskId, offset: 0, sourceId, owner: username, scope: data.scope, groups: data.groups, recordCount: data.records.length })
                 for (let index = start; index < end; index++) staged.put({ task_id: taskId, offset: index + 1, record: data.records[index] })
-                record.task.progress = { done: data.done || 0, total: data.records.length }
+                const completedGroups = data.groups.filter(group => group.complete).length
+                const collectionsComplete = completedGroups === data.scope.length
+                record.task.stage = collectionsComplete ? 'details' : 'collections'
+                record.task.progress = collectionsComplete
+                    ? { done: data.records.filter(getExternal(sourceId).records.detailComplete).length, total: data.records.length }
+                    : { done: completedGroups, total: data.scope.length }
+                record.task.updated_at = Date.now()
                 metaStore.put(record)
             })
         },
@@ -986,10 +1004,12 @@ function createStorage(sourceId) {
                             || JSON.stringify(data.scope) !== JSON.stringify(record.task.scope)
                             || data.groups.length !== data.scope.length) throw new Error('备份范围尚未完整。')
                         const scope = new Set(data.scope)
+                        if (!data.records.every(getExternal(sourceId).records.detailComplete)) throw new Error('备份详情尚未完成。')
+                        const records = prepareBatch(username, data.records, infoScopes.private)
                         const seen = new Set()
-                        for (const item of data.records) {
+                        for (const item of records) {
                             const key = identity(item)
-                            if (!scope.has(item.category + ':' + item.status) || seen.has(key) || !item.detail || typeof item.detail.title !== 'string' || !item.detail.title) throw new Error('备份条目不完整或重复。')
+                            if (!scope.has(item.category + ':' + item.status) || seen.has(key)) throw new Error('备份条目不完整或重复。')
                             seen.add(key)
                         }
                         for (const group of data.groups) {
@@ -999,24 +1019,43 @@ function createStorage(sourceId) {
                         const itemStore = transaction.objectStore(storeItems)
                         const detailStore = transaction.objectStore(storeItemDetail)
                         const cursorRequest = itemStore.index('owner').openCursor(IDBKeyRange.only(username))
+                        const incoming = new Map(records.map(item => [identity(item), item]))
                         let retained = 0
                         cursorRequest.onsuccess = () => {
                             try {
                                 check()
                                 const cursor = cursorRequest.result
                                 if (cursor) {
-                                    if (scope.has(cursor.value.category + ':' + cursor.value.status)) {
-                                        itemStore.delete(cursor.primaryKey)
-                                        detailStore.delete(cursor.primaryKey)
-                                    } else if (!seen.has(identity(cursor.value))) retained++
+                                    const previous = cursor.value
+                                    const key = identity(previous)
+                                    const item = incoming.get(key)
+                                    if (item?.isDeleted) {
+                                        const request = detailStore.get(cursor.primaryKey)
+                                        request.onsuccess = () => {
+                                            try {
+                                                check()
+                                                incoming.set(key, mergeRecords(joinRecord(previous, request.result), item))
+                                                cursor.continue()
+                                            } catch (error) { fail(error) }
+                                        }
+                                        return
+                                    }
+                                    if (!item) {
+                                        retained++
+                                        if (scope.has(previous.category + ':' + previous.status) && !previous.isDeleted) {
+                                            previous.isDeleted = true
+                                            cursor.update(previous)
+                                        }
+                                    }
                                     cursor.continue()
                                     return
                                 }
-                                writeRecords(itemStore, detailStore, username, data.records, infoScopes.private, null)
+                                writeRecords(itemStore, detailStore, username, [...incoming.values()], infoScopes.private, null)
                                 delete record.stagingOnly
                                 if (user !== undefined) record.user = user
                                 record.task.incomplete = false
                                 record.task.progress = { done: data.records.length, total: data.records.length }
+                                record.task.updated_at = Date.now()
                                 record.generated_at = new Date().toISOString()
                                 record.completeness = { done: retained + data.records.length, total: retained + data.records.length }
                                 const finalWrite = metaStore.put(record)

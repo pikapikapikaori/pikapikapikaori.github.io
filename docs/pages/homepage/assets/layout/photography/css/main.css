@@ -1,4 +1,4 @@
-@import url('./nonstandard/main.css');
+@import url('nonstandard/main.css');
 
 html[data-layout="photography"] {
     --pg-paper: #F3EFE6;

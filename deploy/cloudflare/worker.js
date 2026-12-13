@@ -436,7 +436,7 @@ function hexPrefix(buffer, length) {
     return [...new Uint8Array(buffer)].map(value => value.toString(16).padStart(2, '0')).join('').slice(0, length)
 }
 
-// 生成器 script/shell/file-cache.sh 对固定格式的策略正文取 hash，故 worker 必须逐字节复现该格式：
+// file-cache 生成器对固定格式的策略正文取 hash，故 worker 必须逐字节复现该格式：
 // 四空格缩进，文件项单行，批次按 priority 升序且字段顺序固定，末尾保留换行。
 function buildCachePolicy(data) {
     const batches = [...data.batches].sort((a, b) => a.priority - b.priority)
@@ -508,7 +508,7 @@ const contentRewriters = new Map([
         const base = 'https://' + host
         return text
             .replace('property="og:url" content="./"', 'property="og:url" content="' + base + '/"')
-            .replace('property="og:image" content="./assets/resources/logo/og.jpg"', 'property="og:image" content="' + base + '/assets/resources/logo/og.jpg"')
+            .replace('property="og:image" content="assets/resources/logo/og.jpg"', 'property="og:image" content="' + base + '/assets/resources/logo/og.jpg"')
     }],
     ['pages/indexpage/data/apps.json', text => text
         .replaceAll('"../homepage/index.html?lang=zh-Hans"', '"https://home.pikapikapi.com/?lang=zh-Hans"')

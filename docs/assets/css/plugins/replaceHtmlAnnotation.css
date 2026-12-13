@@ -533,3 +533,12 @@ div:has(.writing-direction-vertical-div) {
 .minority-language-font-cjkext {
     font-family: var(--replaceAnnot-cjkext-font);
 }
+
+/* Video */
+.article-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--global-aspect-ratio-tv);
+    object-fit: contain;
+    margin: 0 auto;
+}

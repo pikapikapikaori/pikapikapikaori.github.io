@@ -111,7 +111,7 @@ def download_folder(base_url, local_dir, max_workers=5):
 def main():
     parser = argparse.ArgumentParser(description='从 jsDelivr CDN 下载整个文件夹')
     parser.add_argument('url', help='起始目录 URL')
-    parser.add_argument('-o', '--output', default='./download', help='本地保存目录')
+    parser.add_argument('-o', '--output', default='download', help='本地保存目录')
     parser.add_argument('-j', '--jobs', type=int, default=5, help='并发数')
     args = parser.parse_args()
 

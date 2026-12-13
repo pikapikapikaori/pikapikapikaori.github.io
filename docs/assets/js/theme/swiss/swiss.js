@@ -66,9 +66,21 @@ function isImageParagraph(el) {
     return false
 }
 
+function isMediaContent(node) {
+    if (node.nodeType === 3) return !node.textContent.trim()
+    if (node.nodeType !== 1) return false
+    if (node.matches('img, video, iframe, source, br, .img-caption, figcaption')) return true
+    if (!node.matches('p, div, center, a, picture, figure')) return false
+    return Array.from(node.childNodes).every(isMediaContent)
+}
+
+function isMediaBlock(el) {
+    return isMediaContent(el) && (el.matches('img, video, iframe') || Boolean(getEl('img, video, iframe', el)))
+}
+
 function isPlate(el) {
     if (!el || el.nodeType !== 1) return false
-    if (isImageParagraph(el)) return true
+    if (isMediaBlock(el)) return true
     return el.matches(plateSelector)
 }
 
@@ -106,7 +118,12 @@ function joinQuoteLines(el) {
 }
 
 function plateFor(el) {
-    const figure = createEl(isImageParagraph(el) ? 'figure' : 'div', { className: 'sw-plate' })
+    const media = isMediaBlock(el)
+    const figure = createEl(media ? 'figure' : 'div', { className: 'sw-plate' })
+    if (media) {
+        addClass(figure, 'sw-media')
+        if (el.tagName === 'IMG' || getAllEls('img', el).length === 1) addClass(figure, 'sw-image')
+    }
     figure.appendChild(el)
     return figure
 }

@@ -95,7 +95,7 @@ function toViewItem(record) {
         eps: s.eps || 0,
         volumes: s.volumes || 0,
 
-        status: statusByType[record.type] || 'unknown',
+        status: record.isDeleted === true ? 'deleted' : statusByType[record.type] || 'unknown',
         rate: typeof record.rate === 'number' ? record.rate : 0,
         volStatus: record.vol_status || 0,
         epStatus: record.ep_status || 0,

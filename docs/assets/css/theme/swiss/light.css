@@ -1,5 +1,5 @@
 @import url('../base-light.css');
-@import url('./swiss.css');
+@import url('swiss.css');
 
 :root {
     --theme-color: #eca2a8;

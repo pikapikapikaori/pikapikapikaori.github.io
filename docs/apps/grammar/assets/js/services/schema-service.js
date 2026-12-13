@@ -6,14 +6,14 @@ export function loadSchema() {
     if (pending) return pending
 
     pending = (async () => {
-        const res = await fetch('./data/schema/manifest.json', { cache: 'no-cache' })
+        const res = await fetch('data/schema/manifest.json', { cache: 'no-cache' })
         if (!res.ok) throw new Error(`加载目录失败：${res.status} ${res.statusText}`)
         const manifest = await res.json()
         const entries = Array.isArray(manifest?.docs) ? manifest.docs : []
 
         const docs = await Promise.all(entries.map(async (entry) => {
             const file = entry.file || `${entry.id}.json`
-            const r = await fetch(`./data/schema/${encodeURIComponent(file)}`, { cache: 'no-cache' })
+            const r = await fetch(`data/schema/${encodeURIComponent(file)}`, { cache: 'no-cache' })
             if (!r.ok) throw new Error(`加载 ${entry.id} 失败：${r.status} ${r.statusText}`)
             const doc = await r.json()
             return {

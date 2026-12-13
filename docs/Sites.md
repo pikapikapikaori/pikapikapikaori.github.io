@@ -5,29 +5,29 @@
 <!-- toc-card-wrap:start -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:./pages/homepage/index.html?lang=zh-Hans -->
-<!-- toc-card-img:./_media/Sites/pikapikapi-homepage.png -->
+<!-- toc-card-href:pages/homepage/index.html?lang=zh-Hans -->
+<!-- toc-card-img:_media/Sites/pikapikapi-homepage.png" alt="主页 -->
 <!-- toc-card-title:主页 -->
 <!-- toc-card-description:个人主页 -->
 <!-- toc-card:end -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:./pages/indexpage/index.html -->
-<!-- toc-card-img:./_media/Sites/pikapikapi-indexpage.png -->
+<!-- toc-card-href:pages/indexpage/index.html -->
+<!-- toc-card-img:_media/Sites/pikapikapi-indexpage.png" alt="导航页 -->
 <!-- toc-card-title:导航页 -->
 <!-- toc-card-description:导航页 -->
 <!-- toc-card:end -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:./pages/light/index.html#/ -->
-<!-- toc-card-img:./_media/Sites/pikapikapi-light.png -->
+<!-- toc-card-href:pages/light/index.html#/ -->
+<!-- toc-card-img:_media/Sites/pikapikapi-light.png" alt="博客 -->
 <!-- toc-card-title:博客 -->
 <!-- toc-card-description:极速轻量版 -->
 <!-- toc-card:end -->
 
 <!-- toc-card:start -->
 <!-- toc-card-href:./ -->
-<!-- toc-card-img:./_media/Sites/pikapikapi-home.png -->
+<!-- toc-card-img:_media/Sites/pikapikapi-home.png" alt="博客 -->
 <!-- toc-card-title:博客 -->
 <!-- toc-card-description:主站，即本站 -->
 <!-- toc-card:end -->

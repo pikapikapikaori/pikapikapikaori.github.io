@@ -1,9 +1,6 @@
 - 最近发布
   - [最近发布](/archive/ACGN/)
 
-- 序
-  - [前言](/archive/ACGN/Beginning)
-
 - 动画资料
   - [动画资料 叁](/archive/ACGN/Anime-20250511)
   - [动画资料 贰](/archive/ACGN/Anime-20250510)

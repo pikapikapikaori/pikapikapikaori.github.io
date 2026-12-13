@@ -114,9 +114,9 @@ def main():
         description='分析字体文件（TTF/OTF/WOFF/WOFF2）并提取其 Unicode 覆盖范围，生成 CSS unicode-range 的 Markdown 文件。',
         epilog='示例:\n'
                '  %(prog)s 字体.ttf                      # 输出到 out/字体.md\n'
-               '  %(prog)s 字体.ttf -o ./css            # 输出到 ./css/字体.md\n'
-               '  %(prog)s ./fonts                      # 生成 ./fonts/summary.md\n'
-               '  %(prog)s ./fonts -o all.md           # 生成 ./all.md\n'
+               '  %(prog)s 字体.ttf -o css            # 输出到 css/字体.md\n'
+               '  %(prog)s fonts                      # 生成 fonts/summary.md\n'
+               '  %(prog)s fonts -o all.md           # 生成 all.md\n'
                '  %(prog)s -h                          # 显示此帮助',
         formatter_class=argparse.RawDescriptionHelpFormatter
     )

@@ -1,6 +1,6 @@
-@import url('./nonstandard/styles.css');
-@import url('./tokens.css');
-@import url('./fonts.css');
+@import url('nonstandard/styles.css');
+@import url('tokens.css');
+@import url('fonts.css');
 
 *,
 *::before,

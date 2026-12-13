@@ -78,7 +78,7 @@
     const { isServiceWorkerPaused, configureServiceWorkerLifecycle, postServiceWorkerMessage } = await import('./worker/messages.js')
 
     const visitId = self.crypto.randomUUID()
-    const swUrl = embedded ? '../../sw.js' : './sw.js'
+    const swUrl = embedded ? '../../sw.js' : 'sw.js'
     const project = embedded ? parts.slice(-2).join('/') + '/' : undefined
     let registration = null
     let started = false

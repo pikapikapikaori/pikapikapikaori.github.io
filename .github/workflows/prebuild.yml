@@ -1,0 +1,49 @@
+name: Prebuild
+
+on:
+  push:
+    branches-ignore:
+      - master
+    paths:
+      - "docs/**"
+      - "package.json"
+      - "script/python/prebuild.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meta-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+
+      - name: Build Metadata
+        run: python script/python/prebuild.py
+
+      - name: Check Metadata
+        run: python script/python/prebuild.py --check
+
+      - name: Commit Metadata
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "action: prebuild site metadata"
+          file_pattern: "docs/assets/resources/meta/feed.atom docs/assets/resources/meta/sitemap.xml docs/**/file-cache.json"

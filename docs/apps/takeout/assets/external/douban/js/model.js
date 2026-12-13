@@ -1,6 +1,6 @@
 import { displayImageUrl, normalizeUser } from './media.js'
 export { displayImageUrl, displayAvatarUrl } from './media.js'
-import { categories, statusOrder } from './config.js'
+import { categories, collectionStatuses } from './config.js'
 
 const categoryKeys = new Set(categories.map(item => item.key))
 const detailKeys = [
@@ -16,7 +16,9 @@ export function isProgressObject() { return false }
 
 export function normalizeEntry(entry) {
     const id = entry?.subjectId ?? entry?.subject_id
-    if (!isValidSubjectId(id) || !categoryKeys.has(entry.category) || !statusOrder.includes(entry.status)
+    const isDeleted = entry?.isDeleted === true || entry?.isEditable === false
+    if (!isValidSubjectId(id) || !categoryKeys.has(entry.category)
+        || !collectionStatuses.includes(entry.status) && !(isDeleted && entry.status == null)
         || (entry.source && entry.source !== 'douban')) return null
     const value = entry.rating?.value
     const rated = Number.isInteger(value) && value >= 1 && value <= 5
@@ -24,7 +26,7 @@ export function normalizeEntry(entry) {
     const record = {
         source: 'douban', category: entry.category, subject_id: id, subjectId: id,
         interestId: Number.isInteger(entry.interestId) ? entry.interestId : null,
-        status: entry.status, isPrivate: entry.isPrivate === true,
+        status: entry.status ?? null, isPrivate: entry.isPrivate === true, isEditable: entry.isEditable, isDeleted,
         createTime: typeof entry.createTime === 'string' ? entry.createTime : '',
         rating: rated ? { max: 5, value } : null,
         comment: typeof entry.comment === 'string' ? entry.comment : '',
@@ -77,8 +79,8 @@ function viewFromEntry(entry) {
         id: entry.subject_id, cat: entry.category, name: String(detail.title || ''), nameCn: '',
         shortSummary: String(detail.summary || detail.intro || '').slice(0, 160), date: String(detail.pubdate || ''),
         images: { common: displayImageUrl(cover, entry.category), small: displayImageUrl(cover, entry.category), grid: displayImageUrl(cover, entry.category) },
-        publicScore: publicScore(detail.score ?? (detail.rating?.max === 10 ? detail.rating.value : null)), rate: entry.rating?.value ?? null,
-        status: entry.status, comment: entry.comment, myTags: entry.tags,
+        publicScore: publicScore(detail.score ?? (detail.rating?.max === 10 ? detail.rating.value : null)), rate: entry.rating?.value ?? (entry.isDeleted ? 0 : null),
+        status: entry.isDeleted ? 'deleted' : entry.status, comment: entry.comment, myTags: entry.tags,
         updatedAt: entry.createTime,
     }
 }

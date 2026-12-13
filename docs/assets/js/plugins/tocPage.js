@@ -23,7 +23,7 @@ let tocPageOptions = {
     dateFormat: 'YYYY.MM.DD',
     columns: 2,
     narrowColumns: 1,
-    defaultImg: './assets/resources/img/default/picture-2.gif',
+    defaultImg: 'assets/resources/img/default/picture-2.gif',
     localPath: [],
     coverPath: ['/']
 }
@@ -102,9 +102,7 @@ function comparePages(a, b) {
 function buildPageContext(page, context) {
     return {
         pageHref: '#' + page.href,
-        pagePictureHref: isEnabled(page.cover)
-            ? context.pathname.replace(/\/$/, '') + page.cover
-            : context.defaultImg,
+        pagePictureHref: isEnabled(page.cover) ? page.cover : context.defaultImg,
         formattedDate: formatDate(page.createdTime, context.dateFormat)
     }
 }
@@ -115,7 +113,7 @@ function renderCardPage(tocPageDiv, pages, context) {
     pages.forEach(page => {
         const { pageHref, pagePictureHref, formattedDate } = buildPageContext(page, context)
 
-        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' loading='lazy' onerror='this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
+        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${page.title.replace(/'/g, '&#39;')}' loading='lazy' onerror='this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
     })
 
     tocPageDiv.innerHTML = html
@@ -305,7 +303,6 @@ function plugin(hook, vm) {
     function createRenderContext() {
         return {
             dateFormat: calLocalized({dateFormat}, vm.route.path).dateFormat,
-            pathname: location.pathname,
             defaultImg: tocPageOptions.defaultImg
         }
     }

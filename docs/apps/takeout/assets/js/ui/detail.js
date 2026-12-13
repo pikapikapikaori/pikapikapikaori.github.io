@@ -6,6 +6,7 @@ import {
     href,
 } from '../config.js'
 import { escapeHtml } from '../dom.js'
+import { renderDetailContent } from './detail-view.js'
 
 export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
     const context = sourceContext(state.data?.user?.username)
@@ -32,18 +33,12 @@ export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
     const stale = () => !isCurrentContext(context) || main.dataset.route !== 'detail'
         || (isCurrent && !isCurrent())
         || state.data?.user?.username !== username
-    const { record, hasDetail } = await items.getWithDetail(username, id, listed.cat)
+    const { record } = await items.getWithDetail(username, id, listed.cat)
     if (stale()) return null
 
     if (!record) {
         renderEmpty(main, '未找到该条目。', goBack)
         return null
-    }
-    if (!hasDetail) {
-        const message = await external.detail.missingDetail(storage, username, id, listed.cat)
-        if (stale()) return null
-        renderEmpty(main, message, goBack)
-        return listed.nameCn || listed.name
     }
     const item = external.model.toDetailItem(record)
     if (!item) {
@@ -51,7 +46,10 @@ export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
         return null
     }
 
-    const { displayName, coverUrl } = external.detail.render(main, item)
+    const view = external.detail.describe(item)
+    const { displayName, coverUrl } = view
+    main.innerHTML = renderDetailContent(view)
+    external.detail.bind?.(main)
 
     paintCover(main, coverUrl)
     bindBack(main, goBack)

@@ -1,6 +1,6 @@
 # Design Principles
 
-English | [简体中文](./Design_zh-cn.md)
+English | [简体中文](Design_zh-cn.md)
 
 > The brief-comments page (`writings/BriefComments.md`) is a special page: its design is independent and does not follow the global design described here.
 

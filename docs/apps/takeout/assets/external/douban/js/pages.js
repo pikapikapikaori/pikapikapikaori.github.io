@@ -7,5 +7,3 @@ const acquisitionItems = [
 ]
 
 export const acquisition = Object.freeze(backupEnabled ? [backupEntry, ...acquisitionItems] : acquisitionItems)
-
-export { renderAcquire } from './auth-ui.js'

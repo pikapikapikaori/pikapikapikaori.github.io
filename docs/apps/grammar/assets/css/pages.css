@@ -1,4 +1,4 @@
-@import url('./nonstandard/pages.css');
+@import url('nonstandard/pages.css');
 
 .welcome {
     min-height: 100dvh;

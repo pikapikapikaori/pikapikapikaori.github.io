@@ -1,14 +1,14 @@
 {
     "version": "1.1.0",
-    "hash": "4473bf1437fa9d7c",
+    "hash": "becf8c574b48c9e3",
     "schemaVersion": 2,
     "batches": [
         {
             "priority": 1,
             "mode": "precache",
             "files": [
-                {"path": "assets/css/base.css", "hash": "46d5fbaacbc72df4", "size": 1412},
-                {"path": "assets/css/components.css", "hash": "4294f808d9acdd3f", "size": 39625},
+                {"path": "assets/css/base.css", "hash": "673b41e770e1cdd4", "size": 1410},
+                {"path": "assets/css/components.css", "hash": "1700bb9f54a6cfc8", "size": 39623},
                 {"path": "assets/css/fonts.css", "hash": "0fb451b66ec8ace2", "size": 667},
                 {"path": "assets/css/lang.css", "hash": "06864384b7a6a026", "size": 5458},
                 {"path": "assets/css/layout.css", "hash": "2744390b7b683a41", "size": 3859},
@@ -17,9 +17,9 @@
                 {"path": "assets/css/nonstandard/notes.css", "hash": "7656ac24bb0c1155", "size": 56},
                 {"path": "assets/css/nonstandard/pages.css", "hash": "ebe13756a2f69998", "size": 195},
                 {"path": "assets/css/nonstandard/reset.css", "hash": "4efc6a15e8475c43", "size": 45},
-                {"path": "assets/css/notes.css", "hash": "f081b4ac3f51b750", "size": 9218},
-                {"path": "assets/css/pages.css", "hash": "b2b884a0091da42f", "size": 32864},
-                {"path": "assets/css/reset.css", "hash": "ac80ecf1ccd550cc", "size": 915},
+                {"path": "assets/css/notes.css", "hash": "15206d28de884156", "size": 9216},
+                {"path": "assets/css/pages.css", "hash": "6f4a5ade6122d767", "size": 32862},
+                {"path": "assets/css/reset.css", "hash": "9aac082d2038b6c1", "size": 913},
                 {"path": "assets/css/variables.css", "hash": "acbbd5f30ff2bc8f", "size": 4118},
                 {"path": "assets/external/js/perseus.js", "hash": "92511c67faaad1ee", "size": 11902},
                 {"path": "assets/external/js/wiktionary.js", "hash": "6f9a9dbbf49c7e4d", "size": 16670},
@@ -67,9 +67,9 @@
                 {"path": "assets/js/services/import-export-service.js", "hash": "32a34e182388705d", "size": 7383},
                 {"path": "assets/js/services/import-words-service.js", "hash": "2eda5af198457e01", "size": 5257},
                 {"path": "assets/js/services/review-service.js", "hash": "70276aaee0295578", "size": 2064},
-                {"path": "assets/js/services/schema-service.js", "hash": "e04c641e76410993", "size": 2540},
+                {"path": "assets/js/services/schema-service.js", "hash": "bff65901cc355d6a", "size": 2536},
                 {"path": "assets/js/services/word-service.js", "hash": "15200b9af0518951", "size": 9574},
-                {"path": "assets/js/startup.js", "hash": "5d5e80f868d6fe25", "size": 5678},
+                {"path": "assets/js/startup.js", "hash": "485a616420a7afdf", "size": 5676},
                 {"path": "assets/js/store/db.js", "hash": "64a9086d50e44944", "size": 7905},
                 {"path": "assets/js/store/http-cache.js", "hash": "40c627960d3b7118", "size": 1286},
                 {"path": "assets/js/store/local-storage.js", "hash": "ba777b7caeac857a", "size": 1721},
@@ -218,7 +218,7 @@
                 {"path": "data/schema/user.json", "hash": "8b744c5b341a1645", "size": 2895},
                 {"path": "data/schema/word.json", "hash": "9e11405c675bb196", "size": 4813},
                 {"path": "data/user/pikapikapi-20261111-1101.json", "hash": "21e56b97e5309d87", "size": 1718},
-                {"path": "index.html", "hash": "01c802b73bbc9daa", "size": 1625}
+                {"path": "index.html", "hash": "50c3e41f08345e8a", "size": 1599}
             ]
         },
         {

@@ -96,7 +96,7 @@ async function fetchChunkBytes(url, { signal = null } = {}) {
 
 function createChunkWorker() {
     try {
-        return new Worker(new URL('./chunk-worker.js', import.meta.url), { type: 'module' })
+        return new Worker(new URL('chunk-worker.js', import.meta.url), { type: 'module' })
     } catch {
         return null
     }

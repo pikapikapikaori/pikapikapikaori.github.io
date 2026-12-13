@@ -1,6 +1,6 @@
 # Develop Standard
 
-English | [简体中文](./Standard_zh-cn.md)
+English | [简体中文](Standard_zh-cn.md)
 
 > The "Support", "Project Structure" and "PWA Settings" sections in this document apply equally to the root project and all sub-projects.
 
@@ -62,7 +62,7 @@ Every project uses `/_cross_origin` as its reserved path. It is relative to `bas
 
 ### Cross-Origin Requests
 
-Cross-origin access goes through this path and is handled by the [deployment middleware](./Deploy.md#middleware-duties).
+Cross-origin access goes through this path and is handled by the [deployment middleware](Deploy.md#middleware-duties).
 
 ### Authorization
 
@@ -116,6 +116,17 @@ Dates in project data files are stored as UTC+8.
 
 ## Article-Related
 
+### Links in Articles
+
+| Type | Rule |
+| --- | --- |
+| Articles and navigation | Start with `/` and write the path from the website root. Omit `.md` and do not write `#/` manually. Keep the trailing `/` for a directory homepage. |
+| Resource downloads and standalone pages | Write paths relative to `index.html`, without a leading `/`. Keep the file extension and add `:ignore`. |
+| Images and embedded content | Use a path relative to the article, normally `_media/<article>/<file>`. Omit a redundant `./`; use `../` when referencing a parent directory. Do not start the path with `/`. |
+| Anchors within the current article | Use `#<heading-id>`. |
+| External links | Keep the complete URL or the required scheme, such as `mailto:`. |
+| Raw HTML | Write paths relative to `index.html`, without a leading `/`. |
+
 ### Writing a New Article
 
 1. Add a link in `_sidebar.md` in the same directory. The path is based on the path of `index.html` (`docs`).
@@ -134,7 +145,7 @@ Dates in project data files are stored as UTC+8.
     ```
 
     `cover` is optional. `href` links to the article and `baseUrl` identifies its parent directory; both paths are relative to `index.html`. Set `type` to `content` for an article or `intro` for an introduction page.
-3. [Optional] In the `_media/` folder in the same directory, create a corresponding folder to store resource files. The path used to reference the file is a relative path (`_media/path/to/directory/path/to/file`).
+3. [Optional] In the `_media/` folder in the same directory, create a corresponding folder to store resource files. Follow [Links in Articles](#links-in-articles) when referencing them.
 4. [Optional] Create a comment section.
 
 ### Editing an Article
@@ -149,7 +160,7 @@ Dates in project data files are stored as UTC+8.
 4. Modify the corresponding links in all other articles that reference this article.
 5. Move the corresponding comment JSON to the new article path. If Gitalk is selected instead, update its Issue Tag link.
 
-**Note**: Modifying the reference links to resource files within the article (`_media/path/to/directory/path/to/file`) is not necessary, as they are relative paths.
+**Note**: When an article and its resource folder move together, relative image paths remain unchanged. Update file links written relative to `index.html`.
 
 ## Cross-Project References
 
@@ -160,6 +171,7 @@ Dates in project data files are stored as UTC+8.
 | indexpage | `data/apps.json` | Blog root link, homepage address | 1 |
 | light | `index.html` | Styles, scripts, and feed from the root project | 10 |
 | light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
-| takeout | `assets/resources/meta/default-source.json` | Default archive in the root project | 1 |
+| light | `assets/js/plugins/fixUrl.js` | Shared DOM utilities from the root project | 1 |
+| takeout | `assets/resources/meta/default-source.json` | Default archives in the root project | 2 |
 
-These addresses are stored as page-relative paths; see [Deployment](./Deploy.md#middleware-duties) for how they are replaced.
+These addresses are stored as page-relative paths; see [Deployment](Deploy.md#middleware-duties) for how they are replaced.

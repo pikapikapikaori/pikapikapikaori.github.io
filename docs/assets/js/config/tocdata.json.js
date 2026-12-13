@@ -8,7 +8,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.07.09',
         'cover': '',
-        'href': '/Beginning',
+        'href': '/Usage',
         'baseUrl': '/'
     },
     {
@@ -40,6 +40,15 @@ export default [
     },
     // Writings pages
     {
+        'title': '个人十佳榜单',
+        'createdTime': '2023.4.5',
+        'type': 'intro',
+        'editedTime': '2026.09.08',
+        'cover': '',
+        'href': '/writings/PersonalTenBest',
+        'baseUrl': '/writings'
+    },
+    {
         'title': '短评集',
         'createdTime': '2023.4.5',
         'type': 'intro',
@@ -62,7 +71,7 @@ export default [
         'createdTime': '2026.01.01',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/writings/_media/SeasonBest-202510-20251203/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202510-20251203/cover-picture.jpg',
         'href': '/writings/SeasonBest-202510-20251203',
         'baseUrl': '/writings'
     },
@@ -71,7 +80,7 @@ export default [
         'createdTime': '2025.10.12',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/writings/_media/SeasonBest-202507-20250826/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202507-20250826/cover-picture.jpg',
         'href': '/writings/SeasonBest-202507-20250826',
         'baseUrl': '/writings'
     },
@@ -80,7 +89,7 @@ export default [
         'createdTime': '2025.07.01',
         'type': 'content',
         'editedTime': '2026.08.17',
-        'cover': '/writings/_media/SeasonBest-202504-20250430/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202504-20250430/cover-picture.jpg',
         'href': '/writings/SeasonBest-202504-20250430',
         'baseUrl': '/writings'
     },
@@ -89,7 +98,7 @@ export default [
         'createdTime': '2025.04.04',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/writings/_media/SeasonBest-202501-20250112/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202501-20250112/cover-picture.jpg',
         'href': '/writings/SeasonBest-202501-20250112',
         'baseUrl': '/writings'
     },
@@ -98,7 +107,7 @@ export default [
         'createdTime': '2025.01.08',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/writings/_media/YearBest-2024-20250108/cover-picture.jpg',
+        'cover': 'writings/_media/YearBest-2024-20250108/cover-picture.jpg',
         'href': '/writings/YearBest-2024-20250108',
         'baseUrl': '/writings'
     },
@@ -107,7 +116,7 @@ export default [
         'createdTime': '2025.01.06',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/writings/_media/SeasonBest-202410-20241007/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202410-20241007/cover-picture.jpg',
         'href': '/writings/SeasonBest-202410-20241007',
         'baseUrl': '/writings'
     },
@@ -116,7 +125,7 @@ export default [
         'createdTime': '2024.10.07',
         'type': 'content',
         'editedTime': '2024.11.27',
-        'cover': '/writings/_media/SeasonBest-202407-20240721/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202407-20240721/cover-picture.jpg',
         'href': '/writings/SeasonBest-202407-20240721',
         'baseUrl': '/writings'
     },
@@ -125,7 +134,7 @@ export default [
         'createdTime': '2024.07.05',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/SeasonBest-202404-20240415/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202404-20240415/cover-picture.jpg',
         'href': '/writings/SeasonBest-202404-20240415',
         'baseUrl': '/writings'
     },
@@ -134,7 +143,7 @@ export default [
         'createdTime': '2024.04.04',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/SeasonBest-202401-20240301/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202401-20240301/cover-picture.jpg',
         'href': '/writings/SeasonBest-202401-20240301',
         'baseUrl': '/writings'
     },
@@ -143,7 +152,7 @@ export default [
         'createdTime': '2024.01.06',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/writings/_media/YearBest-2023-20240106/cover-picture.jpg',
+        'cover': 'writings/_media/YearBest-2023-20240106/cover-picture.jpg',
         'href': '/writings/YearBest-2023-20240106',
         'baseUrl': '/writings'
     },
@@ -152,7 +161,7 @@ export default [
         'createdTime': '2024.01.02',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/SeasonBest-202310-20231111/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202310-20231111/cover-picture.jpg',
         'href': '/writings/SeasonBest-202310-20231111',
         'baseUrl': '/writings'
     },
@@ -161,7 +170,7 @@ export default [
         'createdTime': '2023.09.28',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/SeasonBest-202307-20230703/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202307-20230703/cover-picture.jpg',
         'href': '/writings/SeasonBest-202307-20230703',
         'baseUrl': '/writings'
     },
@@ -170,7 +179,7 @@ export default [
         'createdTime': '2023.08.10',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/10TenBestGames-20230810/cover-picture.jpg',
+        'cover': 'writings/_media/10TenBestGames-20230810/cover-picture.jpg',
         'href': '/writings/10TenBestGames-20230810',
         'baseUrl': '/writings'
     },
@@ -179,7 +188,7 @@ export default [
         'createdTime': '2023.07.02',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/SeasonBest-202304-20230612/cover-picture.jpg',
+        'cover': 'writings/_media/SeasonBest-202304-20230612/cover-picture.jpg',
         'href': '/writings/SeasonBest-202304-20230612',
         'baseUrl': '/writings'
     },
@@ -188,7 +197,7 @@ export default [
         'createdTime': '2023.06.15',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/YGOMagicianDeck-202304-20230615/cover-picture.jpg',
+        'cover': 'writings/_media/YGOMagicianDeck-202304-20230615/cover-picture.jpg',
         'href': '/writings/YGOMagicianDeck-202304-20230615',
         'baseUrl': '/writings'
     },
@@ -197,7 +206,7 @@ export default [
         'createdTime': '2023.04.17',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/ZGundam-20220417/cover-picture.jpg',
+        'cover': 'writings/_media/ZGundam-20220417/cover-picture.jpg',
         'href': '/writings/ZGundam-20220417',
         'baseUrl': '/writings'
     },
@@ -206,7 +215,7 @@ export default [
         'createdTime': '2021.01.02',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/YearBest-2020-20210102/cover-picture.jpg',
+        'cover': 'writings/_media/YearBest-2020-20210102/cover-picture.jpg',
         'href': '/writings/YearBest-2020-20210102',
         'baseUrl': '/writings'
     },
@@ -215,7 +224,7 @@ export default [
         'createdTime': '2020.01.05',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/10TenBest-20200105/cover-picture.jpg',
+        'cover': 'writings/_media/10TenBest-20200105/cover-picture.jpg',
         'href': '/writings/10TenBest-20200105',
         'baseUrl': '/writings'
     },
@@ -224,7 +233,7 @@ export default [
         'createdTime': '2018.09.22',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/FLCL-20180922/cover-picture.jpg',
+        'cover': 'writings/_media/FLCL-20180922/cover-picture.jpg',
         'href': '/writings/FLCL-20180922',
         'baseUrl': '/writings'
     },
@@ -233,7 +242,7 @@ export default [
         'createdTime': '2018.04.01',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Shigatsunouso-20180401/cover-picture.jpg',
+        'cover': 'writings/_media/Shigatsunouso-20180401/cover-picture.jpg',
         'href': '/writings/Shigatsunouso-20180401',
         'baseUrl': '/writings'
     },
@@ -242,7 +251,7 @@ export default [
         'createdTime': '2026.09.15',
         'type': 'content',
         'editedTime': '2026.09.15',
-        'cover': '/writings/_media/BangumiBackup-20260915/cover-picture.jpg',
+        'cover': 'writings/_media/BangumiBackup-20260915/cover-picture.jpg',
         'href': '/writings/BangumiBackup-20260915',
         'baseUrl': '/writings'
     },
@@ -251,7 +260,7 @@ export default [
         'createdTime': '2025.07.08',
         'type': 'content',
         'editedTime': '2026.08.20',
-        'cover': '/writings/_media/Siff27-20250708/cover-picture.jpg',
+        'cover': 'writings/_media/Siff27-20250708/cover-picture.jpg',
         'href': '/writings/Siff27-20250708',
         'baseUrl': '/writings'
     },
@@ -260,7 +269,7 @@ export default [
         'createdTime': '2024.07.24',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Notes-20240724/cover-picture.jpg',
+        'cover': 'writings/_media/Notes-20240724/cover-picture.jpg',
         'href': '/writings/Notes-20240724',
         'baseUrl': '/writings'
     },
@@ -269,7 +278,7 @@ export default [
         'createdTime': '2024.07.23',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Notes-20240723/cover-picture.jpg',
+        'cover': 'writings/_media/Notes-20240723/cover-picture.jpg',
         'href': '/writings/Notes-20240723',
         'baseUrl': '/writings'
     },
@@ -278,7 +287,7 @@ export default [
         'createdTime': '2024.06.25',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Siff26-20240611/cover-picture.jpg',
+        'cover': 'writings/_media/Siff26-20240611/cover-picture.jpg',
         'href': '/writings/Siff26-20240611',
         'baseUrl': '/writings'
     },
@@ -287,7 +296,7 @@ export default [
         'createdTime': '2024.04.24',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Notes-20240424/cover-picture.jpg',
+        'cover': 'writings/_media/Notes-20240424/cover-picture.jpg',
         'href': '/writings/Notes-20240424',
         'baseUrl': '/writings'
     },
@@ -296,7 +305,7 @@ export default [
         'createdTime': '2024.04.18',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Notes-20240418/cover-picture.jpg',
+        'cover': 'writings/_media/Notes-20240418/cover-picture.jpg',
         'href': '/writings/Notes-20240418',
         'baseUrl': '/writings'
     },
@@ -305,7 +314,7 @@ export default [
         'createdTime': '2024.03.28',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/JPTra-20240328/cover-picture.jpg',
+        'cover': 'writings/_media/JPTra-20240328/cover-picture.jpg',
         'href': '/writings/JPTra-20240328',
         'baseUrl': '/writings'
     },
@@ -314,7 +323,7 @@ export default [
         'createdTime': '2024.02.17',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/JPTra-20240217/cover-picture.jpg',
+        'cover': 'writings/_media/JPTra-20240217/cover-picture.jpg',
         'href': '/writings/JPTra-20240217',
         'baseUrl': '/writings'
     },
@@ -323,17 +332,8 @@ export default [
         'createdTime': '2023.06.24',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/writings/_media/PokemonBDSP-20230624/cover-picture.jpg',
+        'cover': 'writings/_media/PokemonBDSP-20230624/cover-picture.jpg',
         'href': '/writings/PokemonBDSP-20230624',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '记第 25 届上海国际电影节',
-        'createdTime': '2023.06.17',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': '/writings/_media/Siff25-20230604/cover-picture.jpg',
-        'href': '/writings/Siff25-20230604',
         'baseUrl': '/writings'
     },
     {
@@ -341,7 +341,7 @@ export default [
         'createdTime': '2026.08.13',
         'type': 'content',
         'editedTime': '2026.10.04',
-        'cover': '/writings/_media/FontTest-20260813/cover-picture.jpg',
+        'cover': 'writings/_media/FontTest-20260813/cover-picture.jpg',
         'href': '/writings/FontTest-20260813',
         'baseUrl': '/writings'
     },
@@ -350,17 +350,8 @@ export default [
         'createdTime': '2025.06.03',
         'type': 'content',
         'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Linguistic-20250603/cover-picture.jpg',
+        'cover': 'writings/_media/Linguistic-20250603/cover-picture.jpg',
         'href': '/writings/Linguistic-20250603',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '再看巴门尼德与笛卡尔：从「是」谈起',
-        'createdTime': '2024.11.27',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Phila-20241127/cover-picture.jpg',
-        'href': '/writings/Phila-20241127',
         'baseUrl': '/writings'
     },
     {
@@ -368,35 +359,8 @@ export default [
         'createdTime': '2024.07.19',
         'type': 'content',
         'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Phila-20240719/cover-picture.jpg',
+        'cover': 'writings/_media/Phila-20240719/cover-picture.jpg',
         'href': '/writings/Phila-20240719',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '赋诗 贰',
-        'createdTime': '2024.07.01',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Poem-20240701/cover-picture.jpg',
-        'href': '/writings/Poem-20240701',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '赋诗 壹',
-        'createdTime': '2024.06.28',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Poem-20240628/cover-picture.jpg',
-        'href': '/writings/Poem-20240628',
-        'baseUrl': '/writings'
-    },
-    {
-        'title': '退学日记 壹',
-        'createdTime': '2024.05.26',
-        'type': 'content',
-        'editedTime': '2026.08.17',
-        'cover': '/writings/_media/Phila-20240526/cover-picture.jpg',
-        'href': '/writings/Phila-20240526',
         'baseUrl': '/writings'
     },
     // Archive pages
@@ -414,7 +378,7 @@ export default [
         'createdTime': '2023.4.5',
         'type': 'intro',
         'editedTime': '2026.09.16',
-        'cover': '/archive/_media/ACGN/cover-picture.jpg',
+        'cover': 'archive/_media/ACGN/cover-picture.jpg',
         'href': '/archive/ACGN',
         'baseUrl': '/archive'
     },
@@ -423,7 +387,7 @@ export default [
         'createdTime': '2023.4.5',
         'type': 'intro',
         'editedTime': '2026.09.16',
-        'cover': '/archive/_media/Film/cover-picture.jpg',
+        'cover': 'archive/_media/Film/cover-picture.jpg',
         'href': '/archive/Film',
         'baseUrl': '/archive'
     },
@@ -432,7 +396,7 @@ export default [
         'createdTime': '2023.4.5',
         'type': 'intro',
         'editedTime': '2026.09.16',
-        'cover': '/archive/_media/Photo/cover-picture.jpg',
+        'cover': 'archive/_media/Photo/cover-picture.jpg',
         'href': '/archive/Photo',
         'baseUrl': '/archive'
     },
@@ -450,7 +414,7 @@ export default [
         'createdTime': '2023.4.5',
         'type': 'intro',
         'editedTime': '2026.09.16',
-        'cover': '/archive/_media/Dialectic/cover-picture.jpg',
+        'cover': 'archive/_media/Dialectic/cover-picture.jpg',
         'href': '/archive/Dialectic',
         'baseUrl': '/archive'
     },
@@ -459,7 +423,7 @@ export default [
         'createdTime': '2023.4.5',
         'type': 'intro',
         'editedTime': '2024.08.03',
-        'cover': '/archive/_media/ZhiArchive/cover-picture.jpg',
+        'cover': 'archive/_media/ZhiArchive/cover-picture.jpg',
         'href': '/archive/ZhiArchive',
         'baseUrl': '/archive'
     },
@@ -474,20 +438,11 @@ export default [
     },
     // Archive: ACGN pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/ACGN/Beginning',
-        'baseUrl': '/archive/ACGN'
-    },
-    {
         'title': '动画资料 叁',
         'createdTime': '2025.05.11',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/archive/ACGN/_media/Anime-20250511/cover-picture.jpg',
+        'cover': 'archive/ACGN/_media/Anime-20250511/cover-picture.jpg',
         'href': '/archive/ACGN/Anime-20250511',
         'baseUrl': '/archive/ACGN'
     },
@@ -496,7 +451,7 @@ export default [
         'createdTime': '2025.05.10',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/archive/ACGN/_media/Anime-20250510/cover-picture.jpg',
+        'cover': 'archive/ACGN/_media/Anime-20250510/cover-picture.jpg',
         'href': '/archive/ACGN/Anime-20250510',
         'baseUrl': '/archive/ACGN'
     },
@@ -505,7 +460,7 @@ export default [
         'createdTime': '2025.05.08',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/archive/ACGN/_media/Anime-20250508/cover-picture.jpg',
+        'cover': 'archive/ACGN/_media/Anime-20250508/cover-picture.jpg',
         'href': '/archive/ACGN/Anime-20250508',
         'baseUrl': '/archive/ACGN'
     },
@@ -514,7 +469,7 @@ export default [
         'createdTime': '2025.05.05',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/archive/ACGN/_media/Anime-20250505/cover-picture.jpg',
+        'cover': 'archive/ACGN/_media/Anime-20250505/cover-picture.jpg',
         'href': '/archive/ACGN/Anime-20250505',
         'baseUrl': '/archive/ACGN'
     },
@@ -523,36 +478,27 @@ export default [
         'createdTime': '2025.05.05',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/archive/ACGN/_media/ZGundam-20250505/cover-picture.jpg',
+        'cover': 'archive/ACGN/_media/ZGundam-20250505/cover-picture.jpg',
         'href': '/archive/ACGN/ZGundam-20250505',
         'baseUrl': '/archive/ACGN'
     },
     // Archive: Film pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Film/Beginning',
+        'title': '记第 25 届上海国际电影节',
+        'createdTime': '2023.06.17',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': 'archive/Film/_media/Siff25-20230604/cover-picture.jpg',
+        'href': '/archive/Film/Siff25-20230604',
         'baseUrl': '/archive/Film'
     },
     // Archive: Photography pages
-    {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Photo/Beginning',
-        'baseUrl': '/archive/Photo'
-    },
     {
         'title': '随记：图集 庚子年庚辰月甲午日',
         'createdTime': '2020.04.21',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/archive/Photo/_media/Notes-20200421/cover-picture.jpg',
+        'cover': 'archive/Photo/_media/Notes-20200421/cover-picture.jpg',
         'href': '/archive/Photo/Notes-20200421',
         'baseUrl': '/archive/Photo'
     },
@@ -561,7 +507,7 @@ export default [
         'createdTime': '2023.12.02',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/Photo/_media/Notes-20231202/cover-picture.gif',
+        'cover': 'archive/Photo/_media/Notes-20231202/cover-picture.gif',
         'href': '/archive/Photo/Notes-20231202',
         'baseUrl': '/archive/Photo'
     },
@@ -570,7 +516,7 @@ export default [
         'createdTime': '2023.08.05',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/Photo/_media/Notes-20230805/cover-picture.jpg',
+        'cover': 'archive/Photo/_media/Notes-20230805/cover-picture.jpg',
         'href': '/archive/Photo/Notes-20230805',
         'baseUrl': '/archive/Photo'
     },
@@ -579,7 +525,7 @@ export default [
         'createdTime': '2023.05.08',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/Photo/_media/Notes-20230508/cover-picture.jpg',
+        'cover': 'archive/Photo/_media/Notes-20230508/cover-picture.jpg',
         'href': '/archive/Photo/Notes-20230508',
         'baseUrl': '/archive/Photo'
     },
@@ -588,7 +534,7 @@ export default [
         'createdTime': '2024.07.18',
         'type': 'content',
         'editedTime': '2026.08.05',
-        'cover': '/archive/Photo/_media/ArtExhibit-20240718/cover-picture.jpg',
+        'cover': 'archive/Photo/_media/ArtExhibit-20240718/cover-picture.jpg',
         'href': '/archive/Photo/ArtExhibit-20240718',
         'baseUrl': '/archive/Photo'
     },
@@ -597,7 +543,7 @@ export default [
         'createdTime': '2024.04.25',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/Photo/_media/ArtExhibit-20240425/cover-picture.jpg',
+        'cover': 'archive/Photo/_media/ArtExhibit-20240425/cover-picture.jpg',
         'href': '/archive/Photo/ArtExhibit-20240425',
         'baseUrl': '/archive/Photo'
     },
@@ -606,28 +552,46 @@ export default [
         'createdTime': '2024.04.13',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/Photo/_media/ArtExhibit-20240413/cover-picture.jpg',
+        'cover': 'archive/Photo/_media/ArtExhibit-20240413/cover-picture.jpg',
         'href': '/archive/Photo/ArtExhibit-20240413',
         'baseUrl': '/archive/Photo'
     },
     // Archive: Writings pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Anthology/Beginning',
+        'title': '赋诗 贰',
+        'createdTime': '2024.07.01',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': 'archive/Anthology/_media/Poem-20240701/cover-picture.jpg',
+        'href': '/archive/Anthology/Poem-20240701',
+        'baseUrl': '/archive/Anthology'
+    },
+    {
+        'title': '赋诗 壹',
+        'createdTime': '2024.06.28',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': 'archive/Anthology/_media/Poem-20240628/cover-picture.jpg',
+        'href': '/archive/Anthology/Poem-20240628',
+        'baseUrl': '/archive/Anthology'
+    },
+    {
+        'title': '退学日记 壹',
+        'createdTime': '2024.05.26',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': 'archive/Anthology/_media/Phila-20240526/cover-picture.jpg',
+        'href': '/archive/Anthology/Phila-20240526',
         'baseUrl': '/archive/Anthology'
     },
     // Archive: Philosophy pages
     {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.09.16',
-        'cover': '',
-        'href': '/archive/Dialectic/Beginning',
+        'title': '再看巴门尼德与笛卡尔：从「是」谈起',
+        'createdTime': '2024.11.27',
+        'type': 'content',
+        'editedTime': '2026.08.17',
+        'cover': 'archive/Dialectic/_media/Phila-20241127/cover-picture.jpg',
+        'href': '/archive/Dialectic/Phila-20241127',
         'baseUrl': '/archive/Dialectic'
     },
     // Archive: Zhihu pages
@@ -637,7 +601,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/archive/ZhiArchive/Beginning',
+        'href': '/archive/ZhiArchive/Preface',
         'baseUrl': '/archive/ZhiArchive'
     },
     {
@@ -645,7 +609,7 @@ export default [
         'createdTime': '2019.02.05',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/PenguinCriticize-20190205/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/PenguinCriticize-20190205/cover-picture.jpg',
         'href': '/archive/ZhiArchive/PenguinCriticize-20190205',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -654,7 +618,7 @@ export default [
         'createdTime': '2018.07.21',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/Boruto65-20180721/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/Boruto65-20180721/cover-picture.jpg',
         'href': '/archive/ZhiArchive/Boruto65-20180721',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -663,7 +627,7 @@ export default [
         'createdTime': '2018.06.23',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/MaquiaCriticize-20180623/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/MaquiaCriticize-20180623/cover-picture.jpg',
         'href': '/archive/ZhiArchive/MaquiaCriticize-20180623',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -672,7 +636,7 @@ export default [
         'createdTime': '2018.04.15',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/DitfEpisodeComment-20180415/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/DitfEpisodeComment-20180415/cover-picture.jpg',
         'href': '/archive/ZhiArchive/DitfEpisodeComment-20180415',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -681,7 +645,7 @@ export default [
         'createdTime': '2018.02.12',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/DitfAspectRatio-20180212/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/DitfAspectRatio-20180212/cover-picture.jpg',
         'href': '/archive/ZhiArchive/DitfAspectRatio-20180212',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -699,7 +663,7 @@ export default [
         'createdTime': '2018.01.14',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/DevilmanCriticize-20180114/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/DevilmanCriticize-20180114/cover-picture.jpg',
         'href': '/archive/ZhiArchive/DevilmanCriticize-20180114',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -708,7 +672,7 @@ export default [
         'createdTime': '2018.08.17',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/HanebadoSceneCut-20180817/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/HanebadoSceneCut-20180817/cover-picture.jpg',
         'href': '/archive/ZhiArchive/HanebadoSceneCut-20180817',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -717,7 +681,7 @@ export default [
         'createdTime': '2018.07.08',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/DitfVioletComment-20180708/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/DitfVioletComment-20180708/cover-picture.jpg',
         'href': '/archive/ZhiArchive/DitfVioletComment-20180708',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -726,7 +690,7 @@ export default [
         'createdTime': '2018.01.23',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/archive/ZhiArchive/_media/DevilmanInterview-20180123/cover-picture.jpg',
+        'cover': 'archive/ZhiArchive/_media/DevilmanInterview-20180123/cover-picture.jpg',
         'href': '/archive/ZhiArchive/DevilmanInterview-20180123',
         'baseUrl': '/archive/ZhiArchive'
     },
@@ -737,7 +701,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/archive/ITtech/Beginning',
+        'href': '/archive/ITtech/Preface',
         'baseUrl': '/archive/ITtech'
     },
     {
@@ -849,7 +813,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.07.09',
         'cover': '',
-        'href': '/jp/Beginning',
+        'href': '/jp/Usage',
         'baseUrl': '/jp'
     },
     {
@@ -881,11 +845,20 @@ export default [
     },
     // Writings pages
     {
+        'title': '個人ベスト10リスト',
+        'createdTime': '2023.4.5',
+        'type': 'intro',
+        'editedTime': '2026.09.08',
+        'cover': '',
+        'href': '/jp/writings/PersonalTenBest',
+        'baseUrl': '/jp/writings'
+    },
+    {
         'title': '日本旅行写真　令和 6 年 3 月',
         'createdTime': '2024.03.28',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/jp/writings/_media/JPTra-20240328/cover-picture.jpg',
+        'cover': 'jp/writings/_media/JPTra-20240328/cover-picture.jpg',
         'href': '/jp/writings/JPTra-20240328',
         'baseUrl': '/jp/writings'
     },
@@ -894,7 +867,7 @@ export default [
         'createdTime': '2024.02.17',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/jp/writings/_media/JPTra-20240217/cover-picture.jpg',
+        'cover': 'jp/writings/_media/JPTra-20240217/cover-picture.jpg',
         'href': '/jp/writings/JPTra-20240217',
         'baseUrl': '/jp/writings'
     },
@@ -903,7 +876,7 @@ export default [
         'createdTime': '2023.12.02',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/jp/writings/_media/Notes-20231202/cover-picture.gif',
+        'cover': 'jp/writings/_media/Notes-20231202/cover-picture.gif',
         'href': '/jp/writings/Notes-20231202',
         'baseUrl': '/jp/writings'
     },
@@ -912,7 +885,7 @@ export default [
         'createdTime': '2023.08.05',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/jp/writings/_media/Notes-20230805/cover-picture.jpg',
+        'cover': 'jp/writings/_media/Notes-20230805/cover-picture.jpg',
         'href': '/jp/writings/Notes-20230805',
         'baseUrl': '/jp/writings'
     },
@@ -921,7 +894,7 @@ export default [
         'createdTime': '2023.05.08',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/jp/writings/_media/Notes-20230508/cover-picture.jpg',
+        'cover': 'jp/writings/_media/Notes-20230508/cover-picture.jpg',
         'href': '/jp/writings/Notes-20230508',
         'baseUrl': '/jp/writings'
     },
@@ -930,7 +903,7 @@ export default [
         'createdTime': '2020.04.21',
         'type': 'content',
         'editedTime': '2024.08.03',
-        'cover': '/jp/writings/_media/Notes-20200421/cover-picture.jpg',
+        'cover': 'jp/writings/_media/Notes-20200421/cover-picture.jpg',
         'href': '/jp/writings/Notes-20200421',
         'baseUrl': '/jp/writings'
     },
@@ -951,7 +924,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/jp/archive/ITtech/Beginning',
+        'href': '/jp/archive/ITtech/Preface',
         'baseUrl': '/jp/archive/ITtech'
     },
 
@@ -964,7 +937,7 @@ export default [
         'type': 'intro',
         'editedTime': '2024.07.09',
         'cover': '',
-        'href': '/en-us/Beginning',
+        'href': '/en-us/Usage',
         'baseUrl': '/en-us'
     },
     {
@@ -996,6 +969,15 @@ export default [
     },
     // Writings pages
     {
+        'title': 'Personal Ten Best List',
+        'createdTime': '2023.4.5',
+        'type': 'intro',
+        'editedTime': '2026.09.08',
+        'cover': '',
+        'href': '/en-us/writings/PersonalTenBest',
+        'baseUrl': '/en-us/writings'
+    },
+    {
         'title': 'Birthday E-card for GF',
         'createdTime': '2022.05.17',
         'type': 'content',
@@ -1016,12 +998,12 @@ export default [
     },
     // Archive: ITTech pages
     {
-        'title': 'Beginning',
+        'title': 'Preface',
         'createdTime': '2023.4.5',
         'type': 'intro',
         'editedTime': '2024.08.03',
         'cover': '',
-        'href': '/en-us/archive/ITtech/Beginning',
+        'href': '/en-us/archive/ITtech/Preface',
         'baseUrl': '/en-us/archive/ITtech'
     }
 ]

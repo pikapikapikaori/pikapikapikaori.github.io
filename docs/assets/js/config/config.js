@@ -280,7 +280,7 @@
             columns: 2,
 
             narrowColumns: 1,
-            defaultImg: './assets/resources/img/default/picture-2.gif',
+            defaultImg: 'assets/resources/img/default/picture-2.gif',
             localPath: i18nLocales,
             coverPath: i18nLocalePrefixes
         },
@@ -289,9 +289,9 @@
         dynamicCover: {
             enable: true,
             backgrounds: [
-                './assets/resources/img/cover/cover-1.jpg',
-                './assets/resources/img/cover/cover-2.jpg',
-                './assets/resources/img/cover/cover-3.jpg',
+                'assets/resources/img/cover/cover-1.jpg',
+                'assets/resources/img/cover/cover-2.jpg',
+                'assets/resources/img/cover/cover-3.jpg',
             ]
         },
 
@@ -330,7 +330,7 @@
                     bottom: '0px',
                     offsetX: -60,
                     offsetY: 0,
-                    role: './assets/resources/live2d/rice_pro_en/runtime/rice_pro_t03.model3.json',
+                    role: 'assets/resources/live2d/rice_pro_en/runtime/rice_pro_t03.model3.json',
                     background: '',
                     opacity: 1,
                     draggable: false,
@@ -340,64 +340,64 @@
             themes: [
                 {
                     name: 'default',
-                    css: './assets/css/theme/default'
+                    css: 'assets/css/theme/default'
                 },
                 {
                     name: 'lavender',
-                    css: './assets/css/theme/lavender'
+                    css: 'assets/css/theme/lavender'
                 },
                 {
                     name: 'kraft',
-                    css: './assets/css/theme/kraft'
+                    css: 'assets/css/theme/kraft'
                 },
                 {
                     name: 'matcha',
-                    css: './assets/css/theme/matcha'
+                    css: 'assets/css/theme/matcha'
                 },
                 {
                     name: 'kirby',
-                    css: './assets/css/theme/kirby'
+                    css: 'assets/css/theme/kirby'
                 },
                 {
                     name: 'catppuccin',
-                    css: './assets/css/theme/catppuccin'
+                    css: 'assets/css/theme/catppuccin'
                 },
                 {
                     name: 'gold',
-                    css: './assets/css/theme/gold'
+                    css: 'assets/css/theme/gold'
                 },
                 {
                     name: 'calligraphy',
-                    css: './assets/css/theme/calligraphy'
+                    css: 'assets/css/theme/calligraphy'
                 },
                 {
                     name: 'typography',
-                    css: './assets/css/theme/typography'
+                    css: 'assets/css/theme/typography'
                 },
                 {
                     name: 'misty',
-                    css: './assets/css/theme/misty'
+                    css: 'assets/css/theme/misty'
                 },
                 {
                     name: 'sunlit',
-                    css: './assets/css/theme/sunlit'
+                    css: 'assets/css/theme/sunlit'
                 },
                 {
                     name: 'linen',
-                    css: './assets/css/theme/linen'
+                    css: 'assets/css/theme/linen'
                 },
                 {
                     name: 'cross',
-                    css: './assets/css/theme/cross'
+                    css: 'assets/css/theme/cross'
                 },
                 {
                     name: 'haunted',
-                    css: './assets/css/theme/haunted'
+                    css: 'assets/css/theme/haunted'
                 },
                 {
                     name: 'swiss',
-                    css: './assets/css/theme/swiss',
-                    js: './assets/js/theme/swiss'
+                    css: 'assets/css/theme/swiss',
+                    js: 'assets/js/theme/swiss'
                 }
             ]
         },
@@ -422,7 +422,7 @@
             links: {
                 github: 'https://github.com/pikapikapikaori/',
                 email: 'mailto:Lyy8759@outlook.com',
-                feed: './assets/resources/meta/feed.atom'
+                feed: 'assets/resources/meta/feed.atom'
             },
             tags: [
                 /* Article Info */
@@ -443,21 +443,18 @@
                 {
                     type: 'block',
                     tag: 'brief-comments-year',
-
                     startHtml: '<details class="brief-comments-in-blog-title-year">',
                     endHtml: '</details>'
                 },
                 {
                     type: 'block',
                     tag: 'brief-comments-comments',
-
                     startHtml: '<div class="brief-comments-in-blog">',
                     endHtml: '</div>'
                 },
                 {
                     type: 'block',
                     tag: 'brief-comments-comments-container',
-
                     startHtml: '<div class="brief-comments-in-blog-comments-container">',
                     endHtml: '</div>'
                 },
@@ -681,6 +678,26 @@
                     tag: 'minor-lang-cjkext-wrap',
                     startHtml: '<span class="minority-language-font-cjkext">',
                     endHtml: '</span>'
+                },
+
+                /* Video */
+                {
+                    type: 'block',
+                    tag: 'figure',
+                    startHtml: '<figure><center>',
+                    endHtml: '</center></figure>'
+                },
+                {
+                    type: 'inline',
+                    tag: 'figcaption',
+                    startHtml: '<br><figcaption class="img-caption">',
+                    endHtml: '</figcaption>'
+                },
+                {
+                    type: 'inline',
+                    tag: 'video-link',
+                    startHtml: '<video class="article-video" controls preload="metadata" playsinline src="',
+                    endHtml: '"></video>'
                 },
 
                 /* Frame */

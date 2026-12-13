@@ -1,5 +1,5 @@
 @import url('../base-dark.css');
-@import url('./typography.css');
+@import url('typography.css');
 
 :root {
     --theme-color: #a2c7ec;

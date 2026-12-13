@@ -1,6 +1,6 @@
 # 开发规范
 
-[English](./Standard.md) | 简体中文
+[English](Standard.md) | 简体中文
 
 > 本文档中的「支持性」「项目结构」与「PWA 设置」对根项目及所有子项目同样适用。
 
@@ -62,7 +62,7 @@
 
 ### 跨域请求
 
-跨域访问统一经这个地址转发，由[部署中间件](./Deploy_zh-cn.md#中间件职责)实现。
+跨域访问统一经这个地址转发，由[部署中间件](Deploy_zh-cn.md#中间件职责)实现。
 
 ### 授权
 
@@ -116,6 +116,17 @@ bash script/blog.sh help
 
 ## 文章相关
 
+### 文章内链接
+
+| 类型 | 规则 |
+| --- | --- |
+| 文章和导航 | 以 `/` 开头，从网站根目录写起。省略 `.md`，不手写 `#/`。目录首页保留末尾的 `/`。 |
+| 资源文件下载和独立页面 | 相对于 `index.html` 书写。路径不以 `/` 开头。保留文件扩展名，并加上 `:ignore`。 |
+| 图片和嵌入内容 | 相对于文章目录书写，通常为 `_media/<article>/<file>`。省略多余的 `./`；引用上级目录时使用 `../`。路径不以 `/` 开头。 |
+| 当前文章内的锚点 | 使用 `#<heading-id>`。 |
+| 外部链接 | 保留完整 URL 或所需协议，例如 `mailto:`。 |
+| 原生 HTML | 相对于 `index.html` 书写。路径不以 `/` 开头。 |
+
 ### 写新的文章
 
 1. 同目录内 `_sidebar.md` 内添加链接，路径基于 `index.html` 的路径（`docs`）。
@@ -134,7 +145,7 @@ bash script/blog.sh help
     ```
 
     `cover` 为选填字段。`href` 指向文章，`baseUrl` 标识其所属父目录，两个路径均相对于 `index.html`。文章的 `type` 为 `content`，介绍页为 `intro`。
-3. 【可选】在同目录内的 `_media/` 文件夹内创建对应文件夹，存放资源文件。引用该文件的路径为相对路径（`_media/path/to/directory/path/to/file`）。
+3. 【可选】在同目录内的 `_media/` 文件夹内创建对应文件夹，存放资源文件。引用方式遵循[文章内链接](#文章内链接)。
 4. 【可选】创建评论区。
 
 ### 编辑文章
@@ -149,7 +160,7 @@ bash script/blog.sh help
 4. 修改其他引用该文章的全部文章中的对应链接。
 5. 将对应评论 JSON 移到新文章路径；若选用 Gitalk，则修改对应 Issue Tag 的链接。
 
-**注意**：不用修改文章内对资源文件的引用链接（`_media/path/to/directory/path/to/file`），因其为相对路径。
+**注意**：文章与资源文件夹一起移动时，图片的相对路径不变。相对于 `index.html` 的文件链接需要同步更新。
 
 ## 跨项目引用
 
@@ -160,6 +171,7 @@ bash script/blog.sh help
 | indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 1 |
 | light | `index.html` | 根项目的样式、脚本与订阅源 | 10 |
 | light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
-| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 1 |
+| light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
+| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |
 
-这些地址按页面相对写法保存，替换方式见[部署说明](./Deploy_zh-cn.md#中间件职责)。
+这些地址按页面相对写法保存，替换方式见[部署说明](Deploy_zh-cn.md#中间件职责)。

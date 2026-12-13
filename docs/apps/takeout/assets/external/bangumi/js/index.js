@@ -14,3 +14,6 @@ export const styles = [
     new URL('../css/detail.css', import.meta.url).href,
     new URL('../css/auth.css', import.meta.url).href,
 ]
+
+export * as backupUi from './backup-ui.js'
+export * as credentialUi from './credential-ui.js'

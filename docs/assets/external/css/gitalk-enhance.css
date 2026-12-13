@@ -1,4 +1,4 @@
-@import url("./nonstandard/gitalk-enhance.css");
+@import url("nonstandard/gitalk-enhance.css");
 
 :root {
     --gitalk-ring-top: 0;

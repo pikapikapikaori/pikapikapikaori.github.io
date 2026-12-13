@@ -1,5 +1,5 @@
 @import url('../base-dark.css');
-@import url('./haunted.css');
+@import url('haunted.css');
 
 :root {
     --theme-color: #ecc1a2;

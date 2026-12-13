@@ -108,7 +108,7 @@ html .markdown-section .img-caption {
     color: var(--sw-ink-muted);
     font-size: var(--sw-fs-small);
     line-height: 1.55;
-    text-align: left;
+    text-align: center;
 }
 
 html pre .docsify-copy-code-button {
@@ -1124,6 +1124,11 @@ html .main-page-about-me-links>a:hover {
 html .footnote-num-sup,
 html .footnote-div ol li::marker {
     color: var(--sw-ink-strong);
+}
+
+html .markdown-section .article-video {
+    width: min(100%, calc(var(--sw-plate-h) * var(--global-aspect-ratio-tv)));
+    margin: 0 auto;
 }
 
 html .brief-comments-in-blog-comments-container {

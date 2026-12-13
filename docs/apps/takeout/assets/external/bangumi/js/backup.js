@@ -446,18 +446,18 @@ export function createRun(options, signal) {
         onStage('收尾合并', 2)
         const userInfo = await resolveUserInfo()
         if (signal.aborted) throw abortError()
-        const kept = new Set(plan.items.map(item => external.records.identity(item)))
-        const removed = await finalizeBackup(target, {
+        const kept = new Map(plan.items.map(item => [item.subject_id, external.records.categoryFor(item)]))
+        const archived = await finalizeBackup(target, {
             taskId,
             keep: kept,
             user: userInfo,
             completeness: { total: plan.items.length, done: plan.items.length },
         })
-        if (removed === null) throw new Error('任务记录已变更，本次执行中止')
-        if (removed > 0) onLog(`已删除 ${removed} 条不再收藏的条目`, 'warn')
+        if (archived === null) throw new Error('任务记录已变更，本次执行中止')
+        if (archived > 0) onLog(`已保留 ${archived} 条已删除条目`, 'warn')
         onLog(`备份完成: ${plan.items.length} 条`, 'success')
         onProgress(2)
-        return removed
+        return archived
     }
 
     async function execute() {
@@ -515,7 +515,7 @@ export function createRun(options, signal) {
             doneIds = new Set()
             await enterStage(currentStage)
         }
-        const removed = await runFinalize()
+        const archived = await runFinalize()
         onStage('完成', 1)
         onProgress(1)
         const result = {
@@ -523,7 +523,7 @@ export function createRun(options, signal) {
             requestedMode: mode,
             resumed: mode === taskResume,
             count: plan.items.length,
-            removed,
+            archived,
             infoScope,
             static: {
                 subject: { ...staticStats.subject },

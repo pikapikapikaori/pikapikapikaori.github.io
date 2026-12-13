@@ -37,16 +37,16 @@ function retryDelay(value, now = Date.now()) {
     if (!Number.isFinite(delay) || delay > retryWaitMaxMs) throw new Error('上游要求等待过久，备份已停止。')
     return delay
 }
-async function requestData(target, options) {
+async function requestData(target, options, read, retries = { used: 0 }) {
     const settings = normalizeRequestSettings(options)
-    for (let retry = 0; ; retry++) {
+    for (;;) {
         checkRequest(options)
         await waitForRequest(settings.interval, options)
         try {
             // Rebuild the URL after each response may have updated the session cookie.
             const data = await relay(typeof target === 'function' ? target() : target, options)
             checkRequest(options)
-            if (data.upstreamStatus === 200) return data
+            if (data.upstreamStatus === 200) return read(data)
             let payload
             try { payload = JSON.parse(data.body) } catch {}
             if (payload?.code || payload?.error) throw new Error('豆瓣接口未接受请求，备份已停止。')
@@ -56,48 +56,84 @@ async function requestData(target, options) {
             throw error
         } catch (error) {
             checkRequest(options)
-            if (isAbortError(error) || error.retryable !== true || retry >= settings.maxRetries) throw error
+            if (isAbortError(error) || error.retryable !== true || retries.used >= settings.maxRetries) throw error
             const delay = retryDelay(error.retryAfter)
-            options.onRetry?.(retry + 1, settings.maxRetries, delay)
+            retries.used++
+            options.onRetry?.(retries.used, settings.maxRetries, delay)
             await waitForRequest(delay, options)
         }
     }
 }
 
-export function validatePage(payload, category, status, expectedTotal = null) {
+export function validatePage(payload, category, status, start, count, expectedTotal, seen) {
     if (!payload || !Number.isInteger(payload.total) || payload.total < 0 || !Array.isArray(payload.interests)
         || expectedTotal !== null && payload.total !== expectedTotal) throw new Error('收藏数量发生变化或响应无效，请重新开始。')
+    if (payload.start !== start || payload.count !== count || start > payload.total
+        || payload.interests.length > Math.min(count, payload.total - start)) {
+        throw Object.assign(new Error('收藏分页不完整，备份已停止。'), { retryable: true })
+    }
+    const pageIds = new Set()
     const records = payload.interests.map(item => {
-        if (item?.is_editable !== true || item.status !== status || !item.subject?.id) throw new Error('无法确认本人收藏或状态，请重新登录。')
+        if (item?.status !== status) throw new Error('收藏状态与请求不符。')
+        if (!item.subject?.id) throw new Error('收藏条目缺少编号。')
         const subjectCategory = value => ['movie', 'tv'].includes(value) ? 'movie' : ['book', 'music'].includes(value) ? value : null
         if ([item.subject.type, item.subject.subtype].some(value => subjectCategory(value) && subjectCategory(value) !== category)) throw new Error('收藏类别与请求不符。')
         const result = normalizeEntry({ source: 'douban', category, status, subjectId: String(item.subject.id), interestId: item.id,
-            isPrivate: item.is_private, createTime: item.create_time, rating: item.rating, comment: item.comment, tags: item.tags })
+            isPrivate: item.is_private, isEditable: item.is_editable, createTime: item.create_time, rating: item.rating, comment: item.comment, tags: item.tags,
+            detail: item.is_editable === false ? item.subject : undefined })
         if (!result) throw new Error('收藏条目无效。')
+        const identity = result.category + ':' + result.subject_id
+        if (seen.has(identity) || pageIds.has(identity)) throw Object.assign(new Error('收藏分页出现重复条目，备份已停止。'), { retryable: true })
+        pageIds.add(identity)
         return result
     })
     return { total: payload.total, records }
 }
-export async function readJson(url, options) {
-    const data = await requestData(url, options)
+function parseJson(data) {
     let payload
     try { payload = JSON.parse(data.body) } catch { throw new Error('豆瓣响应需要验证，备份已停止。') }
     if (payload?.code || payload?.error) throw new Error('豆瓣接口未接受请求，备份已停止。')
     return payload
 }
-function pageUrl(username, category, status, start, ck) {
+export async function readJson(url, options) {
+    return requestData(url, options, parseJson)
+}
+function pageUrl(username, category, status, start, count, ck) {
     if (typeof username !== 'string' || !/^[1-9]\d{0,19}$/.test(username) || !['movie', 'book', 'music'].includes(category)
         || !['mark', 'doing', 'done'].includes(status) || !Number.isInteger(start) || start < 0 || start > 9999999
         || typeof ck !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(ck)) throw new Error('收藏请求参数无效。')
     const endpoint = mobileOrigin + '/rexxar/api/v2/user/' + username + '/interests'
-    const params = new URLSearchParams({ type: category, status, start: String(start), count: String(pageSize), ck, for_mobile: '1' })
+    const params = new URLSearchParams({ type: category, status, start: String(start), count: String(count), ck, for_mobile: '1' })
     return endpoint + '?' + params
 }
 export async function readPage(username, category, status, start, options) {
     assertSession(options.snapshot)
     if (username !== accountId()) throw new Error('只能备份本人账号。')
     const endpoint = mobileOrigin + '/rexxar/api/v2/user/' + username + '/interests'
-    return readJson(() => pageUrl(username, category, status, start, requestCk(endpoint)), options)
+    const seen = new Set(options.seen)
+    const retries = { used: 0 }
+    let total = options.expectedTotal
+    const readRange = async (start, count) => {
+        const page = await requestData(() => pageUrl(username, category, status, start, count, requestCk(endpoint)), options, data => {
+            const page = validatePage(parseJson(data), category, status, start, count, total, seen)
+            total = page.total
+            if (Math.min(count, total - start) === 1 && !page.records.length) {
+                throw Object.assign(new Error('收藏分页不完整，备份已停止。'), { retryable: true })
+            }
+            return page
+        }, retries)
+        const expected = Math.min(count, total - start)
+        if (page.records.length === expected) {
+            for (const record of page.records) seen.add(record.category + ':' + record.subject_id)
+            return page.records
+        }
+        const half = Math.floor(expected / 2)
+        const left = await readRange(start, half)
+        const right = await readRange(start + half, expected - half)
+        return [...left, ...right]
+    }
+    const records = await readRange(start, pageSize)
+    return { total, records }
 }
 function parseMovieHtml(html, id) {
     const doc = new DOMParser().parseFromString(html, 'text/html')
@@ -114,8 +150,7 @@ function parseMovieHtml(html, id) {
 }
 export async function readDetail(record, options) {
     if (record.category === 'movie') {
-        const data = await requestData(movieOrigin + '/subject/' + record.subject_id + '/', options)
-        return parseMovieHtml(data.body, record.subject_id)
+        return requestData(movieOrigin + '/subject/' + record.subject_id + '/', options, data => parseMovieHtml(data.body, record.subject_id))
     }
     const detail = await readJson(mobileOrigin + '/rexxar/api/v2/' + record.category + '/' + record.subject_id, options)
     if (String(detail?.id) !== record.subject_id || typeof detail.title !== 'string' || !detail.title

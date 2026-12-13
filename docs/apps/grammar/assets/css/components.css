@@ -1,4 +1,4 @@
-@import url('./nonstandard/components.css');
+@import url('nonstandard/components.css');
 
 .btn {
     display: inline-flex;

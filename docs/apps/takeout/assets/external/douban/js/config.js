@@ -19,7 +19,7 @@ export const ratingSuffix = ' / 5'
 export const backupEnabled = false
 export const capabilities = Object.freeze({
     collection: true, emptyCollections: true, credentials: false, backup: true,
-    progress: false, rank: false, episodes: false, incremental: false,
+    progress: false, rank: false, episodes: false, incremental: true,
 })
 export const stageLabels = ['准备账号', '收藏列表', '条目详情', '完整性校验', '保存']
 export const categories = [
@@ -27,13 +27,14 @@ export const categories = [
     { key: 'book', label: '图书' },
     { key: 'music', label: '音乐' },
 ]
-export const statusOrder = ['doing', 'done', 'mark']
+export const collectionStatuses = ['doing', 'done', 'mark']
+export const statusOrder = [...collectionStatuses, 'deleted']
 export const statusLabels = {
     movie: { mark: '想看', doing: '在看', done: '看过' },
     book: { mark: '想读', doing: '在读', done: '读过' },
     music: { mark: '想听', doing: '在听', done: '听过' },
 }
-export const commonStatusLabels = {}
+export const commonStatusLabels = { deleted: '已删除' }
 export const statusByType = { mark: 'mark', doing: 'doing', done: 'done' }
 export const categoryBySubjectType = { movie: 'movie', book: 'book', music: 'music' }
 export const rateFilterOptions = [

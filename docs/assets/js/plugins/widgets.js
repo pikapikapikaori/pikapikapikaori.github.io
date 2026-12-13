@@ -40,7 +40,7 @@ let widgetsOptions = {
             bottom: '0px',
             offsetX: -60,
             offsetY: 0,
-            role: './assets/resources/live2d/rice_pro_en/runtime/rice_pro_t03.model3.json',
+            role: 'assets/resources/live2d/rice_pro_en/runtime/rice_pro_t03.model3.json',
             background: '',
             opacity: 1,
             draggable: false,
@@ -50,19 +50,19 @@ let widgetsOptions = {
     themes: [
         {
             name: 'default',
-            css: './assets/css/theme/default'
+            css: 'assets/css/theme/default'
         },
         {
             name: 'kraft',
-            css: './assets/css/theme/kraft'
+            css: 'assets/css/theme/kraft'
         },
         {
             name: 'kirby',
-            css: './assets/css/theme/kirby'
+            css: 'assets/css/theme/kirby'
         },
         {
             name: 'calligraphy',
-            css: './assets/css/theme/calligraphy'
+            css: 'assets/css/theme/calligraphy'
         }
     ]
 }

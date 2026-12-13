@@ -1,5 +1,5 @@
 @import url('../base-light.css');
-@import url('./linen.css');
+@import url('linen.css');
 
 :root {
     --theme-color: #eca2ae;

@@ -1,4 +1,4 @@
-@import url('./nonstandard/base.css');
+@import url('nonstandard/base.css');
 
 [hidden] {
     display: none !important;

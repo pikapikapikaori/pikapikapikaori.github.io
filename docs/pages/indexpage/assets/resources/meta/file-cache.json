@@ -1,6 +1,6 @@
 {
-    "version": "4.9.0",
-    "hash": "608f6db7f807756d",
+    "version": "4.10.0",
+    "hash": "9aa30e05007e72ff",
     "schemaVersion": 2,
     "batches": [
         {
@@ -9,14 +9,14 @@
             "files": [
                 {"path": "assets/css/fonts.css", "hash": "fbd3999da5ada8c5", "size": 385},
                 {"path": "assets/css/nonstandard/styles.css", "hash": "e4ca6d71747c2025", "size": 707},
-                {"path": "assets/css/styles.css", "hash": "4fac522ff26aeefe", "size": 17984},
+                {"path": "assets/css/styles.css", "hash": "a298404fdaa29d3a", "size": 17978},
                 {"path": "assets/css/tokens.css", "hash": "dbf7b092bc5aef99", "size": 1039},
-                {"path": "assets/js/app.js", "hash": "38b0b43b71b711c9", "size": 9366},
+                {"path": "assets/js/app.js", "hash": "c41f397ca25fb2ab", "size": 9360},
                 {"path": "assets/js/config.js", "hash": "32067d139ce4bb8f", "size": 8395},
                 {"path": "assets/js/dom.js", "hash": "7ff39112a801087e", "size": 2442},
                 {"path": "assets/js/groups.js", "hash": "bd011a9b8b1f284d", "size": 10904},
                 {"path": "assets/js/search.js", "hash": "664597b6aeed9ffa", "size": 23363},
-                {"path": "assets/js/startup.js", "hash": "837e56e43b067aff", "size": 4045},
+                {"path": "assets/js/startup.js", "hash": "c09e4118c1e3e1da", "size": 4043},
                 {"path": "assets/js/status.js", "hash": "d18908ed2ac202e1", "size": 7011},
                 {"path": "assets/js/theme.js", "hash": "411bf0de561f7535", "size": 1770},
                 {"path": "assets/resources/fonts/HYKaiTiS.woff2", "hash": "ca1ca2d70db1b5cc", "size": 10794948},
@@ -25,7 +25,7 @@
                 {"path": "data/apps.json", "hash": "8effae5b600553fa", "size": 380},
                 {"path": "data/links.json", "hash": "7ddc4d56c6df5aa9", "size": 32997},
                 {"path": "data/providers.json", "hash": "e939812084944979", "size": 3438},
-                {"path": "index.html", "hash": "372cd9186146cfb1", "size": 4177}
+                {"path": "index.html", "hash": "e8dcee6adf303eec", "size": 4167}
             ]
         },
         {

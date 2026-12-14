@@ -449,7 +449,7 @@
                 {
                     type: 'block',
                     tag: 'brief-comments-comments',
-                    startHtml: '<div class="brief-comments-in-blog">',
+                    startHtml: '<div class="brief-comments-in-blog"><div class="brief-comments-in-blog-image-container"><img src="assets/resources/logo/logo.jpg" alt="Logo" class="ignore-view-full-image-img"></div>',
                     endHtml: '</div>'
                 },
                 {
@@ -463,12 +463,6 @@
                     tag: 'brief-comments-summary',
                     startHtml: '<summary>',
                     endHtml: '</summary>'
-                },
-                {
-                    type: 'inline',
-                    tag: 'brief-comments-logo',
-                    startHtml: '<div class="brief-comments-in-blog-image-container"><img src="',
-                    endHtml: '" alt="Logo" class="ignore-view-full-image-img"></div>'
                 },
                 {
                     type: 'inline',

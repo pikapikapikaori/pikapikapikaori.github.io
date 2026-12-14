@@ -1,6 +1,6 @@
 {
     "version": "4.10.0",
-    "hash": "9aa30e05007e72ff",
+    "hash": "e48a9fe0b7683b5d",
     "schemaVersion": 2,
     "batches": [
         {
@@ -23,7 +23,7 @@
                 {"path": "assets/resources/fonts/SortsMillGoudy-Regular.woff2", "hash": "421b89dda8b82216", "size": 37420},
                 {"path": "assets/resources/meta/manifest.json", "hash": "4ce21c7a20e4f8e5", "size": 724},
                 {"path": "data/apps.json", "hash": "8effae5b600553fa", "size": 380},
-                {"path": "data/links.json", "hash": "7ddc4d56c6df5aa9", "size": 32997},
+                {"path": "data/links.json", "hash": "c194d7da73f4f880", "size": 33509},
                 {"path": "data/providers.json", "hash": "e939812084944979", "size": 3438},
                 {"path": "index.html", "hash": "e8dcee6adf303eec", "size": 4167}
             ]

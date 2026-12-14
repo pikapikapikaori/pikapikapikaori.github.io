@@ -569,6 +569,16 @@
                             "desc": "天主教文献资料库"
                         },
                         {
+                            "name": "Bible Hub",
+                            "url": "https://biblehub.com",
+                            "desc": "圣经原文检索与多译本对照"
+                        },
+                        {
+                            "name": "unfoldingWord Hebrew Grammar",
+                            "url": "https://uhg.readthedocs.io/en/latest/index.html",
+                            "desc": "圣经希伯来语语法参考"
+                        },
+                        {
                             "name": "モンゴル諸語と満洲文語の資料検索システム",
                             "url": "https://hkuri.cneas.tohoku.ac.jp",
                             "desc": "蒙古语与满洲文语资料检索"

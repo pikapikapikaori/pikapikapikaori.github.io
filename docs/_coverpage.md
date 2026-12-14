@@ -1,4 +1,4 @@
-![logo](_media/logo.jpg ':size=150px :class=ignore-view-full-image-img')
+![logo](assets/resources/logo/logo.jpg ':size=150px :class=ignore-view-full-image-img')
 
 # 李亦楊 <small><ruby>李亦楊<rt>リエキヨウ</rt></ruby> / Yi-Yang Li</small>
 
@@ -6,4 +6,4 @@
 
 <div class="cover-page-scroll-down-chevron-div"><a href="#?id=main" class="cover-page-scroll-down-chevron"><!-- svg:arrow.down --></a></div>
 
-![](_media/cover-background.jpg)
+![](assets/resources/img/cover/cover-1.jpg)

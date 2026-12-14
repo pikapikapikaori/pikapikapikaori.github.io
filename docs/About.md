@@ -23,7 +23,7 @@
 
 <!-- about-page-wrap:start -->
 
-![Logo](_media/logo.jpg ":class=main-page-about-me-avatar")
+![Logo](assets/resources/logo/logo.jpg ":class=main-page-about-me-avatar")
 
 <!-- about-page-title:李亦楊 -->
 <!-- about-page-p:<ruby>李亦楊<rt>リエキヨウ</rt></ruby> / Yi-Yang Li -->

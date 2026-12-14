@@ -43,7 +43,10 @@ cacheSchemaVersion = 2
 cacheModes = ('precache', 'on-demand', 'network-only')
 excludePathsBuiltin = ('node_modules', 'Thumbs.db', 'desktop.ini', 'sw.js')
 excludePathsGlobal = ()
-excludePathsProject = {}
+excludePathsProject = {
+    'root': ('apps/takeout/data/bgm-data/subject.jsonlines', 'apps/takeout/data/bgm-data/episode.jsonlines'),
+    'takeout': ('data/bgm-data/subject.jsonlines', 'data/bgm-data/episode.jsonlines'),
+}
 excludeExtensionsGlobal = ()
 excludeExtensionsProject = {}
 batchExtensions = {

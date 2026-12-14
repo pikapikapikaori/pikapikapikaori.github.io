@@ -232,7 +232,7 @@
                 quotePreviewLength: 80,
                 maxCommentLength: 240,
                 contentPreviewLines: 6,
-                dateFormat: 'YYYY.MM.DD',
+                dateFormat: cali18nText('dateFormats'),
                 localization: {
                     title: cali18nText('commentTitle'),
                     count: cali18nText('commentCount'),
@@ -278,7 +278,6 @@
             renderStyle: 'card',
             dateFormat: cali18nText('dateFormats'),
             columns: 2,
-
             narrowColumns: 1,
             defaultImg: 'assets/resources/img/default/picture-2.gif',
             localPath: i18nLocales,
@@ -449,7 +448,7 @@
                 {
                     type: 'block',
                     tag: 'brief-comments-comments',
-                    startHtml: '<div class="brief-comments-in-blog">',
+                    startHtml: '<div class="brief-comments-in-blog"><div class="brief-comments-in-blog-image-container"><img src="assets/resources/logo/logo.jpg" alt="Logo" class="ignore-view-full-image-img"></div>',
                     endHtml: '</div>'
                 },
                 {
@@ -463,12 +462,6 @@
                     tag: 'brief-comments-summary',
                     startHtml: '<summary>',
                     endHtml: '</summary>'
-                },
-                {
-                    type: 'inline',
-                    tag: 'brief-comments-logo',
-                    startHtml: '<div class="brief-comments-in-blog-image-container"><img src="',
-                    endHtml: '" alt="Logo" class="ignore-view-full-image-img"></div>'
                 },
                 {
                     type: 'inline',

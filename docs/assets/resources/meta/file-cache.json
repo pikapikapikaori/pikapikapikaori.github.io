@@ -1,6 +1,6 @@
 {
     "version": "4.10.0",
-    "hash": "6f572d9d392311cb",
+    "hash": "e5c67405cd2eb05d",
     "schemaVersion": 2,
     "batches": [
         {
@@ -318,7 +318,7 @@
                 {"path": "apps/takeout/assets/js/worker/messages.js", "hash": "d944f117745b930e", "size": 1142},
                 {"path": "apps/takeout/assets/js/zip.js", "hash": "ef973e8aa6957dd1", "size": 7337},
                 {"path": "apps/takeout/assets/resources/meta/default-source.json", "hash": "ce0625be99d7037b", "size": 277},
-                {"path": "apps/takeout/assets/resources/meta/file-cache.json", "hash": "3e1a58a9bf9fb64d", "size": 30250},
+                {"path": "apps/takeout/assets/resources/meta/file-cache.json", "hash": "4bfcc81cc249bc9e", "size": 30034},
                 {"path": "apps/takeout/assets/resources/meta/manifest.json", "hash": "8cf9b6ac6166047a", "size": 732},
                 {"path": "apps/takeout/data/bgm-data/episodes/manifest.json", "hash": "ff8bfb0b3f68f41f", "size": 8486},
                 {"path": "apps/takeout/data/bgm-data/subjects/manifest.json", "hash": "0ed2bc98fbd1d32f", "size": 19339},
@@ -3501,8 +3501,6 @@
             "priority": 3,
             "mode": "network-only",
             "files": [
-                {"path": "apps/takeout/data/bgm-data/episode.jsonlines", "hash": "a893ff3a834a8071", "size": 347832496},
-                {"path": "apps/takeout/data/bgm-data/subject.jsonlines", "hash": "1a931f28ac835251", "size": 1036408039},
                 {"path": "archive/Film/_media/Siff25-20230604/siff-25-20230604.xlsx", "hash": "ed2d3109b3201dc6", "size": 139568},
                 {"path": "assets/resources/meta/feed.atom", "hash": "938f81f121d42307", "size": 81411},
                 {"path": "assets/resources/meta/sitemap.xml", "hash": "addbad45ca2e2d32", "size": 17070},

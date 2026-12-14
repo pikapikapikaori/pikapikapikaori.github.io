@@ -232,7 +232,7 @@
                 quotePreviewLength: 80,
                 maxCommentLength: 240,
                 contentPreviewLines: 6,
-                dateFormat: 'YYYY.MM.DD',
+                dateFormat: cali18nText('dateFormats'),
                 localization: {
                     title: cali18nText('commentTitle'),
                     count: cali18nText('commentCount'),
@@ -278,7 +278,6 @@
             renderStyle: 'card',
             dateFormat: cali18nText('dateFormats'),
             columns: 2,
-
             narrowColumns: 1,
             defaultImg: 'assets/resources/img/default/picture-2.gif',
             localPath: i18nLocales,

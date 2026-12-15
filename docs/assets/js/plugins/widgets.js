@@ -1,4 +1,5 @@
-import { lockNoTransition, unlockNoTransition, hexToHsl, hslToHex, makeButtonLike, isEnabled } from '../utils/common.js'
+import { lockNoTransition, unlockNoTransition, hexToHsl, hslToHex, isEnabled } from '../utils/common.js'
+import { calLocalized } from '../utils/localization.js'
 import { bindShortcuts } from '../utils/shortcut.js'
 import { createStorage } from '../utils/storage.js'
 import { mediaQueries, elementStatus, storagePrefix } from '../utils/constants.js'
@@ -28,6 +29,30 @@ import { createSakura } from '../components/sakura.js'
 
 let widgetsOptions = {
     enable: false,
+    localization: {
+        switchLight: 'Switch to light mode',
+        switchDark: 'Switch to dark mode',
+        switchAuto: 'Use system appearance',
+        tools: 'Show toolbar',
+        themes: 'Choose theme',
+        color: 'Choose theme color',
+        font: 'Choose font size',
+        themeName: '{name} theme',
+        themeNames: {
+            default: 'Default',
+            kraft: 'Kraft',
+            kirby: 'Kirby',
+            calligraphy: 'Calligraphy'
+        },
+        themeLocal: {},
+        hue: 'Theme hue',
+        fontSize: 'Font size {size} px',
+        scrollComments: 'Go to comments',
+        sakura: 'Falling cherry blossoms',
+        live2d: 'Live2D character',
+        progress: 'Show reading progress percentage',
+        toTop: 'Back to top'
+    },
     top: 0,
     topOffset: 500,
     defaultTheme: '',
@@ -91,6 +116,8 @@ class Widget {
     constructor(options = {}) {
         this.id = options.id || ''
         this.className = options.className || ''
+        this.label = options.label
+        this.state = options.state
         this.icon = options.icon || ''
         this.occupiesSlot = options.occupiesSlot !== false
         this.collapsible = Boolean(options.collapsible)
@@ -102,23 +129,21 @@ class Widget {
 
     mount(container) {
         if (!this.element) {
-            const element = createEl('span', {
+            const element = createEl('button', {
                 className: widgetItemClass,
-                attrs: { id: this.id },
+                attrs: { id: this.id, type: 'button' },
                 html: this.icon || undefined
             })
 
             addClass(element, this.className)
-            if (this.active) addClass(element, elementStatus.isActive)
+            this.element = element
+            this.setActive(this.active)
 
             this.unbindClick = onListen(element, 'click', event => {
                 if (!this.activateHandler) return
 
                 this.activateHandler(event)
             })
-
-            makeButtonLike(element)
-            this.element = element
         }
 
         container.appendChild(this.element)
@@ -136,6 +161,7 @@ class Widget {
         if (!this.element) return
 
         toggleClass(this.element, elementStatus.isActive, Boolean(value))
+        if (this.state) setAttrs(this.element, { [this.state]: Boolean(value) })
     }
 
     setHidden(value) {
@@ -149,7 +175,7 @@ class Widget {
         if (!this.element) return
 
         toggleClass(this.element, elementStatus.isDisabled, Boolean(value))
-        setAttrs(this.element, { 'aria-disabled': String(Boolean(value)) })
+        this.element.disabled = Boolean(value)
     }
 
     onActivate(handler) {
@@ -683,6 +709,7 @@ function plugin(hook, vm) {
 
     let widgetsContainer = null
     let themeController = null
+    let localized = null
     let live2dController = null
     let sakuraController = null
     let restorePromise = null
@@ -715,11 +742,16 @@ function plugin(hook, vm) {
         return hue !== null && Number.isFinite(hue)
     }
 
+    function syncPreset(btn, active) {
+        toggleClass(btn, elementStatus.isActive, active)
+        if (btn.getAttribute('aria-pressed') !== String(active)) setAttrs(btn, { 'aria-pressed': active })
+    }
+
     let syncColorPickerActiveBtn = function (hue) {
         let btns = getAllEls('.color-picker-preset-color-btn-div')
 
         if (!btns.length || !isFiniteHue(hue)) {
-            btns.forEach(btn => removeClass(btn, elementStatus.isActive))
+            btns.forEach(btn => syncPreset(btn, false))
             return
         }
 
@@ -727,7 +759,7 @@ function plugin(hook, vm) {
         if (snapped >= 360) snapped -= 360
 
         let matched = btns.find(btn => Number(getData(btn, 'hue')) === snapped)
-        btns.forEach(btn => toggleClass(btn, elementStatus.isActive, btn === matched))
+        btns.forEach(btn => syncPreset(btn, btn === matched))
     }
 
     let syncColorPicker = function (hue) {
@@ -740,7 +772,7 @@ function plugin(hook, vm) {
 
     let syncThemePickerActiveBtn = function () {
         getAllEls('.theme-picker-preset-color-btn-div').forEach(btn => {
-            toggleClass(btn, elementStatus.isActive, Number(getData(btn, 'themeIndex')) === themeController.themeIndex)
+            syncPreset(btn, Number(getData(btn, 'themeIndex')) === themeController.themeIndex)
         })
     }
 
@@ -1118,9 +1150,36 @@ function plugin(hook, vm) {
         domTracking = null
     }
 
-    async function renderTheme() {
-        themeCleanup()
+    function syncProgress() {
+        const button = registry.get(progressWidgetId).element
+        setAttrs(button, {
+            'aria-pressed': !hasClass(getEl('.num', button), 'progress-num-hide')
+        })
+    }
 
+    function syncLabels(text) {
+        for (const widget of registry.all()) {
+            if (widget.label) setAttrs(widget.element, { 'aria-label': text[widget.label] })
+        }
+        syncProgress()
+
+        for (const btn of getAllEls('.theme-picker-preset-color-btn-div', widgetsContainer)) {
+            const name = getData(btn, 'theme')
+            const label = text.themeNames[name]?.trim() || widgetsOptions.localization.themeNames[name] || name
+            setAttrs(btn, { 'aria-label': text.themeName.replace('{name}', label) })
+        }
+        for (const btn of getAllEls('.color-picker-preset-color-btn-div', widgetsContainer)) {
+            setAttrs(btn, { 'aria-label': `${text.hue} ${getData(btn, 'hue')}°` })
+        }
+        setAttrs(getElByClass('color-picker-slider', widgetsContainer), { 'aria-label': text.hue })
+
+        for (const btn of getAllEls('.font-picker-preset-size-btn-div', widgetsContainer)) {
+            const size = fontSizeLevels[getData(btn, 'sizeIndex')]
+            setAttrs(btn, { 'aria-label': text.fontSize.replace('{size}', size) })
+        }
+    }
+
+    async function renderTheme() {
         const token = themeRenderToken
         const group = getThemeGroup()
         const isDark = resolveIsDark()
@@ -1151,6 +1210,7 @@ function plugin(hook, vm) {
             await Promise.resolve(themeModule.renderTheme({
                 isDark: isDark,
                 name: group.name,
+                text: localized,
                 onCleanup: function (cleanup) {
                     if (typeof cleanup === 'function') themeJsCleanups.push(cleanup)
                 }
@@ -1166,6 +1226,7 @@ function plugin(hook, vm) {
     }
 
     function renderThemeForUser() {
+        themeCleanup()
         themeRenderGeneration += 1
         themeRendered = true
         themeRenderQueued = false
@@ -1177,7 +1238,7 @@ function plugin(hook, vm) {
         const index = fontSizeLevels.indexOf(px)
 
         getAllEls('.font-picker-preset-size-btn-div').forEach(btn => {
-            toggleClass(btn, elementStatus.isActive, Number(getData(btn, 'sizeIndex')) === index)
+            syncPreset(btn, Number(getData(btn, 'sizeIndex')) === index)
         })
     }
 
@@ -1218,7 +1279,7 @@ function plugin(hook, vm) {
     }
 
     let initSwitchTheme = function () {
-        const widget = new Widget({ id: 'switch-theme-span', icon: object.shirt, collapsible: true })
+        const widget = new Widget({ id: 'switch-theme-span', label: 'themes', state: 'aria-expanded', icon: object.shirt, collapsible: true })
 
         const popup = new WidgetPopup({
             name: 'theme',
@@ -1231,28 +1292,26 @@ function plugin(hook, vm) {
                 const presetListDiv = createEl('div', { className: 'theme-picker-preset-color-list-div' })
 
                 widgetsOptions.themes.forEach(function (group, index) {
-                    let btnDiv = createEl('div', { className: 'theme-picker-preset-color-btn-div' })
-                    setData(btnDiv, 'theme', group.name)
-                    setData(btnDiv, 'themeIndex', String(index))
+                    const button = createEl('button', { className: 'theme-picker-preset-color-btn-div', attrs: { type: 'button' } })
+                    setData(button, 'theme', group.name)
+                    setData(button, 'themeIndex', String(index))
 
-                    btnDiv.innerHTML = `
-                        <div class="theme-picker-pattern-layer"></div>
-                        <div class="theme-picker-pattern-layer theme-picker-pattern-layer-dark"></div>
-                        <div class="theme-picker-dot">
-                            <div class="theme-picker-dot-layer theme-picker-dot-glow-left"></div>
-                            <div class="theme-picker-dot-layer theme-picker-dot-glow-right"></div>
-                            <div class="theme-picker-dot-layer theme-picker-dot-core-left"></div>
-                            <div class="theme-picker-dot-layer theme-picker-dot-core-right"></div>
-                        </div>
+                    button.innerHTML = `
+                        <span class="theme-picker-pattern-layer"></span>
+                        <span class="theme-picker-pattern-layer theme-picker-pattern-layer-dark"></span>
+                        <span class="theme-picker-dot">
+                            <span class="theme-picker-dot-layer theme-picker-dot-glow-left"></span>
+                            <span class="theme-picker-dot-layer theme-picker-dot-glow-right"></span>
+                            <span class="theme-picker-dot-layer theme-picker-dot-core-left"></span>
+                            <span class="theme-picker-dot-layer theme-picker-dot-core-right"></span>
+                        </span>
                     `
 
-                    makeButtonLike(btnDiv)
-
-                    onListen(btnDiv, 'click', function () {
+                    onListen(button, 'click', function () {
                         themeController.selectTheme(group.name)
                     })
 
-                    presetListDiv.appendChild(btnDiv)
+                    presetListDiv.appendChild(button)
                 })
 
                 panel.appendChild(presetListDiv)
@@ -1269,7 +1328,7 @@ function plugin(hook, vm) {
     }
 
     let initColorPicker = function () {
-        const widget = new Widget({ id: 'color-picker-span', icon: object.palette, collapsible: true })
+        const widget = new Widget({ id: 'color-picker-span', label: 'color', state: 'aria-expanded', icon: object.palette, collapsible: true })
 
         const popup = new WidgetPopup({
             name: 'color',
@@ -1279,9 +1338,13 @@ function plugin(hook, vm) {
             panelClassName: 'color-picker-popup-div',
             owner: widget,
             render: function (panel) {
-                panel.innerHTML = '<div class="color-picker-preset-color-list-div"><div class="color-picker-preset-color-btn-div" data-hue="0"></div><div class="color-picker-preset-color-btn-div" data-hue="30"></div><div class="color-picker-preset-color-btn-div" data-hue="60"></div><div class="color-picker-preset-color-btn-div" data-hue="90"></div><div class="color-picker-preset-color-btn-div" data-hue="180"></div><div class="color-picker-preset-color-btn-div" data-hue="250"></div><div class="color-picker-preset-color-btn-div" data-hue="270"></div><div class="color-picker-preset-color-btn-div" data-hue="300"></div><div class="color-picker-preset-color-btn-div" data-hue="330"></div><div class="color-picker-preset-color-btn-div" data-hue="345"></div></div><input type="range" min="0" max="360" value="270" class="color-picker-slider" id="color-picker-slider" step="5">'
+                const presets = createEl('div', { className: 'color-picker-preset-color-list-div' })
+                const colorPickerSlider = createEl('input', {
+                    className: 'color-picker-slider',
+                    attrs: { type: 'range', id: 'color-picker-slider', min: 0, max: 360, value: 270, step: 5 }
+                })
+                panel.append(presets, colorPickerSlider)
 
-                let colorPickerSlider = getElByClass('color-picker-slider', panel)
                 let isDraggingColorPicker = false
 
                 let endColorPickerDrag = function () {
@@ -1305,13 +1368,15 @@ function plugin(hook, vm) {
                     themeController.setColorHue(Number(colorPickerSlider.value))
                 })
 
-                getAllEls('.color-picker-preset-color-btn-div', panel).forEach(colorPickerPresetColorBtn => {
-                    makeButtonLike(colorPickerPresetColorBtn)
-
-                    onListen(colorPickerPresetColorBtn, 'click', function () {
-                        themeController.setColorHue(Number(getData(colorPickerPresetColorBtn, 'hue')))
+                for (const hue of [0, 30, 60, 90, 180, 250, 270, 300, 330, 345]) {
+                    const button = createEl('button', {
+                        className: 'color-picker-preset-color-btn-div',
+                        attrs: { type: 'button' },
+                        data: { hue }
                     })
-                })
+                    onListen(button, 'click', () => themeController.setColorHue(hue))
+                    presets.appendChild(button)
+                }
             }
         })
 
@@ -1325,7 +1390,7 @@ function plugin(hook, vm) {
     }
 
     let initFontPicker = function () {
-        const widget = new Widget({ id: 'font-picker-span', icon: article.font, collapsible: true })
+        const widget = new Widget({ id: 'font-picker-span', label: 'font', state: 'aria-expanded', icon: article.font, collapsible: true })
 
         const popup = new WidgetPopup({
             name: 'font',
@@ -1338,16 +1403,14 @@ function plugin(hook, vm) {
                 const presetListDiv = createEl('div', { className: 'font-picker-preset-size-list-div' })
 
                 fontSizeLevels.forEach(function (px, index) {
-                    let btnDiv = createEl('div', { className: 'font-picker-preset-size-btn-div', text: 'A' })
-                    setData(btnDiv, 'sizeIndex', index)
+                    const button = createEl('button', { className: 'font-picker-preset-size-btn-div', attrs: { type: 'button' }, text: 'A' })
+                    setData(button, 'sizeIndex', index)
 
-                    makeButtonLike(btnDiv)
-
-                    onListen(btnDiv, 'click', function () {
+                    onListen(button, 'click', function () {
                         themeController.setFontSize(px)
                     })
 
-                    presetListDiv.appendChild(btnDiv)
+                    presetListDiv.appendChild(button)
                 })
 
                 panel.appendChild(presetListDiv)
@@ -1364,7 +1427,7 @@ function plugin(hook, vm) {
     }
 
     let initCommentScroll = function () {
-        const widget = new Widget({ id: 'scroll-to-comment-span', icon: article.dialogue, collapsible: true })
+        const widget = new Widget({ id: 'scroll-to-comment-span', label: 'scrollComments', icon: article.dialogue, collapsible: true })
 
         widget.onActivate(function () {
             const gitalk = getElById('comment-container')
@@ -1377,7 +1440,7 @@ function plugin(hook, vm) {
     }
 
     let initSakuraRain = function () {
-        const widget = new Widget({ id: 'show-sakura-span', icon: nature.flower, collapsible: true })
+        const widget = new Widget({ id: 'show-sakura-span', label: 'sakura', state: 'aria-pressed', icon: nature.flower, collapsible: true })
 
         sakuraController = createSakura({ autoStart: false })
 
@@ -1389,7 +1452,7 @@ function plugin(hook, vm) {
     }
 
     let initLive2d = function () {
-        const widget = new Widget({ id: 'show-live2d-span', icon: person.girl, collapsible: true })
+        const widget = new Widget({ id: 'show-live2d-span', label: 'live2d', state: 'aria-pressed', icon: person.girl, collapsible: true })
 
         live2dController = createLive2d(widgetsOptions.live2d || [])
 
@@ -1401,7 +1464,7 @@ function plugin(hook, vm) {
     }
 
     let initShowWidgets = function () {
-        const widget = new Widget({ id: 'show-widgets-span', icon: object.pokeball, active: isWidgetsOpen })
+        const widget = new Widget({ id: 'show-widgets-span', label: 'tools', state: 'aria-expanded', icon: object.pokeball, active: isWidgetsOpen })
 
         widget.onActivate(function () {
             isWidgetsOpen = !isWidgetsOpen
@@ -1418,6 +1481,7 @@ function plugin(hook, vm) {
     let initProgress = function () {
         const widget = new Widget({
             id: progressWidgetId,
+            label: 'progress',
             className: 'read-progress',
             icon: '<span class="num progress-num-hide">0</span>'
         })
@@ -1425,6 +1489,7 @@ function plugin(hook, vm) {
         widget.onActivate(function () {
             const n = getEl('.num', widget.element)
             if (n) toggleClass(n, 'progress-num-hide')
+            if (widget.element.hasAttribute('aria-pressed')) syncProgress()
         })
 
         registry.register(widget)
@@ -1441,7 +1506,7 @@ function plugin(hook, vm) {
     }
 
     let initScrollToTop = function () {
-        const widget = new Widget({ id: 'scroll-to-top-span', icon: arrow.doubleUpArrow, occupiesSlot: false })
+        const widget = new Widget({ id: 'scroll-to-top-span', label: 'toTop', icon: arrow.doubleUpArrow, occupiesSlot: false })
 
         widget.onActivate(function (event) {
             event.stopPropagation()
@@ -1518,8 +1583,12 @@ function plugin(hook, vm) {
                 },
                 onMode: function (index) {
                     const widget = registry.get('switch-mode-span')
+                    const label = ['switchLight', 'switchDark', 'switchAuto'][index]
+                    if (!widget || !widget.element || widget.label === label) return
 
-                    if (widget && widget.element) widget.element.innerHTML = modeIcons[modes[index]]
+                    widget.label = label
+                    widget.element.innerHTML = modeIcons[modes[index]]
+                    if (localized) setAttrs(widget.element, { 'aria-label': localized[label] })
                 },
                 onFont: applyFontSize,
                 onSakura: function (value) {
@@ -1586,6 +1655,10 @@ function plugin(hook, vm) {
 
     hook.doneEach(function () {
         if (!widgetsContainer || !themeController) return
+
+        themeCleanup()
+        localized = calLocalized(widgetsOptions.localization, vm.route.path)
+        syncLabels(localized)
 
         if (themeRendered) {
             renderTheme()

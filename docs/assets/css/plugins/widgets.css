@@ -34,6 +34,19 @@
     }
 }
 
+.page-right-widgets-container button {
+    appearance: none;
+    margin: 0;
+    font-size: inherit;
+}
+
+.page-right-widgets-container>button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
 .page-right-tools-widgets-span-disappear {
     transform: translate(calc(var(--widgets-disappear-times) * var(--widgets-right)), 0);
 }
@@ -95,6 +108,7 @@
 
 .page-right-widgets-container .theme-picker-preset-color-btn-div {
     width: 100%;
+    padding: 0;
     aspect-ratio: var(--global-aspect-ratio-square);
     border-radius: var(--global-icon-border-radius);
     overflow: hidden;
@@ -197,6 +211,7 @@
 
 .page-right-widgets-container .color-picker-preset-color-btn-div {
     width: 100%;
+    padding: 0;
     aspect-ratio: var(--global-aspect-ratio-tall);
     border-radius: var(--global-icon-border-radius);
     cursor: pointer;
@@ -235,7 +250,7 @@
 
 .page-right-widgets-container .font-picker-preset-size-btn-div {
     width: 100%;
-    padding-top: 0.2rem;
+    padding: 0.2rem 0 0;
     aspect-ratio: var(--global-aspect-ratio-square);
     box-sizing: border-box;
     border-radius: var(--global-icon-border-radius);

@@ -10,6 +10,6 @@
 
 <!-- div:right-panel -->
 
-<!-- iframe-link:height="250px" src="apps/ganzhi/index.html" -->
+<!-- iframe-link:height="250px" src="apps/ganzhi/index.html" title="天干地支转换器" -->
 
 <!-- panels:end -->

@@ -1031,7 +1031,7 @@ html.sw-motion .sw-cover.sw-in img {
     }
 
     html .app-nav a,
-    html .app-nav > ul > li > span.app-nav-toggle {
+    html .app-nav > ul > li > .app-nav-toggle {
         font-size: var(--sw-fs-small);
     }
 

@@ -1,5 +1,5 @@
 import { bindShortcuts } from '../utils/shortcut.js'
-import { makeButtonLike } from '../utils/common.js'
+import { calLocalized } from '../utils/localization.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
@@ -8,6 +8,8 @@ import {
     toggleClass,
     hasClass,
     createEl,
+    setAttrs,
+    getElById,
     getEl,
     getAllEls,
     getElByClass
@@ -16,6 +18,14 @@ import { hasTocClass } from './tocPage.js'
 
 let markdownHelperOptions = {
     enable: false,
+    localization: {
+        mainNav: 'Main navigation',
+        sidebar: 'Sidebar menu',
+        clearSearch: 'Clear search',
+        zoomChart: 'Enable diagram zoom',
+        resetChart: 'Reset diagram view',
+        searchPlaceholder: 'Type to search'
+    },
     highlightNavMenuCurrent: false
 }
 
@@ -145,6 +155,11 @@ function plugin(hook, vm) {
         }
     }
 
+    function setMenuOpen(li, open) {
+        toggleClass(li, elementStatus.isOpen, open)
+        setAttrs(getEl(`:scope > .${appNavToggleClass}`, li), { 'aria-expanded': open })
+    }
+
     let navObserver = null
     let navScheduled = false
 
@@ -166,6 +181,13 @@ function plugin(hook, vm) {
     function setupNavMenus() {
         const current = (location.hash || '#/').split('?')[0].replace(/\/+$/, '')
 
+        const nav = getElByClass(docsifyClasses.appNav)
+        if (!nav) return
+
+        const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
+        setAttrs(nav, { 'aria-label': text.mainNav })
+        cleanLinkTitles(nav)
+
         for (const list of getAllEls(`.${docsifyClasses.appNav} > ul`)) {
             for (const li of list.children) {
                 if (li.tagName !== 'LI') continue
@@ -176,7 +198,10 @@ function plugin(hook, vm) {
                 if (!getEl(`:scope > .${appNavToggleClass}`, li)) {
                     if (li.firstChild === menu || getEl(':scope > a', li)) continue
 
-                    const toggle = createEl('span', { className: appNavToggleClass })
+                    const toggle = createEl('button', {
+                        className: appNavToggleClass,
+                        attrs: { type: 'button', 'aria-expanded': false }
+                    })
                     while (li.firstChild && li.firstChild !== menu) toggle.appendChild(li.firstChild)
                     li.insertBefore(toggle, menu)
 
@@ -184,18 +209,23 @@ function plugin(hook, vm) {
                     while (toggle.firstChild) inner.appendChild(toggle.firstChild)
                     const ghost = inner.cloneNode(true)
                     ghost.className = `${appNavToggleInnerClass} ${appNavToggleGhostClass}`
+                    setAttrs(ghost, { 'aria-hidden': true })
                     toggle.appendChild(inner)
                     toggle.appendChild(ghost)
 
-                    makeButtonLike(toggle)
-
                     onListen(toggle, 'click', function () {
-                        toggleClass(li, elementStatus.isOpen)
+                        setMenuOpen(li, !hasClass(li, elementStatus.isOpen))
+                    })
+
+                    onListen(li, 'keydown', function (event) {
+                        if (event.key !== 'Escape' || !hasClass(li, elementStatus.isOpen)) return
+                        setMenuOpen(li, false)
+                        toggle.focus()
                     })
 
                     onListen(li, 'focusout', function (e) {
                         if (!e.relatedTarget || li.contains(e.relatedTarget)) return
-                        removeClass(li, elementStatus.isOpen)
+                        setMenuOpen(li, false)
                     })
                 }
 
@@ -212,7 +242,58 @@ function plugin(hook, vm) {
         }
     }
 
+    const mermaidConfig = window.$docsify.mermaidConfig
+    if (mermaidConfig && mermaidConfig.postRenderCallback) {
+        const setupZoom = mermaidConfig.postRenderCallback
+        mermaidConfig.postRenderCallback = function (id) {
+            const chart = getElById(id)
+            if (!chart) return
+
+            // 缩放插件用 offset 尺寸的一半作为复位中心。SVG 缺少这两个属性，D3 使用 viewBox 坐标。
+            const box = chart.viewBox.baseVal
+            if (chart.offsetWidth === undefined) {
+                Object.defineProperties(chart, {
+                    offsetWidth: { get: () => box.width + 2 * box.x },
+                    offsetHeight: { get: () => box.height + 2 * box.y }
+                })
+            }
+
+            setupZoom(id)
+            const controls = chart.nextElementSibling
+            if (!controls) return
+
+            const [zoom, reset] = getAllEls('button', controls)
+            const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
+            addClass(controls, 'mermaid-controls')
+            for (const icon of getAllEls('svg', controls)) setAttrs(icon, { 'aria-hidden': true })
+            setAttrs(zoom, { type: 'button', 'aria-label': text.zoomChart })
+            setAttrs(reset, { type: 'button', 'aria-label': text.resetChart })
+
+            // 插件只复位内部图层，重新启用时 SVG 上的缩放比例也需要复位。
+            const svg = window.d3.select(chart)
+            function resetScale() {
+                svg.call(window.d3.zoom().transform, window.d3.zoomIdentity)
+            }
+            onListen(reset, 'click', resetScale)
+        }
+    }
+
     hook.mounted(function () {
+        const status = createEl('div', { className: 'copy-status', attrs: { role: 'status' } })
+        let clearStatus
+        document.body.appendChild(status)
+        onListen(document, 'click', function (event) {
+            const button = event.target.closest('.docsify-copy-code-button')
+            if (!button) return
+
+            const message = getEl(':scope.success .success, :scope.error .error', button)
+            if (!message) return
+
+            clearTimeout(clearStatus)
+            status.textContent = message.textContent
+            clearStatus = setTimeout(() => { status.textContent = '' }, 1000)
+        })
+
         bindShortcuts({
             Slash: focusSearch,
             Escape: { allowInInput: true, handler: leaveSearch }
@@ -232,7 +313,7 @@ function plugin(hook, vm) {
 
         onListen(document, 'click', function (e) {
             for (const li of getAllEls(`.${docsifyClasses.appNav} > ul > li.${elementStatus.isOpen}`)) {
-                if (!li.contains(e.target)) removeClass(li, elementStatus.isOpen)
+                if (!li.contains(e.target)) setMenuOpen(li, false)
             }
         })
 
@@ -240,6 +321,37 @@ function plugin(hook, vm) {
 
         updateSticky()
     })
+
+    function updatePluginLabels() {
+        const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
+        for (const image of getAllEls('img[title]')) image.removeAttribute('title')
+        cleanLinkTitles(getElByClass(docsifyClasses.sidebarNav))
+        setAttrs(getElByClass(docsifyClasses.sidebarToggle), { 'aria-label': text.sidebar })
+        setAttrs(getElByClass(docsifyClasses.sidebar), { 'aria-label': text.sidebar })
+
+        const search = getElByClass(docsifyClasses.search)
+        if (search) {
+            const input = getEl('input[type="search"]', search)
+            setAttrs(input, { 'aria-label': text.searchPlaceholder, placeholder: text.searchPlaceholder })
+
+            let clear = getElByClass(docsifyClasses.clearButton, search)
+            if (clear && clear.tagName !== 'BUTTON') {
+                const button = createEl('button', { className: clear.className, attrs: { type: 'button' } })
+                button.append(...clear.childNodes)
+                setAttrs(getEl('svg', button), { 'aria-hidden': true })
+                clear.replaceWith(button)
+                onListen(button, 'click', () => input.focus())
+                clear = button
+            }
+            setAttrs(clear, { 'aria-label': text.clearSearch })
+        }
+
+        for (const message of getAllEls('.docsify-copy-code-button :is(.error, .success)')) {
+            setAttrs(message, { 'aria-hidden': true })
+        }
+    }
+
+    let labelFrame = 0
 
     hook.doneEach(function () {
         const sidebar = getElByClass(docsifyClasses.sidebar)
@@ -255,7 +367,22 @@ function plugin(hook, vm) {
         hoveredCell = null
         clearHover()
         updateSticky()
+
+        // 图注、搜索框和复制按钮需要先由各自的插件生成。
+        cancelAnimationFrame(labelFrame)
+        labelFrame = requestAnimationFrame(updatePluginLabels)
     })
+}
+
+function cleanLinkTitles(nav) {
+    if (!nav) return
+
+    for (const link of getAllEls('a[title]', nav)) {
+        const title = link.title.trim()
+        if (title ? title === link.textContent.trim() : !link.parentElement.closest('[title]')) {
+            link.removeAttribute('title')
+        }
+    }
 }
 
 window.$docsify['markdownHelper'] = Object.assign(

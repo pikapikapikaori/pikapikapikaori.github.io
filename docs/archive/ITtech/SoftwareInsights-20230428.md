@@ -42,6 +42,8 @@
 
 ```mermaid
 erDiagram
+    accTitle: 题库数据库设计
+    accDescr: 考试、试卷和考试场次对应，每场考试关联多条学生成绩记录。
 Exam {
 int exam_id PK
 string exam_name
@@ -104,6 +106,8 @@ ExamSession ||--o{ StudentResult : relate
 
 ```mermaid
 flowchart LR
+    accTitle: 后端微服务架构
+    accDescr: 前端通过中间层调用后端服务，中间层汇总处理结果并返回前端。
     subgraph backend
         subgraph modules
             direction TB
@@ -149,6 +153,8 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
+    accTitle: 前端请求时序
+    accDescr: 前端向中间层发出请求，中间层处理后转发给业务模块，再将模块的响应处理后返回前端。
     Frontend->>+Intermediator: Request
     Intermediator->>+Module: Processed Request
     Module-->>-Intermediator: Response
@@ -488,6 +494,8 @@ public JSONObject updateDataById(
 
 ```mermaid
 flowchart TD
+    accTitle: 前端数据更新流程
+    accDescr: 选中数据后按 ID 重新获取完整内容并渲染页面，用户编辑后再向后端提交更新。
     A[页面选中数据] --> B[获取数据id]
     B --> C[根据id再次调用后端接口获取全部数据]
     C --> D[根据后端返回渲染页面]

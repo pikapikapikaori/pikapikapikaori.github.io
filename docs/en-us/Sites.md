@@ -5,21 +5,21 @@
 <!-- toc-card-wrap:start -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:pages/homepage/index.html?lang=en -->
+<!-- toc-card-href:pages/homepage/index.html?lang=en" aria-label="Homepage Personal Homepage -->
 <!-- toc-card-img:en-us/_media/Sites/pikapikapi-homepage.png" alt="Homepage -->
 <!-- toc-card-title:Homepage -->
 <!-- toc-card-description:Personal Homepage -->
 <!-- toc-card:end -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:pages/light/index.html#/en-us/ -->
+<!-- toc-card-href:pages/light/index.html#/en-us/" aria-label="Blog Express Lite Version -->
 <!-- toc-card-img:en-us/_media/Sites/pikapikapi-light.png" alt="Blog -->
 <!-- toc-card-title:Blog -->
 <!-- toc-card-description:Express Lite Version -->
 <!-- toc-card:end -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:./#/en-us/ -->
+<!-- toc-card-href:./#/en-us/" aria-label="Blog Main Site, i.e., This Site -->
 <!-- toc-card-img:en-us/_media/Sites/pikapikapi-home.png" alt="Blog -->
 <!-- toc-card-title:Blog -->
 <!-- toc-card-description:Main Site, i.e., This Site -->

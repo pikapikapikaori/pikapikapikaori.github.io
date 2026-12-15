@@ -391,7 +391,8 @@
     column-gap: 0.3125rem;
 }
 
-.multi-images-container-section>p>img {
+.multi-images-container-section>p>img,
+.multi-images-container-section>p>.view-image-button {
     /* Just in case there are inline attributes */
     width: 100%;
     height: auto;

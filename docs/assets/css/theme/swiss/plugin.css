@@ -1038,6 +1038,16 @@ html #view-full-image-span {
     background-color: var(--sw-fill-rest);
 }
 
+html .sw-image .view-image-button {
+    display: block;
+    margin: 0 auto;
+}
+
+html .sw-cover .view-image-button {
+    width: 100%;
+    overflow: hidden;
+}
+
 html #view-full-image-span-inner-left-div,
 html #view-full-image-span-inner-right-div {
     width: 2.5rem;

@@ -4,6 +4,6 @@
 
 > Don't worry, be happy.
 
-<div class="cover-page-scroll-down-chevron-div"><a href="#/jp/#main" class="cover-page-scroll-down-chevron"><!-- svg:arrow.down --></a></div>
+<div class="cover-page-scroll-down-chevron-div"><a href="#/jp/#main" class="cover-page-scroll-down-chevron" aria-label="本文へ移動"><!-- svg:arrow.down --></a></div>
 
 ![](assets/resources/img/cover/cover-1.jpg)

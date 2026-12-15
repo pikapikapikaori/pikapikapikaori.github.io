@@ -119,6 +119,14 @@ section.cover img.ignore-view-full-image-img {
     display: inherit;
 }
 
+button.clear-button,
+.app-nav-toggle {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+}
+
 /* --- Navbar --- */
 .app-nav > ul > li > ul {
     margin-top: 0.5rem;
@@ -244,6 +252,14 @@ section.cover img.ignore-view-full-image-img {
 }
 
 /* --- Docsify Copy Code --- */
+.copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
 pre .docsify-copy-code-button {
     top: 0.5rem;
     right: 0.5rem;
@@ -423,6 +439,24 @@ pre .docsify-copy-code-button.success .success {
 }
 
 /* --- Docsify Mermaid --- */
+.mermaid-controls {
+    display: flex;
+    /* 缩放插件用内联 visibility 隐藏控件，键盘需要始终能够聚焦。 */
+    visibility: visible !important;
+    opacity: 0;
+}
+
+.mermaid:hover .mermaid-controls,
+.mermaid-controls:focus-within {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .mermaid-controls {
+        opacity: 1;
+    }
+}
+
 .mermaid button svg {
     color: var(--global-theme-color-normal);
 }

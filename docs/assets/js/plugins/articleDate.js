@@ -3,7 +3,8 @@ import { protectCodeBlocks, codeBlockModes, formatDate } from '../utils/common.j
 import { calLocalized } from '../utils/localization.js'
 
 const articleDateOptions = {
-    enable: false
+    enable: false,
+    dateFormat: 'YYYY.MM.DD'
 }
 
 function plugin(hook, vm) {

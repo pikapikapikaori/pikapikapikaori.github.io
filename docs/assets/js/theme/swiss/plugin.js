@@ -17,6 +17,7 @@ import {
     toggleClass,
     hasClass,
     createEl,
+    setAttrs,
     getEl,
     getAllEls,
     getElById,
@@ -66,9 +67,10 @@ function setupWidgetsRow() {
     }
 }
 
-function setupReadProgress() {
+function setupReadProgress(text) {
     const el = getElById(progressWidgetId)
     if (!el) return null
+    setAttrs(el, { 'aria-label': text.toTop, 'aria-pressed': null })
 
     let icon = getEl('.sw-top-arrow', el)
     if (!icon) {
@@ -192,10 +194,10 @@ export function takeSlots(root) {
     ]
 }
 
-export function setupPlugin(root) {
+export function setupPlugin(root, text) {
     if (root) eagerTocPageImages(root)
 
-    const stops = [setupWidgetsRow(), setupReadProgress(), setupTocSpy()].filter(Boolean)
+    const stops = [setupWidgetsRow(), setupReadProgress(text), setupTocSpy()].filter(Boolean)
 
     return function stopPlugin() {
         stops.forEach(function (stop) { stop() })

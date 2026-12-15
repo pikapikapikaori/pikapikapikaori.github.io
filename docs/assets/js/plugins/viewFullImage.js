@@ -1,4 +1,4 @@
-import { bindShortcuts } from '../utils/shortcut.js'
+import { calLocalized } from '../utils/localization.js'
 import { docsifyClasses } from '../utils/constants.js'
 import { arrow } from '../utils/icons.js'
 import {
@@ -9,16 +9,23 @@ import {
     hasClass,
     createEl,
     getAllEls,
+    getEl,
     getElById,
     getElByClass,
-    getData,
-    setData,
     setAttrs,
     setStyleProperty
 } from '../utils/dom.js'
 
 let viewFullImageOptions = {
-    enable: false
+    enable: false,
+    localization: {
+        imageViewer: 'Image viewer',
+        imageGroup: 'Image gallery',
+        viewImage: 'Enlarge image: {name}',
+        prevImage: 'Previous image',
+        nextImage: 'Next image',
+        closeViewer: 'Close image viewer'
+    }
 }
 
 const imageIds = {
@@ -29,6 +36,7 @@ const imageIds = {
     counter: 'view-full-image-span-inner-text-div',
 }
 
+export const imageButtonClass = 'view-image-button'
 export const ignoreViewFullImageClass = 'ignore-view-full-image-img'
 
 export const imageViewerOpenClass = 'image-viewer-open'
@@ -36,14 +44,15 @@ export const imageViewerOpenClass = 'image-viewer-open'
 function isIgnoredImage(img) {
     return hasClass(img, ignoreViewFullImageClass) ||
         img.className.includes('emoji') ||
-        img.src.includes('avatars.githubusercontent')
+        img.src.includes('avatars.githubusercontent') ||
+        img.closest('a, button, summary, [role="button"], [role="link"]')
 }
 
-function plugin(hook) {
+function plugin(hook, vm) {
     if (!viewFullImageOptions.enable) return
 
     let curImg = undefined
-    let updateNavigation = null
+    let opener = null
 
     const tarImageTop = '10%'
     const tarImageLeft = '10%'
@@ -62,7 +71,6 @@ function plugin(hook) {
 
     let switchImageDirection = null
     let closeFullImage = null
-    let unbindViewerShortcuts = null
 
     let wheelSwitchTimer = null
     let wheelSwitchAccumulated = 0
@@ -105,7 +113,13 @@ function plugin(hook) {
     }
 
     function preventKeyScroll(e) {
-        const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']
+        if (e.defaultPrevented || e.isComposing || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault()
+            switchImageDirection(e.key === 'ArrowLeft')
+        }
+
+        const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']
         if (scrollKeys.includes(e.key)) {
             e.preventDefault()
         }
@@ -133,11 +147,6 @@ function plugin(hook) {
         onListen(window, 'keydown', preventKeyScroll)
         onListen(window, 'keydown', closeOnEscape, true)
 
-        unbindViewerShortcuts = bindShortcuts({
-            ArrowLeft: { handler: () => switchImageDirection(true), repeat: true, allowInInput: true },
-            ArrowRight: { handler: () => switchImageDirection(false), repeat: true, allowInInput: true }
-        }, { when: () => scrollLocked })
-
         addClass(document.body, imageViewerOpenClass)
     }
 
@@ -153,11 +162,6 @@ function plugin(hook) {
         clearTimeout(wheelSwitchTimer)
         wheelSwitchTimer = null
         wheelSwitchAccumulated = 0
-
-        if (unbindViewerShortcuts) {
-            unbindViewerShortcuts()
-            unbindViewerShortcuts = null
-        }
 
         if (restoreScroll) {
             const content = getElByClass(docsifyClasses.content)
@@ -226,42 +230,42 @@ function plugin(hook) {
                 [
                     {
                         left: tarImageLeft,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: oldBackground,
                     },
                     {
                         left: tarImageRightStart,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: oldBackground,
                         offset: 0.45,
                     },
                     {
                         left: tarImageRightStart,
-                        display: 'none',
+                        opacity: 0,
                         backgroundImage: oldBackground,
                         offset: 0.47,
                     },
                     {
                         left: tarImageLeftStart,
-                        display: 'none',
+                        opacity: 0,
                         backgroundImage: oldBackground,
                         offset: 0.48,
                     },
                     {
                         left: tarImageLeftStart,
-                        display: 'none',
+                        opacity: 0,
                         backgroundImage: newBackground,
                         offset: 0.53,
                     },
                     {
                         left: tarImageLeftStart,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: newBackground,
                         offset: 0.55,
                     },
                     {
                         left: tarImageLeft,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: newBackground,
                     },
                 ],
@@ -276,42 +280,42 @@ function plugin(hook) {
                 [
                     {
                         left: tarImageLeft,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: oldBackground,
                     },
                     {
                         left: tarImageLeftStart,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: oldBackground,
                         offset: 0.45,
                     },
                     {
                         left: tarImageLeftStart,
-                        display: 'none',
+                        opacity: 0,
                         backgroundImage: oldBackground,
                         offset: 0.47,
                     },
                     {
                         left: tarImageRightStart,
-                        display: 'none',
+                        opacity: 0,
                         backgroundImage: oldBackground,
                         offset: 0.48,
                     },
                     {
                         left: tarImageRightStart,
-                        display: 'none',
+                        opacity: 0,
                         backgroundImage: newBackground,
                         offset: 0.53,
                     },
                     {
                         left: tarImageRightStart,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: newBackground,
                         offset: 0.55,
                     },
                     {
                         left: tarImageLeft,
-                        display: 'inline',
+                        opacity: 1,
                         backgroundImage: newBackground,
                     },
                 ],
@@ -324,63 +328,45 @@ function plugin(hook) {
     }
 
     hook.mounted(function () {
-        const viewFullImageSpan = createEl('span')
+        const viewer = createEl('dialog', { attrs: { id: imageIds.viewer, 'aria-describedby': imageIds.counter } })
 
-        setAttrs(viewFullImageSpan, {id: imageIds.viewer})
+        const previousButton = createEl('button', { attrs: { id: imageIds.left, type: 'button' }, html: arrow.prev })
+        const nextButton = createEl('button', { attrs: { id: imageIds.right, type: 'button' }, html: arrow.next })
+        const imageButton = createEl('button', { attrs: { id: imageIds.image, type: 'button', autofocus: '' } })
+        const counter = createEl('div', { attrs: { id: imageIds.counter, role: 'status' } })
 
-        const viewFullImageSpanInnerLeftDiv = createEl('button', { attrs: { type: 'button' } })
-        const viewFullImageSpanInnerRightDiv = createEl('button', { attrs: { type: 'button' } })
-
-        setAttrs(viewFullImageSpanInnerLeftDiv, {id: imageIds.left})
-        setAttrs(viewFullImageSpanInnerRightDiv, {id: imageIds.right})
-        viewFullImageSpanInnerLeftDiv.innerHTML = arrow.prev
-        viewFullImageSpanInnerRightDiv.innerHTML = arrow.next
-
-        const viewFullImageSpanInnerImgDiv = createEl('div')
-
-        setAttrs(viewFullImageSpanInnerImgDiv, {id: imageIds.image})
-
-        const viewFullImageSpanInnerTextDiv = createEl('div')
-
-        setAttrs(viewFullImageSpanInnerTextDiv, {id: imageIds.counter})
-
-        viewFullImageSpan.appendChild(viewFullImageSpanInnerLeftDiv)
-        viewFullImageSpan.appendChild(viewFullImageSpanInnerRightDiv)
-        viewFullImageSpan.appendChild(viewFullImageSpanInnerImgDiv)
-        viewFullImageSpan.appendChild(viewFullImageSpanInnerTextDiv)
-
-        document.body.appendChild(viewFullImageSpan)
+        viewer.append(previousButton, nextButton, imageButton, counter)
+        document.body.appendChild(viewer)
 
         function collectImages() {
-            return getAllEls('img').filter(img => !isIgnoredImage(img))
+            return getAllEls(`.${imageButtonClass} img`)
         }
 
-        function currentImageIndex(imgArray) {
-            return imgArray.indexOf(curImg)
-        }
-
-        updateNavigation = function (imgArray, index) {
-            viewFullImageSpanInnerLeftDiv.disabled = index <= 0
-            viewFullImageSpanInnerRightDiv.disabled = index < 0 || index >= imgArray.length - 1
+        function updateNavigation(imgArray, index) {
+            const focused = document.activeElement
+            const keyboardFocus = (focused === previousButton || focused === nextButton) && focused.matches(':focus-visible')
+            previousButton.disabled = index <= 0
+            nextButton.disabled = index < 0 || index >= imgArray.length - 1
+            if (keyboardFocus && focused.disabled) {
+                imageButton.focus({ preventScroll: true })
+            }
         }
         updateNavigation([], -1)
 
-        function updateCounter(textEl, index, count) {
-            textEl.innerHTML = (index + 1).toString() + ' / ' + count.toString()
+        function updateCounter(index, count) {
+            const description = createEl('span', { className: 'image-description', text: curImg.alt + ' ' })
+            counter.replaceChildren(description, (index + 1) + ' / ' + count)
         }
 
         function showImage(imgArray, index, direction) {
-            const imgEl = getElById(imageIds.image)
-            const textEl = getElById(imageIds.counter)
-
-            const oldBackground = imgEl.style.backgroundImage
+            const oldBackground = imageButton.style.backgroundImage
             const newBackground = 'url(' + imgArray[index].src + ')'
 
-            setStyleProperty(imgEl, 'background-image', newBackground)
+            setStyleProperty(imageButton, 'background-image', newBackground)
             curImg = imgArray[index]
 
-            createImageSwitchKeyframe(imgEl, direction, oldBackground, newBackground)
-            updateCounter(textEl, index, imgArray.length)
+            createImageSwitchKeyframe(imageButton, direction, oldBackground, newBackground)
+            updateCounter(index, imgArray.length)
             updateNavigation(imgArray, index)
         }
 
@@ -392,7 +378,7 @@ function plugin(hook) {
             const imgArray = collectImages()
             if (imgArray.length <= 1) return
 
-            const index = currentImageIndex(imgArray)
+            const index = imgArray.indexOf(curImg)
             if (index < 0) return
 
             const newImgIndex = direction ? index - 1 : index + 1
@@ -401,48 +387,82 @@ function plugin(hook) {
             showImage(imgArray, newImgIndex, direction)
         }
 
-        function resetViewer(restoreScroll) {
+        function resetViewer(restoreScroll, restoreFocus) {
             clearTimeout(closeTimer)
             closeTimer = null
             curImg = undefined
             updateNavigation([], -1)
-            setStyleProperty(viewFullImageSpan, 'display', 'none')
-            viewFullImageSpanInnerImgDiv.getAnimations().forEach(animation => animation.cancel())
-            setStyleProperty(viewFullImageSpanInnerImgDiv, 'background-image', '')
-            viewFullImageSpanInnerTextDiv.textContent = ''
+            viewer.close()
+            imageButton.getAnimations().forEach(animation => animation.cancel())
+            setStyleProperty(imageButton, 'background-image', '')
+            counter.textContent = ''
             unlockScroll(restoreScroll)
+            if (restoreScroll && opener?.isConnected) {
+                if (restoreFocus) opener.focus({ preventScroll: true })
+                else opener.blur()
+            }
+            opener = null
         }
 
-        function closeViewer() {
+        function closeViewer(restoreFocus = true) {
             if (!curImg || closeTimer !== null) return
 
             const hash = window.location.hash
-            viewFullImageSpanInnerImgDiv.getAnimations().forEach(animation => animation.cancel())
-            createImageOpenCloseKeyframe(curImg, viewFullImageSpanInnerImgDiv, false)
-            closeTimer = setTimeout(() => resetViewer(window.location.hash === hash), openCloseKeyframeDuration)
+            imageButton.getAnimations().forEach(animation => animation.cancel())
+            createImageOpenCloseKeyframe(curImg, imageButton, false)
+            closeTimer = setTimeout(() => resetViewer(window.location.hash === hash, restoreFocus), openCloseKeyframeDuration)
         }
 
         onListen(window, 'hashchange', () => {
             if (curImg) resetViewer(false)
         })
 
+        onListen(viewer, 'cancel', event => {
+            event.preventDefault()
+            closeViewer()
+        })
+        onListen(window, 'keydown', event => {
+            if (!viewer.open || event.key !== 'Tab') return
+
+            const buttons = getAllEls('button:enabled', viewer)
+            const index = buttons.indexOf(document.activeElement)
+            const next = event.shiftKey ? Math.max(0, index) - 1 : index + 1
+            event.preventDefault()
+            buttons[(next + buttons.length) % buttons.length].focus()
+        })
+
+        onListen(document, 'click', event => {
+            const button = event.target.closest(`.${imageButtonClass}`)
+            if (!button || viewer.open) return
+
+            opener = button
+            curImg = getEl('img', button)
+            const images = collectImages()
+            const index = images.indexOf(curImg)
+
+            setStyleProperty(imageButton, 'background-image', 'url(' + curImg.src + ')')
+            updateCounter(index, images.length)
+            updateNavigation(images, index)
+            lockScroll()
+            viewer.showModal()
+            if (event.detail > 0) imageButton.blur()
+            createImageOpenCloseKeyframe(curImg, imageButton, true)
+        })
+
         switchImageDirection = buttonLeftRightOnClick
         closeFullImage = closeViewer
 
-        const notPreventParentOnClickEventElementId = [viewFullImageSpanInnerImgDiv.id, viewFullImageSpan.id, viewFullImageSpanInnerTextDiv.id]
-
-        onListen(viewFullImageSpan, 'click', function (e) {
-            if (notPreventParentOnClickEventElementId.indexOf(e.target.id) === -1) return
-            closeViewer()
+        onListen(viewer, 'click', function (e) {
+            if (e.target === viewer || e.target === imageButton) closeViewer(e.detail === 0)
         })
 
         let touchStartX, touchEndX
 
-        onListen(viewFullImageSpan, 'touchstart', function (e) {
+        onListen(viewer, 'touchstart', function (e) {
             touchStartX = e.targetTouches[0].pageX
         })
 
-        onListen(viewFullImageSpan, 'touchend', function (e) {
+        onListen(viewer, 'touchend', function (e) {
             touchEndX = e.changedTouches[0].pageX
 
             if (touchEndX - touchStartX > 40) {
@@ -453,38 +473,67 @@ function plugin(hook) {
             }
         })
 
-        onListen(viewFullImageSpanInnerLeftDiv, 'click', function () {
+        onListen(previousButton, 'click', function () {
             buttonLeftRightOnClick(true)
         })
-        onListen(viewFullImageSpanInnerRightDiv, 'click', function () {
+        onListen(nextButton, 'click', function () {
             buttonLeftRightOnClick(false)
         })
     })
 
-    hook.doneEach(function () {
-        getAllEls('img').filter(img => !isIgnoredImage(img)).forEach(img => {
-            if (getData(img, 'viewFullImageBound') === '1') return
-            setData(img, 'viewFullImageBound', '1')
+    function setupImageButtons(text) {
+        const root = getElByClass(docsifyClasses.markdownSection)
+        if (!root) return
 
-            const viewFullImageSpan = getElById(imageIds.viewer)
-            const viewFullImageSpanInnerImgDiv = getElById(imageIds.image)
-            const viewFullImageSpanInnerTextDiv = getElById(imageIds.counter)
+        for (const img of getAllEls('img', root)) {
+            if (isIgnoredImage(img)) continue
 
-            onListen(img, 'click', function () {
-                curImg = img
-                const images = getAllEls('img').filter(item => !isIgnoredImage(item))
-                const index = images.indexOf(img)
-
-                setStyleProperty(viewFullImageSpanInnerImgDiv, 'background-image', 'url(' + img.src + ')')
-                setStyleProperty(viewFullImageSpan, 'display', 'block')
-                viewFullImageSpanInnerTextDiv.textContent = (index + 1).toString() + ' / ' + images.length.toString()
-                updateNavigation(images, index)
-
-                lockScroll()
-
-                createImageOpenCloseKeyframe(curImg, viewFullImageSpanInnerImgDiv, true)
+            const button = createEl('button', {
+                className: imageButtonClass,
+                attrs: { type: 'button', 'aria-label': text.viewImage.replace('{name}', () => img.alt) }
             })
-        })
+            const width = img.getAttribute('width')
+            if (width?.endsWith('%')) setStyleProperty(button, 'width', width)
+
+            img.replaceWith(button)
+            button.appendChild(img)
+        }
+
+        for (const group of getAllEls('.multi-images-container-section', root)) {
+            const buttons = getAllEls(`.${imageButtonClass}`, group)
+            if (buttons.length < 2) continue
+
+            setAttrs(group, { role: 'toolbar', 'aria-label': text.imageGroup })
+            buttons.forEach((button, index) => { button.tabIndex = index ? -1 : 0 })
+            onListen(group, 'keydown', event => {
+                const index = buttons.indexOf(event.target)
+                if (index < 0 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+
+                const targets = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buttons.length - 1 }
+                const next = targets[event.key]
+                if (next === undefined) return
+
+                event.preventDefault()
+                event.target.tabIndex = -1
+                const button = buttons[(next + buttons.length) % buttons.length]
+                button.tabIndex = 0
+                button.focus()
+            })
+        }
+    }
+
+    let imageFrame = 0
+
+    hook.doneEach(function () {
+        const text = calLocalized(viewFullImageOptions.localization, vm.route.path)
+        setAttrs(getElById(imageIds.viewer), { 'aria-label': text.imageViewer })
+        setAttrs(getElById(imageIds.left), { 'aria-label': text.prevImage })
+        setAttrs(getElById(imageIds.right), { 'aria-label': text.nextImage })
+        setAttrs(getElById(imageIds.image), { 'aria-label': text.closeViewer })
+
+        // 图注插件先处理原图，避免将图注包在按钮内。
+        cancelAnimationFrame(imageFrame)
+        imageFrame = requestAnimationFrame(() => setupImageButtons(text))
     })
 }
 

@@ -1,6 +1,6 @@
 {
     "version": "4.10.0",
-    "hash": "a97e5bc5894093b6",
+    "hash": "976f8a90a78e52f4",
     "schemaVersion": 2,
     "batches": [
         {
@@ -472,7 +472,7 @@
                 {"path": "assets/js/components/live2d.js", "hash": "40feb266c54e74f8", "size": 14374},
                 {"path": "assets/js/components/sakura.js", "hash": "3e77e709d90399aa", "size": 7719},
                 {"path": "assets/js/config/breadcrumbData.json.js", "hash": "d080a90874b3fa41", "size": 1736},
-                {"path": "assets/js/config/config.js", "hash": "ca0d1a0e77c3582f", "size": 26241},
+                {"path": "assets/js/config/config.js", "hash": "fe50a4330f9222cd", "size": 26251},
                 {"path": "assets/js/config/tocdata.json.js", "hash": "37b830b92fcbc638", "size": 33882},
                 {"path": "assets/js/i18n/i18n.js", "hash": "c2d4c28f82416971", "size": 1918},
                 {"path": "assets/js/i18n/lang/en-us.js", "hash": "13ae1eb1794c60c2", "size": 4675},
@@ -487,7 +487,7 @@
                 {"path": "assets/js/plugins/countWords.js", "hash": "9d7b4faa58b5a027", "size": 1922},
                 {"path": "assets/js/plugins/dynamicCover.js", "hash": "a5677587f5ef4577", "size": 5014},
                 {"path": "assets/js/plugins/fadeEdge.js", "hash": "80bccba616b4c973", "size": 3959},
-                {"path": "assets/js/plugins/interceptImg.js", "hash": "079f5c7365b7ee02", "size": 2572},
+                {"path": "assets/js/plugins/interceptImg.js", "hash": "d214f06e10702aa5", "size": 2669},
                 {"path": "assets/js/plugins/markdownHelper.js", "hash": "467af72b17f9ff63", "size": 15429},
                 {"path": "assets/js/plugins/replaceHtmlAnnotation.js", "hash": "a349c1d4e82eb3e4", "size": 8638},
                 {"path": "assets/js/plugins/tocPage.js", "hash": "28a306258b6ce2ef", "size": 17676},
@@ -1755,7 +1755,7 @@
                 {"path": "pages/indexpage/data/links.json", "hash": "c194d7da73f4f880", "size": 33509},
                 {"path": "pages/indexpage/data/providers.json", "hash": "e939812084944979", "size": 3438},
                 {"path": "pages/indexpage/index.html", "hash": "e8dcee6adf303eec", "size": 4167},
-                {"path": "pages/light/assets/css/plus.css", "hash": "ddaddb617f4d520b", "size": 2991},
+                {"path": "pages/light/assets/css/plus.css", "hash": "5d40c89f0d9ed836", "size": 3219},
                 {"path": "pages/light/assets/js/config/config.js", "hash": "8d56b07095d23b06", "size": 7891},
                 {"path": "pages/light/assets/js/plugins/fixUrl.js", "hash": "e917e74a852d0375", "size": 1358},
                 {"path": "pages/light/assets/js/plugins/markdownHelper.js", "hash": "ec9bb7899dab0f89", "size": 1885},
@@ -1883,7 +1883,7 @@
                 {"path": "pages/light/helpers/jp/About.md", "hash": "8d634020572e03d8", "size": 695},
                 {"path": "pages/light/helpers/jp/README.md", "hash": "c2f95873ebf1be4d", "size": 440},
                 {"path": "pages/light/helpers/jp/_navbar.md", "hash": "d527f10d1774e29c", "size": 183},
-                {"path": "pages/light/index.html", "hash": "1bf6e28c6e95fe92", "size": 2602},
+                {"path": "pages/light/index.html", "hash": "578748a568cc7018", "size": 2970},
                 {"path": "writings/10TenBest-20200105.md", "hash": "071cc86d784cf089", "size": 8694},
                 {"path": "writings/10TenBestGames-20230810.md", "hash": "28cd85c274f8edea", "size": 9653},
                 {"path": "writings/BangumiBackup-20260915.md", "hash": "177c8e13eaf376f3", "size": 372},

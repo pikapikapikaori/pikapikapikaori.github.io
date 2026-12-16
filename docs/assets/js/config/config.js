@@ -89,7 +89,7 @@
                 clientID: '6a54e5946401951488d1',
                 clientSecret: '5ca9de120592a9908348d09480cea6917112a4ec',
                 proxy: '/_cross_origin?identity=main&url=https://github.com/login/oauth/access_token',
-                repo: 'pikapikapi-blog',
+                repo: 'pikapikapikaori.github.io',
                 owner: 'pikapikapikaori',
                 admin: ['pikapikapikaori'],
                 distractionFreeMode: false,

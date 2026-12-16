@@ -39,6 +39,16 @@
     overflow-wrap: anywhere;
 }
 
+.markdown-section .multi-images-container-section>p:has(>.blocked-media) {
+    line-height: inherit;
+    column-count: 1;
+}
+
+.multi-images-container-section>p>.blocked-media {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
 .markdown-section .katex-display>.katex {
     white-space: normal;
     overflow-x: auto;

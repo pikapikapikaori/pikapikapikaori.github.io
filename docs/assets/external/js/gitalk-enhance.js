@@ -1,9 +1,17 @@
 import { makeButtonLike } from '../../js/utils/common.js'
+import { setAttrs } from '../../js/utils/dom.js'
+import { calLocalized } from '../../js/utils/localization.js'
 
 const gitalkBaseUrl = new URL('../../sources/npm/gitalk/dist/', import.meta.url).href
 const gitalkCssUrl = new URL('gitalk.css', gitalkBaseUrl).href
 const gitalkEnhanceCssUrl = new URL('../css/gitalk-enhance.css', import.meta.url).href
 const gitalkJsUrl = new URL('gitalk.min.js', gitalkBaseUrl).href
+
+const actionLabels = {
+    'zh-CN': { like: '点赞', reply: '回复', edit: '编辑' },
+    ja: { like: 'いいね', reply: '返信', edit: '編集' },
+    en: { like: 'Like', reply: 'Reply', edit: 'Edit' }
+}
 
 let gitalkLoadPromise = null
 let detachInteraction = null
@@ -69,13 +77,14 @@ function loadGitalk() {
     return gitalkLoadPromise
 }
 
-function attachGitalkInteraction(container) {
+function attachGitalkInteraction(container, language) {
     if (!container) return function () {}
 
     const controller = new AbortController()
     const signal = controller.signal
 
     const popupTimers = new Set()
+    const labels = actionLabels[language]
 
     let observer = null
     let scheduled = false
@@ -83,6 +92,7 @@ function attachGitalkInteraction(container) {
     let lastPopupOpen = false
     let lastPopupSnapshot = null
     let pointerOverTrigger = false
+    let ringFrame = 0
 
     document.addEventListener('keydown', function () {
         lastInputWasKeyboard = true
@@ -184,6 +194,7 @@ function attachGitalkInteraction(container) {
         if (!inner) return
 
         const popupOpen = !!container.querySelector('.gt-popup:not(.is-leaving)')
+        setAttrs(inner.querySelector('.gt-user-name'), { 'aria-expanded': popupOpen })
         if (popupOpen) dropPopupGhosts()
         if (meta) meta.classList.toggle('is-popup-open', popupOpen)
 
@@ -213,16 +224,39 @@ function attachGitalkInteraction(container) {
         capturePopupSnapshot()
     }
 
-    function enhanceGitalk() {
-        const userName = container.querySelector('.gt-user-inner .gt-user-name')
-        if (userName) makeButtonLike(userName)
+    function enhanceAction(el, label) {
+        if (!el) return
+        if (!el.hasAttribute('href')) {
+            makeButtonLike(el)
+            el.setAttribute('role', 'button')
+        }
+        if (label) setAttrs(el, { title: label, 'aria-label': label })
+    }
 
-        for (const action of container.querySelectorAll('.gt-popup:not(.is-leaving) .gt-action')) {
-            makeButtonLike(action)
+    function enhanceGitalk() {
+        const input = container.querySelector('.gt-header-textarea')
+        if (input) setAttrs(input, { title: input.placeholder, 'aria-label': input.placeholder })
+
+        const login = container.querySelector('.gt-btn-login')
+        enhanceAction(container.querySelector('.gt-avatar-github'), login?.textContent.trim())
+
+        for (const image of container.querySelectorAll('.gt-avatar img')) {
+            const label = image.alt.replace(/^@/, '').replace(/ avatar$/, '') + ' avatar'
+            const parent = image.closest('a[title][aria-label], button[title][aria-label]')
+            setAttrs(image, { alt: label, title: parent ? null : label, 'aria-label': parent ? null : label })
         }
 
-        for (const icon of container.querySelectorAll('.gt-comment-like, .gt-comment-reply, .gt-comment-edit')) {
-            makeButtonLike(icon)
+        const userName = container.querySelector('.gt-user-inner .gt-user-name')
+        enhanceAction(userName)
+
+        for (const action of container.querySelectorAll('.gt-popup:not(.is-leaving) .gt-action')) {
+            enhanceAction(action)
+        }
+
+        for (const [action, label] of Object.entries(labels)) {
+            for (const icon of container.querySelectorAll('.gt-comment-' + action)) {
+                enhanceAction(icon, label)
+            }
         }
 
         for (const copyright of container.querySelectorAll('.gt-popup:not(.is-leaving) .gt-copyright')) {
@@ -281,8 +315,14 @@ function attachGitalkInteraction(container) {
     }, { signal })
 
     container.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return
-        if (!e.target.closest || !e.target.closest('.gt-user-name')) return
+        if (e.key === 'Escape') {
+            if (!e.target.closest('.gt-user-name, .gt-popup:not(.is-leaving)')) return
+            if (!container.querySelector('.gt-popup:not(.is-leaving)')) return
+            e.preventDefault()
+            // 先移回触发器，避免弹层移除时 focusout 再次切换菜单。
+            container.querySelector('.gt-user-name').focus()
+            container.querySelector('.gt-user-inner').click()
+        } else if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.closest('.gt-user-name')) return
         setTimeout(function () {
             const fresh = container.querySelector('.gt-user-name')
             if (!fresh) return
@@ -291,14 +331,22 @@ function attachGitalkInteraction(container) {
         }, 0)
     }, { signal })
 
-    window.addEventListener('resize', function () {
-        syncRing()
-    }, { signal })
+    // 切换布局时评论区宽度也会变化，窗口尺寸可能保持不变。
+    const ringObserver = new ResizeObserver(function () {
+        if (ringFrame) return
+        ringFrame = requestAnimationFrame(function () {
+            ringFrame = 0
+            syncRing()
+        })
+    })
+    ringObserver.observe(container)
 
     updateGitalk()
 
     return function detach() {
         controller.abort()
+        ringObserver.disconnect()
+        cancelAnimationFrame(ringFrame)
         if (observer) observer.disconnect()
         for (const timer of popupTimers) clearTimeout(timer)
         popupTimers.clear()
@@ -330,6 +378,8 @@ const gitalkProvider = {
             container.innerHTML = ''
 
             const gitalkConfig = ctx.config.gitalkConfig || {}
+            const { lang } = calLocalized(ctx.vm.config.htmlLang.localization, ctx.vm.route.path)
+            const language = lang === 'zh-Hans' ? 'zh-CN' : lang
             const gitalk = new api.Gitalk({
                 clientID: gitalkConfig.clientID,
                 clientSecret: gitalkConfig.clientSecret,
@@ -338,11 +388,12 @@ const gitalkProvider = {
                 owner: gitalkConfig.owner,
                 admin: gitalkConfig.admin,
                 distractionFreeMode: gitalkConfig.distractionFreeMode,
+                language,
                 id: ctx.vm.route.path,
             })
             gitalk.render(container.id)
 
-            detachInteraction = attachGitalkInteraction(container)
+            detachInteraction = attachGitalkInteraction(container, language)
         })
     },
 

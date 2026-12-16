@@ -43,6 +43,7 @@
                 nextComments: 'Next page of comments',
                 commentPage: 'Comment page number',
                 title: 'Comments',
+                countOne: 'comment',
                 count: 'comments',
                 newest: 'Newest first ↓',
                 oldest: 'Oldest first ↑',
@@ -66,6 +67,7 @@
             articlePage: 'Article page number'
         },
         markdownHelper: {
+            skipToContent: 'Skip to main content',
             sidebar: 'Sidebar menu',
             clearSearch: 'Clear search',
             zoomChart: 'Enable diagram zoom',

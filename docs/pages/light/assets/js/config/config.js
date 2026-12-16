@@ -43,9 +43,15 @@
             }
         },
 
+        skipLink: {
+            '/en-us/': 'Skip to main content',
+            '/jp/': '本文へ移動',
+            '/': '跳至正文'
+        },
+
         notFoundPage: {
-            '/jp': 'jp/404/_404.md',
-            '/en-us': 'en-us/404/_404.md',
+            '/(?:[^/]+/)*\\.\\./\\.\\./jp/': 'jp/404/_404.md',
+            '/(?:[^/]+/)*\\.\\./\\.\\./en-us/': 'en-us/404/_404.md',
             '/': '404/_404.md'
         },
 
@@ -59,12 +65,38 @@
         },
 
         // 自用插件
+        markdownHelper: {
+            enable: true
+        },
+
         tocPage: {
             enable: true,
             recentAmount: 16,
             renderStyle: 'list',
             localPath: lightLocales,
             coverPath: ['/', ...lightLocales.map(locale => '/' + locale + '/')],
+            localization: {
+                articlePages: {
+                    '/en-us/': 'Article pagination',
+                    '/jp/': '記事一覧のページ送り',
+                    default: '文章列表分页'
+                },
+                prevArticles: {
+                    '/en-us/': 'Previous page of articles',
+                    '/jp/': '前の記事一覧ページ',
+                    default: '上一页文章'
+                },
+                nextArticles: {
+                    '/en-us/': 'Next page of articles',
+                    '/jp/': '次の記事一覧ページ',
+                    default: '下一页文章'
+                },
+                articlePage: {
+                    '/en-us/': 'Article page number',
+                    '/jp/': '記事一覧のページ番号',
+                    default: '文章列表页码'
+                }
+            },
             dateFormat: {
                 default: (m, d) => `${m} 月 ${d} 日`,
                 '/jp/': (m, d) => `${m} 月 ${d} 日`,

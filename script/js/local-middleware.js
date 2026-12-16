@@ -80,8 +80,21 @@ const contentTypes = new Map([
     ['.zip', 'application/zip'],
 ])
 
-// 只给 worker 用到的字段：body text size writeHttpMetadata httpEtag。
-function createBucket(root) {
+// 本地播放器只请求单段。无法识别的范围、多段或已过期的 If-Range 走完整响应。
+function videoRange(request, size, etag) {
+    if (request.method !== 'GET') return null
+    const ifRange = request.headers.get('If-Range')
+    if (ifRange && ifRange !== etag) return null
+
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('Range') || '')
+    if (!match || (!match[1] && !match[2])) return null
+
+    const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]))
+    const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1
+    return { start, end }
+}
+
+function createBucket(root, request) {
     const rootPrefix = root + path.sep
 
     return {
@@ -99,20 +112,37 @@ function createBucket(root) {
             }
             if (!stat.isFile()) return null
 
+            const httpEtag = '"' + stat.size.toString(16) + '-' + Math.floor(stat.mtimeMs).toString(16) + '"'
+            const ext = path.extname(file).toLowerCase()
+            const video = ext === '.mp4' && (request.method === 'GET' || request.method === 'HEAD')
+            const range = video ? videoRange(request, stat.size, httpEtag) : null
+            const unsatisfied = range && range.start > range.end
             let cachedText
             return {
                 key,
                 size: stat.size,
-                httpEtag: '"' + stat.size.toString(16) + '-' + Math.floor(stat.mtimeMs).toString(16) + '"',
+                httpEtag,
                 get body() {
-                    return Readable.toWeb(createReadStream(file))
+                    if (unsatisfied || (video && request.method === 'HEAD')) return null
+                    return Readable.toWeb(createReadStream(file, range || undefined))
                 },
                 async text() {
                     if (cachedText === undefined) cachedText = await fsp.readFile(file, 'utf8')
                     return cachedText
                 },
                 writeHttpMetadata(headers) {
-                    headers.set('Content-Type', contentTypes.get(path.extname(file).toLowerCase()) || 'application/octet-stream')
+                    headers.set('Content-Type', contentTypes.get(ext) || 'application/octet-stream')
+                    if (!video) return
+                    headers.set('Accept-Ranges', 'bytes')
+                    if (unsatisfied) {
+                        headers.set('Content-Range', 'bytes */' + stat.size)
+                        headers.set('Content-Length', '0')
+                    } else if (range) {
+                        headers.set('Content-Range', 'bytes ' + range.start + '-' + range.end + '/' + stat.size)
+                        headers.set('Content-Length', String(range.end - range.start + 1))
+                    } else {
+                        headers.set('Content-Length', String(stat.size))
+                    }
                 },
             }
         },
@@ -376,7 +406,15 @@ async function handle(req, res, context) {
     }
 
     const targetHost = mapHost(incomingUrl.hostname, context.hostOverride)
-    let response = await worker.fetch(buildRequest(req, incomingUrl, targetHost, context.allowLocalOrigin), context.env)
+    const request = buildRequest(req, incomingUrl, targetHost, context.allowLocalOrigin)
+    const env = { ...context.env, R2_BUCKET: createBucket(siteDir, request) }
+    let response = await worker.fetch(request, env)
+    // Worker 的静态文件响应固定为 200，本地分段数据在这里补齐响应状态。
+    const range = response.headers.get('Content-Range')
+    if (incomingUrl.pathname !== crossOriginPath && response.status === 200 && range) {
+        const status = range.startsWith('bytes */') ? 416 : 206
+        response = new Response(response.body, { status, headers: response.headers })
+    }
     if (oauth === 'metadata') response = await rewriteOAuthMetadata(response, context.port)
     await writeResponse(res, response, req.method)
 }
@@ -414,7 +452,6 @@ try {
     console.error('请参照 .env.example 在项目根目录创建 .env')
     process.exit(1)
 }
-env.R2_BUCKET = createBucket(siteDir)
 
 // 固定只监听回环地址，不暴露到局域网。
 const binds = ['127.0.0.1', '::1']

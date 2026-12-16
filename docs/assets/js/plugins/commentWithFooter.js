@@ -24,6 +24,7 @@ let commentWithFooterOptions = {
             nextComments: 'Next page of comments',
             commentPage: 'Comment page number',
             title: 'Comments',
+            countOne: 'comment',
             count: 'comments',
             newest: 'Newest first ↓',
             oldest: 'Oldest first ↑',
@@ -579,7 +580,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         disclosureObserver.disconnect()
         bodyNodes.clear()
         heading.textContent = localized['title']
-        count.textContent = comments.length + ' ' + localized['count']
+        count.textContent = comments.length + ' ' + (comments.length === 1 ? localized['countOne'] : localized['count'])
         sort.textContent = newestFirst ? localized['newest'] : localized['oldest']
         sort.disabled = !comments.length
         contentHost.replaceChildren()

@@ -4,6 +4,13 @@
 }
 
 /* --- Docsify --- */
+.markdown-section[tabindex="-1"]:focus {
+    outline: none;
+}
+
+.markdown-section a {
+    overflow-wrap: anywhere;
+}
 
 /* Cover */
 section.cover h1 {
@@ -82,7 +89,7 @@ section.cover img.ignore-view-full-image-img {
     text-decoration-color: var(--global-link-decoration-hover);
 }
 
-.sidebar-toggle:focus-visible {
+button.sidebar-toggle {
     outline: none;
 }
 
@@ -452,6 +459,23 @@ pre .docsify-copy-code-button.success .success {
     margin-bottom: 0;
 }
 
+/* --- Docsify KaTeX --- */
+.markdown-section .katex-display>.katex {
+    white-space: normal;
+    overflow-x: auto;
+}
+
+.markdown-section .katex-display>.katex>.katex-html {
+    min-width: min-content;
+}
+
+.markdown-section :not(.katex-display)>.katex {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
+}
+
 /* --- Docsify Mermaid --- */
 .mermaid-controls {
     display: flex;
@@ -496,4 +520,39 @@ body.no-transition *,
 body.no-transition *::before,
 body.no-transition *::after {
     transition: none !important;
+}
+
+/* Skip to content */
+#skip-to-content {
+    position: fixed;
+    z-index: 1000000;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -125%);
+    padding: 0.75em 1.25em;
+    font-size: 0.75rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--global-surface-solid-text);
+    background-color: var(--global-surface-solid-rest);
+    border: var(--global-border-normal) var(--global-surface-solid-rest);
+    border-radius: var(--global-control-border-radius);
+    transition: var(--global-transition-color), var(--global-transition-transform);
+}
+
+#skip-to-content:focus-visible {
+    transform: translate(-50%, 0.75rem);
+}
+
+#skip-to-content:hover {
+    background-color: var(--global-surface-solid-hover);
+    border-color: var(--global-surface-solid-hover);
+    box-shadow: var(--global-surface-solid-inset-ring-hover);
+}
+
+#skip-to-content:active {
+    background-color: var(--global-surface-solid-press);
+    border-color: var(--global-surface-solid-press);
+    box-shadow: var(--global-surface-solid-inset-ring-press);
 }

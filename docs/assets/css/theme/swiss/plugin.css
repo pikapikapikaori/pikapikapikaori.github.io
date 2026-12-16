@@ -30,6 +30,24 @@ html .markdown-section .docsify-tabs__content {
     padding: 1.25rem 0 0;
 }
 
+html #skip-to-content {
+    padding: 0.5rem 1rem;
+    font-size: var(--sw-fs-small);
+    font-weight: var(--global-font-weight-extra-bold);
+    background: var(--sw-fill-inverse);
+    border: var(--sw-border-mid);
+    border-color: var(--sw-line-hover);
+    color: var(--sw-on-fill);
+}
+
+html #skip-to-content:hover,
+html #skip-to-content:active {
+    background: var(--sw-fill-rest);
+    border-color: var(--sw-line-hover);
+    color: var(--sw-ink-strong);
+    box-shadow: none;
+}
+
 html .sidebar-toggle:focus-visible {
     outline: var(--global-focus-outline) var(--global-focus-outline-color);
 }

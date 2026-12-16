@@ -30,6 +30,7 @@
                 nextComments: '下一页评论',
                 commentPage: '评论页码',
                 title: '评论',
+                countOne: '条',
                 count: '条',
                 newest: '时间倒序 ↓',
                 oldest: '时间正序 ↑',
@@ -53,6 +54,7 @@
             articlePage: '文章列表页码'
         },
         markdownHelper: {
+            skipToContent: '跳至正文',
             sidebar: '侧栏菜单',
             clearSearch: '清空搜索',
             zoomChart: '启用图表缩放',

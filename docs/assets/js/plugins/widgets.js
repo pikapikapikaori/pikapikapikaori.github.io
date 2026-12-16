@@ -1556,10 +1556,10 @@ function plugin(hook, vm) {
         const widget = new Widget({ id: 'scroll-to-comment-span', label: 'scrollComments', icon: article.dialogue, collapsible: true })
 
         widget.onActivate(function () {
-            const gitalk = getElById('comment-container')
-            if (!gitalk) return
+            const comment = getElById('comment-container')
+            if (!comment) return
 
-            gitalk.scrollIntoView({ behavior: 'smooth' })
+            comment.scrollIntoView({ behavior: 'smooth' })
         })
 
         registry.register(widget)

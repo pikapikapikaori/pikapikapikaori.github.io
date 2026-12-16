@@ -30,6 +30,7 @@
                 nextComments: '次のコメントページ',
                 commentPage: 'コメントのページ番号',
                 title: 'コメント',
+                countOne: '件',
                 count: '件',
                 newest: '新しい順 ↓',
                 oldest: '古い順 ↑',
@@ -53,6 +54,7 @@
             articlePage: '記事一覧のページ番号'
         },
         markdownHelper: {
+            skipToContent: '本文へ移動',
             sidebar: 'サイドメニュー',
             clearSearch: '検索をクリア',
             zoomChart: '図のズームを有効にする',

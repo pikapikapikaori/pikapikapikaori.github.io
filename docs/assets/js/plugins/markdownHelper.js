@@ -19,6 +19,7 @@ import { hasTocClass } from './tocPage.js'
 let markdownHelperOptions = {
     enable: false,
     localization: {
+        skipToContent: 'Skip to main content',
         sidebar: 'Sidebar menu',
         clearSearch: 'Clear search',
         zoomChart: 'Enable diagram zoom',
@@ -278,7 +279,23 @@ function plugin(hook, vm) {
         }
     }
 
+    const skipToContent = createEl('button', {
+        attrs: { id: 'skip-to-content', type: 'button' },
+        text: calLocalized(markdownHelperOptions.localization).skipToContent
+    })
+
     hook.mounted(function () {
+        document.body.prepend(skipToContent)
+        onListen(skipToContent, 'click', function () {
+            const main = getElByClass(docsifyClasses.markdownSection)
+            if (!main.hasAttribute('tabindex')) {
+                main.tabIndex = -1
+                onListen(main, 'blur', () => main.removeAttribute('tabindex'), { once: true })
+            }
+            main.focus({ preventScroll: true })
+            main.scrollIntoView({ block: 'start' })
+        })
+
         // 键盘聚焦后直接点击同一个开关，浏览器可能保留原有焦点环。
         const sidebarToggle = getElByClass(docsifyClasses.sidebarToggle)
         onListen(sidebarToggle, 'pointerdown', function () {
@@ -330,6 +347,7 @@ function plugin(hook, vm) {
 
     function updatePluginLabels() {
         const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
+        skipToContent.textContent = text.skipToContent
         cleanLinkTitles(getElByClass(docsifyClasses.sidebarNav))
         setAttrs(getElByClass(docsifyClasses.sidebarToggle), { title: text.sidebar, 'aria-label': text.sidebar })
 

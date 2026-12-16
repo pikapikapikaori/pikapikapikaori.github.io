@@ -30,6 +30,14 @@ html .markdown-section .docsify-tabs__content {
     padding: 1.25rem 0 0;
 }
 
+html .sidebar-toggle:focus-visible {
+    outline: var(--global-focus-outline) var(--global-focus-outline-color);
+}
+
+html .sidebar-toggle:focus-visible .sidebar-toggle-button {
+    outline: none;
+}
+
 html .sidebar .search .input-wrap {
     border-block: 0;
     border-bottom: var(--sw-border-mid);
@@ -127,8 +135,19 @@ html pre .docsify-copy-code-button:active {
     box-shadow: none;
 }
 
-html .mermaid button svg {
+html .mermaid-controls button {
+    padding: 0;
+    border: var(--sw-border-mid);
+    border-color: var(--sw-line-rest);
+    background: var(--sw-fill-rest);
     color: var(--sw-ink-strong);
+}
+
+html .mermaid-controls button:hover,
+html .mermaid-controls button:active {
+    background: var(--sw-fill-hover);
+    border-color: var(--sw-line-hover);
+    color: var(--sw-on-fill);
 }
 
 html .docsify-example-panels {
@@ -613,12 +632,6 @@ html .page-right-popups .color-picker-preset-color-btn-div,
 html .page-right-popups .font-picker-preset-size-btn-div {
     border: var(--sw-border-mid);
     border-color: var(--sw-line-rest);
-}
-
-html .page-right-popups .theme-picker-preset-color-btn-div,
-html .page-right-popups .color-picker-preset-color-btn-div {
-    outline: var(--sw-rule-mid) solid transparent;
-    outline-offset: 2px;
     transition: var(--global-transition-color);
 }
 
@@ -636,7 +649,6 @@ html .page-right-popups .color-picker-preset-color-btn-div.is-active {
 html .page-right-popups .font-picker-preset-size-btn-div {
     color: var(--sw-ink-strong);
     background-color: var(--sw-fill-rest);
-    transition: var(--global-transition-color);
 }
 
 html .page-right-popups .font-picker-preset-size-btn-div:hover,

@@ -53,7 +53,6 @@
             articlePage: '文章列表页码'
         },
         markdownHelper: {
-            mainNav: '主导航',
             sidebar: '侧栏菜单',
             clearSearch: '清空搜索',
             zoomChart: '启用图表缩放',
@@ -114,7 +113,6 @@
             lastUpdated: '最后编辑于：'
         },
         viewFullImage: {
-            imageViewer: '大图查看器',
             imageGroup: '图片组',
             viewImage: '查看大图：{name}',
             prevImage: '上一张',

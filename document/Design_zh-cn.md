@@ -92,6 +92,7 @@
 | **选择类色卡** | 按钮 | 主题预设、颜色预设、色轮 thumb | `control-border (border-color)`、`scale (transform)` | `rest`（`scale`） | `pointer` | 按下即“预告选中”：未选中的色卡按下时呈现第 2 级，松开正好落入选中；已选中的色卡按下时再上一级。色轮 thumb 沿用同一组 `control-border` 与 `scale`，按下取第 2 级描边与第 3 级缩放，且按下的过渡只留 `transform`；它的填充恒为主题色实色 |
 | **表面（空心）按钮** | 按钮 | toc 分页箭头、看大图左右箭头、gitalk 预览、字号预设 | `surface-hollow (background-color)`、`surface-hollow-border (border-color)`、`surface-hollow-text (color)` | `press` | `pointer`；字号预设的选中项 `default` | 只有描边、没有实心底，选中态只用于字号预设；文字始终跟随描边取同一档，因此不会掉对比度 |
 | **表面（实心）按钮** | 按钮 | gitalk 登录与发布、cover 主按钮、复制代码 | `surface-solid (background-color)`、`surface-solid-text (color)`、`surface-solid-ring (box-shadow)`、`surface-solid-inset-ring (box-shadow)` | `rest`（`surface-solid-ring` 缺 `rest`；`surface-solid-inset-ring` 缺 `rest`、`active`；`surface-solid-text` 无后缀） | `pointer` | 静止即实心底。判定：有实心底为实心，只有描边为空心。 |
+| **状态指示器** | 指示器 | widgets 分页圆点 | `indicator-rest (border-color)`、`indicator-background-rest (background-color)`、`indicator-active (border-color、background-color)` | `hover`、`press`、`disabled` | — | 仅显示当前状态，不可交互。静止为空心，激活为实心，仅使用颜色过渡，不缩放 |
 
 ### 其他组件
 
@@ -153,6 +154,7 @@ swiss 只在下面这些位置使用主题色，其余一律纸 / 墨 / 灰：
 | **常驻激活按钮** | 按钮 | gitalk 登录与发布、复制代码 | `--sw-fill (background-color)`、`--sw-fill-inverse (background-color)`、`--sw-line (border-color)`、`--sw-on (color)` | — | `pointer` | 静止即激活态，悬停褪色 |
 | **输入框** | 输入 | 搜索框、分页输入框、gitalk 文本框 | `--sw-line (border-color)` | `press` | `text` | `hover` 兼作 `:focus` |
 | **选择类色卡** | 按钮 | 主题预设、颜色预设、色轮 thumb | `--sw-line (border-color)`、`--sw-swatch (border-color)`、`--sw-ink-strong (outline-color)` | `press` | `pointer` | 按下与悬停同态：主题预设与颜色预设的边框走 `--sw-line`，悬停、激活与聚焦时再加一圈 2px（`--sw-rule-mid`）墨色 outline，且一律不缩放；色轮 thumb 只走 `--sw-swatch` 描边，不加 outline、不缩放，描边过渡只在悬停时生效，填充取主题色 |
+| **状态指示器** | 指示器 | widgets 分页圆点 | `--global-indicator-rest (border-color)`、`--global-indicator-background-rest (background-color)`、`--global-indicator-active (border-color、background-color)` | `hover`、`press`、`disabled` | — | 仅显示当前状态，不可交互。静止为半透明墨色空心圆，激活为墨色实心圆，仅使用颜色过渡，不缩放 |
 
 ### 其他组件
 

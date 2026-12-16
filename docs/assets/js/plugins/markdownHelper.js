@@ -19,7 +19,6 @@ import { hasTocClass } from './tocPage.js'
 let markdownHelperOptions = {
     enable: false,
     localization: {
-        mainNav: 'Main navigation',
         sidebar: 'Sidebar menu',
         clearSearch: 'Clear search',
         zoomChart: 'Enable diagram zoom',
@@ -184,8 +183,6 @@ function plugin(hook, vm) {
         const nav = getElByClass(docsifyClasses.appNav)
         if (!nav) return
 
-        const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
-        setAttrs(nav, { 'aria-label': text.mainNav })
         cleanLinkTitles(nav)
 
         for (const list of getAllEls(`.${docsifyClasses.appNav} > ul`)) {
@@ -259,15 +256,18 @@ function plugin(hook, vm) {
             }
 
             setupZoom(id)
-            const controls = chart.nextElementSibling
-            if (!controls) return
+            const originalControls = chart.nextElementSibling
+            if (!originalControls) return
 
-            const [zoom, reset] = getAllEls('button', controls)
+            // 缩放插件在鼠标移出时隐藏原容器，移动按钮以保留原有的点击事件。
+            const [zoom, reset] = getAllEls('button', originalControls)
+            const controls = createEl('div', { className: 'mermaid-controls' })
+            controls.append(zoom, reset)
+            originalControls.replaceWith(controls)
             const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
-            addClass(controls, 'mermaid-controls')
             for (const icon of getAllEls('svg', controls)) setAttrs(icon, { 'aria-hidden': true })
-            setAttrs(zoom, { type: 'button', 'aria-label': text.zoomChart })
-            setAttrs(reset, { type: 'button', 'aria-label': text.resetChart })
+            setAttrs(zoom, { type: 'button', style: null, title: text.zoomChart, 'aria-label': text.zoomChart })
+            setAttrs(reset, { type: 'button', style: null, title: text.resetChart, 'aria-label': text.resetChart })
 
             // 插件只复位内部图层，重新启用时 SVG 上的缩放比例也需要复位。
             const svg = window.d3.select(chart)
@@ -279,6 +279,12 @@ function plugin(hook, vm) {
     }
 
     hook.mounted(function () {
+        // 键盘聚焦后直接点击同一个开关，浏览器可能保留原有焦点环。
+        const sidebarToggle = getElByClass(docsifyClasses.sidebarToggle)
+        onListen(sidebarToggle, 'pointerdown', function () {
+            if (sidebarToggle.matches(':focus-visible')) sidebarToggle.blur()
+        })
+
         const status = createEl('div', { className: 'copy-status', attrs: { role: 'status' } })
         let clearStatus
         document.body.appendChild(status)
@@ -324,15 +330,13 @@ function plugin(hook, vm) {
 
     function updatePluginLabels() {
         const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
-        for (const image of getAllEls('img[title]')) image.removeAttribute('title')
         cleanLinkTitles(getElByClass(docsifyClasses.sidebarNav))
-        setAttrs(getElByClass(docsifyClasses.sidebarToggle), { 'aria-label': text.sidebar })
-        setAttrs(getElByClass(docsifyClasses.sidebar), { 'aria-label': text.sidebar })
+        setAttrs(getElByClass(docsifyClasses.sidebarToggle), { title: text.sidebar, 'aria-label': text.sidebar })
 
         const search = getElByClass(docsifyClasses.search)
         if (search) {
             const input = getEl('input[type="search"]', search)
-            setAttrs(input, { 'aria-label': text.searchPlaceholder, placeholder: text.searchPlaceholder })
+            setAttrs(input, { title: text.searchPlaceholder, 'aria-label': text.searchPlaceholder, placeholder: text.searchPlaceholder })
 
             let clear = getElByClass(docsifyClasses.clearButton, search)
             if (clear && clear.tagName !== 'BUTTON') {
@@ -343,7 +347,7 @@ function plugin(hook, vm) {
                 onListen(button, 'click', () => input.focus())
                 clear = button
             }
-            setAttrs(clear, { 'aria-label': text.clearSearch })
+            setAttrs(clear, { title: text.clearSearch, 'aria-label': text.clearSearch })
         }
 
         for (const message of getAllEls('.docsify-copy-code-button :is(.error, .success)')) {
@@ -368,7 +372,7 @@ function plugin(hook, vm) {
         clearHover()
         updateSticky()
 
-        // 图注、搜索框和复制按钮需要先由各自的插件生成。
+        // 等搜索框和复制按钮由各自的插件生成。
         cancelAnimationFrame(labelFrame)
         labelFrame = requestAnimationFrame(updatePluginLabels)
     })

@@ -349,7 +349,8 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         const avatar = createEl('span', {className: commentClasses.avatar, text: [...data.author.name][0]})
         if (data.author.avatar) {
             const image = createEl('img', {className: ignoreViewFullImageClass})
-            setAttrs(image, {alt: ''})
+            const avatarText = data.author.name + ' avatar'
+            setAttrs(image, {alt: avatarText, title: avatarText, 'aria-label': avatarText})
             setAttrs(image, {src: data.author.avatar})
             onListen(image, 'error', () => image.remove(), {once: true})
             avatar.append(image)
@@ -495,9 +496,10 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         })
 
         function arrowButton(direction, target, disabled) {
+            const label = direction === 'prev' ? localized['prevComments'] : localized['nextComments']
             const b = createEl('button', {
                 className: commentClasses.tocPaginatorButtonDiv + ' ' + commentClasses.paginatorHit,
-                attrs: {type: 'button', 'aria-label': direction === 'prev' ? localized['prevComments'] : localized['nextComments']},
+                attrs: {type: 'button', title: label, 'aria-label': label},
                 data: {focus: key + '-' + direction},
             })
             onListen(b, 'click', () => onPage(target))
@@ -510,7 +512,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
 
         const field = createEl('div', {className: commentClasses.tocPaginatorInput})
         const input = createEl('input', {className: commentClasses.tocPaginatorInputBox})
-        setAttrs(input, {type: 'text', inputmode: 'numeric', pattern: '[0-9]*', 'aria-label': localized['commentPage']})
+        setAttrs(input, {type: 'text', inputmode: 'numeric', pattern: '[0-9]*', title: localized['commentPage'], 'aria-label': localized['commentPage']})
         input.value = String(current)
         setData(input, 'focus', key + '-input')
         let committed = false

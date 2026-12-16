@@ -66,7 +66,6 @@
             articlePage: 'Article page number'
         },
         markdownHelper: {
-            mainNav: 'Main navigation',
             sidebar: 'Sidebar menu',
             clearSearch: 'Clear search',
             zoomChart: 'Enable diagram zoom',
@@ -127,7 +126,6 @@
             lastUpdated: 'Last edited on: '
         },
         viewFullImage: {
-            imageViewer: 'Image viewer',
             imageGroup: 'Image gallery',
             viewImage: 'Enlarge image: {name}',
             prevImage: 'Previous image',

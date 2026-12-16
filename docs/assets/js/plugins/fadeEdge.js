@@ -96,7 +96,7 @@ function plugin(hook, vm) {
         onListen(container, 'scroll', update, { passive: true })
         onListen(window, 'scroll', update, { passive: true })
         onListen(window, 'resize', update, { passive: true })
-        new ResizeObserver(update).observe(container)
+        new ResizeObserver(() => requestAnimationFrame(update)).observe(container)
         update()
     }
 

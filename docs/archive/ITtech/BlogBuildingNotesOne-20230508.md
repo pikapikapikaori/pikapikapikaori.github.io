@@ -35,7 +35,7 @@
 
 <!-- div:right-panel -->
 
-<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/b9Lu37v6/embedded/css,result/" title="短评按年份折叠的 CSS 示例" -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/b9Lu37v6/embedded/css,result/" title="短评按年份折叠的 CSS 示例" aria-label="短评按年份折叠的 CSS 示例" -->
 
 <!-- div:left-panel -->
 
@@ -45,7 +45,7 @@
 
 <!-- div:right-panel -->
 
-<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/pyb42tus/10/embedded/css,result/" title="星形分隔线与吃豆人动画示例" -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/pyb42tus/10/embedded/css,result/" title="星形分隔线与吃豆人动画示例" aria-label="星形分隔线与吃豆人动画示例" -->
 
 <!-- div:left-panel -->
 
@@ -53,7 +53,7 @@
 
 <!-- div:right-panel -->
 
-<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/ft3kares/28/embedded/js,css,result/" title="侧边工具栏展开与收起示例" -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/ft3kares/28/embedded/js,css,result/" title="侧边工具栏展开与收起示例" aria-label="侧边工具栏展开与收起示例" -->
 
 <!-- panels:end -->
 
@@ -72,7 +72,7 @@ js 逻辑里拿元素根据类名做 filter 的步骤感觉可以用 `querySelec
 
 <!-- div:right-panel -->
 
-<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/fkt849L2/15/embedded/js,css,result/" title="点击图片查看大图示例" -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/fkt849L2/15/embedded/js,css,result/" title="点击图片查看大图示例" aria-label="点击图片查看大图示例" -->
 
 <!-- panels:end -->
 

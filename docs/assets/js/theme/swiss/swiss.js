@@ -137,10 +137,11 @@ function readCols() {
 function applyCols(root, cols, text) {
     if (!root) return
     setData(root, 'swCols', cols)
+    const label = cols === 2 ? text.singleColumn : text.twoColumns
     for (const btn of getAllEls('.sw-cols button', root)) {
         toggleClass(btn, elementStatus.isActive, cols === 2)
         btn.innerHTML = colsIcons[cols]
-        setAttrs(btn, { 'aria-label': cols === 2 ? text.singleColumn : text.twoColumns })
+        setAttrs(btn, { title: label, 'aria-label': label })
     }
 }
 

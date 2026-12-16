@@ -27,8 +27,8 @@
 
 .image-description {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    width: var(--global-visually-hidden-size);
+    height: var(--global-visually-hidden-size);
     overflow: hidden;
     clip-path: inset(50%);
 }
@@ -57,7 +57,7 @@
 
 #view-full-image-span-inner-left-div,
 #view-full-image-span-inner-right-div {
-    top: calc((100% - 1.5rem) / 2);
+    top: calc((100% - var(--viewImg-button-size)) / 2);
     position: absolute;
     cursor: pointer;
     box-sizing: border-box;

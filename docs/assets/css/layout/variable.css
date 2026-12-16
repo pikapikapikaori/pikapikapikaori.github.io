@@ -115,6 +115,8 @@
     --global-theme-color-blur-weak: color-mix(in srgb, var(--global-theme-color-normal) 40%, transparent);
     --global-theme-color-blur-normal: color-mix(in srgb, var(--global-theme-color-normal) 45%, transparent);
 
+    --global-theme-color-extra-strong-blur-normal: color-mix(in srgb, var(--global-theme-color-extra-strong) 45%, transparent);
+
     --global-theme-color-light-extra-strong: color-mix(in oklab, var(--global-theme-color-normal) 90%, var(--global-light));
     --global-theme-color-light-very-strong: color-mix(in oklab, var(--global-theme-color-normal) 84%, var(--global-light));
     --global-theme-color-light-strong: color-mix(in oklab, var(--global-theme-color-normal) 76%, var(--global-light));
@@ -182,6 +184,8 @@
     --global-widget-size-normal: 1.5rem;
     --global-widget-size-small: 1.3rem;
     --global-widget-size-very-small: 1.1rem;
+
+    --global-visually-hidden-size: 1px;
 
     /* ============================================================
      *  控件变量
@@ -288,6 +292,10 @@
 
     --global-surface-solid-inset-ring-hover: var(--global-inset-box-shadow-normal) var(--global-surface-solid-ring-hover);
     --global-surface-solid-inset-ring-press: var(--global-inset-box-shadow-semi-strong) var(--global-surface-solid-ring-press);
+
+    --global-indicator-rest: var(--global-theme-color-extra-strong-blur-normal);
+    --global-indicator-active: var(--global-theme-color-extra-strong);
+    --global-indicator-background-rest: transparent;
 
     --global-table-row-hover: var(--global-theme-color-blur-extra-weak);
     --global-table-group-hover: var(--global-theme-color-blur-ultra-weak);

@@ -53,7 +53,6 @@
             articlePage: '記事一覧のページ番号'
         },
         markdownHelper: {
-            mainNav: 'メインナビゲーション',
             sidebar: 'サイドメニュー',
             clearSearch: '検索をクリア',
             zoomChart: '図のズームを有効にする',
@@ -114,7 +113,6 @@
             lastUpdated: '最終編集日：'
         },
         viewFullImage: {
-            imageViewer: '画像ビューアー',
             imageGroup: '画像一覧',
             viewImage: '「{name}」を拡大表示',
             prevImage: '前の画像',

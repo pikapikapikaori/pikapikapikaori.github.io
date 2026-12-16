@@ -119,8 +119,9 @@ function renderCardPage(tocPageDiv, pages, context) {
     pages.forEach(page => {
         const { pageHref, pagePictureHref, formattedDate } = buildPageContext(page, context)
         const title = page.title.replace(/'/g, '&#39;')
+        const label = `${title} ${formattedDate}`
 
-        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}' aria-label='${title} ${formattedDate}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' loading='lazy' onerror='this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
+        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}' title='${label}' aria-label='${label}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' loading='lazy' onerror='this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
     })
 
     tocPageDiv.innerHTML = html
@@ -378,8 +379,8 @@ function plugin(hook, vm) {
 
         const text = calLocalized(tocPageOptions.localization, vm.route.path)
         setAttrs(getElByClass(tocClasses.paginatorDiv), { 'aria-label': text.articlePages })
-        setAttrs(tocPaginatorLeftButtonDiv, { 'aria-label': text.prevArticles })
-        setAttrs(tocPaginatorRightButtonDiv, { 'aria-label': text.nextArticles })
+        setAttrs(tocPaginatorLeftButtonDiv, { title: text.prevArticles, 'aria-label': text.prevArticles })
+        setAttrs(tocPaginatorRightButtonDiv, { title: text.nextArticles, 'aria-label': text.nextArticles })
         updatePaginatorButtons()
 
         paginatorDisposers.push(onListen(tocPaginatorLeftButtonDiv, 'click', () => {
@@ -392,7 +393,7 @@ function plugin(hook, vm) {
         tocPaginatorInputDiv.innerHTML = `<input class='${tocClasses.paginatorInputBox}' type='text' inputmode='numeric' pattern='[0-9]*' value='${curPageIndex}'><span>/</span><span>${maxPageIndex}</span>`
 
         const tocPaginatorInput = getEl('input', tocPaginatorInputDiv)
-        setAttrs(tocPaginatorInput, { 'aria-label': text.articlePage })
+        setAttrs(tocPaginatorInput, { title: text.articlePage, 'aria-label': text.articlePage })
 
         let committed = false
         function commitInput() {

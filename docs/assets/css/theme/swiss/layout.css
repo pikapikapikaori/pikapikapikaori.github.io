@@ -29,9 +29,13 @@
     --global-surface-hollow-border-disabled: var(--sw-line-rest);
     --global-surface-hollow-text-disabled: var(--sw-ink-strong);
 
+    --global-indicator-rest: var(--sw-ink-strong-blur-normal);
+    --global-indicator-active: var(--sw-ink-strong);
+
     --sw-paper: var(--global-bg-color);
     --sw-ink: var(--global-text-color);
     --sw-ink-strong: var(--global-heading-color);
+    --sw-ink-strong-blur-normal: color-mix(in srgb, var(--sw-ink-strong) 45%, transparent);
     --sw-ink-muted: var(--global-muted-color);
     --sw-tone: var(--global-code-bg);
     --sw-tone-line: var(--global-border-color);

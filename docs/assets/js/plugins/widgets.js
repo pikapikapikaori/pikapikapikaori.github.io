@@ -72,6 +72,14 @@ let widgetsOptions = {
             hitArea: { x: 190, y: 30, w: 110, h: 270 }
         }
     ],
+    colorPicker: [0, 30, 60, 90, 180, 250, 270, 300, 330, 345],
+    fontSize: [
+        { size: 14, icon: 0.625 },
+        { size: 16, icon: 0.75 },
+        { size: 18, icon: 0.875 },
+        { size: 20, icon: 1 },
+        { size: 22, icon: 1.125 }
+    ],
     themes: [
         {
             name: 'default',
@@ -95,7 +103,9 @@ let widgetsOptions = {
 const popupHiddenClass = 'page-right-popups-disappear'
 const popupPanelClass = 'page-right-popups-div'
 const modes = ['auto', 'light', 'dark']
-const fontSizeLevels = [14, 16, 18, 20, 22]
+const themePresetPageSize = 16
+const colorPresetPageSize = 10
+const fontPresetPageSize = 5
 const hslFixed = { s: 66, l: 78 }
 const storageKey = storagePrefix + 'widgets'
 const popupNames = ['theme', 'color', 'font']
@@ -451,7 +461,7 @@ class ThemeController {
         this.storageKey = options.storageKey || ''
         this.groups = options.groups || []
         this.modes = options.modes || ['auto', 'light', 'dark']
-        this.fontSizeLevels = options.fontSizeLevels || [14, 16, 18, 20, 22]
+        this.fontSizeLevels = options.fontSizeLevels || []
         this.hslFixed = options.hslFixed || { s: 66, l: 78 }
         this.defaultTheme = options.defaultTheme || ''
         this.hooks = options.hooks || {}
@@ -721,6 +731,7 @@ function plugin(hook, vm) {
 
     const registry = new WidgetRegistry()
     const popupManager = new PopupManager()
+    const fontSizeLevels = widgetsOptions.fontSize.map(item => item.size)
 
     const storage = createStorage(widgetsOptions.storage)
 
@@ -748,18 +759,10 @@ function plugin(hook, vm) {
     }
 
     let syncColorPickerActiveBtn = function (hue) {
-        let btns = getAllEls('.color-picker-preset-color-btn-div')
-
-        if (!btns.length || !isFiniteHue(hue)) {
-            btns.forEach(btn => syncPreset(btn, false))
-            return
+        const selected = hue === 360 && !widgetsOptions.colorPicker.includes(360) ? 0 : hue
+        for (const btn of getAllEls('.color-picker-preset-color-btn-div', widgetsContainer)) {
+            syncPreset(btn, Number(getData(btn, 'hue')) === selected)
         }
-
-        let snapped = Math.round(Number(hue) / 5) * 5
-        if (snapped >= 360) snapped -= 360
-
-        let matched = btns.find(btn => Number(getData(btn, 'hue')) === snapped)
-        btns.forEach(btn => syncPreset(btn, btn === matched))
     }
 
     let syncColorPicker = function (hue) {
@@ -800,7 +803,7 @@ function plugin(hook, vm) {
 
         if (!popup || !popup.element) return
 
-        const buttons = getAllEls('.theme-picker-preset-color-btn-div, .color-picker-preset-color-btn-div, .font-picker-preset-size-btn-div', popup.element)
+        const buttons = getAllEls('button:not([inert] *)', popup.panel)
 
         if (!buttons[index]) return
 
@@ -1159,23 +1162,26 @@ function plugin(hook, vm) {
 
     function syncLabels(text) {
         for (const widget of registry.all()) {
-            if (widget.label) setAttrs(widget.element, { 'aria-label': text[widget.label] })
+            if (widget.label) setAttrs(widget.element, { title: text[widget.label], 'aria-label': text[widget.label] })
         }
         syncProgress()
 
         for (const btn of getAllEls('.theme-picker-preset-color-btn-div', widgetsContainer)) {
             const name = getData(btn, 'theme')
-            const label = text.themeNames[name]?.trim() || widgetsOptions.localization.themeNames[name] || name
-            setAttrs(btn, { 'aria-label': text.themeName.replace('{name}', label) })
+            const themeName = text.themeNames[name]?.trim() || widgetsOptions.localization.themeNames[name] || name
+            const label = text.themeName.replace('{name}', themeName)
+            setAttrs(btn, { title: label, 'aria-label': label })
         }
         for (const btn of getAllEls('.color-picker-preset-color-btn-div', widgetsContainer)) {
-            setAttrs(btn, { 'aria-label': `${text.hue} ${getData(btn, 'hue')}°` })
+            const label = `${text.hue} ${getData(btn, 'hue')}°`
+            setAttrs(btn, { title: label, 'aria-label': label })
         }
-        setAttrs(getElByClass('color-picker-slider', widgetsContainer), { 'aria-label': text.hue })
+        setAttrs(getElByClass('color-picker-slider', widgetsContainer), { title: text.hue, 'aria-label': text.hue })
 
         for (const btn of getAllEls('.font-picker-preset-size-btn-div', widgetsContainer)) {
             const size = fontSizeLevels[getData(btn, 'sizeIndex')]
-            setAttrs(btn, { 'aria-label': text.fontSize.replace('{size}', size) })
+            const label = text.fontSize.replace('{size}', size)
+            setAttrs(btn, { title: label, 'aria-label': label })
         }
     }
 
@@ -1278,6 +1284,110 @@ function plugin(hook, vm) {
         registry.register(widget)
     }
 
+    function appendPresetList(panel, list, limit) {
+        const buttons = Array.from(list.children)
+        if (buttons.length <= limit) {
+            panel.appendChild(list)
+            return
+        }
+
+        const pages = createEl('div', { className: 'widgets-preset-pages' })
+        const dots = createEl('div', { className: 'widgets-preset-dots' })
+        const count = Math.ceil(buttons.length / limit)
+        for (let i = 0; i < count; i++) {
+            const page = list.cloneNode(false)
+            page.append(...buttons.slice(i * limit, (i + 1) * limit))
+            pages.appendChild(page)
+            dots.appendChild(createEl('span'))
+        }
+        panel.append(pages, dots)
+
+        let current = -1
+        let scrollTimer
+        let drag = null
+
+        function setPage(index) {
+            if (index === current) return
+            current = index
+            for (let i = 0; i < count; i++) {
+                pages.children[i].inert = i !== current
+                toggleClass(dots.children[i], elementStatus.isCurrent, i === current)
+            }
+        }
+
+        function goToPage(index, position) {
+            const page = pages.children[index]
+            if (!page) return
+
+            clearTimeout(scrollTimer)
+            setPage(index)
+            if (position !== undefined) {
+                const target = page.children[position] || page.lastElementChild
+                target.focus({ preventScroll: true })
+            }
+            pages.scrollTo({ left: index * pages.getBoundingClientRect().width, behavior: 'smooth' })
+        }
+
+        setPage(0)
+        onListen(pages, 'keydown', function (event) {
+            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+
+            event.preventDefault()
+            const position = buttons.indexOf(event.target) % limit
+            goToPage(current + (event.key === 'ArrowRight' ? 1 : -1), position)
+        })
+
+        // 等吸附结束再同步分组，避免平滑滚动经过的中间页移走键盘焦点。
+        onListen(pages, 'scroll', function () {
+            clearTimeout(scrollTimer)
+            scrollTimer = setTimeout(function () {
+                if (drag) return
+                const index = Math.round(pages.scrollLeft / pages.getBoundingClientRect().width)
+                setPage(Math.max(0, Math.min(index, count - 1)))
+            }, 80)
+        })
+
+        // 移动浏览器会扩大邻近按钮的触摸范围，点在指示区时不触发选择。
+        onListen(panel, 'touchend', function (event) {
+            const { top, bottom } = dots.getBoundingClientRect()
+            const y = event.changedTouches[0].clientY
+            if (y >= top && y <= bottom) event.preventDefault()
+        }, { passive: false })
+
+        // 触屏和触控板使用原生滚动，鼠标拖动超过阈值后由容器接管，避免误选。
+        onListen(pages, 'pointerdown', function (event) {
+            if (event.pointerType !== 'mouse' || event.button !== 0) return
+            drag = { start: event.clientX, left: pages.scrollLeft, moved: false }
+            event.target.setPointerCapture(event.pointerId)
+        })
+        onListen(pages, 'pointermove', function (event) {
+            if (!drag) return
+            const dx = event.clientX - drag.start
+            if (!drag.moved) {
+                if (Math.abs(dx) < 5) return
+                drag.moved = true
+                pages.setPointerCapture(event.pointerId)
+                addClass(pages, 'is-dragging')
+            }
+            pages.scrollLeft = drag.left - dx
+        })
+
+        function endDrag(event) {
+            if (!drag) return
+            const { start, moved } = drag
+            drag = null
+            if (!moved) return
+
+            const dx = start - event.clientX
+            const step = event.type === 'pointerup' && Math.abs(dx) > pages.clientWidth * 0.22 ? Math.sign(dx) : 0
+            removeClass(pages, 'is-dragging')
+            goToPage(Math.max(0, Math.min(current + step, count - 1)))
+        }
+        onListen(pages, 'pointerup', endDrag)
+        onListen(pages, 'pointercancel', endDrag)
+    }
+
     let initSwitchTheme = function () {
         const widget = new Widget({ id: 'switch-theme-span', label: 'themes', state: 'aria-expanded', icon: object.shirt, collapsible: true })
 
@@ -1307,6 +1417,17 @@ function plugin(hook, vm) {
                         </span>
                     `
 
+                    const icon = group.icon
+                    if (typeof icon === 'string') {
+                        button.style.cssText = icon
+                    }
+                    else if (icon) {
+                        button.style.cssText = icon.common
+                        const [light, dark] = getAllEls('.theme-picker-pattern-layer', button)
+                        light.style.cssText = icon.light
+                        dark.style.cssText = icon.dark
+                    }
+
                     onListen(button, 'click', function () {
                         themeController.selectTheme(group.name)
                     })
@@ -1314,7 +1435,7 @@ function plugin(hook, vm) {
                     presetListDiv.appendChild(button)
                 })
 
-                panel.appendChild(presetListDiv)
+                appendPresetList(panel, presetListDiv, themePresetPageSize)
             }
         })
 
@@ -1339,11 +1460,11 @@ function plugin(hook, vm) {
             owner: widget,
             render: function (panel) {
                 const presets = createEl('div', { className: 'color-picker-preset-color-list-div' })
+                const step = widgetsOptions.colorPicker.every(hue => hue % 5 === 0) ? 5 : 1
                 const colorPickerSlider = createEl('input', {
                     className: 'color-picker-slider',
-                    attrs: { type: 'range', id: 'color-picker-slider', min: 0, max: 360, value: 270, step: 5 }
+                    attrs: { type: 'range', id: 'color-picker-slider', min: 0, max: 360, value: 270, step }
                 })
-                panel.append(presets, colorPickerSlider)
 
                 let isDraggingColorPicker = false
 
@@ -1368,15 +1489,19 @@ function plugin(hook, vm) {
                     themeController.setColorHue(Number(colorPickerSlider.value))
                 })
 
-                for (const hue of [0, 30, 60, 90, 180, 250, 270, 300, 330, 345]) {
+                for (const hue of widgetsOptions.colorPicker) {
                     const button = createEl('button', {
                         className: 'color-picker-preset-color-btn-div',
                         attrs: { type: 'button' },
                         data: { hue }
                     })
+                    setCssVar('--widgets-hsl-h', hue + 'deg', button)
                     onListen(button, 'click', () => themeController.setColorHue(hue))
                     presets.appendChild(button)
                 }
+
+                appendPresetList(panel, presets, colorPresetPageSize)
+                panel.appendChild(colorPickerSlider)
             }
         })
 
@@ -1402,18 +1527,19 @@ function plugin(hook, vm) {
             render: function (panel) {
                 const presetListDiv = createEl('div', { className: 'font-picker-preset-size-list-div' })
 
-                fontSizeLevels.forEach(function (px, index) {
+                widgetsOptions.fontSize.forEach(function ({ size, icon }, index) {
                     const button = createEl('button', { className: 'font-picker-preset-size-btn-div', attrs: { type: 'button' }, text: 'A' })
                     setData(button, 'sizeIndex', index)
+                    setStyleProperty(button, 'font-size', icon + 'rem')
 
                     onListen(button, 'click', function () {
-                        themeController.setFontSize(px)
+                        themeController.setFontSize(size)
                     })
 
                     presetListDiv.appendChild(button)
                 })
 
-                panel.appendChild(presetListDiv)
+                appendPresetList(panel, presetListDiv, fontPresetPageSize)
             }
         })
 
@@ -1588,7 +1714,7 @@ function plugin(hook, vm) {
 
                     widget.label = label
                     widget.element.innerHTML = modeIcons[modes[index]]
-                    if (localized) setAttrs(widget.element, { 'aria-label': localized[label] })
+                    if (localized) setAttrs(widget.element, { title: localized[label], 'aria-label': localized[label] })
                 },
                 onFont: applyFontSize,
                 onSakura: function (value) {

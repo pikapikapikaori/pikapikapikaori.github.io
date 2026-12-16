@@ -43,8 +43,11 @@
     groupKeys.delete('dateFormats')
 
     window.$i18n.cal = {
-        locales: i18nLocales,
-        localePrefixes: i18nLocalePrefixes,
+        localePath: {
+            locales: i18nLocales,
+            localePrefixes: i18nLocalePrefixes,
+            pathNamespaces: i18nLocales.map(locale => `/${locale}`)
+        },
         dateFormat: cali18nText(text => text.dateFormats),
         ...Object.fromEntries(Array.from(groupKeys, key => [key, cali18nGroup(text => text[key])]))
     }

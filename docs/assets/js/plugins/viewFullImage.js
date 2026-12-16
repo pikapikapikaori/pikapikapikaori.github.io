@@ -19,7 +19,6 @@ import {
 let viewFullImageOptions = {
     enable: false,
     localization: {
-        imageViewer: 'Image viewer',
         imageGroup: 'Image gallery',
         viewImage: 'Enlarge image: {name}',
         prevImage: 'Previous image',
@@ -41,11 +40,15 @@ export const ignoreViewFullImageClass = 'ignore-view-full-image-img'
 
 export const imageViewerOpenClass = 'image-viewer-open'
 
+function isInteractiveImage(img) {
+    return img.closest('a, button, summary, [role="button"], [role="link"]')
+}
+
 function isIgnoredImage(img) {
     return hasClass(img, ignoreViewFullImageClass) ||
         img.className.includes('emoji') ||
         img.src.includes('avatars.githubusercontent') ||
-        img.closest('a, button, summary, [role="button"], [role="link"]')
+        isInteractiveImage(img)
 }
 
 function plugin(hook, vm) {
@@ -328,7 +331,11 @@ function plugin(hook, vm) {
     }
 
     hook.mounted(function () {
-        const viewer = createEl('dialog', { attrs: { id: imageIds.viewer, 'aria-describedby': imageIds.counter } })
+        // Docsify 单独请求封面，可能在正文的 doneEach 之后才插入图片。
+        const cover = getElByClass('cover-main')
+        if (cover) new MutationObserver(() => updateImageLabels(cover)).observe(cover, { childList: true })
+
+        const viewer = createEl('dialog', { attrs: { id: imageIds.viewer } })
 
         const previousButton = createEl('button', { attrs: { id: imageIds.left, type: 'button' }, html: arrow.prev })
         const nextButton = createEl('button', { attrs: { id: imageIds.right, type: 'button' }, html: arrow.next })
@@ -488,9 +495,10 @@ function plugin(hook, vm) {
         for (const img of getAllEls('img', root)) {
             if (isIgnoredImage(img)) continue
 
+            const label = text.viewImage.replace('{name}', () => img.alt)
             const button = createEl('button', {
                 className: imageButtonClass,
-                attrs: { type: 'button', 'aria-label': text.viewImage.replace('{name}', () => img.alt) }
+                attrs: { type: 'button', title: label, 'aria-label': label }
             })
             const width = img.getAttribute('width')
             if (width?.endsWith('%')) setStyleProperty(button, 'width', width)
@@ -522,18 +530,28 @@ function plugin(hook, vm) {
         }
     }
 
+    function updateImageLabels(root) {
+        for (const image of getAllEls('img[alt]', root)) {
+            const parent = isInteractiveImage(image)
+            const label = parent?.title && parent.getAttribute('aria-label') ? null : image.alt
+            setAttrs(image, { title: label, 'aria-label': label })
+        }
+    }
+
     let imageFrame = 0
 
     hook.doneEach(function () {
         const text = calLocalized(viewFullImageOptions.localization, vm.route.path)
-        setAttrs(getElById(imageIds.viewer), { 'aria-label': text.imageViewer })
-        setAttrs(getElById(imageIds.left), { 'aria-label': text.prevImage })
-        setAttrs(getElById(imageIds.right), { 'aria-label': text.nextImage })
-        setAttrs(getElById(imageIds.image), { 'aria-label': text.closeViewer })
+        setAttrs(getElById(imageIds.left), { title: text.prevImage, 'aria-label': text.prevImage })
+        setAttrs(getElById(imageIds.right), { title: text.nextImage, 'aria-label': text.nextImage })
+        setAttrs(getElById(imageIds.image), { title: text.closeViewer, 'aria-label': text.closeViewer })
 
         // 图注插件先处理原图，避免将图注包在按钮内。
         cancelAnimationFrame(imageFrame)
-        imageFrame = requestAnimationFrame(() => setupImageButtons(text))
+        imageFrame = requestAnimationFrame(() => {
+            setupImageButtons(text)
+            updateImageLabels()
+        })
     })
 }
 

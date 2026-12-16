@@ -1,15 +1,10 @@
 (function () {
     const i18n = window.$i18n.cal
-    const i18nLocales = i18n.locales
-    const i18nLocalePrefixes = i18n.localePrefixes
-
-    // search.pathNamespaces
-    const i18nPathNamespaces = i18nLocales.map(locale => `/${locale}`)
 
     window.$docsify = {
         name: 'ピカピカピ',
         repo: '',
-        coverpage: i18nLocalePrefixes,
+        coverpage: i18n.localePath.localePrefixes,
         loadNavbar: true,
         loadSidebar: true,
         subMaxLevel: 3,
@@ -18,7 +13,7 @@
 
         alias: {
             '/.*_navbar\\.md$': function (path) {
-                const locale = i18nLocales.find(l => path.includes(l))
+                const locale = i18n.localePath.locales.find(l => path.includes(l))
                 return locale ? '/' + locale + '/_navbar.md' : '/_navbar.md'
             }
         },
@@ -50,7 +45,7 @@
             placeholder: i18n.search.placeholder,
             noData: i18n.search.noData,
             hideOtherSidebarContent: true,
-            pathNamespaces: i18nPathNamespaces,
+            pathNamespaces: i18n.localePath.pathNamespaces,
         },
 
         // 翻页
@@ -121,8 +116,8 @@
             columns: 2,
             narrowColumns: 1,
             defaultImg: 'assets/resources/img/default/picture-2.gif',
-            localPath: i18nLocales,
-            coverPath: i18nLocalePrefixes
+            localPath: i18n.localePath.locales,
+            coverPath: i18n.localePath.localePrefixes
         },
 
         // 添加动态封面
@@ -138,7 +133,7 @@
         // 添加 breadcrumb 头
         breadcrumb: {
             enable: true,
-            localization: i18nLocales
+            localization: i18n.localePath.locales
         },
 
         // 修改 docsify 与插件原生样式
@@ -177,67 +172,118 @@
                     hitArea: { x: 190, y: 30, w: 110, h: 270 }
                 }
             ],
+            colorPicker: [0, 30, 60, 90, 180, 250, 270, 300, 330, 345],
+            fontSize: [
+                { size: 14, icon: 0.625 },
+                { size: 16, icon: 0.75 },
+                { size: 18, icon: 0.875 },
+                { size: 20, icon: 1 },
+                { size: 22, icon: 1.125 }
+            ],
             themes: [
                 {
                     name: 'default',
-                    css: 'assets/css/theme/default'
+                    css: 'assets/css/theme/default',
+                    icon: '--light-color: #fff; --dark-color: #3f3f3f; --l: #c7a2ec; --l-soft: #c7a2ec66; --d: #c7a2ec; --d-soft: #c7a2ec66;'
                 },
                 {
                     name: 'lavender',
-                    css: 'assets/css/theme/lavender'
+                    css: 'assets/css/theme/lavender',
+                    icon: '--light-color: #f5f0fa; --dark-color: #1f1830; --l: #cda2ec; --l-soft: #cda2ec66; --d: #cda2ec; --d-soft: #cda2ec66;'
                 },
                 {
                     name: 'kraft',
-                    css: 'assets/css/theme/kraft'
+                    css: 'assets/css/theme/kraft',
+                    icon: '--light-color: #f4ecd8; --dark-color: #2a1f14; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #ecc7a2; --d-soft: #ecc7a266;'
                 },
                 {
                     name: 'matcha',
-                    css: 'assets/css/theme/matcha'
+                    css: 'assets/css/theme/matcha',
+                    icon: '--light-color: #e3efd1; --dark-color: #1e3328; --l: #c7eca2; --l-soft: #c7eca266; --d: #c7eca2; --d-soft: #c7eca266;'
                 },
                 {
                     name: 'kirby',
-                    css: 'assets/css/theme/kirby'
+                    css: 'assets/css/theme/kirby',
+                    icon: '--light-color: #ffeef4; --dark-color: #1a2238; --l: #eca2bb; --l-soft: #eca2bb66; --d: #a2aeec; --d-soft: #a2aeec66;'
                 },
                 {
                     name: 'catppuccin',
-                    css: 'assets/css/theme/catppuccin'
+                    css: 'assets/css/theme/catppuccin',
+                    icon: '--light-color: #eff1f5; --dark-color: #1e1e2e; --l: #c1a2ec; --l-soft: #c1a2ec66; --d: #c1a2ec; --d-soft: #c1a2ec66;'
                 },
                 {
                     name: 'gold',
-                    css: 'assets/css/theme/gold'
+                    css: 'assets/css/theme/gold',
+                    icon: '--light-color: #f5f0e8; --dark-color: #0a0a0a; --l: #ecdaa2; --l-soft: #ecdaa266; --d: #ecdaa2; --d-soft: #ecdaa266;'
                 },
                 {
                     name: 'calligraphy',
-                    css: 'assets/css/theme/calligraphy'
+                    css: 'assets/css/theme/calligraphy',
+                    icon: {
+                        common: '--light-color: #fbfbf5; --dark-color: #1a2028; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #a2c7ec; --d-soft: #a2c7ec66;',
+                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .18) 1px, transparent 1px); background-size: 0.375rem 0.375rem;',
+                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .1) 1px, transparent 1px); background-size: 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'typography',
-                    css: 'assets/css/theme/typography'
+                    css: 'assets/css/theme/typography',
+                    icon: {
+                        common: '--light-color: #fafaf5; --dark-color: #1e2128; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #a2c7ec; --d-soft: #a2c7ec66;',
+                        light: 'background-image: radial-gradient(circle, rgba(180, 200, 220, .12) .7px, transparent 1.1px); background-size: 0.375rem 0.375rem;',
+                        dark: 'background-image: radial-gradient(circle, rgba(80, 100, 120, .25) .7px, transparent 1.1px); background-size: 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'misty',
-                    css: 'assets/css/theme/misty'
+                    css: 'assets/css/theme/misty',
+                    icon: {
+                        common: '--light-color: #fbfbf5; --dark-color: #14171c; --l: #a2d9ec; --l-soft: #a2d9ec66; --d: #a2d9ec; --d-soft: #a2d9ec66;',
+                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .32) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .32) 1px, transparent 1px), linear-gradient(rgba(120, 160, 200, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .18) 1px, transparent 1px); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;',
+                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .20) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .20) 1px, transparent 1px), linear-gradient(rgba(120, 160, 200, .10) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .10) 1px, transparent 1px); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'sunlit',
-                    css: 'assets/css/theme/sunlit'
+                    css: 'assets/css/theme/sunlit',
+                    icon: {
+                        common: '--light-color: #faf6ee; --dark-color: #1a1614; --l: #eca2ae; --l-soft: #eca2ae66; --d: #eca2ae; --d-soft: #eca2ae66;',
+                        light: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(180, 160, 130, .22) 0.5rem calc(0.5rem + 1px));',
+                        dark: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(200, 180, 150, .10) 0.5rem calc(0.5rem + 1px));'
+                    }
                 },
                 {
                     name: 'linen',
-                    css: 'assets/css/theme/linen'
+                    css: 'assets/css/theme/linen',
+                    icon: {
+                        common: '--light-color: #f7f3ec; --dark-color: #18150f; --l: #eca2ae; --l-soft: #eca2ae66; --d: #eca2ae; --d-soft: #eca2ae66;',
+                        light: 'background-image: repeating-linear-gradient(45deg, rgba(160, 140, 110, .12) 0 1px, transparent 1px 0.375rem), repeating-linear-gradient(-45deg, rgba(160, 140, 110, .12) 0 1px, transparent 1px 0.375rem);',
+                        dark: 'background-image: repeating-linear-gradient(45deg, rgba(180, 160, 120, .08) 0 1px, transparent 1px 0.375rem), repeating-linear-gradient(-45deg, rgba(180, 160, 120, .08) 0 1px, transparent 1px 0.375rem);'
+                    }
                 },
                 {
                     name: 'cross',
-                    css: 'assets/css/theme/cross'
+                    css: 'assets/css/theme/cross',
+                    icon: {
+                        common: '--light-color: #f7fafc; --dark-color: #12161c; --l: #d3a2ec; --l-soft: #d3a2ec66; --d: #a2d3ec; --d-soft: #a2d3ec66;',
+                        light: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%236a8aaa%22%20stroke-opacity%3D%220.30%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;',
+                        dark: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%237a9abb%22%20stroke-opacity%3D%220.26%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;'
+                    }
                 },
                 {
                     name: 'haunted',
-                    css: 'assets/css/theme/haunted'
+                    css: 'assets/css/theme/haunted',
+                    icon: {
+                        common: '--light-color: #faf8fd; --dark-color: #100e17; --l: #ecc1a2; --l-soft: #ecc1a266; --d: #ecc1a2; --d-soft: #ecc1a266;',
+                        light: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .10), transparent 70%), radial-gradient(circle, rgba(124, 71, 201, .13) 1px, transparent 1.5px); background-size: 100% 100%, 0.375rem 0.375rem;',
+                        dark: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .22), transparent 70%), radial-gradient(circle, rgba(255, 170, 80, .10) 1px, transparent 1.5px); background-size: 100% 100%, 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'swiss',
                     css: 'assets/css/theme/swiss',
-                    js: 'assets/js/theme/swiss'
+                    js: 'assets/js/theme/swiss',
+                    icon: '--light-color: #fff; --dark-color: #0d0d0d; --l: #eca2a8; --l-soft: #eca2a866; --d: #eca2a8; --d-soft: #eca2a866;'
                 }
             ]
         },
@@ -353,28 +399,26 @@
                 {
                     type: 'block',
                     tag: 'toc-card-wrap',
-
                     startHtml: '<div class="toc-page-div">',
                     endHtml: '</div>'
                 },
                 {
                     type: 'block',
                     tag: 'toc-card',
-
                     startHtml: '<a class="toc-page-display-a" ',
                     endHtml: '</div></a>'
                 },
                 {
                     type: 'inline',
                     tag: 'toc-card-href',
-                    startHtml: 'href="',
-                    endHtml: '" target="_blank"><div class="toc-page-display-div">'
+                    startHtml: 'target="_blank" ',
+                    endHtml: '><div class="toc-page-display-div">'
                 },
                 {
                     type: 'inline',
                     tag: 'toc-card-img',
-                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" src="',
-                    endHtml: '"></center></div>'
+                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" ',
+                    endHtml: '></center></div>'
                 },
                 {
                     type: 'inline',
@@ -420,7 +464,7 @@
                 {
                     type: 'entire',
                     tag: 'about-page-links',
-                    entireHtml: '<div class="main-page-about-me-links"><a href="{html_replace-link_github}" aria-label="{html_replace-i18n_githubProfile}" target="_blank" rel="noopener">{html_replace-icon_github}</a><a href="{html_replace-link_email}" aria-label="{html_replace-i18n_sendEmail}" target="_blank" rel="noopener">{html_replace-icon_email}</a><a href="{html_replace-link_feed}" aria-label="{html_replace-i18n_atomFeed}" target="_blank" rel="noopener">{html_replace-icon_feed}</a></div>'
+                    entireHtml: '<div class="main-page-about-me-links"><a href="{html_replace-link_github}" title="{html_replace-i18n_githubProfile}" aria-label="{html_replace-i18n_githubProfile}" target="_blank" rel="noopener">{html_replace-icon_github}</a><a href="{html_replace-link_email}" title="{html_replace-i18n_sendEmail}" aria-label="{html_replace-i18n_sendEmail}" target="_blank" rel="noopener">{html_replace-icon_email}</a><a href="{html_replace-link_feed}" title="{html_replace-i18n_atomFeed}" aria-label="{html_replace-i18n_atomFeed}" target="_blank" rel="noopener">{html_replace-icon_feed}</a></div>'
                 },
 
                 /* Multiple Image Container */
@@ -523,8 +567,8 @@
                 {
                     type: 'inline',
                     tag: 'video-link',
-                    startHtml: '<video class="article-video" controls preload="metadata" playsinline src="',
-                    endHtml: '"></video>'
+                    startHtml: '<video class="article-video" controls preload="metadata" playsinline ',
+                    endHtml: '></video>'
                 },
 
                 /* Frame */
@@ -537,8 +581,8 @@
                 {
                     type: 'inline',
                     tag: 'iframe-video-link',
-                    startHtml: '<iframe style="aspect-ratio: var(--global-aspect-ratio-tv);" src="',
-                    endHtml: '" title="Video Player" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
+                    startHtml: '<iframe style="aspect-ratio: var(--global-aspect-ratio-tv);" ',
+                    endHtml: ' frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
                 }
             ]
         },

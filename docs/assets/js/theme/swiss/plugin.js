@@ -70,7 +70,7 @@ function setupWidgetsRow() {
 function setupReadProgress(text) {
     const el = getElById(progressWidgetId)
     if (!el) return null
-    setAttrs(el, { 'aria-label': text.toTop, 'aria-pressed': null })
+    setAttrs(el, { title: text.toTop, 'aria-label': text.toTop, 'aria-pressed': null })
 
     let icon = getEl('.sw-top-arrow', el)
     if (!icon) {

@@ -114,6 +114,23 @@ bash script/blog.sh help
 
 Dates in project data files are stored as UTC+8.
 
+## Accessibility Standards
+
+| Element | alt | title | aria-label |
+| --- | --- | --- | --- |
+| Images | Add | Add | Add |
+| Videos and iframes | — | Add | Add |
+| Links without text | — | Add | Add |
+| Image links | — | Add | Add to the link |
+| Buttons without text | — | Add | Add |
+| Links and buttons with text | — | Omit | Omit |
+| Input fields | — | Add | Add |
+| Mermaid diagrams | — | Use SVG `<title>` | Use `aria-labelledby` |
+
+Use the same value for `alt`, `title`, and `aria-label` on the same element. When the enclosing link or button already has `title` and `aria-label`, add only `alt` to the image.
+
+Define the diagram title and description with `accTitle` and `accDescr` so Mermaid can generate the SVG `<title>` and `<desc>` elements and the `aria-labelledby` and `aria-describedby` attributes.
+
 ## Article-Related
 
 ### Links in Articles

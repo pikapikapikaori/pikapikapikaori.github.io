@@ -28,6 +28,24 @@
 
     --global-image-link-filter-hover: contrast(1.06);
 
+    --global-checkbox-mark: var(--sw-on-fill);
+    --global-checkbox-border-disabled: var(--sw-ink-strong-blur-normal);
+    --global-checkbox-mark-disabled: var(--sw-ink-strong);
+    --global-checkbox-border-rest: var(--sw-ink-muted);
+    --global-checkbox-rest: var(--sw-fill-rest);
+    --global-checkbox-border-hover: var(--sw-ink-strong);
+    --global-checkbox-hover: var(--sw-nav-hover);
+    --global-checkbox-active: var(--sw-ink-strong);
+    --global-checkbox-border-press: var(--sw-ink-strong);
+    --global-checkbox-press: var(--sw-nav-hover);
+    --global-checkbox-active-press: var(--sw-ink-strong);
+
+    --global-slider-border-rest: var(--sw-swatch-rest);
+    --global-slider-border-hover: var(--sw-swatch-hover);
+    --global-slider-scale-hover: none;
+    --global-slider-border-press: var(--sw-swatch-hover);
+    --global-slider-scale-press: none;
+
     --global-surface-hollow-disabled: var(--sw-fill-rest);
     --global-surface-hollow-border-disabled: var(--sw-line-rest);
     --global-surface-hollow-text-disabled: var(--sw-ink-strong);
@@ -126,6 +144,10 @@
 
 html {
     text-size-adjust: 100%;
+}
+
+html input[type="checkbox"] {
+    border-width: var(--sw-rule-mid);
 }
 
 html .markdown-section {
@@ -384,13 +406,6 @@ html .sw-media video {
     display: block;
     width: 100%;
     border: 0;
-}
-
-html .sw-plate figcaption {
-    margin-top: 0.5rem;
-    font-size: var(--sw-fs-small);
-    color: var(--sw-ink-muted);
-    text-align: center;
 }
 
 html .markdown-section p,

@@ -1,6 +1,7 @@
 import { calLocalized } from '../utils/localization.js'
 import { docsifyClasses } from '../utils/constants.js'
 import { arrow } from '../utils/icons.js'
+import { multiImagesContainerSectionClass } from './replaceHtmlAnnotation.js'
 import {
     onListen,
     offListen,
@@ -36,9 +37,25 @@ const imageIds = {
 }
 
 export const imageButtonClass = 'view-image-button'
+export const imageCaptionClass = 'img-caption'
 export const ignoreViewFullImageClass = 'ignore-view-full-image-img'
 
 export const imageViewerOpenClass = 'image-viewer-open'
+
+function setupImageCaption(img) {
+    if (img.matches('.emoji, [data-no-caption]')) return
+
+    const title = img.getAttribute('title')
+    const single = img.parentNode.childNodes.length === 1
+    if (!single && title === null) return
+
+    const wrapper = single ? createEl('center') : createEl('div', { className: 'view-image-inline' })
+    img.replaceWith(wrapper)
+    wrapper.append(img)
+    if (title !== null) {
+        wrapper.append(createEl('br'), createEl('div', { className: imageCaptionClass, text: title }))
+    }
+}
 
 function isInteractiveImage(img) {
     return img.closest('a, button, summary, [role="button"], [role="link"]')
@@ -488,11 +505,12 @@ function plugin(hook, vm) {
         })
     })
 
-    function setupImageButtons(text) {
+    function setupImages(text) {
         const root = getElByClass(docsifyClasses.markdownSection)
         if (!root) return
 
         for (const img of getAllEls('img', root)) {
+            setupImageCaption(img)
             if (isIgnoredImage(img)) continue
 
             const label = text.viewImage.replace('{name}', () => img.alt)
@@ -507,7 +525,7 @@ function plugin(hook, vm) {
             button.appendChild(img)
         }
 
-        for (const group of getAllEls('.multi-images-container-section', root)) {
+        for (const group of getAllEls(`.${multiImagesContainerSectionClass}`, root)) {
             const buttons = getAllEls(`.${imageButtonClass}`, group)
             if (buttons.length < 2) continue
 
@@ -538,20 +556,14 @@ function plugin(hook, vm) {
         }
     }
 
-    let imageFrame = 0
-
     hook.doneEach(function () {
         const text = calLocalized(viewFullImageOptions.localization, vm.route.path)
         setAttrs(getElById(imageIds.left), { title: text.prevImage, 'aria-label': text.prevImage })
         setAttrs(getElById(imageIds.right), { title: text.nextImage, 'aria-label': text.nextImage })
         setAttrs(getElById(imageIds.image), { title: text.closeViewer, 'aria-label': text.closeViewer })
 
-        // 图注插件先处理原图，避免将图注包在按钮内。
-        cancelAnimationFrame(imageFrame)
-        imageFrame = requestAnimationFrame(() => {
-            setupImageButtons(text)
-            updateImageLabels()
-        })
+        setupImages(text)
+        updateImageLabels()
     })
 }
 

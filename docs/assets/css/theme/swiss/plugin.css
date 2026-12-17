@@ -147,10 +147,8 @@ html .docsify-pagination-container .pagination-item a:hover .pagination-item-tit
     text-decoration-color: var(--sw-link-hover);
 }
 
-html .markdown-section .img-caption {
-    display: block;
+html .markdown-section :is(.img-caption, figcaption) {
     margin-top: 0.5rem;
-    color: var(--sw-ink-muted);
     font-size: var(--sw-fs-small);
     line-height: 1.55;
     text-align: center;
@@ -1190,6 +1188,40 @@ html .brief-comments-in-blog-comments-divider {
 
 html .brief-comments-in-blog-comments-divider:before {
     filter: grayscale(1);
+}
+
+html .video-player {
+    max-width: calc(var(--sw-plate-h) * var(--global-aspect-ratio-tv));
+}
+
+html .video-player button,
+html .video-player-volume,
+html .video-player-timeline,
+html .video-player-preview,
+html .video-player-menu,
+html .video-player-notice {
+    border: var(--sw-border-soft);
+}
+
+html .video-player button {
+    color: var(--sw-ink-strong);
+}
+
+html .video-player button.video-player-center {
+    border-radius: var(--global-border-radius-none);
+}
+
+html .video-player button:enabled:is(:hover, :active, [aria-expanded="true"], [aria-pressed="true"]) {
+    color: var(--sw-on-fill);
+    border-color: var(--sw-line-hover);
+}
+
+html .video-player button:enabled:is(:hover, :active, [aria-expanded="true"], [aria-pressed="true"])::before {
+    background-color: var(--sw-fill-hover);
+}
+
+html .video-player-speeds button:enabled[aria-pressed="true"] {
+    background-color: var(--sw-fill-inverse);
 }
 
 html pre .copy-code-button {

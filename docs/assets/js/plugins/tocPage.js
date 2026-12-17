@@ -44,7 +44,6 @@ const tocClasses = {
     postItem: 'toc-post-item',
     postDate: 'toc-post-date',
     postLink: 'toc-post-link',
-    paginatorDiv: 'toc-paginator-div',
     tocPaginatorLeftButtonDiv: 'tocPaginatorLeftButtonDiv',
     paginatorButtonDiv: 'toc-paginator-button-div',
     paginatorButtonSpan: 'toc-paginator-button-span',
@@ -57,6 +56,7 @@ const tocClasses = {
 
 export const hasTocClass = 'has-toc'
 export const tocPageDivClass = 'toc-page-div'
+export const tocPaginatorDivClass = 'toc-paginator-div'
 
 const tocRenderStyles = {
     card: { name: 'card', render: renderCardPage },
@@ -179,7 +179,7 @@ function plugin(hook, vm) {
     const localPath = tocPageOptions.localPath
     const languagePrefixes = localPath.map(locale => '/' + locale + '/')
 
-    const tocPaginatorDiv = `<nav class='${tocClasses.paginatorDiv}'><button type='button' class='${tocClasses.tocPaginatorLeftButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.prev}</span></button><div class='${tocClasses.paginatorInput}'></div><button type='button' class='${tocClasses.tocPaginatorRightButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.next}</span></button></nav>`
+    const tocPaginatorDiv = `<nav class='${tocPaginatorDivClass}'><button type='button' class='${tocClasses.tocPaginatorLeftButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.prev}</span></button><div class='${tocClasses.paginatorInput}'></div><button type='button' class='${tocClasses.tocPaginatorRightButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.next}</span></button></nav>`
 
     const tocDiv = renderStyle.name === tocRenderStyles.list.name
         ? `<div class='${tocPageDivClass} ${tocClasses.pageList}'><ul></ul></div>${tocPaginatorDiv}`
@@ -378,7 +378,7 @@ function plugin(hook, vm) {
         }
 
         const text = calLocalized(tocPageOptions.localization, vm.route.path)
-        setAttrs(getElByClass(tocClasses.paginatorDiv), { 'aria-label': text.articlePages })
+        setAttrs(getElByClass(tocPaginatorDivClass), { 'aria-label': text.articlePages })
         setAttrs(tocPaginatorLeftButtonDiv, { title: text.prevArticles, 'aria-label': text.prevArticles })
         setAttrs(tocPaginatorRightButtonDiv, { title: text.nextArticles, 'aria-label': text.nextArticles })
         updatePaginatorButtons()

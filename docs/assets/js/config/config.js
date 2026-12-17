@@ -137,6 +137,12 @@
             localization: i18n.htmlLang
         },
 
+        // 视频播放器
+        videoPlayer: {
+            enable: true,
+            localization: i18n.videoPlayer
+        },
+
         // 复制代码
         copyCode: {
             enable: true,

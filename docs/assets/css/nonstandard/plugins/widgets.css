@@ -10,32 +10,12 @@
 
 .color-picker-slider::-webkit-slider-runnable-track {
     height: 0.375rem;
-    border-radius: var(--global-el-border-radius);
-    border: var(--global-border-normal) var(--global-border-color);
 }
 
 .color-picker-slider::-webkit-slider-thumb {
-    appearance: none;
-    position: relative;
-    height: 1.25rem;
-    width: 0.75rem;
-    margin-top: -0.4375rem;
-    background-color: var(--global-theme-color-normal);
-    border-radius: var(--global-scrollbar-border-radius);
-    cursor: pointer;
-    transition: var(--global-transition-transform), border-color var(--global-transition-duration-normal) var(--global-transition-ease);
-    border: var(--global-border-normal) var(--global-control-border-rest);
-}
-
-.color-picker-slider::-webkit-slider-thumb:hover {
-    transform: var(--global-scale-hover);
-    border-color: var(--global-control-border-hover);
-}
-
-.color-picker-slider::-webkit-slider-thumb:active {
-    transform: var(--global-scale-press);
-    border-color: var(--global-control-border-active);
-    transition: var(--global-transition-transform);
+    width: 1rem;
+    height: 1rem;
+    margin-top: calc(-0.3125rem - var(--global-border-normal-width));
 }
 
 .read-progress::before {

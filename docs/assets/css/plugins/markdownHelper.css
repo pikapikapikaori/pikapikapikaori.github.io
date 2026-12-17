@@ -57,11 +57,11 @@ section.cover img.ignore-view-full-image-img {
 }
 
 .cover-page-scroll-down-chevron:hover svg {
-    transform: var(--global-scale-hover);
+    transform: var(--global-ghost-icon-hover);
 }
 
 .cover-page-scroll-down-chevron:active svg {
-    transform: var(--global-scale-press);
+    transform: var(--global-ghost-icon-press);
 }
 
 /* Sidebar */
@@ -99,11 +99,11 @@ button.sidebar-toggle {
 }
 
 .sidebar-toggle:hover .sidebar-toggle-button {
-    transform: var(--global-scale-hover);
+    transform: var(--global-ghost-icon-hover);
 }
 
 .sidebar-toggle:active .sidebar-toggle-button {
-    transform: var(--global-scale-press);
+    transform: var(--global-ghost-icon-press);
 }
 
 .sidebar-nav>ul>li {

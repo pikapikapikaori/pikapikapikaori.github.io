@@ -15,6 +15,9 @@ let htmlReplaceOptions = {
     localization: {}
 }
 
+export const multiImagesContainerSectionClass = 'multi-images-container-section'
+export const briefCommentsContainerClass = 'brief-comments-container'
+
 const iconLinkKeys = ['github', 'email', 'feed']
 
 function plugin(hook, vm) {
@@ -251,7 +254,7 @@ function plugin(hook, vm) {
     hook.doneEach(function () {
         scanInlineSvg()
 
-        const firstBriefNote = getEl('.brief-comments-container details:first-of-type')
+        const firstBriefNote = getEl(`.${briefCommentsContainerClass} details:first-of-type`)
         if (firstBriefNote) {
             firstBriefNote.open = true
         }

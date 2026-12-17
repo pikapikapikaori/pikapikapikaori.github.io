@@ -4,6 +4,16 @@
     --viewImg-button-size: var(--global-widget-size-normal);
 }
 
+.view-image-inline {
+    display: inline-block;
+    text-align: center;
+}
+
+.markdown-section :is(.img-caption, figcaption) {
+    color: var(--global-muted-color);
+    font-size: 0.8em;
+}
+
 .view-image-button,
 #view-full-image-span-inner-img-div {
     appearance: none;

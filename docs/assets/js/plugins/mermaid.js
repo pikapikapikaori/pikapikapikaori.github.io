@@ -1,4 +1,3 @@
-import mermaid from '../../sources/npm/mermaid@10/dist/mermaid.esm.min.mjs'
 import { docsifyClasses } from '../utils/constants.js'
 import { createEl, getEl, getAllEls, getElByClass, onListen } from '../utils/dom.js'
 import { article } from '../utils/icons.js'
@@ -11,6 +10,80 @@ let mermaidOptions = {
     localization: {
         zoomChart: 'Enable diagram zoom',
         resetChart: 'Reset diagram view'
+    }
+}
+
+const cacheLimit = 32
+const chartCache = new Map()
+let renderer
+let chartId = 0
+
+async function loadMermaid() {
+    const fonts = createEl('link', { attrs: {
+        rel: 'stylesheet',
+        href: new URL('../../css/fonts/fonts.css', import.meta.url)
+    } })
+    const stylesReady = new Promise(resolve => {
+        fonts.onload = fonts.onerror = resolve
+        document.head.append(fonts)
+    })
+    const { default: mermaid } = await import('../../sources/npm/mermaid@10/dist/mermaid.esm.min.mjs')
+    mermaid.initialize({ startOnLoad: false })
+    await stylesReady
+    return mermaid
+}
+
+async function createRenderer() {
+    const frame = createEl('iframe', { className: 'mermaid-renderer', attrs: { inert: '', tabindex: -1 } })
+    document.body.append(frame)
+    const doc = frame.contentDocument
+    const script = doc.createElement('script')
+    script.type = 'module'
+    script.src = import.meta.url
+
+    try {
+        const mermaid = await new Promise((resolve, reject) => {
+            script.onload = () => resolve(frame.contentWindow.mermaidReady)
+            script.onerror = reject
+            doc.head.append(script)
+        })
+        return { doc, mermaid }
+    } catch (error) {
+        frame.remove()
+        renderer = null
+        throw error
+    }
+}
+
+async function syncFont(doc, font, source) {
+    if (doc.body.style.font === font) return
+    doc.body.style.font = font
+    const sample = doc.createElement('span')
+    sample.textContent = source
+    doc.body.append(sample)
+    sample.getBoundingClientRect()
+    await doc.fonts.ready
+    sample.remove()
+}
+
+function scopeIds(chart) {
+    const prefix = 'mermaid-' + ++chartId + '-'
+    const ids = new Set()
+    for (const node of [chart, ...getAllEls('[id]', chart)]) {
+        ids.add(node.id)
+        node.id = prefix + node.id
+    }
+    const replace = (match, id) => ids.has(id) ? '#' + prefix + id : match
+    for (const style of getAllEls('style', chart)) {
+        style.textContent = style.textContent.replace(/#([\w-]+)/g, replace)
+    }
+    for (const node of getAllEls('[marker-start], [marker-mid], [marker-end], [*|href], [fill], [stroke], [clip-path], [mask], [filter], [style]', chart)) {
+        for (const attr of node.attributes) {
+            if (attr.value.includes('url(#') || attr.localName === 'href') attr.value = attr.value.replace(/#([\w-]+)/g, replace)
+        }
+    }
+    for (const key of ['aria-labelledby', 'aria-describedby']) {
+        if (chart.hasAttribute(key)) chart.setAttribute(key, prefix + chart.getAttribute(key))
     }
 }
 
@@ -56,12 +129,30 @@ function setupZoom(container, text, activeCharts) {
     container.append(controls)
 }
 
-async function renderCharts(charts, text, activeCharts) {
+async function renderCharts(charts, text, activeCharts, isCurrent) {
+    const font = getComputedStyle(charts[0]).font
     for (const container of charts) {
-        if (!container.isConnected) return
+        if (!isCurrent() || !container.isConnected) return
         try {
-            await mermaid.run({ nodes: [container] })
-            if (!container.isConnected) return
+            const source = container.textContent.trim()
+            const key = font + '\n' + source
+            let result = chartCache.get(key)
+            if (!result) {
+                renderer ??= createRenderer()
+                const { doc, mermaid } = await renderer
+                if (!isCurrent() || !container.isConnected) return
+                await syncFont(doc, font, source)
+                if (!isCurrent() || !container.isConnected) return
+                result = await mermaid.render('mermaid-chart', source, doc.body)
+                if (chartCache.size >= cacheLimit) chartCache.delete(chartCache.keys().next().value)
+                chartCache.set(key, result)
+            }
+            if (!isCurrent() || !container.isConnected) return
+            const chart = createEl('template', { html: result.svg }).content.firstElementChild
+            scopeIds(chart)
+            container.replaceChildren(chart)
+            container.dataset.processed = 'true'
+            result.bindFunctions?.(container)
             setupZoom(container, text, activeCharts)
         } catch (error) {
             if (!container.isConnected) return
@@ -73,8 +164,8 @@ async function renderCharts(charts, text, activeCharts) {
 function plugin(hook, vm) {
     if (!mermaidOptions.enable) return
 
-    mermaid.initialize({ startOnLoad: false })
     let stopScroll
+    let generation = 0
 
     hook.afterEach(function (html) {
         if (!html.includes('mermaid')) return html
@@ -87,6 +178,7 @@ function plugin(hook, vm) {
     })
 
     hook.doneEach(function () {
+        const current = ++generation
         stopScroll?.()
         stopScroll = null
 
@@ -102,12 +194,16 @@ function plugin(hook, vm) {
             }
         }, { passive: true })
 
-        renderCharts(charts, calLocalized(mermaidOptions.localization, vm.route.path), activeCharts)
+        renderCharts(charts, calLocalized(mermaidOptions.localization, vm.route.path), activeCharts, () => current === generation)
     })
 }
 
-window.$docsify['mermaid'] = Object.assign(
-    mermaidOptions,
-    window.$docsify['mermaid']
-)
-window.$docsify.plugins = [].concat(plugin, window.$docsify.plugins || [])
+if (window.frameElement?.classList.contains('mermaid-renderer')) {
+    window.mermaidReady = loadMermaid()
+} else {
+    window.$docsify['mermaid'] = Object.assign(
+        mermaidOptions,
+        window.$docsify['mermaid']
+    )
+    window.$docsify.plugins = [].concat(plugin, window.$docsify.plugins || [])
+}

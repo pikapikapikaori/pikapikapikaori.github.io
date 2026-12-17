@@ -1,3 +1,5 @@
+@import url('../nonstandard/layout/layout.css');
+
 * {
     text-size-adjust: none;
     box-sizing: border-box
@@ -161,6 +163,89 @@ img {
     max-width: 100%
 }
 
+input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    vertical-align: middle;
+    font-size: inherit;
+    width: 1.125em;
+    height: 1.125em;
+    margin: 0;
+    padding: 0;
+    border: var(--global-border-normal) var(--global-checkbox-border-rest);
+    border-radius: var(--global-border-radius-small);
+    background-color: var(--global-checkbox-rest);
+    color: var(--global-checkbox-mark);
+}
+
+input[type="checkbox"]:enabled,
+input[type="range"]:enabled,
+label:has(>input[type="checkbox"]:enabled) {
+    cursor: pointer;
+}
+
+input[type="checkbox"]:enabled:not(:checked, :indeterminate):hover {
+    border-color: var(--global-checkbox-border-hover);
+    background-color: var(--global-checkbox-hover);
+}
+
+input[type="checkbox"]:enabled:not(:checked, :indeterminate):active {
+    border-color: var(--global-checkbox-border-press);
+    background-color: var(--global-checkbox-press);
+}
+
+input[type="checkbox"]:enabled:is(:checked, :indeterminate) {
+    border-color: var(--global-checkbox-active);
+    background-color: var(--global-checkbox-active);
+}
+
+input[type="checkbox"]:enabled:is(:checked, :indeterminate):active {
+    border-color: var(--global-checkbox-active-press);
+    background-color: var(--global-checkbox-active-press);
+}
+
+input[type="checkbox"]:is(:checked, :indeterminate)::before {
+    content: "";
+    background-color: currentColor;
+}
+
+input[type="checkbox"]:checked:not(:indeterminate)::before {
+    width: 0.75em;
+    height: 0.625em;
+    clip-path: polygon(0 48%, 13% 32%, 38% 61%, 86% 3%, 100% 19%, 38% 95%);
+}
+
+input[type="checkbox"]:indeterminate::before {
+    width: 0.625em;
+    height: 0.125em;
+}
+
+input[type="checkbox"]:disabled {
+    border-color: var(--global-checkbox-border-disabled);
+    background-color: var(--global-checkbox-disabled);
+    color: var(--global-checkbox-mark-disabled);
+}
+
+:where(input[type="range"]) {
+    appearance: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--global-slider-rest);
+}
+
+input[type="range"][data-progress] {
+    --slider-progress: attr(data-progress %);
+}
+
+input[type="range"]:disabled {
+    opacity: var(--global-slider-opacity-disabled);
+}
+
 a[disabled] {
     cursor: not-allowed;
     opacity: var(--global-opacity-normal);
@@ -181,9 +266,8 @@ kbd {
     vertical-align: 0.06em
 }
 
-li input[type=checkbox] {
+li input[type="checkbox"] {
     margin: 0 .2em .25em 0;
-    vertical-align: middle
 }
 
 .app-nav {

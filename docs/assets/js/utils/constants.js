@@ -31,6 +31,12 @@ export const docsifyClasses = {
     clearButton: 'clear-button'
 }
 
+export const docsifyPluginClasses = {
+    tabs: 'docsify-tabs',
+    paginationContainer: 'docsify-pagination-container',
+    examplePanels: 'docsify-example-panels'
+}
+
 export const docsifyIds = {
     main: 'main'
 }

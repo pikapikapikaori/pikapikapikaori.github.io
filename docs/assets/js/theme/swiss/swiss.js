@@ -1,8 +1,10 @@
 import { takeSlots, setupPlugin } from './plugin.js'
-import { imageButtonClass } from '../../plugins/viewFullImage.js'
-import { tocPageDivClass } from '../../plugins/tocPage.js'
+import { multiImagesContainerSectionClass, briefCommentsContainerClass } from '../../plugins/replaceHtmlAnnotation.js'
+import { imageButtonClass, imageCaptionClass } from '../../plugins/viewFullImage.js'
+import { videoPlayerClass } from '../../plugins/videoPlayer.js'
+import { tocPageDivClass, tocPaginatorDivClass } from '../../plugins/tocPage.js'
 import { createStorage } from '../../utils/storage.js'
-import { docsifyClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
+import { docsifyClasses, docsifyPluginClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
 import { article } from '../../utils/icons.js'
 import {
     onListen,
@@ -32,13 +34,13 @@ const plateSelector = [
     'figure',
     'hr',
     'footer',
-    '.docsify-tabs',
+    `.${docsifyPluginClasses.tabs}`,
     `.${tocPageDivClass}`,
-    '.toc-paginator-div',
-    '.docsify-pagination-container',
-    '.docsify-example-panels',
-    '.multi-images-container-section',
-    '.brief-comments-container'
+    `.${tocPaginatorDivClass}`,
+    `.${docsifyPluginClasses.paginationContainer}`,
+    `.${docsifyPluginClasses.examplePanels}`,
+    `.${multiImagesContainerSectionClass}`,
+    `.${briefCommentsContainerClass}`
 ].join(',')
 
 const colsIcons = {
@@ -71,7 +73,7 @@ function isImageParagraph(el) {
 function isMediaContent(node) {
     if (node.nodeType === 3) return !node.textContent.trim()
     if (node.nodeType !== 1) return false
-    if (node.matches('img, video, iframe, source, br, .img-caption, figcaption')) return true
+    if (node.matches(`img, video, iframe, source, br, .${imageCaptionClass}, figcaption, .${videoPlayerClass}`)) return true
     if (!node.matches(`p, div, center, a, picture, figure, .${imageButtonClass}`)) return false
     return Array.from(node.childNodes).every(isMediaContent)
 }

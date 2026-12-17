@@ -190,13 +190,13 @@
 #comment-container .gt-comment-like:hover svg,
 #comment-container .gt-comment-reply:hover svg,
 #comment-container .gt-comment-edit:hover svg {
-    transform: var(--global-scale-hover);
+    transform: var(--global-ghost-icon-hover);
 }
 
 #comment-container .gt-comment-like:active svg,
 #comment-container .gt-comment-reply:active svg,
 #comment-container .gt-comment-edit:active svg {
-    transform: var(--global-scale-press);
+    transform: var(--global-ghost-icon-press);
 }
 
 #comment-container .gt-comment-header {

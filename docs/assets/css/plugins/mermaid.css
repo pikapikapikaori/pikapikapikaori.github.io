@@ -3,6 +3,16 @@
     --mermaid-button-gap: calc(var(--widgets-gap) - var(--widgets-size));
 }
 
+.mermaid-renderer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+    pointer-events: none;
+    border: 0;
+}
+
 .mermaid-controls {
     display: flex;
     gap: var(--mermaid-button-gap);

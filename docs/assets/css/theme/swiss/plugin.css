@@ -1220,8 +1220,12 @@ html .video-player button:enabled:is(:hover, :active, [aria-expanded="true"], [a
     background-color: var(--sw-fill-hover);
 }
 
-html .video-player-speeds button:enabled[aria-pressed="true"] {
-    background-color: var(--sw-fill-inverse);
+html .video-player button:enabled:is([aria-expanded="true"], [aria-pressed="true"]):is(:hover, :active) {
+    color: var(--sw-ink-strong);
+}
+
+html .video-player button:enabled:is([aria-expanded="true"], [aria-pressed="true"]):is(:hover, :active)::before {
+    background-color: var(--sw-fill-rest);
 }
 
 html pre .copy-code-button {
@@ -1240,7 +1244,7 @@ html pre .copy-code-button:active {
     box-shadow: none;
 }
 
-html .mermaid-controls button {
+html .mermaid-reset-button {
     padding: 0;
     border: var(--sw-border-mid);
     border-color: var(--sw-line-rest);
@@ -1248,8 +1252,8 @@ html .mermaid-controls button {
     color: var(--sw-ink-strong);
 }
 
-html .mermaid-controls button:hover,
-html .mermaid-controls button:active {
+html .mermaid-reset-button:hover,
+html .mermaid-reset-button:active {
     background: var(--sw-fill-hover);
     border-color: var(--sw-line-hover);
     color: var(--sw-on-fill);

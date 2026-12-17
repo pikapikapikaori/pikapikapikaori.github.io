@@ -1,6 +1,5 @@
 :root {
     --mermaid-button-size: var(--tocpage-button-size);
-    --mermaid-button-gap: calc(var(--widgets-gap) - var(--widgets-size));
 }
 
 .mermaid-renderer {
@@ -13,12 +12,30 @@
     border: 0;
 }
 
-.mermaid-controls {
-    display: flex;
-    gap: var(--mermaid-button-gap);
+.mermaid {
+    position: relative;
+    width: 100%;
+    padding-top: calc(var(--mermaid-button-size) + 1rem);
+    break-inside: avoid;
 }
 
-.mermaid-controls button {
+.mermaid-viewport {
+    width: 100%;
+    overflow: hidden;
+}
+
+.mermaid-viewport>svg {
+    display: block;
+    width: 100%;
+    margin-inline: auto;
+    overflow: visible;
+}
+
+.mermaid-reset-button {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
     appearance: none;
     width: var(--mermaid-button-size);
     height: var(--mermaid-button-size);
@@ -32,19 +49,19 @@
     transition: var(--global-transition-color);
 }
 
-.mermaid-controls button>svg {
+.mermaid-reset-button>svg {
     display: block;
     width: 100%;
     height: 100%;
 }
 
-.mermaid-controls button:hover {
+.mermaid-reset-button:hover {
     background-color: var(--global-surface-hollow-hover);
     border-color: var(--global-surface-hollow-border-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
-.mermaid-controls button:active {
+.mermaid-reset-button:active {
     background-color: var(--global-surface-hollow-press);
     border-color: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);

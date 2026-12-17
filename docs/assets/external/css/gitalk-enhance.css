@@ -78,8 +78,9 @@
     font-weight: var(--global-font-weight-very-bold);
 }
 
-#comment-container .gt-container .gt-avatar-github {
-    overflow: hidden;
+#comment-container .gt-container .gt-avatar-github .gt-svg {
+    /* Gitalk viewBox 1024 × 1024, center (512, 524), radius 448. */
+    clip-path: circle(43.75% at 50% 51.171875%);
 }
 
 #comment-container .gt-container .gt-ico-github .gt-svg svg {

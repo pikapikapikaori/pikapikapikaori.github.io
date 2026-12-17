@@ -162,12 +162,21 @@
     background-color: var(--global-surface-hollow-hover);
 }
 
-.video-player button:enabled:is(:active, [aria-expanded="true"], [aria-pressed="true"]) {
+.video-player button:enabled:is([aria-expanded="true"], [aria-pressed="true"]) {
+    color: var(--global-surface-hollow-text-active);
+    border-color: var(--global-surface-hollow-border-active);
+}
+
+.video-player button:enabled:is([aria-expanded="true"], [aria-pressed="true"])::before {
+    background-color: var(--global-surface-hollow-active);
+}
+
+.video-player button:enabled:active {
     color: var(--global-surface-hollow-text-press);
     border-color: var(--global-surface-hollow-border-press);
 }
 
-.video-player button:enabled:is(:active, [aria-expanded="true"], [aria-pressed="true"])::before {
+.video-player button:enabled:active::before {
     background-color: var(--global-surface-hollow-press);
 }
 
@@ -219,7 +228,6 @@
 .video-player :is(.video-player-timeline, .video-player-volume):has(:focus-visible) {
     outline: var(--global-focus-outline) var(--global-focus-outline-color);
     outline-offset: var(--global-focus-outline-offset);
-    box-shadow: 0 0 0 0.3125rem var(--global-bg-color);
 }
 
 .video-player input[type="range"] {
@@ -261,14 +269,7 @@
 }
 
 .video-player-speeds button:enabled[aria-pressed="true"] {
-    background: var(--global-surface-solid-rest);
-    border-color: var(--global-surface-solid-rest);
-    color: var(--global-surface-solid-text);
     font-weight: var(--global-font-weight-very-bold);
-}
-
-.video-player-speeds button[aria-pressed="true"]::before {
-    content: none;
 }
 
 .video-player-notice {

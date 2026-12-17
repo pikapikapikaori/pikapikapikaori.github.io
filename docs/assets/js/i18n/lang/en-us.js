@@ -55,7 +55,7 @@
             successText: 'Copied'
         },
         mermaid: {
-            zoomChart: 'Enable diagram zoom',
+            zoomHint: 'Press the up arrow to zoom in and the down arrow to zoom out.',
             resetChart: 'Reset diagram view'
         },
         commentWithFooter: {

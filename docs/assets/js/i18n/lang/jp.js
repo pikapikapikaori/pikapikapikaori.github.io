@@ -42,7 +42,7 @@
             successText: 'コピーしました'
         },
         mermaid: {
-            zoomChart: '図のズームを有効にする',
+            zoomHint: '上矢印キーで図を拡大し、下矢印キーで縮小します。',
             resetChart: '図の表示をリセット'
         },
         commentWithFooter: {

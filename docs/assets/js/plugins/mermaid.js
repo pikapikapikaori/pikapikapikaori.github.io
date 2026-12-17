@@ -1,5 +1,5 @@
 import { docsifyClasses } from '../utils/constants.js'
-import { createEl, getEl, getAllEls, getElByClass, onListen } from '../utils/dom.js'
+import { createEl, getAllEls, getElByClass, onListen } from '../utils/dom.js'
 import { article } from '../utils/icons.js'
 import { calLocalized } from '../utils/localization.js'
 
@@ -8,11 +8,12 @@ let mermaidOptions = {
     minZoom: 1,
     maxZoom: 5,
     localization: {
-        zoomChart: 'Enable diagram zoom',
+        zoomHint: 'Press the up arrow to zoom in and the down arrow to zoom out.',
         resetChart: 'Reset diagram view'
     }
 }
 
+const keyboardZoomFactor = 1.2
 const cacheLimit = 32
 const chartCache = new Map()
 let renderer
@@ -87,15 +88,8 @@ function scopeIds(chart) {
     }
 }
 
-function createControl(icon, label) {
-    return createEl('button', {
-        attrs: { type: 'button', title: label, 'aria-label': label },
-        html: icon
-    })
-}
-
-function setupZoom(container, text, activeCharts) {
-    const chart = getEl('svg', container)
+function setupZoom(container, chart, text, activeCharts) {
+    const viewport = chart.parentElement
     const d3 = window.d3
     const svg = d3.select(chart)
 
@@ -109,6 +103,7 @@ function setupZoom(container, text, activeCharts) {
         .on('zoom', event => layer.attr('transform', event.transform))
 
     function enableZoom() {
+        if (activeCharts.has(container)) return
         activeCharts.set(container, resetZoom)
         svg.call(zoom)
     }
@@ -119,14 +114,24 @@ function setupZoom(container, text, activeCharts) {
         svg.transition().call(zoom.transform, d3.zoomIdentity)
     }
 
-    const controls = createEl('div', { className: 'mermaid-controls' })
-    const enable = createControl(article.zoomChart, text.zoomChart)
-    const reset = createControl(article.resetChart, text.resetChart)
+    const reset = createEl('button', {
+        className: 'mermaid-reset-button',
+        attrs: { type: 'button', title: text.resetChart, 'aria-label': text.resetChart },
+        html: article.resetChart
+    })
     onListen(chart, 'click', enableZoom)
-    onListen(enable, 'click', enableZoom)
+    onListen(viewport, 'keydown', function (event) {
+        if (event.target !== viewport || event.defaultPrevented || event.isComposing) return
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        const key = event.code.startsWith('Arrow') ? event.code : event.key
+        if (key !== 'ArrowUp' && key !== 'ArrowDown') return
+
+        event.preventDefault()
+        enableZoom()
+        svg.call(zoom.scaleBy, key === 'ArrowUp' ? keyboardZoomFactor : 1 / keyboardZoomFactor)
+    })
     onListen(reset, 'click', resetZoom)
-    controls.append(enable, reset)
-    container.append(controls)
+    container.prepend(reset)
 }
 
 async function renderCharts(charts, text, activeCharts, isCurrent) {
@@ -150,10 +155,21 @@ async function renderCharts(charts, text, activeCharts, isCurrent) {
             if (!isCurrent() || !container.isConnected) return
             const chart = createEl('template', { html: result.svg }).content.firstElementChild
             scopeIds(chart)
-            container.replaceChildren(chart)
+            const viewport = createEl('div', {
+                className: 'mermaid-viewport',
+                attrs: {
+                    tabindex: 0,
+                    role: 'group',
+                    'aria-labelledby': chart.getAttribute('aria-labelledby'),
+                    'aria-description': text.zoomHint,
+                    'aria-keyshortcuts': 'ArrowUp ArrowDown'
+                }
+            })
+            viewport.append(chart)
+            container.replaceChildren(viewport)
             container.dataset.processed = 'true'
             result.bindFunctions?.(container)
-            setupZoom(container, text, activeCharts)
+            setupZoom(container, chart, text, activeCharts)
         } catch (error) {
             if (!container.isConnected) return
             console.error('[mermaid]', error)

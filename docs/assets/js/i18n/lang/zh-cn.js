@@ -18,6 +18,10 @@
             errorText: '错误',
             successText: '复制成功'
         },
+        mermaid: {
+            zoomChart: '启用图表缩放',
+            resetChart: '重置图表视图'
+        },
         commentWithFooter: {
             footer: {
                 info: '李亦杨',
@@ -57,8 +61,6 @@
             skipToContent: '跳至正文',
             sidebar: '侧栏菜单',
             clearSearch: '清空搜索',
-            zoomChart: '启用图表缩放',
-            resetChart: '重置图表视图',
             searchPlaceholder: '搜索'
         },
         htmlLang: {

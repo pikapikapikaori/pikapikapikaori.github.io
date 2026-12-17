@@ -18,6 +18,10 @@
             errorText: 'エラー',
             successText: 'コピーしました'
         },
+        mermaid: {
+            zoomChart: '図のズームを有効にする',
+            resetChart: '図の表示をリセット'
+        },
         commentWithFooter: {
             footer: {
                 info: '<ruby>李亦楊<rt>リエキヨウ</rt></ruby>',
@@ -57,8 +61,6 @@
             skipToContent: '本文へ移動',
             sidebar: 'サイドメニュー',
             clearSearch: '検索をクリア',
-            zoomChart: '図のズームを有効にする',
-            resetChart: '図の表示をリセット',
             searchPlaceholder: '検索'
         },
         htmlLang: {

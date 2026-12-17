@@ -1,0 +1,54 @@
+.copy-code-status {
+    position: absolute;
+    width: var(--global-visually-hidden-size);
+    height: var(--global-visually-hidden-size);
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.copy-code-button {
+    position: absolute;
+    z-index: 1;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.65em 0.8em;
+    border: 0;
+    border-radius: var(--global-control-border-radius);
+    font-size: 0.825em;
+    color: var(--global-surface-solid-text);
+    background-color: var(--global-surface-solid-rest);
+    cursor: pointer;
+    transition: var(--global-transition-color);
+}
+
+.copy-code-button:hover {
+    background-color: var(--global-surface-solid-hover);
+    box-shadow: var(--global-surface-solid-inset-ring-hover);
+}
+
+.copy-code-button:active {
+    background-color: var(--global-surface-solid-press);
+    box-shadow: var(--global-surface-solid-inset-ring-press);
+}
+
+.copy-code-button>span {
+    pointer-events: none;
+}
+
+.copy-code-error,
+.copy-code-success {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+    background-color: inherit;
+    opacity: var(--global-opacity-none);
+    transition: var(--global-transition-filter);
+}
+
+.copy-code-button.is-error .copy-code-error,
+.copy-code-button.is-success .copy-code-success {
+    opacity: var(--global-opacity-full);
+}

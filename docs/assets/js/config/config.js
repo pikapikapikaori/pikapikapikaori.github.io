@@ -56,18 +56,6 @@
             crossChapterText: false,
         },
 
-        // 复制代码
-        copyCode: {
-            buttonText: i18n.copyCode.buttonText,
-            errorText: i18n.copyCode.errorText,
-            successText: i18n.copyCode.successText
-        },
-
-        // 支持 mermaid
-        mermaidConfig: {
-            querySelector: '.mermaid',
-        },
-
 
         // 自用插件
         // 添加评论与页脚
@@ -147,6 +135,20 @@
         htmlLang: {
             enable: true,
             localization: i18n.htmlLang
+        },
+
+        // 复制代码
+        copyCode: {
+            enable: true,
+            localization: i18n.copyCode
+        },
+
+        // Mermaid 图表
+        mermaid: {
+            enable: true,
+            minZoom: 1,
+            maxZoom: 5,
+            localization: i18n.mermaid
         },
 
         // 添加小组件

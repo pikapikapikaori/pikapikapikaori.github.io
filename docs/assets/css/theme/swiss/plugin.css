@@ -156,37 +156,6 @@ html .markdown-section .img-caption {
     text-align: center;
 }
 
-html pre .docsify-copy-code-button {
-    background: var(--sw-fill-inverse);
-    color: var(--sw-on-fill);
-    font-size: var(--sw-fs-small);
-    transition: var(--global-transition-color), var(--global-transition-filter);
-    border: var(--sw-border-mid);
-}
-
-html pre .docsify-copy-code-button:hover,
-html pre .docsify-copy-code-button:active {
-    background: var(--sw-fill-rest);
-    color: var(--sw-ink-strong);
-    border-color: var(--sw-line-hover);
-    box-shadow: none;
-}
-
-html .mermaid-controls button {
-    padding: 0;
-    border: var(--sw-border-mid);
-    border-color: var(--sw-line-rest);
-    background: var(--sw-fill-rest);
-    color: var(--sw-ink-strong);
-}
-
-html .mermaid-controls button:hover,
-html .mermaid-controls button:active {
-    background: var(--sw-fill-hover);
-    border-color: var(--sw-line-hover);
-    color: var(--sw-on-fill);
-}
-
 html .docsify-example-panels {
     margin: 0 0 var(--sw-gap-block);
     border: 0;
@@ -1221,4 +1190,35 @@ html .brief-comments-in-blog-comments-divider {
 
 html .brief-comments-in-blog-comments-divider:before {
     filter: grayscale(1);
+}
+
+html pre .copy-code-button {
+    background: var(--sw-fill-inverse);
+    color: var(--sw-on-fill);
+    font-size: var(--sw-fs-small);
+    transition: var(--global-transition-color), var(--global-transition-filter);
+    border: var(--sw-border-mid);
+}
+
+html pre .copy-code-button:hover,
+html pre .copy-code-button:active {
+    background: var(--sw-fill-rest);
+    color: var(--sw-ink-strong);
+    border-color: var(--sw-line-hover);
+    box-shadow: none;
+}
+
+html .mermaid-controls button {
+    padding: 0;
+    border: var(--sw-border-mid);
+    border-color: var(--sw-line-rest);
+    background: var(--sw-fill-rest);
+    color: var(--sw-ink-strong);
+}
+
+html .mermaid-controls button:hover,
+html .mermaid-controls button:active {
+    background: var(--sw-fill-hover);
+    border-color: var(--sw-line-hover);
+    color: var(--sw-on-fill);
 }

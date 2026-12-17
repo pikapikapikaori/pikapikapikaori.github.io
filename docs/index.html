@@ -66,29 +66,6 @@
     <script src="assets/sources/npm/marked@4/marked@4"></script>
     <script src="assets/sources/npm/docsify-katex@latest/dist/docsify-katex.js"></script>
 
-    <!-- Docsify 复制代码插件 -->
-    <script src="assets/sources/unpkg.com/docsify-copy-code@2/dist/docsify-copy-code.min.js"></script>
-
-    <!-- Docsify 支持 mermaid 插件 -->
-    <script src="assets/sources/npm/d3@7"></script>
-    <script type="module">
-        import mermaid from "./assets/sources/npm/mermaid@10/dist/mermaid.esm.min.mjs";
-        mermaid.initialize({ startOnLoad: false });
-        window.mermaid = {
-            ...mermaid,
-            async run(options) {
-                const chart = options?.querySelector && document.querySelector(options.querySelector)
-                try {
-                    return await mermaid.run(options)
-                } catch (error) {
-                    if (!chart || chart.isConnected) throw error
-                }
-            }
-        }
-    </script>
-    <script src="assets/sources/unpkg.com/docsify-mermaid@2.0.0/dist/docsify-mermaid.js"></script>
-    <script src="assets/sources/unpkg.com/docsify-mermaid-zoom/dist/docsify-mermaid-zoom.js"></script>
-
     <!-- Docsify 代码语法高亮插件 -->
     <script src="assets/sources/npm/prismjs@1/components/prism-bash.min.js"></script>
     <script src="assets/sources/npm/prismjs@1/components/prism-batch.min.js"></script>
@@ -173,6 +150,15 @@
     <!-- 修改 docsify 与插件原生样式 -->
     <link rel="stylesheet" href="assets/css/plugins/markdownHelper.css">
     <script type="module" src="assets/js/plugins/markdownHelper.js"></script>
+
+    <!-- 复制代码 -->
+    <link rel="stylesheet" href="assets/css/plugins/copyCode.css">
+    <script type="module" src="assets/js/plugins/copyCode.js"></script>
+
+    <!-- Mermaid 图表 -->
+    <script src="assets/sources/npm/d3@7/dist/d3.min.js"></script>
+    <link rel="stylesheet" href="assets/css/plugins/mermaid.css">
+    <script type="module" src="assets/js/plugins/mermaid.js"></script>
 </body>
 
 </html>

@@ -10,7 +10,6 @@ import {
     hasClass,
     createEl,
     setAttrs,
-    getElById,
     getEl,
     getAllEls,
     getElByClass
@@ -23,8 +22,6 @@ let markdownHelperOptions = {
         skipToContent: 'Skip to main content',
         sidebar: 'Sidebar menu',
         clearSearch: 'Clear search',
-        zoomChart: 'Enable diagram zoom',
-        resetChart: 'Reset diagram view',
         searchPlaceholder: 'Type to search'
     },
     highlightNavMenuCurrent: false
@@ -241,45 +238,6 @@ function plugin(hook, vm) {
         }
     }
 
-    const mermaidConfig = window.$docsify.mermaidConfig
-    if (mermaidConfig && mermaidConfig.postRenderCallback) {
-        const setupZoom = mermaidConfig.postRenderCallback
-        mermaidConfig.postRenderCallback = function (id) {
-            const chart = getElById(id)
-            if (!chart) return
-
-            // 缩放插件用 offset 尺寸的一半作为复位中心。SVG 缺少这两个属性，D3 使用 viewBox 坐标。
-            const box = chart.viewBox.baseVal
-            if (chart.offsetWidth === undefined) {
-                Object.defineProperties(chart, {
-                    offsetWidth: { get: () => box.width + 2 * box.x },
-                    offsetHeight: { get: () => box.height + 2 * box.y }
-                })
-            }
-
-            setupZoom(id)
-            const originalControls = chart.nextElementSibling
-            if (!originalControls) return
-
-            // 缩放插件在鼠标移出时隐藏原容器，移动按钮以保留原有的点击事件。
-            const [zoom, reset] = getAllEls('button', originalControls)
-            const controls = createEl('div', { className: 'mermaid-controls' })
-            controls.append(zoom, reset)
-            originalControls.replaceWith(controls)
-            const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
-            for (const icon of getAllEls('svg', controls)) setAttrs(icon, { 'aria-hidden': true })
-            setAttrs(zoom, { type: 'button', style: null, title: text.zoomChart, 'aria-label': text.zoomChart })
-            setAttrs(reset, { type: 'button', style: null, title: text.resetChart, 'aria-label': text.resetChart })
-
-            // 插件只复位内部图层，重新启用时 SVG 上的缩放比例也需要复位。
-            const svg = window.d3.select(chart)
-            function resetScale() {
-                svg.call(window.d3.zoom().transform, window.d3.zoomIdentity)
-            }
-            onListen(reset, 'click', resetScale)
-        }
-    }
-
     const skipToContent = createEl('button', {
         attrs: { id: 'skip-to-content', type: 'button' },
         text: calLocalized(markdownHelperOptions.localization).skipToContent
@@ -301,21 +259,6 @@ function plugin(hook, vm) {
         const sidebarToggle = getElByClass(docsifyClasses.sidebarToggle)
         onListen(sidebarToggle, 'pointerdown', function () {
             if (sidebarToggle.matches(':focus-visible')) sidebarToggle.blur()
-        })
-
-        const status = createEl('div', { className: 'copy-status', attrs: { role: 'status' } })
-        let clearStatus
-        document.body.appendChild(status)
-        onListen(document, 'click', function (event) {
-            const button = event.target.closest('.docsify-copy-code-button')
-            if (!button) return
-
-            const message = getEl(':scope.success .success, :scope.error .error', button)
-            if (!message) return
-
-            clearTimeout(clearStatus)
-            status.textContent = message.textContent
-            clearStatus = setTimeout(() => { status.textContent = '' }, 1000)
         })
 
         bindShortcuts({
@@ -366,10 +309,6 @@ function plugin(hook, vm) {
             }
             setAttrs(clear, { title: text.clearSearch, 'aria-label': text.clearSearch })
         }
-
-        for (const message of getAllEls('.docsify-copy-code-button :is(.error, .success)')) {
-            setAttrs(message, { 'aria-hidden': true })
-        }
     }
 
     let labelFrame = 0
@@ -389,7 +328,7 @@ function plugin(hook, vm) {
         clearHover()
         updateSticky()
 
-        // 等搜索框和复制按钮由各自的插件生成。
+        // 等搜索插件生成搜索框。
         cancelAnimationFrame(labelFrame)
         labelFrame = requestAnimationFrame(updatePluginLabels)
     })

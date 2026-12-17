@@ -31,6 +31,10 @@
             errorText: 'Error',
             successText: 'Copied'
         },
+        mermaid: {
+            zoomChart: 'Enable diagram zoom',
+            resetChart: 'Reset diagram view'
+        },
         commentWithFooter: {
             footer: {
                 info: 'Yi-Yang Li',
@@ -70,8 +74,6 @@
             skipToContent: 'Skip to main content',
             sidebar: 'Sidebar menu',
             clearSearch: 'Clear search',
-            zoomChart: 'Enable diagram zoom',
-            resetChart: 'Reset diagram view',
             searchPlaceholder: 'Type to search'
         },
         htmlLang: {

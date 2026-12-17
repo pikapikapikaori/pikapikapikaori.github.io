@@ -9,5 +9,5 @@
 
 /* About Page */
 .main-page-about-me-links>a>svg:hover {
-    -webkit-transform: scale(var(--global-transform-ratio-big));
+    -webkit-transform: var(--global-transform-ratio-big);
 }

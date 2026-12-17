@@ -62,11 +62,11 @@ section.cover img.ignore-view-full-image-img {
 }
 
 .cover-page-scroll-down-chevron:hover svg {
-    transform: scale(var(--global-scale-hover));
+    transform: var(--global-scale-hover);
 }
 
 .cover-page-scroll-down-chevron:active svg {
-    transform: scale(var(--global-scale-press));
+    transform: var(--global-scale-press);
 }
 
 /* Sidebar */
@@ -104,11 +104,11 @@ button.sidebar-toggle {
 }
 
 .sidebar-toggle:hover .sidebar-toggle-button {
-    transform: scale(var(--global-scale-hover));
+    transform: var(--global-scale-hover);
 }
 
 .sidebar-toggle:active .sidebar-toggle-button {
-    transform: scale(var(--global-scale-press));
+    transform: var(--global-scale-press);
 }
 
 .sidebar-nav>ul>li {
@@ -140,7 +140,6 @@ button.sidebar-toggle {
     display: inherit;
 }
 
-button.clear-button,
 .app-nav-toggle {
     appearance: none;
     border: 0;
@@ -232,12 +231,14 @@ button.clear-button,
 }
 
 .search .input-wrap {
+    position: relative;
     border-block: var(--global-border-normal) var(--global-border-color);
     transition: var(--global-transition-color);
 }
 
 .search .input-wrap>input[type=search] {
-    padding: 0.75rem 1.25rem;
+    min-width: 0;
+    padding: 0.75rem 2.375rem 0.75rem 1.25rem;
     border: 0;
 }
 
@@ -254,6 +255,44 @@ button.clear-button,
 .search .input-wrap input:focus,
 .search .input-wrap input:hover {
     box-shadow: none;
+}
+
+.search button.clear-button {
+    appearance: none;
+    position: absolute;
+    inset-inline-end: 0;
+    width: 1.875rem;
+    height: 1.875rem;
+    margin-inline: 0.25rem;
+    padding: 0.4375rem;
+    border: 0;
+    border-radius: var(--global-border-radius-round);
+    background: transparent;
+    outline-offset: calc(-1 * var(--global-focus-outline-width));
+}
+
+.search button.clear-button>svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    border: var(--global-border-normal) var(--global-surface-hollow-border-rest);
+    border-radius: inherit;
+    background: var(--global-surface-hollow-rest);
+    color: var(--global-surface-hollow-text-rest);
+    transition: var(--global-transition-color);
+}
+
+.search button.clear-button:hover>svg {
+    background-color: var(--global-surface-hollow-hover);
+    border-color: var(--global-surface-hollow-border-hover);
+    color: var(--global-surface-hollow-text-hover);
+}
+
+.search button.clear-button:active>svg {
+    background-color: var(--global-surface-hollow-press);
+    border-color: var(--global-surface-hollow-border-press);
+    color: var(--global-surface-hollow-text-press);
 }
 
 .search h2 {

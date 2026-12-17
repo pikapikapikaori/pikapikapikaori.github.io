@@ -28,12 +28,12 @@
 }
 
 .color-picker-slider::-webkit-slider-thumb:hover {
-    transform: scale(var(--global-scale-hover));
+    transform: var(--global-scale-hover);
     border-color: var(--global-control-border-hover);
 }
 
 .color-picker-slider::-webkit-slider-thumb:active {
-    transform: scale(var(--global-scale-press));
+    transform: var(--global-scale-press);
     border-color: var(--global-control-border-active);
     transition: var(--global-transition-transform);
 }

@@ -64,7 +64,7 @@ html .sidebar .search .input-wrap {
 }
 
 html .sidebar .search .input-wrap>input[type=search] {
-    padding: 0.65rem 0;
+    padding: 0.65rem 1.875rem 0.65rem 0;
     font-size: var(--sw-fs-body);
 }
 
@@ -74,6 +74,25 @@ html .sidebar .search .input-wrap:has(input[type=search]:focus) {
     border-block: 0;
     border-bottom: var(--sw-border-mid);
     border-bottom-color: var(--sw-line-hover);
+}
+
+html .search button.clear-button {
+    margin-inline: 0;
+    border-radius: 0;
+}
+
+html .search button.clear-button>svg {
+    border: var(--sw-border-mid);
+    border-color: var(--sw-line-rest);
+    background: var(--sw-fill-rest);
+    color: var(--sw-ink-strong);
+}
+
+html .search button.clear-button:hover>svg,
+html .search button.clear-button:active>svg {
+    background: var(--sw-fill-hover);
+    border-color: var(--sw-line-hover);
+    color: var(--sw-on-fill);
 }
 
 html .markdown-section mark {
@@ -255,6 +274,11 @@ html #comment-container .gt-container .gt-ico {
 
 html #comment-container .gt-container .gt-ico-github .gt-svg svg {
     fill: var(--sw-on-rest);
+    transition: var(--global-transition-filter-fast);
+}
+
+html #comment-container .gt-container .gt-avatar-github:hover svg {
+    transform: none;
 }
 
 html #comment-container .cwf-avatar {
@@ -883,7 +907,6 @@ html .markdown-section .toc-page-display-a:hover .toc-page-display-title-div {
 }
 
 html .markdown-section .toc-page-display-a:hover img {
-    filter: contrast(1.06);
     transform: none;
 }
 

@@ -1,7 +1,6 @@
 /* global Terminal, brainfuck */
 
 let term = new Terminal({
-    rendererType: 'canvas',
     cursorBlink: true,
     theme: {
         foreground: '#c6a2eb',

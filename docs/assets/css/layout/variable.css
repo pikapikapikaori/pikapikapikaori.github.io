@@ -125,7 +125,7 @@
 
     --global-theme-color-dark-blur-normal: color-mix(in srgb, var(--global-theme-color-dark-normal) 45%, transparent);
 
-    --global-brightness-weak: 0.85;
+    --global-brightness-weak: brightness(0.85);
 
     --global-opacity-full: 1;
     --global-opacity-very-strong: 0.8;
@@ -167,10 +167,10 @@
     --global-transition-duration-extra-slow: 3s;
     --global-transition-duration-ultra-slow: 5s;
 
-    --global-transform-ratio-big: 1.3;
-    --global-transform-ratio-normal: 1.2;
-    --global-transform-ratio-small: 1.1;
-    --global-transform-ratio-very-small: 1.03;
+    --global-transform-ratio-big: scale(1.3);
+    --global-transform-ratio-normal: scale(1.2);
+    --global-transform-ratio-small: scale(1.1);
+    --global-transform-ratio-very-small: scale(1.03);
 
     --global-font-weight-very-thin: 100;
     --global-font-weight-thin: 300;
@@ -258,6 +258,9 @@
     --global-link-decoration-rest: var(--global-accent-level-2);
     --global-link-decoration-hover: var(--global-accent-level-3);
     --global-link-decoration-active: var(--global-accent-level-4);
+
+    --global-image-link-scale-hover: var(--global-transform-ratio-very-small);
+    --global-image-link-filter-hover: var(--global-brightness-weak);
 
     --global-control-border-rest: var(--global-border-color);
     --global-control-border-hover: var(--global-accent-level-1);

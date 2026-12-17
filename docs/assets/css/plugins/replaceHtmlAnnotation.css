@@ -364,11 +364,11 @@
 }
 
 .main-page-about-me-links>a:hover>svg {
-    transform: scale(var(--global-scale-hover));
+    transform: var(--global-scale-hover);
 }
 
 .main-page-about-me-links>a:active>svg {
-    transform: scale(var(--global-scale-press));
+    transform: var(--global-scale-press);
 }
 
 .main-page-right-panel-container .main-page-about-me-image-links {

@@ -1,5 +1,6 @@
 import { bindShortcuts } from '../utils/shortcut.js'
 import { calLocalized } from '../utils/localization.js'
+import { article } from '../utils/icons.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
@@ -358,9 +359,7 @@ function plugin(hook, vm) {
 
             let clear = getElByClass(docsifyClasses.clearButton, search)
             if (clear && clear.tagName !== 'BUTTON') {
-                const button = createEl('button', { className: clear.className, attrs: { type: 'button' } })
-                button.append(...clear.childNodes)
-                setAttrs(getEl('svg', button), { 'aria-hidden': true })
+                const button = createEl('button', { className: clear.className, attrs: { type: 'button' }, html: article.clearSearch })
                 clear.replaceWith(button)
                 onListen(button, 'click', () => input.focus())
                 clear = button

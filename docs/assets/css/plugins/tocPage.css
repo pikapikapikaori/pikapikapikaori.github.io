@@ -118,8 +118,8 @@
 }
 
 .toc-page-display-a:hover img {
-    transform: scale(var(--global-transform-ratio-very-small));
-    filter: brightness(var(--global-brightness-weak));
+    transform: var(--global-image-link-scale-hover);
+    filter: var(--global-image-link-filter-hover);
 }
 
 .toc-page-display-title-div {

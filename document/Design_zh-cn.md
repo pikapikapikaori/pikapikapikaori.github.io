@@ -72,7 +72,7 @@
 | 0 | 静止 | `rest` | — | 静止不显示任何强调 |
 | 1 | 悬停（`:hover`） | `hover` | `accent-level-1` | 只表达“可以点”，文字不动 |
 | 2 | 选中（`.active`）、聚焦（`:focus`） | `active` | `accent-level-2` | 比第 1 级深一级；选中项被悬停时停在本级 |
-| 3 | 按下（`:active`） | `press` | `accent-level-3`（底、边）、`accent-level-4`（空心描边） | 按住期间生效，松开回到悬停或选中。导航链接、行内链接、色卡点击无效果，故不设按下态 |
+| 3 | 按下（`:active`） | `press` | `accent-level-3`（底、边）、`accent-level-4`（空心描边） | 按住期间生效，松开回到悬停或选中 |
 
 键盘焦点 `:focus-visible` 不属于阶梯，并且刻意与悬停保持差别。它作用于 `a[href]`、`button`、`summary`、`select`、`[tabindex]` 以及各类非文本输入的 `input`；文本输入框与 `textarea` 不画焦点环。
 
@@ -84,14 +84,15 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | **导航链接** | 链接 | 顶栏 navbar、侧栏、docsify tabs、TOC 切换器、面包屑 | `nav-bar (border-bottom、border-left)` | `press` | `pointer`；docsify tabs、TOC 切换器的选中项 `default`；面包屑当前页不是链接，无规则 | 点击只是重新进入当前页，没有额外反馈。面包屑的当前页语义上是选中态，取第 2 级 |
 | **导航展开按钮** | 按钮 | 顶栏里带子菜单的项（`语言`） | `nav-bar (border-bottom)` | `press` | `pointer` | 点击开合，不随悬停展开；`makeButtonLike` 只给它 `tabindex="0"`，Enter / Space 等同点击；焦点离开整项即收起 |
-| **行内文字链接 1** | 链接 | 正文内联链接（`p` / `li` / `blockquote` / `table` 内的 `a`）、封面内的正文链接 | `link-decoration (text-decoration-color)` | `active`、`press` | `pointer` | 静止是第 2 级下划线，悬停换第 3 级；字色不变，点击即跳转 |
-| **行内文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、搜索结果、评论链接、gitalk 提示文字 | `link-decoration (text-decoration-color)` | `press` | `pointer` | 同上，只是静止为透明下划线；选中态比悬停再深一级（`accent-level-4`），落在 gitalk 用户名菜单打开与 `details[open] > summary` 上，选中项被悬停时停在本级 |
-| **正文图标链接** | 链接 | about-me 图标 | `scale (transform)` | `rest`、`active` | `pointer` | 观感与幽灵图标完全相同，但语义是正文里的图标链接，所以单独成行，不参与按钮层级 |
-| **幽灵图标** | 按钮 | widgets 九个图标、侧栏开关、回顶部、阅读进度环、评论 like/edit/reply、封面 chevron | `scale (transform)` | `rest`、`active` | `pointer` | 只有缩放，没有底也没有描边 |
+| **正文文字链接 1** | 链接 | 正文内联链接（`p` / `li` / `blockquote` / `table` 内的 `a`）、封面内的正文链接 | `link-decoration (text-decoration-color)` | `active`、`press` | `pointer` | 静止是第 2 级下划线，悬停换第 3 级；字色不变，点击即跳转 |
+| **正文文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、搜索结果、评论链接、gitalk 提示文字 | `link-decoration (text-decoration-color)` | `press` | `pointer` | 同上，只是静止为透明下划线；选中态比悬停再深一级（`accent-level-4`），落在 gitalk 用户名菜单打开与 `details[open] > summary` 上，选中项被悬停时停在本级 |
+| **正文图标链接** | 链接 | about-me 图标 | `scale (transform)` | `active` | `pointer` | 观感与幽灵图标完全相同，但语义是正文里的图标链接，所以单独成行，不参与按钮层级 |
+| **正文图片链接** | 链接 | 目录卡片、站点卡片 | `image-link-scale (transform)`、`image-link-filter (filter)` | `active`、`press` | `pointer` | 静止时显示原图，悬停时仅将图片放大至 1.03 倍并应用 `brightness(0.85)`，外框裁切溢出部分。Gitalk 登录图标沿用此效果，保留按钮语义 |
+| **幽灵图标** | 按钮 | widgets 九个图标、侧栏开关、回顶部、阅读进度环、评论 like/edit/reply、封面 chevron | `scale (transform)` | `active` | `pointer` | 只有缩放，没有底也没有描边 |
 | **输入框** | 输入 | 搜索框、分页输入框、gitalk 文本框 | `control-border (border-color)` | `press` | `text` | `active` 兼作 `:focus`，与选中同值 |
-| **选择类色卡** | 按钮 | 主题预设、颜色预设、色轮 thumb | `control-border (border-color)`、`scale (transform)` | `rest`（`scale`） | `pointer` | 按下即“预告选中”：未选中的色卡按下时呈现第 2 级，松开正好落入选中；已选中的色卡按下时再上一级。色轮 thumb 沿用同一组 `control-border` 与 `scale`，按下取第 2 级描边与第 3 级缩放，且按下的过渡只留 `transform`；它的填充恒为主题色实色 |
-| **表面（空心）按钮** | 按钮 | toc 分页箭头、看大图左右箭头、gitalk 预览、字号预设 | `surface-hollow (background-color)`、`surface-hollow-border (border-color)`、`surface-hollow-text (color)` | `press` | `pointer`；字号预设的选中项 `default` | 只有描边、没有实心底，选中态只用于字号预设；文字始终跟随描边取同一档，因此不会掉对比度 |
-| **表面（实心）按钮** | 按钮 | gitalk 登录与发布、cover 主按钮、复制代码 | `surface-solid (background-color)`、`surface-solid-text (color)`、`surface-solid-ring (box-shadow)`、`surface-solid-inset-ring (box-shadow)` | `rest`（`surface-solid-ring` 缺 `rest`；`surface-solid-inset-ring` 缺 `rest`、`active`；`surface-solid-text` 无后缀） | `pointer` | 静止即实心底。判定：有实心底为实心，只有描边为空心。 |
+| **选择类色卡** | 按钮 | 主题预设、颜色预设、色轮 thumb | `control-border (border-color)`、`scale (transform)` | — | `pointer` | 按下即“预告选中”：未选中的色卡按下时呈现第 2 级，松开正好落入选中；已选中的色卡按下时再上一级。色轮 thumb 沿用同一组 `control-border` 与 `scale`，按下取第 2 级描边与第 3 级缩放，且按下的过渡只留 `transform`；它的填充恒为主题色实色 |
+| **表面（空心）按钮** | 按钮 | toc 分页箭头、搜索框清空按钮（圆形）、看大图左右箭头、gitalk 预览、字号预设 | `surface-hollow (background-color)`、`surface-hollow-border (border-color)`、`surface-hollow-text (color)` | — | `pointer`；字号预设的选中项 `default` | 只有描边、没有实心底，选中态只用于字号预设；文字始终跟随描边取同一档，因此不会掉对比度 |
+| **表面（实心）按钮** | 按钮 | gitalk 登录与发布、cover 主按钮、复制代码 | `surface-solid (background-color)`、`surface-solid-text (color)`、`surface-solid-ring (box-shadow)`、`surface-solid-inset-ring (box-shadow)` | — | `pointer` | 静止即实心底。判定：有实心底为实心，只有描边为空心。 |
 | **状态指示器** | 指示器 | widgets 分页圆点 | `indicator-rest (border-color)`、`indicator-background-rest (background-color)`、`indicator-active (border-color、background-color)` | `hover`、`press`、`disabled` | — | 仅显示当前状态，不可交互。静止为空心，激活为实心，仅使用颜色过渡，不缩放 |
 
 ### 其他组件
@@ -132,7 +133,7 @@ swiss 只在下面这些位置使用主题色，其余一律纸 / 墨 / 灰：
 | --- | --- |
 | 文章报头 `--sw-mastline::before` 的短横线 | 正面装饰 |
 | 页脚 `#footer-under-gitalk` 顶部的 6px 横线 | 正文与胶印页脚的分界 |
-| 行内文字链接的悬停下划线 | 可点反馈 |
+| 正文文字链接的悬停下划线 | 可点反馈 |
 | 分页标题、目录页标题的悬停下划线 | 可点反馈 |
 | `mark` 高亮底、`::selection` 底 | 选区 / 高亮语义 |
 | 颜色选择器 thumb 的填充 | 它本身就是取色控件 |
@@ -146,10 +147,11 @@ swiss 只在下面这些位置使用主题色，其余一律纸 / 墨 / 灰：
 | --- | --- | --- | --- | --- | --- | --- |
 | **导航链接** | 链接 | 顶栏 navbar、侧栏、docsify tabs、TOC 切换器、面包屑 | `--sw-nav (border-bottom、border-left)` | `press` | `pointer`；docsify tabs、TOC 切换器的选中项 `default`；面包屑当前页不是链接，无规则 | tabs 例外，静止画一条 `--sw-border-soft-rule` 基线。面包屑当前页取第 2 级的条 + 加粗，文字颜色不变 |
 | **导航展开按钮** | 按钮 | 顶栏里带子菜单的项（`言語` / `Language`） | `--sw-nav (border-bottom)` | `press` | `pointer` | 点击开合，不随悬停展开；`makeButtonLike` 只给它 `tabindex="0"`，Enter / Space 等同点击；焦点离开整项即收起 |
-| **行内文字链接 1** | 链接 | 正文内联链接（`p` / `li` / `blockquote` / `table` 内的 `a`）、封面内的正文链接 | `--sw-link-hover (text-decoration-color)` | `active`、`press` | `pointer` | 静止是墨色下划线，悬停换 `--sw-accent`，字色不变 |
-| **行内文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、目录页标题、搜索结果、评论链接、gitalk 提示文字 | `--sw-link-hover (text-decoration-color)` | `active`、`press` | `pointer` | 同上，只是静止为透明下划线 |
+| **正文文字链接 1** | 链接 | 正文内联链接（`p` / `li` / `blockquote` / `table` 内的 `a`）、封面内的正文链接 | `--sw-link-hover (text-decoration-color)` | `active`、`press` | `pointer` | 静止是墨色下划线，悬停换 `--sw-accent`，字色不变 |
+| **正文文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、目录页标题、搜索结果、评论链接、gitalk 提示文字 | `--sw-link-hover (text-decoration-color)` | `active`、`press` | `pointer` | 同上，只是静止为透明下划线 |
 | **正文图标链接** | 链接 | about-me 图标 | `--sw-on (color)` | `active`、`press` | `pointer` | swiss 不缩放，只把文字色换成墨色；观感接近幽灵图标，但语义是正文里的图标链接 |
-| **不带激活态按钮** | 按钮 | widgets 九个图标、侧栏开关、toc 分页箭头、看大图左右箭头、cover chevron | `--sw-fill (background-color)`、`--sw-line (border-color)`、`--sw-on (color)` | `active` | `pointer` | 悬停即纸墨互换 |
+| **正文图片链接** | 链接 | 目录卡片、站点卡片 | `--global-image-link-filter-hover (filter)` | `active`、`press` | `pointer` | 静止时显示原图，悬停时仅对图片应用 `contrast(1.06)`，不缩放。Gitalk 登录图标沿用此效果，保留按钮语义 |
+| **不带激活态按钮** | 按钮 | widgets 九个图标、侧栏开关、toc 分页箭头、搜索框清空按钮（直角方形）、看大图左右箭头、cover chevron | `--sw-fill (background-color)`、`--sw-line (border-color)`、`--sw-on (color)` | `active` | `pointer` | 悬停即纸墨互换 |
 | **带激活态按钮** | 按钮 | gitalk 预览、TOC 切换器、字号预设 | `--sw-fill (background-color)`、`--sw-fill-inverse (background-color)`、`--sw-line (border-color)`、`--sw-on (color)` | — | `pointer`；TOC 切换器、字号预设的选中项 `default` | `active` 为墨底；激活后再悬停反相成 `--sw-fill-inverse`；按下与悬停同态；gitalk 预览的激活条件是 `.gt-header-textarea` 带 `hide` 类 |
 | **常驻激活按钮** | 按钮 | gitalk 登录与发布、复制代码 | `--sw-fill (background-color)`、`--sw-fill-inverse (background-color)`、`--sw-line (border-color)`、`--sw-on (color)` | — | `pointer` | 静止即激活态，悬停褪色 |
 | **输入框** | 输入 | 搜索框、分页输入框、gitalk 文本框 | `--sw-line (border-color)` | `press` | `text` | `hover` 兼作 `:focus` |

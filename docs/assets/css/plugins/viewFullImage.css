@@ -139,7 +139,7 @@ img:not(.ignore-view-full-image-img):not(.emoji) {
 }
 
 img:not(.ignore-view-full-image-img):not(.emoji):hover {
-    filter: brightness(var(--global-brightness-weak));
+    filter: var(--global-brightness-weak);
 }
 
 img:not(.ignore-view-full-image-img):not(.emoji) {

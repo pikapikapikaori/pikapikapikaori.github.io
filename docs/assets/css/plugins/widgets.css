@@ -77,11 +77,11 @@
 }
 
 .page-right-tools-widgets-span:hover {
-    transform: scale(var(--global-scale-hover));
+    transform: var(--global-scale-hover);
 }
 
 .page-right-tools-widgets-span:active {
-    transform: scale(var(--global-scale-press));
+    transform: var(--global-scale-press);
 }
 
 .page-right-tools-widgets-span>svg {
@@ -223,17 +223,17 @@
 
 .theme-picker-preset-color-btn-div:hover {
     border-color: var(--global-control-border-hover);
-    transform: scale(var(--global-scale-hover));
+    transform: var(--global-scale-hover);
 }
 
 .theme-picker-preset-color-btn-div.is-active {
     border-color: var(--global-control-border-active);
-    transform: scale(var(--global-scale-active));
+    transform: var(--global-scale-active);
 }
 
 .theme-picker-preset-color-btn-div:active {
     border-color: var(--global-control-border-press);
-    transform: scale(var(--global-scale-press));
+    transform: var(--global-scale-press);
 }
 
 .theme-picker-pattern-layer {
@@ -313,17 +313,17 @@
 
 .color-picker-preset-color-btn-div:hover {
     border-color: var(--global-control-border-hover);
-    transform: scale(var(--global-scale-hover));
+    transform: var(--global-scale-hover);
 }
 
 .color-picker-preset-color-btn-div.is-active {
     border-color: var(--global-control-border-active);
-    transform: scale(var(--global-scale-active));
+    transform: var(--global-scale-active);
 }
 
 .color-picker-preset-color-btn-div:active {
     border-color: var(--global-control-border-press);
-    transform: scale(var(--global-scale-press));
+    transform: var(--global-scale-press);
 }
 
 /* 字号切换 */

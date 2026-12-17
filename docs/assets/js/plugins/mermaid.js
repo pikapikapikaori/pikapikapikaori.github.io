@@ -98,7 +98,7 @@ function plugin(hook, vm) {
         stopScroll = onListen(document, 'scroll', function () {
             for (const [container, reset] of activeCharts) {
                 const rect = container.getBoundingClientRect()
-                if (rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth) reset()
+                if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= window.innerHeight || rect.left >= window.innerWidth) reset()
             }
         }, { passive: true })
 

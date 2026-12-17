@@ -44,11 +44,13 @@ function plugin(hook, vm) {
         const name = localizedNames[tag]
         if (!name) return `[${tag}]`
 
-        const alt = (el.getAttribute('alt') || '').trim()
-        if (!alt) return `[${name}]`
+        const text = el.getAttribute('alt')?.trim() ||
+            el.getAttribute('title')?.trim() ||
+            el.getAttribute('aria-label')?.trim()
+        if (!text) return `[${name}]`
 
         const separator = localizedNames.separator
-        return `[${name}${separator}${alt}]`
+        return `[${name}${separator}${text}]`
     }
 
     hook.afterEach(function (html) {

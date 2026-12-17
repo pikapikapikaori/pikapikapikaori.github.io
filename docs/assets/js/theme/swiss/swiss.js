@@ -1,4 +1,5 @@
 import { takeSlots, setupPlugin } from './plugin.js'
+import { imageButtonClass } from '../../plugins/viewFullImage.js'
 import { tocPageDivClass } from '../../plugins/tocPage.js'
 import { createStorage } from '../../utils/storage.js'
 import { docsifyClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
@@ -14,6 +15,7 @@ import {
     getAllEls,
     getElByClass,
     setCssVar,
+    setAttrs,
     getData,
     setData
 } from '../../utils/dom.js'
@@ -51,7 +53,7 @@ function isBlankText(node) {
 function imgIn(el) {
     if (!el || el.nodeType !== 1) return null
     if (el.tagName === 'IMG') return el
-    if (el.tagName === 'CENTER' || el.tagName === 'A' || el.tagName === 'PICTURE') {
+    if (el.matches(`center, a, picture, .${imageButtonClass}`)) {
         return getEl('img', el)
     }
     return null
@@ -70,7 +72,7 @@ function isMediaContent(node) {
     if (node.nodeType === 3) return !node.textContent.trim()
     if (node.nodeType !== 1) return false
     if (node.matches('img, video, iframe, source, br, .img-caption, figcaption')) return true
-    if (!node.matches('p, div, center, a, picture, figure')) return false
+    if (!node.matches(`p, div, center, a, picture, figure, .${imageButtonClass}`)) return false
     return Array.from(node.childNodes).every(isMediaContent)
 }
 
@@ -132,12 +134,14 @@ function readCols() {
     return colsStorage.getItem(colsKey) === '1' ? 1 : 2
 }
 
-function applyCols(root, cols) {
+function applyCols(root, cols, text) {
     if (!root) return
     setData(root, 'swCols', cols)
+    const label = cols === 2 ? text.singleColumn : text.twoColumns
     for (const btn of getAllEls('.sw-cols button', root)) {
         toggleClass(btn, elementStatus.isActive, cols === 2)
         btn.innerHTML = colsIcons[cols]
+        setAttrs(btn, { title: label, 'aria-label': label })
     }
 }
 
@@ -145,16 +149,13 @@ function persistCols(cols) {
     colsStorage.setItem(colsKey, String(cols))
 }
 
-function setCols(root, cols) {
-    applyCols(root, cols)
-    persistCols(cols)
-}
-
-function buildColsControl(root) {
+function buildColsControl(root, text) {
     const wrap = createEl('div', { className: 'sw-cols' })
     const btn = createEl('button', { attrs: { type: 'button' } })
     onListen(btn, 'click', () => {
-        setCols(root, Number(getData(root, 'swCols')) === 1 ? 2 : 1)
+        const cols = Number(getData(root, 'swCols')) === 1 ? 2 : 1
+        applyCols(root, cols, text)
+        persistCols(cols)
     })
     wrap.appendChild(btn)
 
@@ -185,7 +186,7 @@ function buildNavWordmark() {
     nav.insertBefore(link, nav.firstChild)
 }
 
-function buildMast(root, slots) {
+function buildMast(root, slots, text) {
     const h1 = getEl(':scope > h1', root)
 
     const slotsAt = at => (slots || []).reduce((out, slot) => {
@@ -223,7 +224,7 @@ function buildMast(root, slots) {
     const meta = createEl('div', { className: 'sw-meta' })
     slotsAt('meta').forEach(el => meta.appendChild(el))
 
-    meta.appendChild(buildColsControl(root))
+    meta.appendChild(buildColsControl(root, text))
     line.appendChild(meta)
 
     if (bylineQuote) {
@@ -327,7 +328,8 @@ function setupMotion(root) {
         }
     }
 
-    if (!targets.length) return
+    const cover = getEl('.sw-cover', root)
+    if (!targets.length && !cover) return
 
     const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -343,6 +345,7 @@ function setupMotion(root) {
         setData(el, 'swIn', '')
         observer.observe(el)
     }
+    if (cover) observer.observe(cover)
 
     return observer
 }
@@ -357,9 +360,9 @@ export function renderTheme(options) {
         setData(root, 'swOn', '1')
         demoteSidebarTitle()
         buildNavWordmark()
-        buildMast(root, takeSlots(root))
+        buildMast(root, takeSlots(root), options.text.themeLocal)
         buildSections(root)
-        applyCols(root, readCols())
+        applyCols(root, readCols(), options.text.themeLocal)
         addClass(document.documentElement, 'sw-active')
         observer = setupMotion(root)
 
@@ -367,7 +370,7 @@ export function renderTheme(options) {
         if (title) titleTimer = window.setTimeout(() => addClass(title, 'sw-in'), 60)
     }
 
-    const stopPlugin = setupPlugin(root)
+    const stopPlugin = setupPlugin(root, options.text)
 
     onCleanup(() => {
         window.clearTimeout(titleTimer)

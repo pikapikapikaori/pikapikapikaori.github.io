@@ -1,156 +1,10 @@
 (function () {
-    const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-    const ordinalSuffix = day => {
-        if (day > 3 && day < 21) return 'th'
-
-        switch (day % 10) {
-            case 1: return 'st'
-            case 2: return 'nd'
-            case 3: return 'rd'
-            default: return 'th'
-        }
-    }
-
-    const i18nDefault = 'zh-cn'
-
-    const i18nTexts = {
-        'en-us': {
-            dateFormats: (m, d, y) => `${enMonths[m - 1]} ${d}${ordinalSuffix(d)}, ${y}`,
-            firstPublished: 'This page is first published on ',
-            created: 'Publish date: ',
-            lastUpdated: 'Last edited on: ',
-            commentTitle: 'Comments',
-            commentCount: 'comments',
-            commentNewest: 'Newest first ↓',
-            commentOldest: 'Oldest first ↑',
-            commentEmpty: 'No comments yet',
-            commentExpandText: 'Read more',
-            commentCollapseText: 'Show less',
-            commentError: 'Comments unavailable',
-            commentContentLimited: 'Content exceeds the maximum length and has been shortened',
-            commentReply: 'Reply',
-            commentQuoteMissing: 'Quoted comment is unavailable',
-            searchPlaceholder: 'Type to search',
-            searchNoData: 'No Results',
-            previous: 'PREVIOUS',
-            next: 'NEXT',
-            copyButton: 'Copy to clipboard',
-            copyError: 'Error',
-            copySuccess: 'Copied',
-            words: 'words',
-            minute: 'min',
-            toc: 'Contents',
-            articles: 'Articles',
-            commentInfo: 'Yi-Yang Li',
-            commentCopy: 'All Rights Reserved.',
-            divider: ' · ',
-            htmlLang: 'en',
-            nameLink: '#/en-us/'
-        },
-        'jp': {
-            dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`,
-            firstPublished: '初出：',
-            created: '公開日：',
-            lastUpdated: '最終編集日：',
-            commentTitle: 'コメント',
-            commentCount: '件',
-            commentNewest: '新しい順 ↓',
-            commentOldest: '古い順 ↑',
-            commentEmpty: 'コメントはありません',
-            commentExpandText: '全文を表示',
-            commentCollapseText: '全文を折りたたむ',
-            commentError: 'コメントを取得できません',
-            commentContentLimited: '本文は最大文字数を超えるため省略されています',
-            commentReply: '返信',
-            commentQuoteMissing: '引用されたコメントは利用できません',
-            searchPlaceholder: '検索',
-            searchNoData: '結果がありません',
-            previous: '前',
-            next: '次',
-            copyButton: 'クリックしてコピー',
-            copyError: 'エラー',
-            copySuccess: 'コピーしました',
-            words: '字',
-            minute: '分',
-            toc: '目次',
-            articles: '文章一覧',
-            commentInfo: '<ruby>李亦楊<rt>リエキヨウ</rt></ruby>',
-            commentCopy: '無断転載を禁じます',
-            divider: ' ・ ',
-            htmlLang: 'ja',
-            nameLink: '#/jp/'
-        },
-        'zh-cn': {
-            dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`,
-            firstPublished: '本文首发于',
-            created: '发表日期：',
-            lastUpdated: '最后编辑于：',
-            commentTitle: '评论',
-            commentCount: '条',
-            commentNewest: '时间倒序 ↓',
-            commentOldest: '时间正序 ↑',
-            commentEmpty: '暂无评论',
-            commentExpandText: '展开全文',
-            commentCollapseText: '收起全文',
-            commentError: '评论暂不可用',
-            commentContentLimited: '内容超过最大字符数，已截取显示',
-            commentReply: '回复',
-            commentQuoteMissing: '引用的评论已不可用',
-            searchPlaceholder: '搜索',
-            searchNoData: '找不到结果',
-            previous: '上一篇',
-            next: '下一篇',
-            copyButton: '点击复制',
-            copyError: '错误',
-            copySuccess: '复制成功',
-            words: '字',
-            minute: '分钟',
-            toc: '目录',
-            articles: '文章列表',
-            commentInfo: '李亦杨',
-            commentCopy: '版权所有',
-            divider: ' · ',
-            htmlLang: 'zh-Hans',
-            nameLink: '#/'
-        }
-    }
-
-    // 全部 locale（含默认），顺序即 i18nTexts 的 key 顺序
-    const i18nAllLocales = Object.keys(i18nTexts)
-
-    // 非默认 locale，用于 alias / breadcrumb
-    const i18nLocales = i18nAllLocales.filter(locale => locale !== i18nDefault)
-
-    // locale -> 路径前缀
-    const i18nPathMap = Object.fromEntries(
-        i18nAllLocales.map(locale => [
-            locale,
-            locale === i18nDefault ? '/' : `/${locale}/`
-        ])
-    )
-
-    // 路径前缀数组，顺序同 i18nTexts
-    const i18nLocalePrefixes = i18nAllLocales.map(locale => i18nPathMap[locale])
-
-    // search.pathNamespaces
-    const i18nPathNamespaces = i18nLocales.map(locale => `/${locale}`)
-
-    // i18n 文案生成器
-    const cali18nText = key => ({
-        ...Object.fromEntries(
-            i18nAllLocales.map(locale => [
-                i18nPathMap[locale],
-                i18nTexts[locale][key]
-            ])
-        ),
-        default: i18nTexts[i18nDefault][key]
-    })
+    const i18n = window.$i18n.cal
 
     window.$docsify = {
         name: 'ピカピカピ',
         repo: '',
-        coverpage: i18nLocalePrefixes,
+        coverpage: i18n.localePath.localePrefixes,
         loadNavbar: true,
         loadSidebar: true,
         subMaxLevel: 3,
@@ -159,12 +13,12 @@
 
         alias: {
             '/.*_navbar\\.md$': function (path) {
-                const locale = i18nLocales.find(l => path.includes(l))
+                const locale = i18n.localePath.locales.find(l => path.includes(l))
                 return locale ? '/' + locale + '/_navbar.md' : '/_navbar.md'
             }
         },
 
-        nameLink: cali18nText('nameLink'),
+        nameLink: i18n.docsify.nameLink,
 
         notFoundPage: {
             '/jp': 'jp/404/_404.md',
@@ -188,25 +42,25 @@
         search: {
             paths: 'auto',
             depth: 4,
-            placeholder: cali18nText('searchPlaceholder'),
-            noData: cali18nText('searchNoData'),
+            placeholder: i18n.search.placeholder,
+            noData: i18n.search.noData,
             hideOtherSidebarContent: true,
-            pathNamespaces: i18nPathNamespaces,
+            pathNamespaces: i18n.localePath.pathNamespaces,
         },
 
         // 翻页
         pagination: {
-            previousText: cali18nText('previous'),
-            nextText: cali18nText('next'),
+            previousText: i18n.pagination.previousText,
+            nextText: i18n.pagination.nextText,
             crossChapter: false,
             crossChapterText: false,
         },
 
         // 复制代码
         copyCode: {
-            buttonText: cali18nText('copyButton'),
-            errorText: cali18nText('copyError'),
-            successText: cali18nText('copySuccess')
+            buttonText: i18n.copyCode.buttonText,
+            errorText: i18n.copyCode.errorText,
+            successText: i18n.copyCode.successText
         },
 
         // 支持 mermaid
@@ -221,37 +75,21 @@
             enable: true,
             use: 'builtin',
             footerInnerHtml: '<small>&copy; 2023 - {comment_footer-yyyy}{comment_footer-divider}{comment_footer-info}{comment_footer-divider}{comment_footer-copy}</small>',
-            localization: {
-                info: cali18nText('commentInfo'),
-                copy: cali18nText('commentCopy'),
-                divider: cali18nText('divider')
-            },
+            localization: i18n.commentWithFooter.footer,
             commentConfig: {
                 ownerId: 'pikapikapikaori',
                 pageSize: 5,
                 quotePreviewLength: 80,
                 maxCommentLength: 240,
                 contentPreviewLines: 6,
-                dateFormat: cali18nText('dateFormats'),
-                localization: {
-                    title: cali18nText('commentTitle'),
-                    count: cali18nText('commentCount'),
-                    newest: cali18nText('commentNewest'),
-                    oldest: cali18nText('commentOldest'),
-                    empty: cali18nText('commentEmpty'),
-                    expandText: cali18nText('commentExpandText'),
-                    collapseText: cali18nText('commentCollapseText'),
-                    error: cali18nText('commentError'),
-                    contentLimited: cali18nText('commentContentLimited'),
-                    reply: cali18nText('commentReply'),
-                    quoteMissing: cali18nText('commentQuoteMissing'),
-                },
+                dateFormat: i18n.dateFormat,
+                localization: i18n.commentWithFooter.commentConfig,
             },
             gitalkConfig: {
                 clientID: '6a54e5946401951488d1',
                 clientSecret: '5ca9de120592a9908348d09480cea6917112a4ec',
                 proxy: '/_cross_origin?identity=main&url=https://github.com/login/oauth/access_token',
-                repo: 'pikapikapi-blog',
+                repo: 'pikapikapikaori.github.io',
                 owner: 'pikapikapikaori',
                 admin: ['pikapikapikaori'],
                 distractionFreeMode: false,
@@ -264,10 +102,7 @@
             position: 'top',
             float: 'right',
             fontsize: '0.9rem',
-            localization: {
-                words: cali18nText('words'),
-                minute: cali18nText('minute'),
-            },
+            localization: i18n.countWords,
             isExpected: true,
         },
 
@@ -275,13 +110,14 @@
         tocPage: {
             enable: true,
             recentAmount: 8,
+            localization: i18n.tocPage,
             renderStyle: 'card',
-            dateFormat: cali18nText('dateFormats'),
+            dateFormat: i18n.dateFormat,
             columns: 2,
             narrowColumns: 1,
             defaultImg: 'assets/resources/img/default/picture-2.gif',
-            localPath: i18nLocales,
-            coverPath: i18nLocalePrefixes
+            localPath: i18n.localePath.locales,
+            coverPath: i18n.localePath.localePrefixes
         },
 
         // 添加动态封面
@@ -297,21 +133,20 @@
         // 添加 breadcrumb 头
         breadcrumb: {
             enable: true,
-            localization: i18nLocales
+            localization: i18n.localePath.locales
         },
 
         // 修改 docsify 与插件原生样式
         markdownHelper: {
             enable: true,
             highlightNavMenuCurrent: false,
+            localization: i18n.markdownHelper
         },
 
         // 更改 html lang 信息
         htmlLang: {
             enable: true,
-            localization: {
-                lang: cali18nText('htmlLang')
-            }
+            localization: i18n.htmlLang
         },
 
         // 添加小组件
@@ -320,6 +155,7 @@
             top: 20,
             topOffset: 500,
             defaultTheme: 'swiss',
+            localization: i18n.widgets,
             storage: 'local',
             live2d: [
                 {
@@ -336,67 +172,118 @@
                     hitArea: { x: 190, y: 30, w: 110, h: 270 }
                 }
             ],
+            colorPicker: [0, 30, 60, 90, 180, 250, 270, 300, 330, 345],
+            fontSize: [
+                { size: 14, icon: 0.625 },
+                { size: 16, icon: 0.75 },
+                { size: 18, icon: 0.875 },
+                { size: 20, icon: 1 },
+                { size: 22, icon: 1.125 }
+            ],
             themes: [
                 {
                     name: 'default',
-                    css: 'assets/css/theme/default'
+                    css: 'assets/css/theme/default',
+                    icon: '--light-color: #fff; --dark-color: #3f3f3f; --l: #c7a2ec; --l-soft: #c7a2ec66; --d: #c7a2ec; --d-soft: #c7a2ec66;'
                 },
                 {
                     name: 'lavender',
-                    css: 'assets/css/theme/lavender'
+                    css: 'assets/css/theme/lavender',
+                    icon: '--light-color: #f5f0fa; --dark-color: #1f1830; --l: #cda2ec; --l-soft: #cda2ec66; --d: #cda2ec; --d-soft: #cda2ec66;'
                 },
                 {
                     name: 'kraft',
-                    css: 'assets/css/theme/kraft'
+                    css: 'assets/css/theme/kraft',
+                    icon: '--light-color: #f4ecd8; --dark-color: #2a1f14; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #ecc7a2; --d-soft: #ecc7a266;'
                 },
                 {
                     name: 'matcha',
-                    css: 'assets/css/theme/matcha'
+                    css: 'assets/css/theme/matcha',
+                    icon: '--light-color: #e3efd1; --dark-color: #1e3328; --l: #c7eca2; --l-soft: #c7eca266; --d: #c7eca2; --d-soft: #c7eca266;'
                 },
                 {
                     name: 'kirby',
-                    css: 'assets/css/theme/kirby'
+                    css: 'assets/css/theme/kirby',
+                    icon: '--light-color: #ffeef4; --dark-color: #1a2238; --l: #eca2bb; --l-soft: #eca2bb66; --d: #a2aeec; --d-soft: #a2aeec66;'
                 },
                 {
                     name: 'catppuccin',
-                    css: 'assets/css/theme/catppuccin'
+                    css: 'assets/css/theme/catppuccin',
+                    icon: '--light-color: #eff1f5; --dark-color: #1e1e2e; --l: #c1a2ec; --l-soft: #c1a2ec66; --d: #c1a2ec; --d-soft: #c1a2ec66;'
                 },
                 {
                     name: 'gold',
-                    css: 'assets/css/theme/gold'
+                    css: 'assets/css/theme/gold',
+                    icon: '--light-color: #f5f0e8; --dark-color: #0a0a0a; --l: #ecdaa2; --l-soft: #ecdaa266; --d: #ecdaa2; --d-soft: #ecdaa266;'
                 },
                 {
                     name: 'calligraphy',
-                    css: 'assets/css/theme/calligraphy'
+                    css: 'assets/css/theme/calligraphy',
+                    icon: {
+                        common: '--light-color: #fbfbf5; --dark-color: #1a2028; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #a2c7ec; --d-soft: #a2c7ec66;',
+                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .18) 1px, transparent 1px); background-size: 0.375rem 0.375rem;',
+                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .1) 1px, transparent 1px); background-size: 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'typography',
-                    css: 'assets/css/theme/typography'
+                    css: 'assets/css/theme/typography',
+                    icon: {
+                        common: '--light-color: #fafaf5; --dark-color: #1e2128; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #a2c7ec; --d-soft: #a2c7ec66;',
+                        light: 'background-image: radial-gradient(circle, rgba(180, 200, 220, .12) .7px, transparent 1.1px); background-size: 0.375rem 0.375rem;',
+                        dark: 'background-image: radial-gradient(circle, rgba(80, 100, 120, .25) .7px, transparent 1.1px); background-size: 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'misty',
-                    css: 'assets/css/theme/misty'
+                    css: 'assets/css/theme/misty',
+                    icon: {
+                        common: '--light-color: #fbfbf5; --dark-color: #14171c; --l: #a2d9ec; --l-soft: #a2d9ec66; --d: #a2d9ec; --d-soft: #a2d9ec66;',
+                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .32) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .32) 1px, transparent 1px), linear-gradient(rgba(120, 160, 200, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .18) 1px, transparent 1px); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;',
+                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .20) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .20) 1px, transparent 1px), linear-gradient(rgba(120, 160, 200, .10) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .10) 1px, transparent 1px); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'sunlit',
-                    css: 'assets/css/theme/sunlit'
+                    css: 'assets/css/theme/sunlit',
+                    icon: {
+                        common: '--light-color: #faf6ee; --dark-color: #1a1614; --l: #eca2ae; --l-soft: #eca2ae66; --d: #eca2ae; --d-soft: #eca2ae66;',
+                        light: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(180, 160, 130, .22) 0.5rem calc(0.5rem + 1px));',
+                        dark: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(200, 180, 150, .10) 0.5rem calc(0.5rem + 1px));'
+                    }
                 },
                 {
                     name: 'linen',
-                    css: 'assets/css/theme/linen'
+                    css: 'assets/css/theme/linen',
+                    icon: {
+                        common: '--light-color: #f7f3ec; --dark-color: #18150f; --l: #eca2ae; --l-soft: #eca2ae66; --d: #eca2ae; --d-soft: #eca2ae66;',
+                        light: 'background-image: repeating-linear-gradient(45deg, rgba(160, 140, 110, .12) 0 1px, transparent 1px 0.375rem), repeating-linear-gradient(-45deg, rgba(160, 140, 110, .12) 0 1px, transparent 1px 0.375rem);',
+                        dark: 'background-image: repeating-linear-gradient(45deg, rgba(180, 160, 120, .08) 0 1px, transparent 1px 0.375rem), repeating-linear-gradient(-45deg, rgba(180, 160, 120, .08) 0 1px, transparent 1px 0.375rem);'
+                    }
                 },
                 {
                     name: 'cross',
-                    css: 'assets/css/theme/cross'
+                    css: 'assets/css/theme/cross',
+                    icon: {
+                        common: '--light-color: #f7fafc; --dark-color: #12161c; --l: #d3a2ec; --l-soft: #d3a2ec66; --d: #a2d3ec; --d-soft: #a2d3ec66;',
+                        light: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%236a8aaa%22%20stroke-opacity%3D%220.30%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;',
+                        dark: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%237a9abb%22%20stroke-opacity%3D%220.26%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;'
+                    }
                 },
                 {
                     name: 'haunted',
-                    css: 'assets/css/theme/haunted'
+                    css: 'assets/css/theme/haunted',
+                    icon: {
+                        common: '--light-color: #faf8fd; --dark-color: #100e17; --l: #ecc1a2; --l-soft: #ecc1a266; --d: #ecc1a2; --d-soft: #ecc1a266;',
+                        light: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .10), transparent 70%), radial-gradient(circle, rgba(124, 71, 201, .13) 1px, transparent 1.5px); background-size: 100% 100%, 0.375rem 0.375rem;',
+                        dark: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .22), transparent 70%), radial-gradient(circle, rgba(255, 170, 80, .10) 1px, transparent 1.5px); background-size: 100% 100%, 0.375rem 0.375rem;'
+                    }
                 },
                 {
                     name: 'swiss',
                     css: 'assets/css/theme/swiss',
-                    js: 'assets/js/theme/swiss'
+                    js: 'assets/js/theme/swiss',
+                    icon: '--light-color: #fff; --dark-color: #0d0d0d; --l: #eca2a8; --l-soft: #eca2a866; --d: #eca2a8; --d-soft: #eca2a866;'
                 }
             ]
         },
@@ -404,20 +291,13 @@
         // 目录、文章列表切换
         tocSwitcher: {
             enable: true,
-            localization: {
-                toc: cali18nText('toc'),
-                list: cali18nText('articles'),
-            }
+            localization: i18n.tocSwitcher
         },
 
         // 添加替换 Markdown 中的 Html 注释
         htmlReplace: {
             enable: true,
-            localization: {
-                firstPublished: cali18nText('firstPublished'),
-                created: cali18nText('created'),
-                lastUpdated: cali18nText('lastUpdated')
-            },
+            localization: i18n.htmlReplace,
             links: {
                 github: 'https://github.com/pikapikapikaori/',
                 email: 'mailto:Lyy8759@outlook.com',
@@ -519,28 +399,26 @@
                 {
                     type: 'block',
                     tag: 'toc-card-wrap',
-
                     startHtml: '<div class="toc-page-div">',
                     endHtml: '</div>'
                 },
                 {
                     type: 'block',
                     tag: 'toc-card',
-
                     startHtml: '<a class="toc-page-display-a" ',
                     endHtml: '</div></a>'
                 },
                 {
                     type: 'inline',
                     tag: 'toc-card-href',
-                    startHtml: 'href="',
-                    endHtml: '" target="_blank"><div class="toc-page-display-div">'
+                    startHtml: 'target="_blank" ',
+                    endHtml: '><div class="toc-page-display-div">'
                 },
                 {
                     type: 'inline',
                     tag: 'toc-card-img',
-                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" src="',
-                    endHtml: '"></center></div>'
+                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" ',
+                    endHtml: '></center></div>'
                 },
                 {
                     type: 'inline',
@@ -586,7 +464,7 @@
                 {
                     type: 'entire',
                     tag: 'about-page-links',
-                    entireHtml: '<div class="main-page-about-me-links"><a href="{html_replace-link_github}" target="_blank" rel="noopener">{html_replace-icon_github}</a><a href="{html_replace-link_email}" target="_blank" rel="noopener">{html_replace-icon_email}</a><a href="{html_replace-link_feed}" target="_blank" rel="noopener">{html_replace-icon_feed}</a></div>'
+                    entireHtml: '<div class="main-page-about-me-links"><a href="{html_replace-link_github}" title="{html_replace-i18n_githubProfile}" aria-label="{html_replace-i18n_githubProfile}" target="_blank" rel="noopener">{html_replace-icon_github}</a><a href="{html_replace-link_email}" title="{html_replace-i18n_sendEmail}" aria-label="{html_replace-i18n_sendEmail}" target="_blank" rel="noopener">{html_replace-icon_email}</a><a href="{html_replace-link_feed}" title="{html_replace-i18n_atomFeed}" aria-label="{html_replace-i18n_atomFeed}" target="_blank" rel="noopener">{html_replace-icon_feed}</a></div>'
                 },
 
                 /* Multiple Image Container */
@@ -689,8 +567,8 @@
                 {
                     type: 'inline',
                     tag: 'video-link',
-                    startHtml: '<video class="article-video" controls preload="metadata" playsinline src="',
-                    endHtml: '"></video>'
+                    startHtml: '<video class="article-video" controls preload="metadata" playsinline ',
+                    endHtml: '></video>'
                 },
 
                 /* Frame */
@@ -698,26 +576,27 @@
                     type: 'inline',
                     tag: 'iframe-link',
                     startHtml: '<iframe width="100%" ',
-                    endHtml: ' frameborder="0" loading="lazy" title="Embedded Website" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>'
+                    endHtml: ' frameborder="0" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>'
                 },
                 {
                     type: 'inline',
                     tag: 'iframe-video-link',
-                    startHtml: '<iframe style="aspect-ratio: var(--global-aspect-ratio-tv);" src="',
-                    endHtml: '" title="Video Player" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
+                    startHtml: '<iframe style="aspect-ratio: var(--global-aspect-ratio-tv);" ',
+                    endHtml: ' frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
                 }
             ]
         },
 
         // 添加查看大图
         viewFullImage: {
-            enable: true
+            enable: true,
+            localization: i18n.viewFullImage
         },
 
         // 添加文章日期
         articleDate: {
             enable: true,
-            dateFormat: cali18nText('dateFormats')
+            dateFormat: i18n.dateFormat
         },
 
         // 添加链接标记样式

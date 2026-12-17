@@ -101,6 +101,6 @@ body.close:not(.has-toc) .content-fade-edge::before {
 }
 
 body.image-viewer-open .fade-edge::before {
-    opacity: 0 !important;
+    opacity: 0;
     transition: none;
 }

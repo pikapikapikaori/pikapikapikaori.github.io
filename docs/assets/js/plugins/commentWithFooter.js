@@ -17,7 +17,25 @@ let commentWithFooterOptions = {
         quotePreviewLength: 80,
         maxCommentLength: 240,
         contentPreviewLines: 6,
-        localization: {},
+        dateFormat: 'YYYY.MM.DD',
+        localization: {
+            commentPages: 'Comment pagination',
+            prevComments: 'Previous page of comments',
+            nextComments: 'Next page of comments',
+            commentPage: 'Comment page number',
+            title: 'Comments',
+            countOne: 'comment',
+            count: 'comments',
+            newest: 'Newest first ↓',
+            oldest: 'Oldest first ↑',
+            empty: 'No comments yet',
+            expandText: 'Read more',
+            collapseText: 'Show less',
+            error: 'Comments unavailable',
+            contentLimited: 'Content exceeds the maximum length and has been shortened',
+            reply: 'Reply',
+            quoteMissing: 'Quoted comment is unavailable'
+        },
     },
     gitalkConfig: {
         clientID: '',
@@ -186,8 +204,6 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
     const localized = calLocalized(config.localization, routePath)
     const dateFormat = calLocalized({dateFormat: config.dateFormat}, routePath).dateFormat
 
-    const t = key => localized[key] ?? ''
-
     const markdownCache = new Map()
     function renderMarkdown(source) {
         // Fresh standard options keep Docsify's TOC renderer out of comments.
@@ -273,7 +289,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         const quote = createEl('blockquote', {className: commentClasses.quote})
         const target = commentsById.get(targetId)
         if (!target) {
-            quote.append(createEl('p', {className: commentClasses.quoteMissing, text: t('quoteMissing')}))
+            quote.append(createEl('p', {className: commentClasses.quoteMissing, text: localized['quoteMissing']}))
             return quote
         }
 
@@ -283,7 +299,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         const chars = Array.from(markdownFor(target).text)
         const limit = Math.max(0, Math.floor(Number(config.quotePreviewLength) || 0))
         const relation = createEl('span', {className: commentClasses.quoteAuthor})
-        const reply = document.createTextNode(t('reply'))
+        const reply = document.createTextNode(localized['reply'])
         const author = createEl('span', {className: commentClasses.author, text: target.author.name})
         const space = document.createTextNode(' ')
         relation.append(...(reverse ? [author, space, reply] : [reply, space, author]))
@@ -334,7 +350,8 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         const avatar = createEl('span', {className: commentClasses.avatar, text: [...data.author.name][0]})
         if (data.author.avatar) {
             const image = createEl('img', {className: ignoreViewFullImageClass})
-            setAttrs(image, {alt: ''})
+            const avatarText = data.author.name + ' avatar'
+            setAttrs(image, {alt: avatarText, title: avatarText, 'aria-label': avatarText})
             setAttrs(image, {src: data.author.avatar})
             onListen(image, 'error', () => image.remove(), {once: true})
             avatar.append(image)
@@ -369,7 +386,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         }
 
         if (markdown.limited) {
-            detail.append(createEl('p', {className: commentClasses.limited, text: t('contentLimited')}))
+            detail.append(createEl('p', {className: commentClasses.limited, text: localized['contentLimited']}))
         }
 
         const incoming = orderedComments().filter(item => item.replyTo.includes(data.id))
@@ -436,7 +453,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
                     const key = 'text-' + data.id
                     const toggle = createEl('button', {
                         className: commentClasses.textControl + ' ' + commentClasses.toggle,
-                        text: t(expanded ? 'collapseText' : 'expandText'),
+                        text: expanded ? localized['collapseText'] : localized['expandText'],
                         attrs: {type: 'button'},
                         data: {focus: key},
                     })
@@ -474,12 +491,16 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
     }
 
     function paginator(current, total, key, onPage) {
-        const nav = createEl('nav', {className: commentClasses.tocPaginatorDiv})
+        const nav = createEl('nav', {
+            className: commentClasses.tocPaginatorDiv,
+            attrs: {'aria-label': localized['commentPages']}
+        })
 
         function arrowButton(direction, target, disabled) {
+            const label = direction === 'prev' ? localized['prevComments'] : localized['nextComments']
             const b = createEl('button', {
                 className: commentClasses.tocPaginatorButtonDiv + ' ' + commentClasses.paginatorHit,
-                attrs: {type: 'button'},
+                attrs: {type: 'button', title: label, 'aria-label': label},
                 data: {focus: key + '-' + direction},
             })
             onListen(b, 'click', () => onPage(target))
@@ -492,7 +513,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
 
         const field = createEl('div', {className: commentClasses.tocPaginatorInput})
         const input = createEl('input', {className: commentClasses.tocPaginatorInputBox})
-        setAttrs(input, {type: 'text', inputmode: 'numeric', pattern: '[0-9]*'})
+        setAttrs(input, {type: 'text', inputmode: 'numeric', pattern: '[0-9]*', title: localized['commentPage'], 'aria-label': localized['commentPage']})
         input.value = String(current)
         setData(input, 'focus', key + '-input')
         let committed = false
@@ -558,13 +579,13 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
 
         disclosureObserver.disconnect()
         bodyNodes.clear()
-        heading.textContent = t('title')
-        count.textContent = comments.length + ' ' + t('count')
-        sort.textContent = t(newestFirst ? 'newest' : 'oldest')
+        heading.textContent = localized['title']
+        count.textContent = comments.length + ' ' + (comments.length === 1 ? localized['countOne'] : localized['count'])
+        sort.textContent = newestFirst ? localized['newest'] : localized['oldest']
         sort.disabled = !comments.length
         contentHost.replaceChildren()
         if (!comments.length) {
-            contentHost.append(createEl('p', {className: commentClasses.empty, text: t('empty')}))
+            contentHost.append(createEl('p', {className: commentClasses.empty, text: localized['empty']}))
             return
         }
 
@@ -724,7 +745,7 @@ function plugin(hook, vm) {
                 }
 
                 const status = createEl('p', { className: commentClasses.empty })
-                status.textContent = localized.error
+                status.textContent = localized['error']
                 commentContainer.replaceChildren(status)
             })
             return

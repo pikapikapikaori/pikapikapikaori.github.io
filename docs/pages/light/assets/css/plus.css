@@ -35,6 +35,36 @@
     --global-zebra-bg: var(--table-row-alt-bg);
 }
 
+.markdown-section a {
+    overflow-wrap: anywhere;
+}
+
+.markdown-section .multi-images-container-section>p:has(>.blocked-media) {
+    line-height: inherit;
+    column-count: 1;
+}
+
+.multi-images-container-section>p>.blocked-media {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.markdown-section .katex-display>.katex {
+    white-space: normal;
+    overflow-x: auto;
+}
+
+.markdown-section .katex-display>.katex>.katex-html {
+    min-width: min-content;
+}
+
+.markdown-section :not(.katex-display)>.katex {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
+}
+
 button.toc-paginator-button-div {
     display: flex;
     margin: 0 0.75rem;

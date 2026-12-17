@@ -114,6 +114,23 @@ bash script/blog.sh help
 
 项目内数据文件中的日期按 UTC+8 存储。
 
+## 无障碍规范
+
+| 元素 | alt | title | aria-label |
+| --- | --- | --- | --- |
+| 图片 | 加 | 加 | 加 |
+| 视频、iframe | — | 加 | 加 |
+| 无文字链接 | — | 加 | 加 |
+| 图片链接 | — | 加 | 加（在链接元素上） |
+| 无文字按钮 | — | 加 | 加 |
+| 有文字链接、按钮 | — | 不加 | 不加 |
+| 输入框 | — | 加 | 加 |
+| Mermaid 图表 | — | 使用 SVG `<title>` | 使用 `aria-labelledby` |
+
+同一元素的 `alt`、`title`、`aria-label` 属性值应保持一致。图片所属的链接或按钮已有 `title` 和 `aria-label` 时，图片自身只添加 `alt`。
+
+Mermaid 图表使用 `accTitle` 和 `accDescr` 定义标题及描述，由 Mermaid 自动生成 SVG `<title>`、`<desc>`、`aria-labelledby` 和 `aria-describedby`。
+
 ## 文章相关
 
 ### 文章内链接

@@ -1,0 +1,125 @@
+(function () {
+    window.$i18n ??= { ori: {} }
+    window.$i18n.ori['jp'] = {
+        dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`,
+        docsify: {
+            nameLink: '#/jp/'
+        },
+        search: {
+            placeholder: '検索',
+            noData: '結果がありません'
+        },
+        pagination: {
+            previousText: '前',
+            nextText: '次'
+        },
+        copyCode: {
+            buttonText: 'クリックしてコピー',
+            errorText: 'エラー',
+            successText: 'コピーしました'
+        },
+        commentWithFooter: {
+            footer: {
+                info: '<ruby>李亦楊<rt>リエキヨウ</rt></ruby>',
+                copy: '無断転載を禁じます',
+                divider: ' ・ '
+            },
+            commentConfig: {
+                commentPages: 'コメントのページ送り',
+                prevComments: '前のコメントページ',
+                nextComments: '次のコメントページ',
+                commentPage: 'コメントのページ番号',
+                title: 'コメント',
+                countOne: '件',
+                count: '件',
+                newest: '新しい順 ↓',
+                oldest: '古い順 ↑',
+                empty: 'コメントはありません',
+                expandText: '全文を表示',
+                collapseText: '全文を折りたたむ',
+                error: 'コメントを取得できません',
+                contentLimited: '本文は最大文字数を超えるため省略されています',
+                reply: '返信',
+                quoteMissing: '引用されたコメントは利用できません'
+            }
+        },
+        countWords: {
+            words: '字',
+            minute: '分'
+        },
+        tocPage: {
+            articlePages: '記事一覧のページ送り',
+            prevArticles: '前の記事一覧ページ',
+            nextArticles: '次の記事一覧ページ',
+            articlePage: '記事一覧のページ番号'
+        },
+        markdownHelper: {
+            skipToContent: '本文へ移動',
+            sidebar: 'サイドメニュー',
+            clearSearch: '検索をクリア',
+            zoomChart: '図のズームを有効にする',
+            resetChart: '図の表示をリセット',
+            searchPlaceholder: '検索'
+        },
+        htmlLang: {
+            lang: 'ja'
+        },
+        widgets: {
+            switchLight: 'ライトモードに切り替える',
+            switchDark: 'ダークモードに切り替える',
+            switchAuto: 'システムの外観に合わせる',
+            tools: 'ツールバーを表示',
+            themes: 'テーマを選択',
+            color: 'テーマカラーを選択',
+            font: '文字サイズを選択',
+            themeName: '{name}テーマ',
+            themeNames: {
+                default: 'デフォルト',
+                lavender: 'ラベンダー',
+                kraft: 'クラフト紙',
+                matcha: '抹茶',
+                kirby: 'カービィ',
+                catppuccin: 'Catppuccin',
+                gold: 'ゴールド',
+                calligraphy: '書道',
+                typography: 'タイポグラフィ',
+                misty: '霧',
+                sunlit: '陽だまり',
+                linen: 'リネン',
+                cross: '十字',
+                haunted: 'ゴースト',
+                swiss: 'スイス'
+            },
+            themeLocal: {
+                singleColumn: '1 段組に切り替える',
+                twoColumns: '2 段組に切り替える'
+            },
+            hue: 'テーマの色相',
+            fontSize: '文字サイズ {size} px',
+            scrollComments: 'コメントへ移動',
+            sakura: '桜吹雪',
+            live2d: 'Live2D キャラクター',
+            progress: '読書の進捗率を表示',
+            toTop: 'ページの先頭へ戻る'
+        },
+        tocSwitcher: {
+            toc: '目次',
+            list: '文章一覧'
+        },
+        htmlReplace: {
+            githubProfile: 'GitHub プロフィールを開く',
+            sendEmail: 'メールを送る',
+            atomFeed: 'Atom フィードを購読',
+            firstPublished: '初出：',
+            created: '公開日：',
+            lastUpdated: '最終編集日：'
+        },
+        viewFullImage: {
+            imageGroup: '画像一覧',
+            viewImage: '「{name}」を拡大表示',
+            prevImage: '前の画像',
+            nextImage: '次の画像',
+            closeViewer: '画像ビューアーを閉じる'
+        }
+    }
+})()

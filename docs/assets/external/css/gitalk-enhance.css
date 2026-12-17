@@ -189,6 +189,21 @@
     transform: scale(var(--global-scale-press));
 }
 
+#comment-container .gt-comment-header {
+    padding-right: 4.25em;
+    min-height: 1.375em;
+    overflow-wrap: anywhere;
+}
+
+#comment-container .gt-comment-header:where(:has(.gt-comment-like .gt-ico-text)) {
+    padding-right: calc(4.25em + 4ch);
+}
+
+#comment-container .gt-comment-block-1,
+#comment-container .gt-comment-block-2 {
+    display: none;
+}
+
 #comment-container .gt-comment-like .gt-ico-text,
 #comment-container .gt-container .gt-comment-text,
 #comment-container .gt-container .gt-comment-date {

@@ -4,6 +4,6 @@
 
 > Don't worry, be happy.
 
-<div class="cover-page-scroll-down-chevron-div"><a href="#/en-us/#main" class="cover-page-scroll-down-chevron"><!-- svg:arrow.down --></a></div>
+<div class="cover-page-scroll-down-chevron-div"><a href="#/en-us/#main" class="cover-page-scroll-down-chevron" title="Skip to main content" aria-label="Skip to main content"><!-- svg:arrow.down --></a></div>
 
 ![](assets/resources/img/cover/cover-1.jpg)

@@ -1,6 +1,7 @@
 import { docsifyClasses } from '../utils/constants.js'
 import { createEl, getAllEls, getElByClass, onListen, setAttrs, setCssVar, setData, toggleClass } from '../utils/dom.js'
 import { video as icons } from '../utils/icons.js'
+import { isEditable, isSingleKey } from '../utils/keyboard.js'
 import { calLocalized } from '../utils/localization.js'
 
 let videoPlayerOptions = {
@@ -318,25 +319,28 @@ function setupPlayer(video, text) {
     const stopOutside = onListen(document, 'click', closeOutside)
     const stopFocus = onListen(document, 'focusin', closeOutside)
     onListen(player, 'keydown', function (event) {
-        if (center.disabled || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return
-        const key = event.key.toLowerCase()
-        if (key === 'escape' && !menu.hidden) {
+        if (center.disabled || video.controls || !isSingleKey(event)) return
+        if (event.key === 'Escape' && !menu.hidden) {
             event.preventDefault()
             toggleMenu(false)
             more.focus({ preventScroll: true })
             return
         }
-        if (event.target.matches('input')) return
-        if ((key === ' ' || key === 'enter') && event.target !== video) return
+        if (isEditable(event.target)) return
+        const key = event.code
+        const activate = key === 'Space' || key === 'Enter' || key === 'NumpadEnter'
+        if (event.repeat && (activate || key === 'KeyM' || key === 'KeyF')) return event.preventDefault()
+        if (activate && event.target !== video) return
         switch (key) {
-            case ' ':
-            case 'enter': togglePlay(); break
-            case 'arrowleft': skip(-15); break
-            case 'arrowright': skip(15); break
-            case 'arrowup': setVolume(video.volume + 0.05); break
-            case 'arrowdown': setVolume(video.volume - 0.05); break
-            case 'm': toggleMute(); break
-            case 'f': toggleFullscreen(); break
+            case 'Space':
+            case 'NumpadEnter':
+            case 'Enter': togglePlay(); break
+            case 'ArrowLeft': skip(-15); break
+            case 'ArrowRight': skip(15); break
+            case 'ArrowUp': setVolume(video.volume + 0.05); break
+            case 'ArrowDown': setVolume(video.volume - 0.05); break
+            case 'KeyM': toggleMute(); break
+            case 'KeyF': toggleFullscreen(); break
             default: return
         }
         event.preventDefault()

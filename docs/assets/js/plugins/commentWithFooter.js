@@ -3,6 +3,7 @@ import { TokenReplacer } from '../utils/tokenReplacer.js'
 import { calLocalized } from '../utils/localization.js'
 import { toDate, formatDate } from '../utils/common.js'
 import { docsifyIds } from '../utils/constants.js'
+import { bindPaginationKeys, isSingleKey, pageActions, paginationTarget } from '../utils/keyboard.js'
 import { createEl, getElById, getAllEls, addClass, setAttrs, setData, getData, setCssVar, onListen } from '../utils/dom.js'
 import { ignoreViewFullImageClass } from './viewFullImage.js'
 
@@ -199,6 +200,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
     host.replaceChildren(section)
     let newestFirst = true
     let page = 1
+    const pages = Math.ceil(comments.length / config.pageSize)
     const expandedBodies = new Set()
     const commentsById = new Map(comments.map(item => [item.id, item]))
     const localized = calLocalized(config.localization, routePath)
@@ -497,7 +499,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         })
 
         function arrowButton(direction, target, disabled) {
-            const label = direction === 'prev' ? localized['prevComments'] : localized['nextComments']
+            const label = direction === pageActions.prev ? localized['prevComments'] : localized['nextComments']
             const b = createEl('button', {
                 className: commentClasses.tocPaginatorButtonDiv + ' ' + commentClasses.paginatorHit,
                 attrs: {type: 'button', title: label, 'aria-label': label},
@@ -540,14 +542,14 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
             committed = false
         })
         onListen(input, 'keydown', event => {
-            if (event.key === 'Enter') {
+            if (event.key === 'Enter' && isSingleKey(event)) {
                 event.preventDefault()
                 commit()
             }
         })
         onListen(input, 'blur', commit)
         field.append(input, createEl('span', {text: '/'}), createEl('span', {text: String(total)}))
-        nav.append(arrowButton('prev', current - 1, current === 1), field, arrowButton('next', current + 1, current === total))
+        nav.append(arrowButton(pageActions.prev, current - 1, current === 1), field, arrowButton(pageActions.next, current + 1, current === total))
         return nav
     }
 
@@ -557,6 +559,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
     }
 
     function movePage(next) {
+        if (page === next) return
         page = next
         expandedBodies.clear()
         render()
@@ -590,7 +593,6 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         }
 
         const ordered = orderedComments()
-        const pages = Math.ceil(ordered.length / config.pageSize)
         page = Math.max(1, Math.min(page, pages))
         const list = createEl('ol', {className: commentClasses.list})
         for (const data of ordered.slice((page - 1) * config.pageSize, page * config.pageSize)) {
@@ -631,6 +633,9 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
 
     render()
     const listenerDisposers = [
+        bindPaginationKeys(section, action => {
+            movePage(paginationTarget(action, page, pages))
+        }, event => pages > 1 && !event.target.closest('audio, video, [role="slider"], [role="toolbar"]')),
         onListen(window, 'resize', refreshDisclosures),
         onListen(document, 'load', refreshDisclosures, true),
         onListen(document.fonts, 'loadingdone', refreshDisclosures),

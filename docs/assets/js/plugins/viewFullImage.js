@@ -1,6 +1,7 @@
 import { calLocalized } from '../utils/localization.js'
 import { docsifyClasses } from '../utils/constants.js'
 import { arrow } from '../utils/icons.js'
+import { bindPaginationKeys, isComposing, isSingleKey, pageActions, paginationTarget } from '../utils/keyboard.js'
 import { multiImagesContainerSectionClass } from './replaceHtmlAnnotation.js'
 import {
     onListen,
@@ -89,7 +90,8 @@ function plugin(hook, vm) {
     let lockWindowY = 0
     let lockContentY = 0
 
-    let switchImageDirection = null
+    let switchImage = null
+    let stopImageKeys
     let closeFullImage = null
 
     let wheelSwitchTimer = null
@@ -113,14 +115,8 @@ function plugin(hook, vm) {
 
         wheelSwitchAccumulated = 0
 
-        let direction
-        if (absX > absY) {
-            direction = e.deltaX < 0
-        } else {
-            direction = e.deltaY < 0
-        }
-
-        switchImageDirection(direction)
+        const delta = absX > absY ? e.deltaX : e.deltaY
+        switchImage(delta < 0 ? pageActions.prev : pageActions.next)
 
         wheelSwitchTimer = setTimeout(() => {
             wheelSwitchTimer = null
@@ -132,26 +128,14 @@ function plugin(hook, vm) {
         e.preventDefault()
     }
 
-    function preventKeyScroll(e) {
-        if (e.defaultPrevented || e.isComposing || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault()
-            switchImageDirection(e.key === 'ArrowLeft')
-        }
-
-        const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']
-        if (scrollKeys.includes(e.key)) {
-            e.preventDefault()
-        }
-    }
-
     function closeOnEscape(e) {
-        if (e.key !== 'Escape' || e.isComposing || e.keyCode === 229 ||
-            e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
-
+        if (e.key !== 'Escape' || e.defaultPrevented || isComposing(e)) return
+        const close = isSingleKey(e) && !e.repeat
+        // Prevent the dialog's native cancel from bypassing the shortcut check.
         e.preventDefault()
+        if (!close) return
         e.stopPropagation()
-        if (!e.repeat) closeFullImage()
+        closeFullImage()
     }
 
     function lockScroll() {
@@ -164,7 +148,7 @@ function plugin(hook, vm) {
 
         onListen(window, 'wheel', preventWheel, { passive: false })
         onListen(window, 'touchmove', preventTouchMove, { passive: false })
-        onListen(window, 'keydown', preventKeyScroll)
+        stopImageKeys = bindPaginationKeys(window, switchImage)
         onListen(window, 'keydown', closeOnEscape, true)
 
         addClass(document.body, imageViewerOpenClass)
@@ -176,7 +160,7 @@ function plugin(hook, vm) {
 
         offListen(window, 'wheel', preventWheel)
         offListen(window, 'touchmove', preventTouchMove)
-        offListen(window, 'keydown', preventKeyScroll)
+        stopImageKeys()
         offListen(window, 'keydown', closeOnEscape, true)
 
         clearTimeout(wheelSwitchTimer)
@@ -396,7 +380,7 @@ function plugin(hook, vm) {
 
         let closeTimer = null
 
-        function buttonLeftRightOnClick(direction) {
+        switchImage = function (action) {
             if (closeTimer !== null) return
 
             const imgArray = collectImages()
@@ -405,10 +389,8 @@ function plugin(hook, vm) {
             const index = imgArray.indexOf(curImg)
             if (index < 0) return
 
-            const newImgIndex = direction ? index - 1 : index + 1
-            if (newImgIndex < 0 || newImgIndex >= imgArray.length) return
-
-            showImage(imgArray, newImgIndex, direction)
+            const next = paginationTarget(action, index + 1, imgArray.length) - 1
+            if (next !== index) showImage(imgArray, next, next < index)
         }
 
         function resetViewer(restoreScroll, restoreFocus) {
@@ -442,11 +424,20 @@ function plugin(hook, vm) {
         })
 
         onListen(viewer, 'cancel', event => {
+            if (event.defaultPrevented) return
             event.preventDefault()
             closeViewer()
         })
         onListen(window, 'keydown', event => {
-            if (!viewer.open || event.key !== 'Tab') return
+            if (!viewer.open || event.defaultPrevented || isComposing(event)) return
+            if (event.altKey || event.ctrlKey || event.metaKey) return
+
+            const scrollBySpace = event.key === ' ' && !event.target.matches?.('button:enabled')
+            if (scrollBySpace || ['PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) {
+                event.preventDefault()
+                return
+            }
+            if (event.key !== 'Tab') return
 
             const buttons = getAllEls('button:enabled', viewer)
             const index = buttons.indexOf(document.activeElement)
@@ -473,7 +464,6 @@ function plugin(hook, vm) {
             createImageOpenCloseKeyframe(curImg, imageButton, true)
         })
 
-        switchImageDirection = buttonLeftRightOnClick
         closeFullImage = closeViewer
 
         onListen(viewer, 'click', function (e) {
@@ -490,18 +480,18 @@ function plugin(hook, vm) {
             touchEndX = e.changedTouches[0].pageX
 
             if (touchEndX - touchStartX > 40) {
-                buttonLeftRightOnClick(true)
+                switchImage(pageActions.prev)
             }
             else if (touchEndX - touchStartX < -40) {
-                buttonLeftRightOnClick(false)
+                switchImage(pageActions.next)
             }
         })
 
         onListen(previousButton, 'click', function () {
-            buttonLeftRightOnClick(true)
+            switchImage(pageActions.prev)
         })
         onListen(nextButton, 'click', function () {
-            buttonLeftRightOnClick(false)
+            switchImage(pageActions.next)
         })
     })
 
@@ -531,20 +521,14 @@ function plugin(hook, vm) {
 
             setAttrs(group, { role: 'toolbar', 'aria-label': text.imageGroup })
             buttons.forEach((button, index) => { button.tabIndex = index ? -1 : 0 })
-            onListen(group, 'keydown', event => {
+            bindPaginationKeys(group, (action, event) => {
                 const index = buttons.indexOf(event.target)
-                if (index < 0 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-
-                const targets = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buttons.length - 1 }
-                const next = targets[event.key]
-                if (next === undefined) return
-
-                event.preventDefault()
+                const next = paginationTarget(action, index + 1, buttons.length, true) - 1
                 event.target.tabIndex = -1
-                const button = buttons[(next + buttons.length) % buttons.length]
+                const button = buttons[next]
                 button.tabIndex = 0
                 button.focus()
-            })
+            }, event => buttons.includes(event.target))
         }
     }
 

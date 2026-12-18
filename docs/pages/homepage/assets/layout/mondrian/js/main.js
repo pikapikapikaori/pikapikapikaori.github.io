@@ -60,9 +60,10 @@ export default {
         }
 
         function onCardKey(card, event) {
+            if (!App.utils.isSingleKey(event)) return
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault()
-                toggleFlip(card)
+                if (!event.repeat) toggleFlip(card)
             } else if (event.key === 'Escape' && card.classList.contains('flipped')) {
                 closeFlip(card)
             }

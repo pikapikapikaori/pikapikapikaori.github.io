@@ -1,5 +1,5 @@
 import { config } from './config.js'
-import { announce, captureFocus, escapeHtml, formatText, hostName, pad, restoreFocus, safeUrl } from './dom.js'
+import { announce, captureFocus, escapeHtml, formatText, hostName, isSingleKey, pad, restoreFocus, safeUrl } from './dom.js'
 import { invalidateStatusIndex, startProbes, statusMarkup } from './status.js'
 
 const texts = config.texts[config.currentLocale]
@@ -151,6 +151,7 @@ export function createGroups (state, elements) {
         }, true)
 
         rail.addEventListener('keydown', function (event) {
+            if (!isSingleKey(event)) return
             if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return
             const buttons = Array.from(rail.querySelectorAll('button'))
             const index = buttons.indexOf(document.activeElement)

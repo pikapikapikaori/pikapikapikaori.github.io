@@ -1,6 +1,6 @@
 import { lockNoTransition, unlockNoTransition, hexToHsl, hslToHex, isEnabled } from '../utils/common.js'
 import { calLocalized } from '../utils/localization.js'
-import { bindShortcuts } from '../utils/shortcut.js'
+import { bindPaginationKeys, isSingleKey, paginationTarget } from '../utils/keyboard.js'
 import { createStorage } from '../utils/storage.js'
 import { mediaQueries, elementStatus, storagePrefix } from '../utils/constants.js'
 import { arrow, nature, article, object, person } from '../utils/icons.js'
@@ -23,7 +23,6 @@ import {
     getData,
     setData
 } from '../utils/dom.js'
-import { imageViewerOpenClass } from './viewFullImage.js'
 import { createLive2d } from '../components/live2d.js'
 import { createSakura } from '../components/sakura.js'
 
@@ -192,10 +191,6 @@ class Widget {
         this.activateHandler = handler
     }
 
-    click() {
-        if (this.element) this.element.click()
-    }
-
     destroy() {
         if (this.unbindClick) {
             this.unbindClick()
@@ -240,6 +235,7 @@ class WidgetPopup {
         }
 
         const ownerElement = this.owner && this.owner.element
+        if (ownerElement) setAttrs(ownerElement, { 'aria-controls': this.id })
 
         if (ownerElement && ownerElement.parentNode === container) {
             container.insertBefore(this.element, ownerElement.nextSibling)
@@ -388,7 +384,7 @@ class PopupManager {
 
     bindEscape() {
         const onKeyDown = event => {
-            if (event.key !== 'Escape' || event.isComposing) return
+            if (event.key !== 'Escape' || !isSingleKey(event)) return
 
             const popup = this.current()
             if (!popup) return
@@ -787,27 +783,6 @@ function plugin(hook, vm) {
         if (!group || !isEnabled(group[ext])) return null
 
         return group[ext] + '/' + (isDark ? themeController.darkFile : themeController.lightFile) + '.' + ext
-    }
-
-    let activateWidget = function (id) {
-        const widget = registry.get(id)
-
-        if (!widget || !widget.element) return
-        if (hasClass(widget.element, widgetHiddenClass)) return
-
-        widget.click()
-    }
-
-    let pickPreset = function (index) {
-        const popup = popupManager.current()
-
-        if (!popup || !popup.element) return
-
-        const buttons = getAllEls('button:not([inert] *)', popup.panel)
-
-        if (!buttons[index]) return
-
-        buttons[index].click()
     }
 
     let readThemeSheetColor = function (link, name) {
@@ -1329,14 +1304,19 @@ function plugin(hook, vm) {
         }
 
         setPage(0)
-        onListen(pages, 'keydown', function (event) {
-            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        popupManager.listeners.push(bindPaginationKeys(document, (action, event) => {
+            const next = paginationTarget(action, current + 1, count) - 1
+            if (next === current) return
 
-            event.preventDefault()
-            const position = buttons.indexOf(event.target) % limit
-            goToPage(current + (event.key === 'ArrowRight' ? 1 : -1), position)
-        })
+            const position = buttons.indexOf(event.target)
+            goToPage(next, position < 0 ? undefined : position % limit)
+        }, event => {
+            const popup = popupManager.current()
+            if (popup?.panel !== panel) return false
+            // WebKit 鼠标点击按钮后焦点可能仍在 body。
+            if (event.target === document.body) return !getEl('dialog[open]')
+            return panel.contains(event.target) || popup.owner.element.contains(event.target)
+        }))
 
         // 等吸附结束再同步分组，避免平滑滚动经过的中间页移走键盘焦点。
         onListen(pages, 'scroll', function () {
@@ -1751,32 +1731,6 @@ function plugin(hook, vm) {
         restorePromise = themeController.restore(storage.getJSON(storageKey, null))
 
         render()
-
-        let presetBindings = {}
-
-        for (let number = 1; number <= 10; number++) {
-            const index = number - 1
-            const digit = number === 10 ? 0 : number
-            const handler = function () {
-                pickPreset(index)
-            }
-
-            presetBindings['Digit' + digit] = handler
-            presetBindings['Numpad' + digit] = handler
-        }
-
-        bindShortcuts(Object.assign({
-            KeyM: () => activateWidget('switch-mode-span'),
-            KeyT: () => activateWidget('switch-theme-span'),
-            KeyC: () => activateWidget('color-picker-span'),
-            KeyF: () => activateWidget('font-picker-span'),
-            KeyS: () => activateWidget('show-sakura-span'),
-            KeyG: () => activateWidget('show-live2d-span'),
-            KeyW: () => activateWidget('show-widgets-span'),
-            KeyN: () => activateWidget(progressWidgetId),
-            ArrowUp: () => activateWidget('scroll-to-top-span'),
-            KeyL: () => activateWidget('scroll-to-comment-span')
-        }, presetBindings), { when: () => !hasClass(document.body, imageViewerOpenClass) })
     })
 
     hook.doneEach(function () {

@@ -1,4 +1,4 @@
-import { makeButtonLike } from '../../js/utils/common.js'
+import { isSingleKey, makeButtonLike } from '../../js/utils/keyboard.js'
 import { setAttrs } from '../../js/utils/dom.js'
 import { calLocalized } from '../../js/utils/localization.js'
 
@@ -315,6 +315,7 @@ function attachGitalkInteraction(container, language) {
     }, { signal })
 
     container.addEventListener('keydown', function (e) {
+        if (!isSingleKey(e) || e.repeat) return
         if (e.key === 'Escape') {
             if (!e.target.closest('.gt-user-name, .gt-popup:not(.is-leaving)')) return
             if (!container.querySelector('.gt-popup:not(.is-leaving)')) return
@@ -329,7 +330,7 @@ function attachGitalkInteraction(container, language) {
             if (document.activeElement !== fresh) fresh.focus()
             syncRing()
         }, 0)
-    }, { signal })
+    }, { capture: true, signal })
 
     // 切换布局时评论区宽度也会变化，窗口尺寸可能保持不变。
     const ringObserver = new ResizeObserver(function () {

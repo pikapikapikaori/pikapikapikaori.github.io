@@ -6,7 +6,7 @@ export default [
         'title': '使用说明',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.07.09',
+        'editedTime': '2026.12.18',
         'cover': '',
         'href': '/Usage',
         'baseUrl': '/'
@@ -811,7 +811,7 @@ export default [
         'title': '使用説明',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.07.09',
+        'editedTime': '2026.12.18',
         'cover': '',
         'href': '/jp/Usage',
         'baseUrl': '/jp'
@@ -935,7 +935,7 @@ export default [
         'title': 'Instructions for Use',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.07.09',
+        'editedTime': '2026.12.18',
         'cover': '',
         'href': '/en-us/Usage',
         'baseUrl': '/en-us'

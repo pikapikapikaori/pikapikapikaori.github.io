@@ -42,7 +42,7 @@
             successText: '复制成功'
         },
         mermaid: {
-            zoomHint: '按上方向键放大图表，按下方向键缩小图表。',
+            zoomHint: '方向键移动，逗号键放大，句号键缩小。',
             resetChart: '重置图表视图'
         },
         commentWithFooter: {

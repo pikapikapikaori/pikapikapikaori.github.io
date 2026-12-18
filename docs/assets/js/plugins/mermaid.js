@@ -1,6 +1,7 @@
 import { docsifyClasses } from '../utils/constants.js'
 import { createEl, getAllEls, getElByClass, onListen } from '../utils/dom.js'
 import { article } from '../utils/icons.js'
+import { isSingleKey } from '../utils/keyboard.js'
 import { calLocalized } from '../utils/localization.js'
 
 let mermaidOptions = {
@@ -8,12 +9,19 @@ let mermaidOptions = {
     minZoom: 1,
     maxZoom: 5,
     localization: {
-        zoomHint: 'Press the up arrow to zoom in and the down arrow to zoom out.',
+        zoomHint: 'Use the arrow keys to pan, comma to zoom in and period to zoom out.',
         resetChart: 'Reset diagram view'
     }
 }
 
 const keyboardZoomFactor = 1.2
+const keyboardPanStep = 40
+const panDirections = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1]
+}
 const cacheLimit = 32
 const chartCache = new Map()
 let renderer
@@ -88,6 +96,11 @@ function scopeIds(chart) {
     }
 }
 
+function isOffscreen(element) {
+    const rect = element.getBoundingClientRect()
+    return rect.bottom <= 0 || rect.right <= 0 || rect.top >= window.innerHeight || rect.left >= window.innerWidth
+}
+
 function setupZoom(container, chart, text, activeCharts) {
     const viewport = chart.parentElement
     const d3 = window.d3
@@ -101,6 +114,16 @@ function setupZoom(container, chart, text, activeCharts) {
     const zoom = d3.zoom()
         .scaleExtent([mermaidOptions.minZoom, mermaidOptions.maxZoom])
         .on('zoom', event => layer.attr('transform', event.transform))
+
+    function panByKey([dx, dy]) {
+        const view = viewport.getBoundingClientRect()
+        const bounds = layer.node().getBoundingClientRect()
+        const matrix = layer.node().getScreenCTM()
+        const horizontal = dx < 0 ? bounds.right - view.left : view.right - bounds.left
+        const vertical = dy < 0 ? bounds.bottom - view.top : view.bottom - bounds.top
+        const step = Math.max(0, Math.min(keyboardPanStep, (dx ? horizontal : vertical) - 24))
+        svg.call(zoom.translateBy, dx * step / matrix.a, dy * step / matrix.d)
+    }
 
     function enableZoom() {
         if (activeCharts.has(container)) return
@@ -121,14 +144,15 @@ function setupZoom(container, chart, text, activeCharts) {
     })
     onListen(chart, 'click', enableZoom)
     onListen(viewport, 'keydown', function (event) {
-        if (event.target !== viewport || event.defaultPrevented || event.isComposing) return
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-        const key = event.code.startsWith('Arrow') ? event.code : event.key
-        if (key !== 'ArrowUp' && key !== 'ArrowDown') return
+        if (event.target !== viewport || !isSingleKey(event)) return
+        const pan = panDirections[event.code]
+        const direction = event.code === 'Comma' ? 1 : event.code === 'Period' ? -1 : 0
+        if ((!pan && !direction) || isOffscreen(viewport)) return
 
         event.preventDefault()
         enableZoom()
-        svg.call(zoom.scaleBy, key === 'ArrowUp' ? keyboardZoomFactor : 1 / keyboardZoomFactor)
+        if (pan) panByKey(pan)
+        else svg.call(zoom.scaleBy, keyboardZoomFactor ** direction)
     })
     onListen(reset, 'click', resetZoom)
     container.prepend(reset)
@@ -162,7 +186,7 @@ async function renderCharts(charts, text, activeCharts, isCurrent) {
                     role: 'group',
                     'aria-labelledby': chart.getAttribute('aria-labelledby'),
                     'aria-description': text.zoomHint,
-                    'aria-keyshortcuts': 'ArrowUp ArrowDown'
+                    'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown , .'
                 }
             })
             viewport.append(chart)
@@ -205,8 +229,7 @@ function plugin(hook, vm) {
         const activeCharts = new Map()
         stopScroll = onListen(document, 'scroll', function () {
             for (const [container, reset] of activeCharts) {
-                const rect = container.getBoundingClientRect()
-                if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= window.innerHeight || rect.left >= window.innerWidth) reset()
+                if (isOffscreen(container)) reset()
             }
         }, { passive: true })
 

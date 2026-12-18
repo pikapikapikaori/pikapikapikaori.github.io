@@ -1,4 +1,4 @@
-import { bindShortcuts } from '../utils/shortcut.js'
+import { isEditable, isSingleKey } from '../utils/keyboard.js'
 import { calLocalized } from '../utils/localization.js'
 import { article } from '../utils/icons.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
@@ -15,6 +15,7 @@ import {
     getElByClass
 } from '../utils/dom.js'
 import { hasTocClass } from './tocPage.js'
+import { imageViewerOpenClass } from './viewFullImage.js'
 
 let markdownHelperOptions = {
     enable: false,
@@ -44,18 +45,7 @@ function plugin(hook, vm) {
         toggleClass(document.body, elementStatus.close, isNarrow)
     }
 
-    function focusSearch() {
-        const input = searchInput()
-        if (!input) return
-
-        openSidebar()
-        input.focus()
-    }
-
-    function leaveSearch() {
-        const input = searchInput()
-        if (!input || document.activeElement !== input) return
-
+    function leaveSearch(input) {
         const clearButton = getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.search} .${docsifyClasses.clearButton}`)
 
         if (clearButton && hasClass(clearButton, elementStatus.show)) {
@@ -67,6 +57,37 @@ function plugin(hook, vm) {
         }
 
         input.blur()
+    }
+
+    function bindSearchKeys() {
+        let heldKey = null
+        onListen(document, 'keydown', event => {
+            if (!isSingleKey(event)) return
+            if (hasClass(document.body, hasTocClass) || hasClass(document.body, imageViewerOpenClass)) return
+            if (event.key === 'Escape' && event.target === searchInput()) {
+                event.preventDefault()
+                leaveSearch(event.target)
+                return
+            }
+            if (event.code !== 'Slash' && event.code !== 'NumpadDivide') return
+            if (event.repeat) {
+                if (heldKey === event.code && event.target === searchInput()) event.preventDefault()
+                return
+            }
+            if (isEditable(event.target)) return
+            const input = searchInput()
+            if (!input) return
+
+            event.preventDefault()
+            heldKey = event.code
+            openSidebar()
+            // 侧栏的 MutationObserver 会先解除 inert。
+            queueMicrotask(() => input.focus())
+        })
+        onListen(document, 'keyup', event => {
+            if (event.code === heldKey) heldKey = null
+        })
+        onListen(window, 'blur', () => { heldKey = null })
     }
 
     function updateSticky() {
@@ -215,6 +236,8 @@ function plugin(hook, vm) {
 
                     onListen(li, 'keydown', function (event) {
                         if (event.key !== 'Escape' || !hasClass(li, elementStatus.isOpen)) return
+                        if (!isSingleKey(event)) return
+                        event.preventDefault()
                         setMenuOpen(li, false)
                         toggle.focus()
                     })
@@ -261,10 +284,7 @@ function plugin(hook, vm) {
             if (sidebarToggle.matches(':focus-visible')) sidebarToggle.blur()
         })
 
-        bindShortcuts({
-            Slash: focusSearch,
-            Escape: { allowInInput: true, handler: leaveSearch }
-        }, { when: () => !hasClass(document.body, hasTocClass) })
+        bindSearchKeys()
 
         onListen(window, 'scroll', updateSticky, { passive: true })
         onListen(window, 'resize', updateSticky, { passive: true })

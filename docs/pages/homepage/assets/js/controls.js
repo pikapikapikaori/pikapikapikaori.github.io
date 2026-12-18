@@ -186,6 +186,7 @@
         })
 
         trigger.addEventListener('keydown', function (e) {
+            if (!App.utils.isSingleKey(e)) return
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault()
                 openMenu(def)
@@ -195,6 +196,8 @@
         })
 
         menu.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') return closeMenu(def)
+            if (!App.utils.isSingleKey(e)) return
             const options = [].slice.call(menu.querySelectorAll('.app-control-option'))
             const i = options.indexOf(document.activeElement)
 
@@ -216,8 +219,6 @@
             } else if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
                 if (i !== -1) choose(def, options[i].dataset.value)
-            } else if (e.key === 'Tab') {
-                closeMenu(def)
             }
         })
 

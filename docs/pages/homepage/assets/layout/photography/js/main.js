@@ -469,7 +469,7 @@ export default {
         function onKeydown(event) {
             if (lightbox.el.hidden) return
 
-            if (event.key === 'Escape') {
+            if (event.key === 'Escape' && App.utils.isSingleKey(event)) {
                 event.preventDefault()
                 closeLightbox()
                 return
@@ -518,6 +518,7 @@ export default {
         }
 
         function onTrackKey(event) {
+            if (!App.utils.isSingleKey(event)) return
             const step = Math.max(240, track.clientWidth * 0.8)
             const shot = event.target.closest('.pg-shot')
             const opens = shot && (event.key === 'Enter' || event.key === ' ')

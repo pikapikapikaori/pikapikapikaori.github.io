@@ -12,9 +12,9 @@ import {
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
 import { getEl, getAllEls, getElByClass, onListen, toggleClass, hasClass, setCssVar, setAttrs } from '../utils/dom.js'
 import { arrow } from '../utils/icons.js'
-import { bindShortcuts } from '../utils/shortcut.js'
+import { bindPaginationKeys, isSingleKey, paginationTarget } from '../utils/keyboard.js'
 import { matchesLocalePath, calLocalized } from '../utils/localization.js'
-import { ignoreViewFullImageClass } from './viewFullImage.js'
+import { ignoreViewFullImageClass, imageViewerOpenClass } from './viewFullImage.js'
 
 let tocPageOptions = {
     enable: false,
@@ -162,10 +162,6 @@ function paginate(totalCount, pageSize, pageIndex) {
         offset: (currentPageIndex - 1) * size,
         limit: size
     }
-}
-
-function getPaginatorInput() {
-    return getEl('input', getElByClass(tocClasses.paginatorInput))
 }
 
 function plugin(hook, vm) {
@@ -341,12 +337,11 @@ function plugin(hook, vm) {
             createRenderContext()
         )
 
-        const tocPaginatorInput = getPaginatorInput()
+        const tocPaginatorInput = getEl('input', getElByClass(tocClasses.paginatorInput))
         if (tocPaginatorInput) {
             tocPaginatorInput.value = curPageIndex
         }
         updatePaginatorButtons()
-        document.scrollingElement.scrollTop = 0
     }
 
     function updatePaginatorButtons() {
@@ -356,7 +351,7 @@ function plugin(hook, vm) {
         if (right) right.disabled = curPageIndex >= maxPageIndex
     }
 
-    function gotoPage(index) {
+    function gotoPage(index, scrollTarget) {
         const target = paginate(filteredPages.length, recentAmount, index).pageIndex
 
         if (target === Number(curPageIndex)) return
@@ -364,6 +359,12 @@ function plugin(hook, vm) {
         curPageIndex = target
 
         renderTocPageUnderPaginator()
+        if (!scrollTarget) {
+            document.scrollingElement.scrollTop = 0
+        } else {
+            const { top } = scrollTarget.getBoundingClientRect()
+            if (top < 0 || top >= window.innerHeight) scrollTarget.scrollIntoView({ block: 'start', behavior: 'instant' })
+        }
     }
 
     function renderTocPaginator() {
@@ -377,8 +378,9 @@ function plugin(hook, vm) {
             return
         }
 
+        const paginator = tocPaginatorInputDiv.closest('nav')
         const text = calLocalized(tocPageOptions.localization, vm.route.path)
-        setAttrs(getElByClass(tocPaginatorDivClass), { 'aria-label': text.articlePages })
+        setAttrs(paginator, { 'aria-label': text.articlePages })
         setAttrs(tocPaginatorLeftButtonDiv, { title: text.prevArticles, 'aria-label': text.prevArticles })
         setAttrs(tocPaginatorRightButtonDiv, { title: text.nextArticles, 'aria-label': text.nextArticles })
         updatePaginatorButtons()
@@ -408,9 +410,25 @@ function plugin(hook, vm) {
         paginatorDisposers.push(onListen(tocPaginatorInput, 'focus', () => { committed = false }))
         paginatorDisposers.push(onListen(tocPaginatorInput, 'blur', commitInput))
         paginatorDisposers.push(onListen(tocPaginatorInput, 'keydown', event => {
-            if (event.key !== 'Enter') return
+            if (event.key !== 'Enter' || !isSingleKey(event)) return
             event.preventDefault()
             commitInput()
+        }))
+
+        const toc = getElByClass(tocPageDivClass)
+        if (maxPageIndex <= 1 || !toc) return
+
+        const main = toc.closest('.' + docsifyClasses.markdownSection)
+        paginatorDisposers.push(bindPaginationKeys(document, action => {
+            gotoPage(paginationTarget(action, curPageIndex, maxPageIndex), toc)
+        }, ({ target }) => {
+            if (hasClass(document.body, imageViewerOpenClass) || getEl('dialog[open], button[aria-controls][aria-expanded="true"]')) return false
+            if (toc.contains(target) || paginator.contains(target)) return true
+
+            // Docsify 切换路由时会聚焦正文标题。仅在目录可见时接管页面方向键。
+            if (target !== document.body && target !== document.documentElement && target !== main && target !== getEl('h1', main)) return false
+            const { top, bottom } = toc.getBoundingClientRect()
+            return top < window.innerHeight && bottom > 0
         }))
     }
 
@@ -436,27 +454,6 @@ function plugin(hook, vm) {
         onListen(narrowMql, 'change', onScreenWidthChange)
 
         bindSidebarA11y()
-
-        bindShortcuts({
-            ArrowLeft: { handler: () => gotoPage(curPageIndex - 1), repeat: true },
-            ArrowRight: { handler: () => gotoPage(curPageIndex + 1), repeat: true },
-            KeyP: function () {
-                const input = getPaginatorInput()
-                if (!input) return
-
-                input.focus()
-                input.select()
-            },
-            Escape: {
-                allowInInput: true,
-                handler: function () {
-                    const input = getPaginatorInput()
-                    if (!input || document.activeElement !== input) return
-
-                    input.blur()
-                }
-            }
-        }, { when: () => hasTocs })
 
         function onScreenWidthChange(e) {
             if (!hasTocs) return

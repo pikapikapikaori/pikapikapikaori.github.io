@@ -20,11 +20,6 @@ html #comment-container .gt-header-controls-tip {
 
 html #comment-container .gt-container .gt-link {
     color: var(--sw-on-rest);
-    transition: var(--global-transition-color-fast);
-}
-
-html #comment-container .gt-container a {
-    transition: var(--global-transition-color-fast);
 }
 
 html #comment-container .gt-container a:hover,
@@ -54,7 +49,6 @@ html #comment-container .gt-container .gt-ico {
 
 html #comment-container .gt-container .gt-ico-github .gt-svg svg {
     fill: var(--sw-on-rest);
-    transition: var(--global-transition-filter-fast);
 }
 
 html #comment-container .gt-container .gt-btn {
@@ -145,7 +139,6 @@ html #comment-container .gt-container .gt-comment-content {
     border-width: var(--sw-rule-mid);
     background: var(--sw-tone);
     box-shadow: none;
-    transition: var(--global-transition-color-fast);
 }
 
 html #comment-container .gt-container .gt-comment-content {
@@ -203,7 +196,6 @@ html #comment-container .gt-container a.gt-comment-edit {
     background: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
     text-decoration: none;
-    transition: var(--global-transition-color-fast);
 }
 
 html #comment-container .gt-container a.gt-comment-like:hover,

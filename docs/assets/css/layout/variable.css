@@ -250,6 +250,8 @@
     --global-nav-bar-rest: transparent;
     --global-nav-bar-hover: var(--global-accent-level-1);
     --global-nav-bar-active: var(--global-accent-level-2);
+    --global-nav-text-active: var(--global-theme-color-normal);
+    --global-nav-font-weight-active: var(--global-font-weight-very-bold);
 
     --global-link-opacity-disabled: var(--global-opacity-normal);
     --global-link-decoration-rest: var(--global-accent-level-2);

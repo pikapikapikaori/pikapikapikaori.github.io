@@ -290,7 +290,10 @@ function setupPlayer(video, text) {
         preview.hidden = false
     })
     onListen(seek, 'pointerleave', () => { preview.hidden = true })
-    onListen(volume, 'input', () => setVolume(volume.valueAsNumber / 100))
+    onListen(volume, 'input', function () {
+        setVolume(volume.valueAsNumber / 100)
+        updateVolume()
+    })
     onListen(sound, 'click', toggleMute)
     onListen(full, 'click', toggleFullscreen)
     onListen(picture, 'click', togglePicture)

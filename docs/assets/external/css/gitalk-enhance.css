@@ -229,6 +229,7 @@
     border-radius: var(--global-el-border-radius);
     background: var(--global-zebra-bg);
     border: var(--global-border-normal) var(--global-border-color-strong);
+    transition: var(--global-transition-color);
 }
 
 #comment-container .gt-container .gt-comment.gt-comment-admin .gt-comment-content {

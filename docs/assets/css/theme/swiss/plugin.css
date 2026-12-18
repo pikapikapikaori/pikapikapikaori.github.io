@@ -159,7 +159,6 @@ html .page-right-popups .theme-picker-preset-color-btn-div,
 html .page-right-popups .color-picker-preset-color-btn-div,
 html .page-right-popups .font-picker-preset-size-btn-div {
     border-width: var(--sw-rule-mid);
-    transition: var(--global-transition-color);
 }
 
 html .page-right-popups .theme-picker-preset-color-btn-div:focus-visible,
@@ -305,7 +304,6 @@ html #view-full-image-span-inner-right-div {
     top: calc((100% - 2.5rem) / 2);
     justify-content: center;
     border-width: var(--sw-rule-mid);
-    transition: var(--global-transition-color-fast), color 0s;
     padding: 0;
 }
 
@@ -380,7 +378,6 @@ html .markdown-section .toc-page-display-title-img {
 
 html .markdown-section .toc-page-div .toc-page-display-a img {
     inset: 0;
-    transition: var(--global-transition-filter-fast);
 }
 
 html .markdown-section .toc-page-display-title-div {
@@ -436,7 +433,6 @@ html .toc-paginator-input input {
 html .toc-paginator-button-span {
     border-width: var(--sw-rule-mid);
     background: var(--global-surface-hollow-rest);
-    transition: var(--global-transition-color), color 0s;
     padding: 0;
 }
 
@@ -500,7 +496,6 @@ html .markdown-section ul.breadcrumb li.active {
 html .markdown-section ul.breadcrumb a {
     color: var(--sw-ink-muted);
     text-decoration: none;
-    transition: var(--global-transition-color-fast);
 }
 
 @media screen and (max-width: 768px) {
@@ -579,10 +574,6 @@ html .switch-toc-wrap-div button.active-btn {
     color: var(--sw-ink-strong);
 }
 
-html .switch-toc-wrap-div button:not(.active-btn) {
-    transition: var(--global-transition-color-fast);
-}
-
 html .switch-toc-wrap-div button:not(.active-btn):active {
     border-bottom-color: var(--global-nav-bar-hover);
 }
@@ -629,6 +620,22 @@ html .sidebar-toggle:focus-visible .sidebar-toggle-button {
     outline: none;
 }
 
+html .sidebar .app-sub-sidebar a[aria-current="location"] {
+    color: var(--global-nav-text-active);
+    font-weight: var(--global-nav-font-weight-active);
+    border-left-color: var(--global-nav-bar-active);
+}
+
+html .sidebar .app-sub-sidebar li.active>a:not([aria-current]) {
+    color: var(--global-sidebar-text-color);
+    font-weight: var(--global-font-weight-normal);
+    border-left-color: var(--global-nav-bar-rest);
+}
+
+html .sidebar .app-sub-sidebar li.active>a:not([aria-current]):hover {
+    border-left-color: var(--global-nav-bar-hover);
+}
+
 /* Navbar */
 html .app-nav > ul > li > ul {
     transform: translateY(-0.4375rem);
@@ -643,24 +650,6 @@ html .app-nav > ul > li.is-open > ul {
 html .app-nav > ul > li > .app-nav-toggle {
     padding: 0 0 0.2rem;
     border-bottom-width: var(--sw-rule);
-    color: var(--sw-on-rest);
-    transition: var(--global-transition-color-fast);
-}
-
-html .app-nav > ul > li > .app-nav-toggle>.app-nav-toggle-ghost {
-    font-weight: var(--global-font-weight-extra-bold);
-}
-
-html .app-nav > ul > li.is-open > .app-nav-toggle,
-html .app-nav > ul > li.is-current > .app-nav-toggle {
-    color: var(--sw-ink-strong);
-    font-weight: var(--global-font-weight-extra-bold);
-}
-
-/* Table */
-html .markdown-section tbody td,
-html .markdown-section tbody th {
-    transition: var(--global-transition-color-fast);
 }
 
 /* Docsify Search */
@@ -668,7 +657,6 @@ html .sidebar .search .input-wrap,
 html .sidebar .search .input-wrap:has(input[type=search]:focus) {
     border-top: 0;
     border-bottom-width: var(--sw-rule-mid);
-    transition: var(--global-transition-color-fast);
 }
 
 html .sidebar .search .input-wrap>input[type=search] {
@@ -699,7 +687,6 @@ html .markdown-section .docsify-tabs__tab {
     font-size: var(--sw-fs-small);
     font-weight: var(--global-font-weight-extra-bold);
     color: var(--sw-ink-muted);
-    transition: var(--global-transition-color-fast);
 }
 
 html .markdown-section .docsify-tabs__tab:not(.docsify-tabs__tab--active):hover {
@@ -824,7 +811,6 @@ html pre .copy-code-button {
     background: var(--sw-fill-inverse);
     color: var(--sw-paper);
     font-size: var(--sw-fs-small);
-    transition: var(--global-transition-color), var(--global-transition-filter);
     border: var(--sw-border-mid);
 }
 

@@ -288,8 +288,9 @@ li input[type="checkbox"] {
 }
 
 .app-nav a {
-    color: inherit;
+    color: var(--global-sidebar-text-color);
     font-size: 1rem;
+    font-weight: var(--global-font-weight-normal);
     text-decoration: none;
     transition: var(--global-transition-color), var(--global-transition-font);
     border-bottom: var(--global-border-strong) var(--global-nav-bar-rest)
@@ -300,8 +301,8 @@ li input[type="checkbox"] {
 }
 
 .app-nav a.active {
-    color: var(--global-theme-color-normal);
-    font-weight: var(--global-font-weight-very-bold);
+    color: var(--global-nav-text-active);
+    font-weight: var(--global-nav-font-weight-active);
     border-bottom-color: var(--global-nav-bar-active)
 }
 
@@ -898,8 +899,8 @@ body {
 }
 
 .sidebar ul li.active>a {
-    color: var(--global-theme-color-normal);
-    font-weight: var(--global-font-weight-very-bold);
+    color: var(--global-nav-text-active);
+    font-weight: var(--global-nav-font-weight-active);
     border-left-color: var(--global-nav-bar-active);
 }
 

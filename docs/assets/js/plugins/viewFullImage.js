@@ -75,14 +75,11 @@ function plugin(hook, vm) {
     let curImg = undefined
     let opener = null
 
-    const tarImageTop = '10%'
     const tarImageLeft = '10%'
-    const tarImageWidth = '80%'
-    const tarImageHeight = '80%'
 
     const keyframeDuration = 150
     const keyframeEasing = 'cubic-bezier(0.25, 0.1, 0.25, 1)'
-    const openCloseKeyframeDuration = 240
+    const zoomTiming = { easing: keyframeEasing }
     const tarImageLeftStart = '-90%'
     const tarImageRightStart = '110%'
 
@@ -176,56 +173,55 @@ function plugin(hook, vm) {
         removeClass(document.body, imageViewerOpenClass)
     }
 
-    function createImageOpenCloseKeyframe(tarImg, tarEl, isOpen) {
-        const fullImageTop = tarImg.getBoundingClientRect().top + 'px'
-        const fullImageLeft = tarImg.getBoundingClientRect().left + 'px'
-        const fullImageWidth = tarImg.offsetWidth + 'px'
-        const fullImageHeight = tarImg.offsetHeight + 'px'
+    function animateBackdrop(viewer) {
+        const filter = 'backdropFilter' in viewer.style ? 'backdropFilter' : 'webkitBackdropFilter'
+        // 结束帧留空，让背景色和模糊程度沿用当前主题的样式。
+        return viewer.animate([
+            { backgroundColor: 'transparent', [filter]: 'none' },
+            {},
+        ], { ...zoomTiming, fill: 'backwards' })
+    }
 
-        if (isOpen) {
-            tarEl.animate(
-                [
-                    {
-                        top: fullImageTop,
-                        left: fullImageLeft,
-                        width: fullImageWidth,
-                        height: fullImageHeight,
-                    },
-                    {
-                        top: tarImageTop,
-                        left: tarImageLeft,
-                        width: tarImageWidth,
-                        height: tarImageHeight,
-                    },
-                ],
-                {
-                    duration: openCloseKeyframeDuration,
-                    easing: keyframeEasing,
-                },
-            )
+    function animateImageZoom(img, button, opening) {
+        const source = img.getBoundingClientRect()
+        if (!img.naturalWidth || !img.naturalHeight || !source.width || !source.height) return
+
+        // cover 和 contain 不能直接插值。把两端的图片尺寸换算成像素，保留原图比例。
+        function frame(rect, fit, position) {
+            const scale = fit === 'cover' ? Math.max : Math.min
+            const ratio = scale(rect.width / img.naturalWidth, rect.height / img.naturalHeight)
+            return {
+                top: rect.top + 'px',
+                left: rect.left + 'px',
+                width: rect.width + 'px',
+                height: rect.height + 'px',
+                backgroundSize: img.naturalWidth * ratio + 'px auto',
+                backgroundPosition: position,
+            }
         }
-        else {
-            tarEl.animate(
-                [
-                    {
-                        top: tarImageTop,
-                        left: tarImageLeft,
-                        width: tarImageWidth,
-                        height: tarImageHeight,
-                    },
-                    {
-                        top: fullImageTop,
-                        left: fullImageLeft,
-                        width: fullImageWidth,
-                        height: fullImageHeight,
-                    },
-                ],
-                {
-                    duration: openCloseKeyframeDuration,
-                    easing: keyframeEasing,
-                },
-            )
+
+        const style = getComputedStyle(img)
+        const thumbnail = frame(source, style.objectFit, style.objectPosition)
+        const full = frame(button.getBoundingClientRect(), 'contain', 'center')
+        if (opening && style.filter !== 'none') {
+            thumbnail.filter = style.filter
+            full.filter = 'none'
         }
+
+        // 封面入场缩放尚未结束时，按钮会裁掉图片超出边界的部分。
+        const parent = img.parentElement
+        if (getComputedStyle(parent).overflow === 'hidden') {
+            const bounds = parent.getBoundingClientRect()
+            const inset = [bounds.top - source.top, source.right - bounds.right,
+                source.bottom - bounds.bottom, bounds.left - source.left]
+            thumbnail.clipPath = 'inset(' + inset.map(value => Math.max(0, value) + 'px').join(' ') + ')'
+            full.clipPath = 'inset(0px)'
+        }
+
+        return button.animate(opening ? [thumbnail, full] : [full, thumbnail], {
+            ...zoomTiming,
+            fill: opening ? 'none' : 'forwards',
+        })
     }
 
     function createImageSwitchKeyframe(tarEl, direction, oldBackground, newBackground) {
@@ -366,7 +362,13 @@ function plugin(hook, vm) {
             counter.replaceChildren(description, (index + 1) + ' / ' + count)
         }
 
+        let zoom
+        let backdrop
+        let closing = false
+
         function showImage(imgArray, index, direction) {
+            zoom?.cancel()
+            zoom = null
             const oldBackground = imageButton.style.backgroundImage
             const newBackground = 'url(' + imgArray[index].src + ')'
 
@@ -378,10 +380,8 @@ function plugin(hook, vm) {
             updateNavigation(imgArray, index)
         }
 
-        let closeTimer = null
-
         switchImage = function (action) {
-            if (closeTimer !== null) return
+            if (closing) return
 
             const imgArray = collectImages()
             if (imgArray.length <= 1) return
@@ -394,8 +394,10 @@ function plugin(hook, vm) {
         }
 
         function resetViewer(restoreScroll, restoreFocus) {
-            clearTimeout(closeTimer)
-            closeTimer = null
+            closing = false
+            zoom = null
+            backdrop.cancel()
+            backdrop = null
             curImg = undefined
             updateNavigation([], -1)
             viewer.close()
@@ -411,12 +413,22 @@ function plugin(hook, vm) {
         }
 
         function closeViewer(restoreFocus = true) {
-            if (!curImg || closeTimer !== null) return
+            if (!curImg || closing) return
 
             const hash = window.location.hash
-            imageButton.getAnimations().forEach(animation => animation.cancel())
-            createImageOpenCloseKeyframe(curImg, imageButton, false)
-            closeTimer = setTimeout(() => resetViewer(window.location.hash === hash, restoreFocus), openCloseKeyframeDuration)
+            const finish = () => resetViewer(window.location.hash === hash, restoreFocus)
+            closing = true
+            if (zoom?.playState === 'running') {
+                if (!zoom.currentTime) return finish()
+                zoom.effect.updateTiming({ fill: 'both' })
+                zoom.reverse()
+            } else {
+                imageButton.getAnimations().forEach(animation => animation.cancel())
+                zoom = animateImageZoom(curImg, imageButton, false)
+                if (!zoom) return finish()
+            }
+            backdrop.reverse()
+            zoom.onfinish = finish
         }
 
         onListen(window, 'hashchange', () => {
@@ -461,7 +473,12 @@ function plugin(hook, vm) {
             lockScroll()
             viewer.showModal()
             if (event.detail > 0) imageButton.blur()
-            createImageOpenCloseKeyframe(curImg, imageButton, true)
+
+            const fast = getComputedStyle(viewer).getPropertyValue('--global-transition-duration-fast').trim()
+            const duration = parseFloat(fast) || 0
+            zoomTiming.duration = fast.endsWith('ms') ? duration : duration * 1000
+            zoom = animateImageZoom(curImg, imageButton, true)
+            backdrop = animateBackdrop(viewer)
         })
 
         closeFullImage = closeViewer

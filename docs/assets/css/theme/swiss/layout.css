@@ -46,6 +46,7 @@
     --sw-border-soft-rule: var(--sw-rule) solid var(--sw-tone-line);
     --sw-border-accent: var(--sw-rule-mast) solid var(--sw-accent);
 
+    --sw-dur-slow: 400ms;
     --sw-dur-title: 760ms;
     --sw-dur-reveal: 560ms;
     --sw-dur-cover: 1800ms;
@@ -88,12 +89,23 @@
     --global-focus-outline-width: var(--sw-rule-mid);
     --global-focus-outline-color: var(--sw-ink-strong);
 
+    --global-transition-color-slow:
+        color var(--sw-dur-slow) var(--global-transition-ease),
+        text-decoration-color var(--sw-dur-slow) var(--global-transition-ease),
+        border-color var(--sw-dur-slow) var(--global-transition-ease),
+        outline-color var(--sw-dur-slow) var(--global-transition-ease),
+        box-shadow var(--sw-dur-slow) var(--global-transition-ease),
+        background-color var(--sw-dur-slow) var(--global-transition-ease);
+    --global-transition-transform-slow: transform var(--sw-dur-slow) var(--global-transition-ease);
+
     --global-scale-hover: none;
     --global-scale-active: none;
     --global-scale-press: none;
 
     --global-nav-bar-hover: var(--global-border-color-mid);
     --global-nav-bar-active: var(--sw-ink-strong);
+    --global-nav-text-active: var(--sw-ink-strong);
+    --global-nav-font-weight-active: var(--global-font-weight-extra-bold);
 
     --global-image-link-scale-hover: none;
     --global-image-link-filter-hover: contrast(1.06);
@@ -253,7 +265,6 @@ html .sw-cols button {
     background: var(--global-surface-hollow-rest);
     border: var(--sw-rule-mid) solid var(--global-surface-hollow-border-rest);
     cursor: pointer;
-    transition: var(--global-transition-color);
 }
 
 html .sw-cols button>svg {
@@ -459,7 +470,6 @@ html .markdown-section a {
     text-decoration-color: var(--sw-ink-strong);
     text-decoration-thickness: var(--sw-rule-mid);
     text-underline-offset: 0.1875rem;
-    transition: var(--global-transition-color-fast);
 }
 
 html .markdown-section a:hover {
@@ -626,10 +636,6 @@ html .markdown-section table tr:last-child>td {
     border-bottom: var(--sw-border);
 }
 
-html .markdown-section tbody tr {
-    transition: var(--global-transition-color-fast);
-}
-
 html .sidebar {
     border-right: var(--sw-border);
     padding: 2.5rem 1.25rem 4.5rem;
@@ -678,17 +684,11 @@ html .sidebar ul li a {
     text-overflow: clip;
     overflow-wrap: break-word;
     line-break: strict;
-    transition: var(--global-transition-color-fast);
 }
 
 html .sidebar .app-sub-sidebar li::before {
     content: none;
     display: none;
-}
-
-html .sidebar ul li.active>a {
-    color: var(--sw-ink-strong);
-    font-weight: var(--global-font-weight-extra-bold);
 }
 
 html .sidebar-toggle,
@@ -704,7 +704,6 @@ html body.close .sidebar-toggle {
     background: var(--global-surface-hollow-rest);
     border: var(--sw-rule-mid) solid var(--global-surface-hollow-border-rest);
     z-index: 50;
-    transition: var(--global-transition-color);
 }
 
 html .sidebar-toggle span {
@@ -805,11 +804,6 @@ html .sw-wordmark:hover {
     color: var(--sw-ink-strong);
 }
 
-html .app-nav a,
-html .sw-wordmark {
-    transition: var(--global-transition-color-fast);
-}
-
 html .app-nav>ul,
 html .app-nav>p {
     display: flex;
@@ -821,20 +815,9 @@ html .app-nav>p {
     padding-inline-start: 0;
 }
 
-html .app-nav a:not(.sw-wordmark),
-html .app-nav li {
-    color: var(--sw-on-rest);
-}
-
 html .app-nav a:not(.sw-wordmark) {
     border-bottom-width: var(--sw-rule);
     padding-bottom: 0.2rem;
-}
-
-html .app-nav a.active,
-html .app-nav a.active:hover {
-    color: var(--sw-ink-strong);
-    font-weight: var(--global-font-weight-extra-bold);
 }
 
 html .app-nav li {
@@ -1019,7 +1002,7 @@ html.sw-motion [data-sw-in].sw-in {
 
 html.sw-motion .sw-cover img {
     transform: scale(1.05);
-    transition: transform var(--sw-dur-cover) var(--global-transition-ease);
+    transition: transform var(--sw-dur-cover) var(--global-transition-ease), var(--global-transition-filter);
 }
 
 html.sw-motion .sw-cover.sw-in img {

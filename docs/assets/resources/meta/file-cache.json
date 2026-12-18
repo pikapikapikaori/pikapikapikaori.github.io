@@ -1,6 +1,6 @@
 {
     "version": "4.10.0",
-    "hash": "7bda4a5c4ea91d32",
+    "hash": "6bcd3726cec79205",
     "schemaVersion": 2,
     "batches": [
         {
@@ -472,7 +472,7 @@
                 {"path": "assets/css/theme/typography/typography.css", "hash": "5d42a9c4406140b4", "size": 466},
                 {"path": "assets/external/css/gitalk-enhance.css", "hash": "4b9165ac6c4ae947", "size": 10553},
                 {"path": "assets/external/css/nonstandard/gitalk-enhance.css", "hash": "12088b6682412276", "size": 93},
-                {"path": "assets/external/js/gitalk-enhance.js", "hash": "d1129b8135fb839a", "size": 16745},
+                {"path": "assets/external/js/gitalk-enhance.js", "hash": "b5b2931538ddcf46", "size": 16872},
                 {"path": "assets/js/components/live2d.js", "hash": "40feb266c54e74f8", "size": 14374},
                 {"path": "assets/js/components/sakura.js", "hash": "3e77e709d90399aa", "size": 7719},
                 {"path": "assets/js/config/breadcrumbData.json.js", "hash": "d080a90874b3fa41", "size": 1736},

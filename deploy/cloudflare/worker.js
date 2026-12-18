@@ -572,7 +572,6 @@ const contentRewriters = new Map([
 function rewriteSiteConfig(text, env) {
     const clientId = env && env.GITHUB_CLIENT_ID ? String(env.GITHUB_CLIENT_ID) : ''
     let out = text.replace('use: \'builtin\'', 'use: \'gitalk\'')
-        .replace(/clientSecret:\s*(['"]).*?\1/g, 'clientSecret: \'\'')
     if (clientId) out = out.replace(/clientID: '[^']*'/, 'clientID: \'' + clientId.replace(/[\\']/g, '') + '\'')
     return out
 }

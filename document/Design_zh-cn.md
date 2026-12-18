@@ -88,9 +88,11 @@
 | **正文文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、搜索结果、评论链接、gitalk 提示文字 | `link-decoration (text-decoration-color)` | `press` | `pointer` | 同上，只是静止为透明下划线；选中态比悬停再深一级（`accent-level-4`），落在 gitalk 用户名菜单打开与 `details[open] > summary` 上，选中项被悬停时停在本级 |
 | **正文图标链接** | 链接 | about-me 图标 | `scale (transform)` | `active` | `pointer` | 观感与幽灵图标完全相同，但语义是正文里的图标链接，所以单独成行，不参与按钮层级 |
 | **正文图片链接** | 链接 | 目录卡片、站点卡片 | `image-link-scale (transform)`、`image-link-filter (filter)` | `active`、`press` | `pointer` | 静止时显示原图，悬停时仅将图片放大至 1.03 倍并应用 `brightness(0.85)`，外框裁切溢出部分。Gitalk 登录图标沿用此效果，保留按钮语义 |
-| **幽灵图标** | 按钮 | widgets 九个图标、侧栏开关、回顶部、阅读进度环、评论 like/edit/reply、封面 chevron | `scale (transform)` | `active` | `pointer` | 只有缩放，没有底也没有描边 |
+| **幽灵图标** | 按钮 | widgets 九个图标、侧栏开关、回顶部、阅读进度环、评论 like/edit/reply、封面 chevron | `ghost-icon (transform)` | `active` | `pointer` | 只有缩放，没有底也没有描边 |
 | **输入框** | 输入 | 搜索框、分页输入框、gitalk 文本框 | `control-border (border-color)` | `press` | `text` | `active` 兼作 `:focus`，与选中同值 |
-| **选择类色卡** | 按钮 | 主题预设、颜色预设、色轮 thumb | `control-border (border-color)`、`scale (transform)` | — | `pointer` | 按下即“预告选中”：未选中的色卡按下时呈现第 2 级，松开正好落入选中；已选中的色卡按下时再上一级。色轮 thumb 沿用同一组 `control-border` 与 `scale`，按下取第 2 级描边与第 3 级缩放，且按下的过渡只留 `transform`；它的填充恒为主题色实色 |
+| **复选框** | 输入 | 任务列表、视频播放器的循环播放选项 | `checkbox (background-color)`、`checkbox-border (border-color)`、`checkbox-mark (color)` | — | `pointer` | 未选中时留空，选中时显示对勾，部分选中时显示横线。后两种状态的底色和边框取 `checkbox-active`，按下时取 `checkbox-active-press`。禁用时背景透明，保留标记 |
+| **滑条输入框** | 输入 | 色轮、视频进度条和音量滑条 | `slider-track (background-color)`、`slider-track-inactive (background)`、`slider-border (border-color)`、`slider-scale (transform)`、`slider-opacity (opacity)` | `active` | `pointer` | 圆形滑块始终填充主题色，悬停和按下时改变描边并缩放。带 `data-progress` 的轨道在当前值右侧显示半透明主题色。禁用时降低滑条整体的不透明度 |
+| **选择类色卡** | 按钮 | 主题预设、颜色预设 | `swatch-border (border-color)`、`swatch-scale (transform)`、`swatch-opacity (opacity)` | — | `pointer` | 选中时悬停保持选中态，按下时使用 `press`，禁用时降低不透明度 |
 | **表面（空心）按钮** | 按钮 | toc 分页箭头、搜索框清空按钮（圆形）、看大图左右箭头、gitalk 预览、字号预设 | `surface-hollow (background-color)`、`surface-hollow-border (border-color)`、`surface-hollow-text (color)` | — | `pointer`；字号预设的选中项 `default` | 只有描边、没有实心底，选中态只用于字号预设；文字始终跟随描边取同一档，因此不会掉对比度 |
 | **表面（实心）按钮** | 按钮 | gitalk 登录与发布、cover 主按钮、复制代码 | `surface-solid (background-color)`、`surface-solid-text (color)`、`surface-solid-ring (box-shadow)`、`surface-solid-inset-ring (box-shadow)` | — | `pointer` | 静止即实心底。判定：有实心底为实心，只有描边为空心。 |
 | **状态指示器** | 指示器 | widgets 分页圆点 | `indicator-rest (border-color)`、`indicator-background-rest (background-color)`、`indicator-active (border-color、background-color)` | `hover`、`press`、`disabled` | — | 仅显示当前状态，不可交互。静止为空心，激活为实心，仅使用颜色过渡，不缩放 |
@@ -136,7 +138,7 @@ swiss 只在下面这些位置使用主题色，其余一律纸 / 墨 / 灰：
 | 正文文字链接的悬停下划线 | 可点反馈 |
 | 分页标题、目录页标题的悬停下划线 | 可点反馈 |
 | `mark` 高亮底、`::selection` 底 | 选区 / 高亮语义 |
-| 颜色选择器 thumb 的填充 | 它本身就是取色控件 |
+| 滑块和轨道的填充 | 标示主题色相、视频播放进度和音量 |
 | `--sw-accent` | 上面几处的公共别名 |
 
 ### 组件类型
@@ -155,7 +157,9 @@ swiss 只在下面这些位置使用主题色，其余一律纸 / 墨 / 灰：
 | **带激活态按钮** | 按钮 | gitalk 预览、TOC 切换器、字号预设 | `--sw-fill (background-color)`、`--sw-fill-inverse (background-color)`、`--sw-line (border-color)`、`--sw-on (color)` | — | `pointer`；TOC 切换器、字号预设的选中项 `default` | `active` 为墨底；激活后再悬停反相成 `--sw-fill-inverse`；按下与悬停同态；gitalk 预览的激活条件是 `.gt-header-textarea` 带 `hide` 类 |
 | **常驻激活按钮** | 按钮 | gitalk 登录与发布、复制代码 | `--sw-fill (background-color)`、`--sw-fill-inverse (background-color)`、`--sw-line (border-color)`、`--sw-on (color)` | — | `pointer` | 静止即激活态，悬停褪色 |
 | **输入框** | 输入 | 搜索框、分页输入框、gitalk 文本框 | `--sw-line (border-color)` | `press` | `text` | `hover` 兼作 `:focus` |
-| **选择类色卡** | 按钮 | 主题预设、颜色预设、色轮 thumb | `--sw-line (border-color)`、`--sw-swatch (border-color)`、`--sw-ink-strong (outline-color)` | `press` | `pointer` | 按下与悬停同态：主题预设与颜色预设的边框走 `--sw-line`，悬停、激活与聚焦时再加一圈 2px（`--sw-rule-mid`）墨色 outline，且一律不缩放；色轮 thumb 只走 `--sw-swatch` 描边，不加 outline、不缩放，描边过渡只在悬停时生效，填充取主题色 |
+| **复选框** | 输入 | 任务列表、视频播放器的循环播放选项 | `--global-checkbox (background-color)`、`--global-checkbox-border (border-color)`、`--global-checkbox-mark (color)`、`--sw-rule-mid (border-width)` | — | `pointer` | 未选中时为纸色底，悬停和按下时为灰底。选中和部分选中时为墨色底，分别显示纸色对勾和横线。禁用时背景透明，标记为墨色 |
+| **滑条输入框** | 输入 | 色轮、视频进度条和音量滑条 | `--global-slider-track (background-color)`、`--global-slider-track-inactive (background)`、`--global-slider-border (border-color)`、`--global-slider-scale (transform)`、`--global-slider-opacity (opacity)` | `active`、`press` | `pointer` | 滑块和轨道沿用主题色。悬停和按下时，滑块描边都从 `--sw-swatch-rest` 变为 `--sw-swatch-hover`，滑块不缩放 |
+| **选择类色卡** | 按钮 | 主题预设、颜色预设 | `--sw-line (border-color)`、`--sw-ink-strong (outline-color)` | `press` | `pointer` | 悬停、选中或键盘聚焦时，边框变为墨色，外加一圈同色描边（`--sw-rule-mid`）。按下与悬停同态，不缩放 |
 | **状态指示器** | 指示器 | widgets 分页圆点 | `--global-indicator-rest (border-color)`、`--global-indicator-background-rest (background-color)`、`--global-indicator-active (border-color、background-color)` | `hover`、`press`、`disabled` | — | 仅显示当前状态，不可交互。静止为半透明墨色空心圆，激活为墨色实心圆，仅使用颜色过渡，不缩放 |
 
 ### 其他组件

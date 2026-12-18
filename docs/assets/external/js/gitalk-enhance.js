@@ -80,12 +80,14 @@ function loadGitalk() {
 // Gitalk 在 getUserInfo 的 Promise 完成后才读取 Issue。只接管当前实例的公开 REST 请求。
 function proxyGitalkReads(component, signal) {
     const { owner, repo, proxy, labels, id, number, perPage, createIssueManually } = component.options
+    const { clientID = '', clientSecret = '' } = component.options
     const issues = `https://api.github.com/repos/${owner}/${repo}/issues`
+    const headers = { Authorization: 'Basic ' + btoa(clientID + ':' + clientSecret) }
 
     async function read(target, allowMissing = false) {
         const url = new URL(proxy, location.href)
         url.searchParams.set('url', target)
-        const response = await fetch(url, { signal, credentials: 'omit' })
+        const response = await fetch(url, { signal, headers, credentials: 'omit' })
         if (allowMissing && response.status === 404) return null
         if (!response.ok) throw new Error('GitHub HTTP ' + response.status)
         return response.json()
@@ -128,7 +130,7 @@ function attachGitalkInteraction(container, language, component) {
 
     const controller = new AbortController()
     const signal = controller.signal
-    if (!component.options.clientSecret && component.options.proxy) proxyGitalkReads(component, signal)
+    if (component.options.proxy) proxyGitalkReads(component, signal)
 
     const popupTimers = new Set()
     const labels = actionLabels[language]

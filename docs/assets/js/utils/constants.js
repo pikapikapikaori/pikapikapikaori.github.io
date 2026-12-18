@@ -26,6 +26,7 @@ export const docsifyClasses = {
     content: 'content',
     appNav: 'app-nav',
     appName: 'app-name',
+    progress: 'progress',
     search: 'search',
     cover: 'cover',
     clearButton: 'clear-button'

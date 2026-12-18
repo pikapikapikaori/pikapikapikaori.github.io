@@ -51,4 +51,10 @@
         dateFormat: cali18nText(text => text.dateFormats),
         ...Object.fromEntries(Array.from(groupKeys, key => [key, cali18nGroup(text => text[key])]))
     }
+
+    const locale = location.hash.slice(1).split('?')[0].split('/').find(Boolean)
+    const text = i18nTexts[i18nLocales.includes(locale) ? locale : i18nDefault].markdownHelper
+    const app = document.getElementById('app')
+    app.lang = text.lang
+    app.textContent = text.loading
 })()

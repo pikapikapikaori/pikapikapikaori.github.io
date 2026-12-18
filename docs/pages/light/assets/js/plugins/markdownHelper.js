@@ -1,13 +1,45 @@
 import pagesData from '../../../../../assets/js/config/tocdata.json.js'
 import { docsifyClasses } from '../../../../../assets/js/utils/constants.js'
-import { getAllEls, getElByClass } from '../../../../../assets/js/utils/dom.js'
+import { getAllEls, getEl, getElByClass, setAttrs } from '../../../../../assets/js/utils/dom.js'
+import { calLocalized } from '../../../../../assets/js/utils/localization.js'
 
 const markdownHelperOptions = {
-    enable: false
+    enable: false,
+    localization: {
+        lang: 'en',
+        loading: 'Loading...'
+    }
 }
 
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
+
+    function observeProgress() {
+        let progress
+        let path
+        const observer = new MutationObserver(syncProgress)
+
+        function syncProgress() {
+            if (!progress) {
+                progress = getEl(`body > .${docsifyClasses.progress}`)
+                if (!progress) return
+                observer.observe(document.body, { attributes: true, attributeFilter: ['data-page'] })
+                observer.observe(progress, { attributes: true, attributeFilter: ['aria-valuenow'] })
+            }
+
+            const hidden = !progress.hasAttribute('aria-valuenow')
+            if (progress.hasAttribute('aria-hidden') !== hidden) {
+                setAttrs(progress, { 'aria-hidden': hidden ? true : null })
+            }
+            if (path === vm.route.path) return
+            path = vm.route.path
+            const text = calLocalized(markdownHelperOptions.localization, path)
+            setAttrs(progress, { lang: text.lang, 'aria-label': text.loading })
+        }
+
+        observer.observe(document.body, { childList: true })
+        syncProgress()
+    }
 
     hook.init(function () {
         // 轻量版仅为 About 提供了独立的介绍页。精确匹配目录，保留目录下的文章。
@@ -20,6 +52,7 @@ function plugin(hook, vm) {
     })
 
     hook.mounted(function () {
+        observeProgress()
         const nav = getElByClass(docsifyClasses.appNav)
         if (!nav) return
 

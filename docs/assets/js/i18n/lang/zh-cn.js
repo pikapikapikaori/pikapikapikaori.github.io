@@ -81,6 +81,8 @@
             articlePage: '文章列表页码'
         },
         markdownHelper: {
+            lang: 'zh-Hans',
+            loading: '正在加载…',
             skipToContent: '跳至正文',
             sidebar: '侧栏菜单',
             clearSearch: '清空搜索',

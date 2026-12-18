@@ -20,6 +20,8 @@ import { imageViewerOpenClass } from './viewFullImage.js'
 let markdownHelperOptions = {
     enable: false,
     localization: {
+        lang: 'en',
+        loading: 'Loading...',
         skipToContent: 'Skip to main content',
         sidebar: 'Sidebar menu',
         clearSearch: 'Clear search',
@@ -34,6 +36,34 @@ const appNavToggleGhostClass = 'app-nav-toggle-ghost'
 
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
+
+    function observeProgress() {
+        let progress
+        let path
+        const observer = new MutationObserver(syncProgress)
+
+        function syncProgress() {
+            if (!progress) {
+                progress = getEl(`body > .${docsifyClasses.progress}`)
+                if (!progress) return
+                progress.setAttribute('role', 'progressbar')
+                observer.observe(document.body, { attributes: true, attributeFilter: ['data-page'] })
+                observer.observe(progress, { attributes: true, attributeFilter: ['style'] })
+            }
+
+            const hidden = progress.style.opacity === '0'
+            if (progress.hasAttribute('aria-hidden') !== hidden) {
+                setAttrs(progress, { 'aria-hidden': hidden ? true : null })
+            }
+            if (path === vm.route.path) return
+            path = vm.route.path
+            const text = calLocalized(markdownHelperOptions.localization, path)
+            setAttrs(progress, { lang: text.lang, 'aria-label': text.loading })
+        }
+
+        observer.observe(document.body, { childList: true })
+        syncProgress()
+    }
 
     function searchInput() {
         return getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.search} input[type="search"]`)
@@ -267,6 +297,7 @@ function plugin(hook, vm) {
     })
 
     hook.mounted(function () {
+        observeProgress()
         document.body.prepend(skipToContent)
         onListen(skipToContent, 'click', function () {
             const main = getElByClass(docsifyClasses.markdownSection)

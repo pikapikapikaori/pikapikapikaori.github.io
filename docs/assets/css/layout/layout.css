@@ -83,10 +83,6 @@ div#app {
     text-align: center
 }
 
-div#app:empty:before {
-    content: "Loading..."
-}
-
 img.emoji {
     height: var(--global-emoji-size)
 }

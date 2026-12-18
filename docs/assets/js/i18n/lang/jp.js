@@ -81,6 +81,8 @@
             articlePage: '記事一覧のページ番号'
         },
         markdownHelper: {
+            lang: 'ja',
+            loading: '読み込み中…',
             skipToContent: '本文へ移動',
             sidebar: 'サイドメニュー',
             clearSearch: '検索をクリア',

@@ -94,6 +94,8 @@
             articlePage: 'Article page number'
         },
         markdownHelper: {
+            lang: 'en',
+            loading: 'Loading...',
             skipToContent: 'Skip to main content',
             sidebar: 'Sidebar menu',
             clearSearch: 'Clear search',

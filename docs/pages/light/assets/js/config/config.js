@@ -66,7 +66,19 @@
 
         // 自用插件
         markdownHelper: {
-            enable: true
+            enable: true,
+            localization: {
+                lang: {
+                    '/jp/': 'ja',
+                    '/en-us/': 'en',
+                    default: 'zh-Hans'
+                },
+                loading: {
+                    '/en-us/': 'Loading...',
+                    '/jp/': '読み込み中…',
+                    default: '正在加载…'
+                }
+            }
         },
 
         tocPage: {

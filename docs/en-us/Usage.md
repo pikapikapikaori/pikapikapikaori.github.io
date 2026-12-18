@@ -1,30 +1,16 @@
 # Instructions for Use
 
-The floating widgets on the right are, from top to bottom:
+## Keyboard controls
 
-- Mode switcher: Auto / Light / Dark mode
-- Theme picker: Click to choose theme
-- Theme color picker: Click to choose color
-- Font size switcher: Click to choose from five available sizes
-- Comment: Scroll to comment on click
-- Cherry blossom switcher: Turn on / off
-- Live 2d figure switcher: Turn on / off (Available only on Desktop)
-- Widget controller: Expand / Collapse
-- Page progress: Show / Hide progress number in the middld of the progress bar on click
-- Back to the top
+Use <kbd>Tab</kbd> to move focus. Press <kbd>&emsp;&emsp;␣&emsp;&emsp;</kbd> or <kbd>Enter</kbd> to activate the focused control and <kbd>Esc</kbd> to exit. For shortcuts, turn off <kbd>Caps Lock</kbd> and press one key at a time.
 
-This site provides the following keyboard shortcuts, all of which are used in combination with <kbd>B</kbd>:
+| Focus | <kbd>←</kbd> / <kbd>→</kbd> | <kbd>↑</kbd> / <kbd>↓</kbd> |
+| --- | --- | --- |
+| Paginated content (article index, comments, etc.) | Previous / next page | First / last page |
+| Gallery or image viewer | Previous / next image | First / last image |
+| Mermaid diagram | Pan left / right | Pan up / down |
+| Video | Skip back / forward 15 seconds | Volume up / down |
 
-- Search (only available on non-toc pages): <kbd>/</kbd>
-- Previous page / Next page / Enter page number (only available on toc pages): <kbd>←</kbd> / <kbd>→</kbd> / <kbd>P</kbd>
-- Mode switcher: <kbd>M</kbd>
-- Theme picker: <kbd>T</kbd>
-- Theme color picker: <kbd>C</kbd>
-- Font size switcher: <kbd>F</kbd>
-- Preset selection (only available when the options for theme picker / theme color picker / font size switcher are open): number keys <kbd>1</kbd> to <kbd>0</kbd>
-- Comments: <kbd>L</kbd>
-- Cherry blossom switcher: <kbd>S</kbd>
-- Live 2D figure switcher: <kbd>G</kbd>
-- Widget controller: <kbd>W</kbd>
-- Page progress number display (only available for non-Swiss themes): <kbd>N</kbd>
-- Back to the top: <kbd>↑</kbd>
+- Press <kbd>/</kbd> to focus the search field (except on article listing pages).
+- On a diagram, press <kbd>,</kbd> to zoom in and <kbd>.</kbd> to zoom out.
+- For videos, press <kbd>M</kbd> to toggle mute and <kbd>F</kbd> to toggle full screen.

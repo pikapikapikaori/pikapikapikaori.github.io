@@ -1,6 +1,6 @@
 {
     "version": "4.10.0",
-    "hash": "8e14d4324ccb0843",
+    "hash": "f643ad59b73b02dc",
     "schemaVersion": 2,
     "batches": [
         {
@@ -12,7 +12,7 @@
                 {"path": "Photograph.md", "hash": "d0331090f11db7b9", "size": 1144},
                 {"path": "README.md", "hash": "18cadc2fb1c942d6", "size": 429},
                 {"path": "Sites.md", "hash": "a89d24f89612aabe", "size": 1984},
-                {"path": "Usage.md", "hash": "1a7889a48254347d", "size": 1847},
+                {"path": "Usage.md", "hash": "3d136cfb461f2703", "size": 855},
                 {"path": "_coverpage.md", "hash": "1b9f4b08f25344a3", "size": 436},
                 {"path": "_footer.md", "hash": "cb3f91d54eee30e5", "size": 3},
                 {"path": "_navbar.md", "hash": "b0ce364c007df68f", "size": 200},
@@ -1429,7 +1429,7 @@
                 {"path": "en-us/Photograph.md", "hash": "0faeee51bb711bd3", "size": 1090},
                 {"path": "en-us/README.md", "hash": "62507a3b840f7ec3", "size": 429},
                 {"path": "en-us/Sites.md", "hash": "02ed4be5b9bb421f", "size": 1241},
-                {"path": "en-us/Usage.md", "hash": "d53efd566c3ee2e4", "size": 2026},
+                {"path": "en-us/Usage.md", "hash": "6ed030e200e92eb2", "size": 912},
                 {"path": "en-us/_coverpage.md", "hash": "0ebb604fbe7765e1", "size": 459},
                 {"path": "en-us/_navbar.md", "hash": "8d1321844b23f0dd", "size": 226},
                 {"path": "en-us/_sidebar.md", "hash": "60bebaeac9523dae", "size": 191},
@@ -1449,7 +1449,7 @@
                 {"path": "jp/Photograph.md", "hash": "db0d2bbc4f93a52d", "size": 1195},
                 {"path": "jp/README.md", "hash": "1f308b8cf20e703b", "size": 438},
                 {"path": "jp/Sites.md", "hash": "7e90be3fa033ec5a", "size": 1313},
-                {"path": "jp/Usage.md", "hash": "ad1bd3444783d650", "size": 2659},
+                {"path": "jp/Usage.md", "hash": "0df61995025fa448", "size": 1056},
                 {"path": "jp/_coverpage.md", "hash": "7477e6cd4485f30f", "size": 446},
                 {"path": "jp/_navbar.md", "hash": "1443f4b598f9a4f1", "size": 230},
                 {"path": "jp/_sidebar.md", "hash": "182e3c33bbc8e14e", "size": 208},

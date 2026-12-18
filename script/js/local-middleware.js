@@ -399,10 +399,10 @@ async function writeResponse(res, response, method) {
 }
 
 const sites = new Map([
-    [defaultSite, { prefix: '', label: '主项目地址', color: 'green' }],
-    ['home.' + defaultSite, { prefix: 'pages/homepage/', label: '个人主页地址', color: 'blueBright' }],
-    ['index.' + defaultSite, { prefix: 'pages/indexpage/', label: '导航页地址', color: 'magenta' }],
-    ['bgmtv.' + defaultSite, { prefix: 'apps/takeout/', label: 'Takeout 地址', color: 'yellow' }],
+    [defaultSite, { prefix: '', label: '主项目地址', color: 'yellow' }],
+    ['home.' + defaultSite, { prefix: 'pages/homepage/', label: '个人主页地址', color: '#bb88ff' }],
+    ['index.' + defaultSite, { prefix: 'pages/indexpage/', label: '导航页地址', color: 'blueBright' }],
+    ['bgmtv.' + defaultSite, { prefix: 'apps/takeout/', label: 'Takeout 地址', color: '#ff80b4' }],
 ])
 
 async function readStatic(request, bucket) {
@@ -622,7 +622,7 @@ if (servers.length === 0) {
     process.exit(1)
 }
 
-function printSetting(label, value, style = 'cyan') {
+function printSetting(label, value, style = 'green') {
     const width = label.replace(/\p{Script=Han}/gu, '  ').length
     console.log(label + ':' + ' '.repeat(Math.max(2, 18 - width)) + styleText(style, value))
 }

@@ -1,5 +1,65 @@
 :root {
-    --global-content-width: min(94%, var(--sw-max));
+
+    /* ============================================================
+     *  Swiss 主题变量
+     * ============================================================ */
+
+    --sw-paper: var(--global-bg-color);
+    --sw-ink: var(--global-text-color);
+    --sw-ink-strong: var(--global-heading-color);
+    --sw-ink-strong-blur-normal: color-mix(in srgb, var(--sw-ink-strong) 45%, transparent);
+    --sw-ink-muted: var(--global-muted-color);
+    --sw-tone: var(--global-code-bg);
+    --sw-tone-line: var(--global-border-color);
+    --sw-accent: var(--global-theme-color-normal);
+
+    --sw-gutter: 1rem;
+    --sw-gap-col: 2.5rem;
+    --sw-gap-block: 1.5rem;
+    --sw-gap-sec: 4rem;
+    --sw-gap-plate: 3rem;
+
+    --sw-toggle-size: 2.25rem;
+    --sw-plate-h: 26rem;
+    --sw-cover-ratio: 2 / 1;
+    --sw-thumb-w: 10.5rem;
+    --sw-thumb-h: 7.875rem;
+
+    --sw-fs-display: 3.5rem;
+    --sw-fs-cover: 4rem;
+    --sw-fs-h2: 1.75rem;
+    --sw-fs-h3: 1.125rem;
+    --sw-fs-body: 1rem;
+    --sw-fs-small: 0.8125rem;
+
+    --sw-lh-body: 1.8;
+    --sw-lh-tight: 1.06;
+
+    --sw-rule: 0.1875rem;
+    --sw-rule-mast: 0.375rem;
+    --sw-rule-mid: 0.125rem;
+
+    --sw-border: var(--sw-rule) solid var(--sw-ink-strong);
+    --sw-border-mast: var(--sw-rule-mast) solid var(--sw-ink-strong);
+    --sw-border-mid: var(--sw-rule-mid) solid var(--sw-ink-strong);
+    --sw-border-soft: var(--sw-rule-mid) solid var(--sw-tone-line);
+    --sw-border-soft-rule: var(--sw-rule) solid var(--sw-tone-line);
+    --sw-border-accent: var(--sw-rule-mast) solid var(--sw-accent);
+
+    --sw-dur-title: 760ms;
+    --sw-dur-reveal: 560ms;
+    --sw-dur-cover: 1800ms;
+
+    --sw-link-hover: var(--sw-accent);
+
+    --sw-fill-inverse: var(--sw-ink-strong);
+    --sw-on-rest: var(--sw-ink);
+
+    /* ============================================================
+     *  全局变量覆盖
+     * ============================================================ */
+
+    --global-content-width: min(94%, 80rem);
     --global-sidebar-width: 13.75rem;
     --global-sidebar-toggle-width: var(--global-sidebar-width);
 
@@ -15,116 +75,80 @@
 
     --global-scrollbar-border-radius: 0;
 
+    --global-inline-code-color: var(--global-code-text-color);
+
     --global-border-radius-big: 0;
     --global-border-radius-normal: 0;
     --global-border-radius-small: 0;
 
-    --global-transition-duration-normal: 200ms;
     --global-transition-duration-fast: 160ms;
+    --global-transition-duration-normal: 200ms;
 
     --global-focus-outline: var(--sw-rule-mid) solid;
     --global-focus-outline-width: var(--sw-rule-mid);
     --global-focus-outline-color: var(--sw-ink-strong);
 
+    --global-scale-hover: none;
+    --global-scale-active: none;
+    --global-scale-press: none;
+
+    --global-nav-bar-hover: var(--global-border-color-mid);
+    --global-nav-bar-active: var(--sw-ink-strong);
+
+    --global-image-link-scale-hover: none;
     --global-image-link-filter-hover: contrast(1.06);
 
-    --global-checkbox-mark: var(--sw-on-fill);
+    --global-control-border-hover: var(--sw-ink-strong);
+    --global-control-border-active: var(--sw-ink-strong);
+    --global-control-border-press: var(--sw-ink-strong);
+
+    --global-checkbox-mark: var(--sw-paper);
     --global-checkbox-border-disabled: var(--sw-ink-strong-blur-normal);
     --global-checkbox-mark-disabled: var(--sw-ink-strong);
     --global-checkbox-border-rest: var(--sw-ink-muted);
-    --global-checkbox-rest: var(--sw-fill-rest);
+    --global-checkbox-rest: var(--sw-paper);
     --global-checkbox-border-hover: var(--sw-ink-strong);
-    --global-checkbox-hover: var(--sw-nav-hover);
+    --global-checkbox-hover: var(--global-border-color-mid);
     --global-checkbox-active: var(--sw-ink-strong);
     --global-checkbox-border-press: var(--sw-ink-strong);
-    --global-checkbox-press: var(--sw-nav-hover);
+    --global-checkbox-press: var(--global-border-color-mid);
     --global-checkbox-active-press: var(--sw-ink-strong);
 
-    --global-slider-border-rest: var(--sw-swatch-rest);
-    --global-slider-border-hover: var(--sw-swatch-hover);
-    --global-slider-scale-hover: none;
-    --global-slider-border-press: var(--sw-swatch-hover);
-    --global-slider-scale-press: none;
-
-    --global-surface-hollow-disabled: var(--sw-fill-rest);
-    --global-surface-hollow-border-disabled: var(--sw-line-rest);
+    --global-surface-hollow-disabled: var(--sw-paper);
+    --global-surface-hollow-border-disabled: var(--sw-tone-line);
     --global-surface-hollow-text-disabled: var(--sw-ink-strong);
+    --global-surface-hollow-rest: var(--sw-paper);
+    --global-surface-hollow-border-rest: var(--sw-tone-line);
+    --global-surface-hollow-text-rest: var(--sw-ink-strong);
+    --global-surface-hollow-hover: var(--sw-ink-strong);
+    --global-surface-hollow-border-hover: var(--sw-ink-strong);
+    --global-surface-hollow-text-hover: var(--sw-paper);
+    --global-surface-hollow-active: var(--sw-ink-strong);
+    --global-surface-hollow-border-active: var(--sw-ink-strong);
+    --global-surface-hollow-text-active: var(--sw-paper);
+    --global-surface-hollow-press: var(--sw-ink-strong);
+    --global-surface-hollow-border-press: var(--sw-ink-strong);
+    --global-surface-hollow-text-press: var(--sw-paper);
 
     --global-indicator-rest: var(--sw-ink-strong-blur-normal);
     --global-indicator-active: var(--sw-ink-strong);
 
-    --sw-paper: var(--global-bg-color);
-    --sw-ink: var(--global-text-color);
-    --sw-ink-strong: var(--global-heading-color);
-    --sw-ink-strong-blur-normal: color-mix(in srgb, var(--sw-ink-strong) 45%, transparent);
-    --sw-ink-muted: var(--global-muted-color);
-    --sw-tone: var(--global-code-bg);
-    --sw-tone-line: var(--global-border-color);
-
-    --sw-max: 80rem;
-    --sw-gutter: 1rem;
-    --sw-gap-col: 2.5rem;
-    --sw-gap-block: 1.5rem;
-    --sw-gap-sec: 4rem;
-    --sw-gap-plate: 3rem;
-
-    --sw-rule: 0.1875rem;
-    --sw-rule-mast: 0.375rem;
-    --sw-rule-mid: 0.125rem;
-    --sw-border: var(--sw-rule) solid var(--sw-ink-strong);
-    --sw-border-mast: var(--sw-rule-mast) solid var(--sw-ink-strong);
-    --sw-border-mid: var(--sw-rule-mid) solid var(--sw-ink-strong);
-    --sw-border-soft: var(--sw-rule-mid) solid var(--sw-tone-line);
-    --sw-border-soft-rule: var(--sw-rule) solid var(--sw-tone-line);
-
-    --sw-fs-display: 3.5rem;
-    --sw-fs-cover: 4rem;
-    --sw-fs-h2: 1.75rem;
-    --sw-fs-h3: 1.125rem;
-    --sw-fs-body: 1rem;
-    --sw-fs-small: 0.8125rem;
-    --sw-lh-body: 1.8;
-    --sw-lh-tight: 1.06;
-
-    --sw-toggle-size: 2.25rem;
-    --sw-plate-h: 26rem;
-    --sw-cover-ratio: 2 / 1;
-    --sw-thumb-w: 10.5rem;
-    --sw-thumb-h: 7.875rem;
-
-    --sw-accent: var(--global-theme-color-normal);
-    --sw-link-hover: var(--sw-accent);
-    --sw-dur-title: 760ms;
-    --sw-dur-reveal: 560ms;
-    --sw-dur-cover: 1800ms;
-    --sw-border-accent: var(--sw-rule-mast) solid var(--sw-accent);
-
-    --sw-nav-rest: transparent;
-    --sw-nav-hover: var(--global-border-color-mid);
-    --sw-nav-active: var(--sw-ink-strong);
-
-    --sw-line-rest: var(--sw-tone-line);
-    --sw-line-hover: var(--sw-ink-strong);
-
-    --sw-fill-rest: var(--sw-paper);
-    --sw-fill-hover: var(--sw-ink-strong);
-    --sw-fill-inverse: var(--sw-ink-strong);
-    --sw-on-rest: var(--sw-ink);
-    --sw-on-fill: var(--sw-paper);
-
-    --sw-swatch-rest: var(--sw-tone-line);
-    --sw-swatch-hover: var(--sw-ink-strong);
+    --global-table-row-hover: var(--sw-tone);
+    --global-table-group-hover: color-mix(in srgb, var(--sw-tone) 60%, var(--sw-paper));
 }
 
 @media screen and (max-width: 1000px) {
     :root {
-        --sw-fs-display: 2.125rem;
-        --sw-fs-cover: 2.5rem;
+        --sw-gap-col: 2rem;
         --sw-gap-sec: 2.5rem;
         --sw-gap-plate: 2rem;
-        --sw-gap-col: 2rem;
-        --sw-lh-body: 1.75;
+
         --sw-plate-h: 22rem;
+
+        --sw-fs-display: 2.125rem;
+        --sw-fs-cover: 2.5rem;
+
+        --sw-lh-body: 1.75;
     }
 }
 
@@ -132,10 +156,12 @@
     :root {
         --sw-gap-sec: 2rem;
         --sw-gap-plate: 1.5rem;
+
         --sw-plate-h: 18rem;
         --sw-cover-ratio: 3 / 2;
         --sw-thumb-w: 5rem;
         --sw-thumb-h: 3.75rem;
+
         --sw-bar-item: 2rem;
         --sw-bar-pad: 0.4rem;
         --sw-bar-h: calc(var(--sw-bar-item) + var(--sw-bar-pad) * 2 + var(--sw-rule-mid));
@@ -223,10 +249,9 @@ html .sw-cols button {
     width: 1.75rem;
     height: 1.75rem;
     padding: 0;
-    color: var(--sw-ink-strong);
-    background: var(--sw-fill-rest);
-    border: var(--sw-border-mid);
-    border-color: var(--sw-line-rest);
+    color: var(--global-surface-hollow-text-rest);
+    background: var(--global-surface-hollow-rest);
+    border: var(--sw-rule-mid) solid var(--global-surface-hollow-border-rest);
     cursor: pointer;
     transition: var(--global-transition-color);
 }
@@ -238,20 +263,20 @@ html .sw-cols button>svg {
 }
 
 html .sw-cols button:hover {
-    background: var(--sw-fill-hover);
-    border-color: var(--sw-line-hover);
-    color: var(--sw-on-fill);
+    background: var(--global-surface-hollow-hover);
+    border-color: var(--global-surface-hollow-border-hover);
+    color: var(--global-surface-hollow-text-hover);
 }
 
 html .sw-cols button.is-active {
-    background: var(--sw-fill-hover);
-    border-color: var(--sw-line-hover);
-    color: var(--sw-on-fill);
+    background: var(--global-surface-hollow-active);
+    border-color: var(--global-surface-hollow-border-active);
+    color: var(--global-surface-hollow-text-active);
 }
 
 html .sw-cols button.is-active:hover {
-    background: var(--sw-fill-rest);
-    color: var(--sw-ink-strong);
+    background: var(--global-surface-hollow-rest);
+    color: var(--global-surface-hollow-text-rest);
 }
 
 html .sw-cover,
@@ -341,7 +366,6 @@ html .markdown-section[data-sw-cols="2"] .sw-run.sw-run--head {
 }
 
 @media screen and (max-width: 1000px) {
-
     html .markdown-section .sw-run,
     html .markdown-section[data-sw-cols="1"] .sw-run,
     html .markdown-section[data-sw-cols="2"] .sw-run {
@@ -377,8 +401,7 @@ html .sw-plate>figure {
     margin: 0;
 }
 
-html .sw-media,
-html .sw-plate center {
+html .sw-media {
     text-align: center;
 }
 
@@ -480,6 +503,10 @@ html .markdown-section em {
     color: var(--sw-on-rest);
 }
 
+html .markdown-section mark {
+    background: var(--sw-accent);
+}
+
 html .markdown-section ul,
 html .markdown-section ol {
     margin: 0 0 var(--sw-gap-block);
@@ -545,14 +572,12 @@ html .markdown-section hr {
 
 html .markdown-section code {
     font-size: 0.875em;
-    color: var(--global-code-text-color);
     padding: 0.1em 0.35em;
 }
 
 html .markdown-section pre {
     margin: 0 0 var(--sw-gap-block);
     padding: 1rem;
-    overflow-x: auto;
     break-inside: avoid;
 }
 
@@ -569,12 +594,8 @@ html .markdown-section table {
     break-inside: avoid;
 }
 
-html .markdown-section tr,
-html .markdown-section tr:nth-child(2n),
-html .markdown-section thead tr,
-html .markdown-section thead tr:nth-child(2n) {
+html .markdown-section tr {
     border-top: 0;
-    background-color: transparent;
 }
 
 html .markdown-section th {
@@ -607,10 +628,6 @@ html .markdown-section table tr:last-child>td {
 
 html .markdown-section tbody tr {
     transition: var(--global-transition-color-fast);
-}
-
-html .markdown-section tbody tr:hover {
-    background-color: var(--sw-tone);
 }
 
 html .sidebar {
@@ -655,7 +672,7 @@ html .sidebar ul li a {
     line-height: 1.45;
     padding: 0.35rem 0 0.35rem 0.5rem;
     margin-left: calc(-1 * var(--sw-rule));
-    border-left: var(--sw-rule) solid var(--sw-nav-rest);
+    border-left-width: var(--sw-rule);
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -669,18 +686,9 @@ html .sidebar .app-sub-sidebar li::before {
     display: none;
 }
 
-html .sidebar ul li a:hover {
-    border-left-color: var(--sw-nav-hover);
-}
-
 html .sidebar ul li.active>a {
-    border-left-color: var(--sw-nav-active);
     color: var(--sw-ink-strong);
     font-weight: var(--global-font-weight-extra-bold);
-}
-
-html .sidebar ul li.active>a:hover {
-    border-left-color: var(--sw-nav-active);
 }
 
 html .sidebar-toggle,
@@ -693,25 +701,10 @@ html body.close .sidebar-toggle {
     width: var(--sw-toggle-size);
     height: var(--sw-toggle-size);
     padding: 0;
-    background: var(--sw-fill-rest);
-    border: var(--sw-border-mid);
-    border-color: var(--sw-line-rest);
+    background: var(--global-surface-hollow-rest);
+    border: var(--sw-rule-mid) solid var(--global-surface-hollow-border-rest);
     z-index: 50;
     transition: var(--global-transition-color);
-}
-
-html .sidebar-toggle:hover,
-html body.close .sidebar-toggle:hover {
-    border-color: var(--sw-line-hover);
-}
-
-html .sidebar-toggle:hover .sidebar-toggle-button {
-    opacity: 1;
-}
-
-html .sidebar-toggle:hover .sidebar-toggle-button,
-html .sidebar-toggle:active .sidebar-toggle-button {
-    transform: none;
 }
 
 html .sidebar-toggle span {
@@ -724,42 +717,61 @@ html .sidebar-toggle span:last-child {
     margin-bottom: 0;
 }
 
-@media screen and (min-width: 769px) {
-    html body:not(.close) .sidebar-toggle {
-        background: var(--sw-fill-inverse);
-        border-color: var(--sw-line-hover);
-    }
+html body:not(.close) .sidebar-toggle {
+    background: var(--global-surface-hollow-active);
+    border-color: var(--global-surface-hollow-border-active);
+}
 
-    html body:not(.close) .sidebar-toggle:hover {
-        background: var(--sw-fill-rest);
+html body:not(.close) .sidebar-toggle span {
+    background-color: var(--global-surface-hollow-text-active);
+}
+
+@media screen and (max-width: 768px), print {
+    html body:not(.close) .sidebar-toggle {
+        background: var(--global-surface-hollow-rest);
+        border-color: var(--global-surface-hollow-border-rest);
     }
 
     html body:not(.close) .sidebar-toggle span {
-        background-color: var(--sw-on-fill);
-    }
-
-    html body:not(.close) .sidebar-toggle:hover span {
         background-color: var(--sw-fill-inverse);
     }
 }
 
 @media screen and (max-width: 768px) {
-    html body.close .sidebar-toggle {
-        background: var(--sw-fill-inverse);
-        border-color: var(--sw-line-hover);
+    html main {
+        z-index: auto;
     }
 
-    html body.close .sidebar-toggle:hover {
-        background: var(--sw-fill-rest);
+    html .sidebar-toggle,
+    html body.close .sidebar-toggle {
+        left: 0;
+        bottom: 0;
+        width: var(--sw-bar-h);
+        height: var(--sw-bar-h);
+        z-index: 61;
+    }
+
+    html body.close .sidebar-toggle {
+        background: var(--global-surface-hollow-active);
+        border-color: var(--global-surface-hollow-border-active);
     }
 
     html body.close .sidebar-toggle span {
-        background-color: var(--sw-on-fill);
+        background-color: var(--global-surface-hollow-text-active);
     }
+}
 
-    html body.close .sidebar-toggle:hover span {
-        background-color: var(--sw-fill-inverse);
-    }
+html body .sidebar-toggle:hover {
+    background: var(--global-surface-hollow-rest);
+    border-color: var(--global-surface-hollow-border-hover);
+}
+
+html body .sidebar-toggle:hover span {
+    background-color: var(--sw-fill-inverse);
+}
+
+html .sidebar-toggle:hover .sidebar-toggle-button {
+    opacity: 1;
 }
 
 html .app-nav {
@@ -789,6 +801,7 @@ html .sw-wordmark {
 
 html .sw-wordmark:hover {
     text-decoration: none;
+    border-bottom-color: var(--global-accent-level-1);
     color: var(--sw-ink-strong);
 }
 
@@ -814,18 +827,12 @@ html .app-nav li {
 }
 
 html .app-nav a:not(.sw-wordmark) {
-    border-bottom: var(--sw-border);
-    border-bottom-color: transparent;
+    border-bottom-width: var(--sw-rule);
     padding-bottom: 0.2rem;
-}
-
-html .app-nav a:not(.sw-wordmark):hover {
-    border-bottom-color: var(--sw-nav-hover);
 }
 
 html .app-nav a.active,
 html .app-nav a.active:hover {
-    border-bottom-color: var(--sw-nav-active);
     color: var(--sw-ink-strong);
     font-weight: var(--global-font-weight-extra-bold);
 }
@@ -838,7 +845,7 @@ html .app-nav li {
 html .app-nav li ul {
     right: 0;
     padding: 0.25rem 0;
-    background: var(--sw-fill-rest);
+    background: var(--sw-paper);
     border: var(--sw-border);
     border-radius: 0;
     min-width: 9rem;
@@ -855,19 +862,19 @@ html .app-nav li ul a {
     padding: 0.45rem 0.9rem;
 }
 
-html .app-nav li ul a:hover,
+html .app-nav li ul a:hover {
+    background: var(--global-surface-hollow-hover);
+    color: var(--global-surface-hollow-text-hover);
+}
+
 html .app-nav li ul a.active {
-    background: var(--sw-fill-hover);
-    color: var(--sw-on-fill);
+    background: var(--global-surface-hollow-active);
+    color: var(--global-surface-hollow-text-active);
 }
 
 html section.cover.show {
     display: block;
     background-color: transparent;
-}
-
-html section.cover:not(.show) {
-    display: none;
 }
 
 html section.cover .mask {
@@ -886,7 +893,7 @@ html section.cover .cover-main {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    background: var(--sw-fill-rest);
+    background: var(--sw-paper);
     border-right: var(--sw-border);
     text-align: left;
     color: var(--sw-on-rest);
@@ -963,7 +970,6 @@ html section.cover blockquote p {
 @media screen and (max-width: 768px) {
     html section.cover .cover-main {
         width: 100%;
-        min-height: 100vh;
         padding: 4rem 1.75rem 4rem;
         border-right: 0;
     }
@@ -1043,13 +1049,9 @@ html.sw-motion .sw-cover.sw-in img {
         inset: 0 0 auto 0;
         margin: 0;
         padding: 0.6rem 1rem;
-        background: var(--sw-fill-rest);
+        background: var(--sw-paper);
         border-bottom: var(--sw-border);
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
         gap: 1rem;
-        text-align: left;
     }
 
     html body:has(section.cover.show) .app-nav {

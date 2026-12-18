@@ -139,6 +139,7 @@ function attachGitalkInteraction(container, language, component) {
     let scheduled = false
     let lastInputWasKeyboard = false
     let lastPopupOpen = false
+    let pendingPopupOpen = null
     let lastPopupSnapshot = null
     let pointerOverTrigger = false
     let ringFrame = 0
@@ -150,6 +151,7 @@ function attachGitalkInteraction(container, language, component) {
 
     document.addEventListener('pointerdown', function (e) {
         lastInputWasKeyboard = false
+        pendingPopupOpen = null
         pointerOverTrigger = !!(e.target && e.target.closest && e.target.closest('.gt-user-inner'))
         syncHover()
 
@@ -242,10 +244,17 @@ function attachGitalkInteraction(container, language, component) {
         const meta = container.querySelector('.gt-meta')
         if (!inner) return
 
+        const name = inner.querySelector('.gt-user-name')
         const popupOpen = !!container.querySelector('.gt-popup:not(.is-leaving)')
-        setAttrs(inner.querySelector('.gt-user-name'), { 'aria-expanded': popupOpen })
+        setAttrs(name, { 'aria-expanded': popupOpen })
         if (popupOpen) dropPopupGhosts()
         if (meta) meta.classList.toggle('is-popup-open', popupOpen)
+
+        // Gitalk 切换菜单时会替换用户名节点，等新节点就绪后再恢复键盘焦点。
+        if (pendingPopupOpen === popupOpen && name) {
+            pendingPopupOpen = null
+            if (document.activeElement === document.body) name.focus({ preventScroll: true })
+        }
 
         if (inner.dataset.popupSynced === '1') return
         inner.dataset.popupSynced = '1'
@@ -356,6 +365,7 @@ function attachGitalkInteraction(container, language, component) {
     }, { signal })
 
     container.addEventListener('focusout', function (e) {
+        if (e.relatedTarget) pendingPopupOpen = null
         syncRing()
         if (!container.querySelector('.gt-popup:not(.is-leaving)')) return
         if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.gt-meta')) return
@@ -370,15 +380,12 @@ function attachGitalkInteraction(container, language, component) {
             if (!container.querySelector('.gt-popup:not(.is-leaving)')) return
             e.preventDefault()
             // 先移回触发器，避免弹层移除时 focusout 再次切换菜单。
-            container.querySelector('.gt-user-name').focus()
+            container.querySelector('.gt-user-name').focus({ preventScroll: true })
+            pendingPopupOpen = false
             container.querySelector('.gt-user-inner').click()
-        } else if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.closest('.gt-user-name')) return
-        setTimeout(function () {
-            const fresh = container.querySelector('.gt-user-name')
-            if (!fresh) return
-            if (document.activeElement !== fresh) fresh.focus()
-            syncRing()
-        }, 0)
+        } else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.gt-user-name')) {
+            pendingPopupOpen = !container.querySelector('.gt-popup:not(.is-leaving)')
+        }
     }, { capture: true, signal })
 
     // 切换布局时评论区宽度也会变化，窗口尺寸可能保持不变。

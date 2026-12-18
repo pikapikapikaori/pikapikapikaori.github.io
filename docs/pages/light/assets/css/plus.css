@@ -45,7 +45,6 @@
 }
 
 .multi-images-container-section>p>.blocked-media {
-    display: block;
     overflow-wrap: anywhere;
 }
 

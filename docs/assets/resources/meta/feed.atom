@@ -339,7 +339,7 @@
     <id>https://pikapikapi.com/#/en-us/writings/PrivateEcard-20220517</id>
     <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<p>You can visit <a href="https://pikapikapi.com/apps/ecard/index.html">here</a> to view the whole page.</p>
-<!-- iframe-link:height="900px" src="https://pikapikapi.com/apps/ecard/index.html" title="Birthday E-card" aria-label="Birthday E-card" -->
+<!-- iframe-local-link:height="900px" src="https://pikapikapi.com/apps/ecard/index.html" title="Birthday E-card" aria-label="Birthday E-card" -->
 ]]></content>
   </entry>
   <entry>

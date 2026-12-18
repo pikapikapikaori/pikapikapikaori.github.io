@@ -217,18 +217,32 @@
                     endHtml: '</div>'
                 },
 
+                /* Video */
+                {
+                    type: 'inline',
+                    tag: 'video-link',
+                    startHtml: '<video class="article-video" controls preload="metadata" playsinline ',
+                    endHtml: '></video>'
+                },
+
                 /* Frame */
+                {
+                    type: 'inline',
+                    tag: 'iframe-local-link',
+                    startHtml: '<iframe width="100%" ',
+                    endHtml: ' frameborder="0" loading="lazy"></iframe>'
+                },
                 {
                     type: 'inline',
                     tag: 'iframe-link',
                     startHtml: '<iframe width="100%" ',
-                    endHtml: ' frameborder="0" loading="lazy" title="Embedded Website" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>'
+                    endHtml: ' frameborder="0" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>'
                 },
                 {
                     type: 'inline',
                     tag: 'iframe-video-link',
-                    startHtml: '<iframe src="',
-                    endHtml: '" title="Video Player" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
+                    startHtml: '<iframe style="aspect-ratio: var(--global-aspect-ratio-tv);" ',
+                    endHtml: ' frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
                 }
             ]
         },

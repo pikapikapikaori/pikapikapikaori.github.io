@@ -4,4 +4,4 @@
 
 You can visit [here](apps/ecard/index.html ':ignore') to view the whole page.
 
-<!-- iframe-link:height="900px" src="apps/ecard/index.html" title="Birthday E-card" aria-label="Birthday E-card" -->
+<!-- iframe-local-link:height="900px" src="apps/ecard/index.html" title="Birthday E-card" aria-label="Birthday E-card" -->

@@ -30,4 +30,4 @@
 
 ### Brainfuck 解释器
 
-<!-- iframe-link:height="400px" src="apps/terminal/index.html" title="Brainfuck 解释器" aria-label="Brainfuck 解释器" -->
+<!-- iframe-local-link:height="400px" src="apps/terminal/index.html" title="Brainfuck 解释器" aria-label="Brainfuck 解释器" -->

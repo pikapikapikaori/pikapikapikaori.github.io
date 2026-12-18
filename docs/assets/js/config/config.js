@@ -582,6 +582,12 @@
                 /* Frame */
                 {
                     type: 'inline',
+                    tag: 'iframe-local-link',
+                    startHtml: '<iframe width="100%" ',
+                    endHtml: ' frameborder="0" loading="lazy"></iframe>'
+                },
+                {
+                    type: 'inline',
                     tag: 'iframe-link',
                     startHtml: '<iframe width="100%" ',
                     endHtml: ' frameborder="0" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>'

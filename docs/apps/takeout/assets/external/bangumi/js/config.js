@@ -140,7 +140,7 @@ export const requestTimeoutMs = 30000
 
 export const oauth = {
     app: 'Bangumi Takeout',
-    clientId: 'bgm71356aa8a71822b75',
-    clientSecret: '84b443fcb27f06906a7cce10eca9aa7a',
+    clientId: 'bgm-app-id',
+    clientSecret: 'bgm-app-secret',
     metadataUrl: `/_cross_origin?identity=${identity}&oauth=metadata`,
 }

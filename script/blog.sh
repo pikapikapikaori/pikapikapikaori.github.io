@@ -123,21 +123,14 @@ _uv_freeze_to_file() {
 
 # ---------- 各命令实现 ----------
 cmd_serve() {
-    confirm_run "启动 docsify 本地服务" npm start
+    confirm_run "启动开发环境" npm start
 }
 
 cmd_middleware() {
     require_file "$MIDDLEWARE_SCRIPT"
-    confirm_run "启动本地中间件（模拟线上中间件）" \
+    confirm_run "启动开发环境" \
         node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
         "$MIDDLEWARE_SCRIPT" "$@"
-}
-
-cmd_middleware_allow() {
-    require_file "$MIDDLEWARE_SCRIPT"
-    confirm_run "启动本地中间件（允许本机来源）" \
-        node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
-        "$MIDDLEWARE_SCRIPT" --allow-local-origin "$@"
 }
 
 cmd_lint() {
@@ -427,12 +420,13 @@ cmd_help() {
 
 ====================  开发、构建、部署相关  ====================
 
-    serve                       启动 docsify 本地服务 (npm start)
+    serve                       启动开发环境（npm start，使用 rewrite 模式）
 
-    middleware[:allow] [--port <port>] [--host <host>]
-                                于默认的 4001 端口运行本地中间件脚本（导入 deploy/cloudflare/worker.js）
-                                例: ./blog.sh middleware:allow --port 4001 --host pikapikapi.com
-                                可以使用 :allow 来改写本机 Origin 为线上来源
+    middleware[:<mode>] [--port <port>] [--host <host>] [--watch <dir>] [--reject-local]
+                                启动开发环境，默认端口 4000
+                                mode 可选 dev（默认，热加载）、rewrite（热加载并替换内容）、sw（SW 缓存）、prod（SW 缓存并替换内容）
+                                --host 指定模拟域名，--watch 指定热加载监听目录（默认 docs/）
+                                --reject-local 保留本机 Origin，按线上白名单校验
 
     lint[:fix]                  运行 ESLint 检查
                                 可以使用 :fix 来运行 ESLint 自动修复
@@ -503,7 +497,10 @@ EOF
 case "${1:-help}" in
     serve)              shift; cmd_serve "$@" ;;
     middleware)         shift; cmd_middleware "$@" ;;
-    middleware:allow)   shift; cmd_middleware_allow "$@" ;;
+    middleware:dev)     shift; cmd_middleware --mode dev "$@" ;;
+    middleware:rewrite) shift; cmd_middleware --mode rewrite "$@" ;;
+    middleware:sw)      shift; cmd_middleware --mode sw "$@" ;;
+    middleware:prod)    shift; cmd_middleware --mode prod "$@" ;;
     lint)               shift; cmd_lint "$@" ;;
     lint:fix)           shift; cmd_lint_fix "$@" ;;
     sync)               shift; cmd_sync "$@" ;;

@@ -74,8 +74,8 @@
                 localization: i18n.commentWithFooter.commentConfig,
             },
             gitalkConfig: {
-                clientID: '6a54e5946401951488d1',
-                clientSecret: '5ca9de120592a9908348d09480cea6917112a4ec',
+                clientID: 'github-app-client-id',
+                clientSecret: 'github-app-secret',
                 proxy: '/_cross_origin?identity=main&url=https://github.com/login/oauth/access_token',
                 repo: 'pikapikapikaori.github.io',
                 owner: 'pikapikapikaori',

@@ -1,6 +1,6 @@
 {
     "version": "1.3.0",
-    "hash": "31ca222944f292e2",
+    "hash": "5bc9bb220f80b5da",
     "schemaVersion": 2,
     "batches": [
         {
@@ -24,7 +24,7 @@
                 {"path": "assets/external/bangumi/js/backup-ui.js", "hash": "2f755aa4944140b3", "size": 6067},
                 {"path": "assets/external/bangumi/js/backup.js", "hash": "de1d78e342575d32", "size": 23179},
                 {"path": "assets/external/bangumi/js/chunk-worker.js", "hash": "542576ce5e540e94", "size": 1627},
-                {"path": "assets/external/bangumi/js/config.js", "hash": "d0c36e92e7278bcf", "size": 4894},
+                {"path": "assets/external/bangumi/js/config.js", "hash": "8ee16d0ced95348b", "size": 4866},
                 {"path": "assets/external/bangumi/js/credential-ui.js", "hash": "67f2e151fd459998", "size": 3363},
                 {"path": "assets/external/bangumi/js/detail.js", "hash": "23725e923c745c6c", "size": 6603},
                 {"path": "assets/external/bangumi/js/export.js", "hash": "b43b5f2ab2e517d9", "size": 654},

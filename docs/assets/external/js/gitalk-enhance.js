@@ -77,11 +77,58 @@ function loadGitalk() {
     return gitalkLoadPromise
 }
 
-function attachGitalkInteraction(container, language) {
+// Gitalk 在 getUserInfo 的 Promise 完成后才读取 Issue。只接管当前实例的公开 REST 请求。
+function proxyGitalkReads(component, signal) {
+    const { owner, repo, proxy, labels, id, number, perPage, createIssueManually } = component.options
+    const issues = `https://api.github.com/repos/${owner}/${repo}/issues`
+
+    async function read(target, allowMissing = false) {
+        const url = new URL(proxy, location.href)
+        url.searchParams.set('url', target)
+        const response = await fetch(url, { signal, credentials: 'omit' })
+        if (allowMissing && response.status === 404) return null
+        if (!response.ok) throw new Error('GitHub HTTP ' + response.status)
+        return response.json()
+    }
+
+    component.getIssueById = async function () {
+        const issue = await read(issues + '/' + number, true)
+        if (issue?.number !== number) return null
+        component.setState({ issue, isNoInit: false })
+        return issue
+    }
+
+    component.getIssueByLabels = async function () {
+        const query = new URLSearchParams({ labels: labels.concat(id).join(',') })
+        const [issue = null] = await read(issues + '?' + query)
+        if (!issue && !createIssueManually && component.isAdmin) return component.createIssue()
+        component.setState({ issue, isNoInit: !issue })
+        return issue
+    }
+
+    component.getCommentsV3 = async function (issue) {
+        const { page } = component.state
+        const query = new URLSearchParams({ page, per_page: perPage })
+        let data
+        try {
+            data = await read(`${issues}/${issue.number}/comments?${query}`)
+        } catch (error) {
+            if (!signal.aborted) component.setState({ isOccurError: true, errorMsg: error.message })
+            return
+        }
+        const comments = component.state.comments.concat(data)
+        const isLoadOver = comments.length >= issue.comments || data.length < perPage
+        component.setState({ comments, isLoadOver, page: page + 1, isOccurError: false, errorMsg: '' })
+        return comments
+    }
+}
+
+function attachGitalkInteraction(container, language, component) {
     if (!container) return function () {}
 
     const controller = new AbortController()
     const signal = controller.signal
+    if (!component.options.clientSecret && component.options.proxy) proxyGitalkReads(component, signal)
 
     const popupTimers = new Set()
     const labels = actionLabels[language]
@@ -392,9 +439,8 @@ const gitalkProvider = {
                 language,
                 id: ctx.vm.route.path,
             })
-            gitalk.render(container.id)
-
-            detachInteraction = attachGitalkInteraction(container, language)
+            const component = gitalk.render(container.id)
+            detachInteraction = attachGitalkInteraction(container, language, component)
         })
     },
 

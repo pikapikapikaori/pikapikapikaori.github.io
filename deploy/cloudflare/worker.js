@@ -3,10 +3,12 @@ const siteDomain = 'pikapikapi.com'
 const siteSubdomains = ['', 'home', 'index', 'bgmtv']
 const oauthCallbackDomain = 'bgmtv.pikapikapi.com'
 
-// ========== 0. Bangumi 接口转发 ==========
+// ========== 0. 接口转发 ==========
 const crossOriginPath = '/_cross_origin'
 const bangumiTokenUrl = 'https://bgm.tv/oauth/access_token'
 const githubTokenUrl = 'https://github.com/login/oauth/access_token'
+const githubApiHosts = new Set(['api.github.com'])
+const siteCacheControl = 'public, max-age=10800'
 
 // 每个项目一条：允许的回跳地址与允许调用本路径的来源，均由头部域名配置展开。
 const siteOrigins = siteSubdomains.map(sub => 'https://' + (sub ? sub + '.' : '') + siteDomain)
@@ -82,12 +84,7 @@ function isAllowedTarget(target, hosts) {
 
 function isAllowedProxyTarget(target, identity) {
     if (isAllowedTarget(target, proxyTokenHosts)) return true
-    // GitHub 只开换令牌这一条地址，其余路径仍拒绝。
     return Boolean(identity?.tokenUrls?.includes(target.href))
-}
-
-function isTokenEndpoint(target) {
-    return target.href === bangumiTokenUrl || target.href === githubTokenUrl
 }
 
 function identityOf(url) {
@@ -154,17 +151,19 @@ async function crossOrigin(request, url, identity, env) {
     } catch {
         return proxyError('forbidden', 403)
     }
+    if (identity === identities.get('main') && isAllowedTarget(current, githubApiHosts) &&
+        /^\/repos\/[\w-]+\/[\w.-]+\/issues(?:\/\d+(?:\/comments)?)?$/.test(current.pathname)) {
+        return githubRead(request, current, env)
+    }
     if (!isAllowedProxyTarget(current, identity)) {
         return proxyError('forbidden', 403)
     }
-    // 令牌地址只接受站点页面的请求，缺来源的调用无法确认发起方。
-    if (isTokenEndpoint(current) && !request.headers.get('Origin')) {
-        return proxyError('forbidden', 403)
-    }
+    const tokenRequest = current.href === bangumiTokenUrl || current.href === githubTokenUrl
+    if (tokenRequest && !request.headers.get('Origin')) return proxyError('forbidden', 403)
 
     // 只带令牌交换需要的头，其余请求头一律不外发。
     const headers = new Headers()
-    const accept = request.headers.get('Accept')
+    const accept = tokenRequest ? 'application/json' : request.headers.get('Accept')
     if (accept) headers.set('Accept', accept)
     const contentType = request.headers.get('Content-Type')
     if (contentType) headers.set('Content-Type', contentType)
@@ -177,15 +176,64 @@ async function crossOrigin(request, url, identity, env) {
     let body
     try {
         body = await readLimited(request.body, proxyMaxRequestBytes, true)
-        body = replaceTokenSecrets(current, contentType, body, env)
+        if (tokenRequest) body = replaceTokenSecrets(current, contentType, body, env)
     } catch (error) { return proxyError(error.message, error.status || 400) }
 
     try {
-        const result = await fetchUpstream(request, current.href, { method: request.method, headers, body })
-        if (result.upstream.status >= 300 && result.upstream.status < 400) return proxyError('upstream redirect', 502)
-        return relayResponse(bufferedResponse(result.upstream, result.bytes))
+        const { upstream, bytes } = await fetchUpstream(request, current.href, { method: request.method, headers, body })
+        if (upstream.status >= 300 && upstream.status < 400) return proxyError('upstream redirect', 502)
+        if (!tokenRequest) return relayResponse(bufferedResponse(upstream, bytes))
+        if (!upstream.ok) return proxyError('token_exchange_failed', upstream.status)
+        const secret = current.href === githubTokenUrl ? env.GITHUB_CLIENT_SECRET : env.BANGUMI_CLIENT_SECRET
+        return relayResponse(Response.json(stripSecrets(bytes, secret)))
     } catch (error) {
         return proxyError(error.message, error.status || 502)
+    }
+}
+
+async function githubRead(request, target, env) {
+    if (request.method !== 'GET') return proxyError('method_not_allowed', 405)
+    if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return proxyError('github_not_configured', 503)
+
+    target.hash = ''
+    for (const name of ['client_id', 'client_secret', 'access_token']) target.searchParams.delete(name)
+    const cache = globalThis.caches?.default
+    const key = new URL(crossOriginPath, request.url)
+    key.searchParams.set('identity', 'main')
+    key.searchParams.set('url', target.href)
+    const cached = await cache?.match(key.href).catch(() => null)
+    if (cached) return cached
+
+    const basic = btoa(env.GITHUB_CLIENT_ID + ':' + env.GITHUB_CLIENT_SECRET)
+    const headers = {
+        'User-Agent': 'pikapikapi-blog',
+        Accept: 'application/vnd.github.full+json',
+        Authorization: 'Basic ' + basic,
+    }
+    try {
+        const { upstream, bytes } = await fetchUpstream(request, target.href, { method: 'GET', headers })
+        if (!upstream.ok) return proxyError('github_read_failed', upstream.status >= 400 ? upstream.status : 502)
+        const data = stripSecrets(bytes, env.GITHUB_CLIENT_SECRET, basic)
+        const response = relayResponse(Response.json(data))
+        if (data?.length !== 0) {
+            response.headers.set('Cache-Control', siteCacheControl)
+            await cache?.put(key.href, response.clone()).catch(() => {})
+        }
+        return response
+    } catch (error) {
+        return proxyError('github_read_failed', error.status || 502)
+    }
+}
+
+function stripSecrets(bytes, ...secrets) {
+    try {
+        return JSON.parse(new TextDecoder().decode(bytes), (key, value) => {
+            if (key === 'client_secret') return undefined
+            if (typeof value === 'string' && secrets.some(secret => secret && value.includes(secret))) return undefined
+            return value
+        })
+    } catch {
+        throw new RelayError(502, 'invalid_upstream_response')
     }
 }
 
@@ -420,7 +468,7 @@ function applyCacheControl(headers, filePath) {
         case 'css':
         case 'js':
         case 'mjs':
-            headers.set('Cache-Control', 'public, max-age=10800')
+            headers.set('Cache-Control', siteCacheControl)
             break
 
         default:
@@ -520,14 +568,12 @@ const contentRewriters = new Map([
     ['apps/takeout/assets/external/douban/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],
 ])
 
-// 主站配置：切换评论实现，并让授权、列表读取与换令牌使用同一对凭据。
-// 评论组件用 client id 与 secret 直接访问 GitHub 接口，因此 secret 必须在响应时换成环境变量里的有效值。
+// 登录链接需要公开的 Client ID，Secret 仅用于服务端请求。
 function rewriteSiteConfig(text, env) {
     const clientId = env && env.GITHUB_CLIENT_ID ? String(env.GITHUB_CLIENT_ID) : ''
-    const clientSecret = env && env.GITHUB_CLIENT_SECRET ? String(env.GITHUB_CLIENT_SECRET) : ''
     let out = text.replace('use: \'builtin\'', 'use: \'gitalk\'')
+        .replace(/clientSecret:\s*(['"]).*?\1/g, 'clientSecret: \'\'')
     if (clientId) out = out.replace(/clientID: '[^']*'/, 'clientID: \'' + clientId.replace(/[\\']/g, '') + '\'')
-    if (clientSecret) out = out.replace(/clientSecret: '[^']*'/, 'clientSecret: \'' + clientSecret.replace(/[\\']/g, '') + '\'')
     return out
 }
 

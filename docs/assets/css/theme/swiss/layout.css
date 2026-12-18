@@ -805,6 +805,7 @@ html .app-nav>p {
     align-items: baseline;
     gap: 1.75rem;
     width: auto;
+    padding-inline-start: 0;
 }
 
 html .app-nav a:not(.sw-wordmark),
@@ -835,6 +836,7 @@ html .app-nav li {
 }
 
 html .app-nav li ul {
+    right: 0;
     padding: 0.25rem 0;
     background: var(--sw-fill-rest);
     border: var(--sw-border);
@@ -1018,6 +1020,23 @@ html.sw-motion .sw-cover.sw-in img {
     transform: scale(1);
 }
 
+@media screen and (max-width: 1000px) {
+    html .app-nav,
+    html .app-nav>ul,
+    html .app-nav>p {
+        gap: 0.5rem;
+    }
+
+    html .app-nav>.sw-wordmark {
+        margin: 0 0 0 0.5rem;
+    }
+
+    html .app-nav a,
+    html .app-nav > ul > li > .app-nav-toggle {
+        font-size: var(--sw-fs-small);
+    }
+}
+
 @media screen and (max-width: 768px) {
     html .app-nav {
         position: fixed;
@@ -1038,28 +1057,13 @@ html.sw-motion .sw-cover.sw-in img {
         padding: 0.6rem 1rem;
     }
 
-    html .sw-wordmark {
-        font-size: var(--sw-fs-small);
-    }
-
     html .app-nav>ul,
     html .app-nav>p {
         gap: 0.9rem;
     }
 
-    html .app-nav>ul,
-    html .app-nav>p {
-        align-items: baseline;
-    }
-
-    html .app-nav a,
-    html .app-nav > ul > li > .app-nav-toggle {
-        font-size: var(--sw-fs-small);
-    }
-
     html .app-nav li ul {
         top: 1.75rem;
-        right: 0;
     }
 
     html .markdown-section {

@@ -43,10 +43,10 @@ Lunar.prototype.dateInfo = [
     0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,
     0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930,
     0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530,
-    0x05aa0, 0x076a3, 0x096d0, 0x04bd7, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,
+    0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,
     0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0,
-    0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0,
-    0x0a2e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,
+    0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06aa0, 0x1a6c4, 0x0aae0,
+    0x092e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,
     0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0,
     0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160,
     0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252,
@@ -74,10 +74,10 @@ Lunar.prototype.checkDate = function () {
 }
 
 Lunar.prototype.init = function () {
-    let firstDay = '01-31-1900'
-    let newDay = this.month + '-' + this.day + '-' + this.year
-    let offset = this.getDaysByDateString(firstDay, newDay)
-    this._difDay = offset++
+    const firstDay = Date.UTC(1900, 0, 31)
+    const date = Date.UTC(this.year, this.month - 1, this.day)
+    this._difDay = (date - firstDay) / 86400000
+    let offset = this._difDay + 1
     let temp = 0
     let i = 1900
     for (i = 1900; i <= 2100 && offset > 0; i++) {
@@ -167,19 +167,12 @@ Lunar.prototype.getLunarTime = function () {
 
     if (this.ylDay < 11) {
         dateStr += '初' + tmp[this.ylDay]
+    } else if (this.ylDay === 20) {
+        dateStr += '二十'
+    } else if (this.ylDay === 30) {
+        dateStr += '三十'
     } else {
-        let m1 = parseInt(this.ylDay / 10)
-        if (m1 != 3) {
-            dateStr += (m1 == 1) ? '十' : '廿'
-            const m2 = this.ylDay % 10
-            if (m2 == 0) {
-                dateStr += '十'
-            } else {
-                dateStr += tmp[m2]
-            }
-        } else {
-            dateStr += '三十'
-        }
+        dateStr += (this.ylDay < 20 ? '十' : '廿') + tmp[this.ylDay % 10]
     }
     return dateStr
 }
@@ -209,7 +202,7 @@ Lunar.prototype.getMonthTianGan = function (ylYear) {
     ylYear = ylYear ? ylYear : this.ylYear
     let jieQi = []
     let yearTianGan = this.getYearTianGan(ylYear)
-    let monthFirstTianGan = '', monthTianGan = ''
+    let monthFirstTianGan = ''
     let offset = 0
     switch (yearTianGan) {
         case '甲':
@@ -311,12 +304,8 @@ Lunar.prototype.getMonthTianGan = function (ylYear) {
             offset = 9
             break
     }
-    if (offset + this.tianGan.indexOf(monthFirstTianGan) > 9) {
-        monthTianGan = this.tianGan[offset + this.tianGan.indexOf(monthFirstTianGan) - 10]
-    } else {
-        monthTianGan = this.tianGan[offset + this.tianGan.indexOf(monthFirstTianGan)]
-    }
-    return monthTianGan
+    const index = this.tianGan.indexOf(monthFirstTianGan) + offset
+    return this.tianGan[(index + this.tianGan.length) % this.tianGan.length]
 }
 
 Lunar.prototype.getMonthDiZhi = function (ylMonth) {
@@ -366,15 +355,6 @@ Lunar.prototype.getJieQi = function (year, month) {
     return temp
 }
 
-Lunar.prototype.getDaysByDateString = function (dt1, dt2) {
-    const dt1array = dt1.split('-')
-    const dt2array = dt2.split('-')
-    let startDate = new Date(dt1array[2], dt1array[0], dt1array[1])
-    let endDate = new Date(dt2array[2], dt2array[0], dt2array[1])
-    let diffDate = Math.abs(endDate - startDate)
-    return Math.floor(diffDate / (1 * 24 * 60 * 60 * 1000))
-}
-
 Lunar.prototype.getDateData = function () {
     let date = new Date()
     return {
@@ -389,19 +369,24 @@ let calculatorOutputYear = document.getElementById('calculatorOutputYear')
 let calculatorOutputMonth = document.getElementById('calculatorOutputMonth')
 let calculatorOutputDay = document.getElementById('calculatorOutputDay')
 let calculatorLunarOutput = document.getElementById('calculatorLunarOutput')
-calculatorInput.valueAsDate = new Date()
+const today = new Date()
+calculatorInput.valueAsNumber = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
 
 function calculate() {
-    let lunar = new Lunar(calculatorInput.value)
-    calculatorOutputYear.innerHTML = lunar.getYearGanZhi()
-    calculatorOutputMonth.innerHTML = lunar.getMonthGanZhi() + '月'
-    calculatorOutputDay.innerHTML = lunar.getDayGanZhi()
-    calculatorLunarOutput.innerHTML =  '农历' + lunar.getLunarTime()
+    if (!calculatorInput.value || !calculatorInput.validity.valid) {
+        for (const el of [calculatorOutputYear, calculatorOutputMonth, calculatorOutputDay, calculatorLunarOutput]) {
+            el.textContent = ''
+        }
+        return
+    }
+
+    const lunar = new Lunar(calculatorInput.value)
+    calculatorOutputYear.textContent = lunar.getYearGanZhi()
+    calculatorOutputMonth.textContent = lunar.getMonthGanZhi() + '月'
+    calculatorOutputDay.textContent = lunar.getDayGanZhi()
+    calculatorLunarOutput.textContent = '农历' + lunar.getLunarTime()
 }
 
 calculate()
 
-calculatorInput.addEventListener('keydown', function (event) {
-    event.preventDefault()
-})
 calculatorInput.addEventListener('change', calculate)

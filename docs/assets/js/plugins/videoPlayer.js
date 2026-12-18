@@ -304,6 +304,11 @@ function setupPlayer(video, text) {
     })
 
     onListen(more, 'click', () => toggleMenu(menu.hidden))
+    onListen(menu, 'click', function (event) {
+        if (menu.hidden || document.activeElement !== document.body) return
+        const target = repeat.contains(event.target) ? loop : more
+        target.focus({ preventScroll: true })
+    })
     onListen(loop, 'change', () => { video.loop = loop.checked })
     for (const el of speeds) {
         onListen(el, 'click', function () {

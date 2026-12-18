@@ -456,7 +456,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
                     const toggle = createEl('button', {
                         className: commentClasses.textControl + ' ' + commentClasses.toggle,
                         text: expanded ? localized['collapseText'] : localized['expandText'],
-                        attrs: {type: 'button'},
+                        attrs: {type: 'button', 'aria-expanded': expanded},
                         data: {focus: key},
                     })
                     onListen(toggle, 'click', () => {

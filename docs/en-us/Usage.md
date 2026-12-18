@@ -12,5 +12,5 @@ Use <kbd>Tab</kbd> to move focus. Press <kbd>&emsp;&emsp;␣&emsp;&emsp;</kbd> o
 | Video | Skip back / forward 15 seconds | Volume up / down |
 
 - Press <kbd>/</kbd> to focus the search field (except on article listing pages).
-- On a diagram, press <kbd>,</kbd> to zoom in and <kbd>.</kbd> to zoom out.
+- On a diagram, press <kbd>,</kbd> to zoom in, <kbd>.</kbd> to zoom out and <kbd>R</kbd> to reset the view.
 - For videos, press <kbd>M</kbd> to toggle mute and <kbd>F</kbd> to toggle full screen.

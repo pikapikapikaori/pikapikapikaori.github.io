@@ -183,7 +183,7 @@ function buildNavWordmark() {
     if (!name) return
 
     const link = createEl('a', { className: 'sw-wordmark' })
-    link.href = '#/'
+    link.href = side?.getAttribute('href') || '#/'
     link.textContent = name
     nav.insertBefore(link, nav.firstChild)
 }

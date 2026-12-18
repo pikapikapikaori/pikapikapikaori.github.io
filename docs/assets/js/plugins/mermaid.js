@@ -9,7 +9,7 @@ let mermaidOptions = {
     minZoom: 1,
     maxZoom: 5,
     localization: {
-        zoomHint: 'Use the arrow keys to pan, comma to zoom in and period to zoom out.',
+        zoomHint: 'Use the arrow keys to pan, comma to zoom in, period to zoom out and R to reset.',
         resetChart: 'Reset diagram view'
     }
 }
@@ -147,9 +147,14 @@ function setupZoom(container, chart, text, activeCharts) {
         if (event.target !== viewport || !isSingleKey(event)) return
         const pan = panDirections[event.code]
         const direction = event.code === 'Comma' ? 1 : event.code === 'Period' ? -1 : 0
-        if ((!pan && !direction) || isOffscreen(viewport)) return
+        const resetByKey = event.code === 'KeyR'
+        if ((!pan && !direction && !resetByKey) || isOffscreen(viewport)) return
 
         event.preventDefault()
+        if (resetByKey) {
+            if (!event.repeat) resetZoom()
+            return
+        }
         enableZoom()
         if (pan) panByKey(pan)
         else svg.call(zoom.scaleBy, keyboardZoomFactor ** direction)
@@ -186,7 +191,7 @@ async function renderCharts(charts, text, activeCharts, isCurrent) {
                     role: 'group',
                     'aria-labelledby': chart.getAttribute('aria-labelledby'),
                     'aria-description': text.zoomHint,
-                    'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown , .'
+                    'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown , . R'
                 }
             })
             viewport.append(chart)

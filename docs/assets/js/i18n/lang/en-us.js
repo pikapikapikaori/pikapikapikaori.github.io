@@ -55,7 +55,7 @@
             successText: 'Copied'
         },
         mermaid: {
-            zoomHint: 'Use the arrow keys to pan, comma to zoom in and period to zoom out.',
+            zoomHint: 'Use the arrow keys to pan, comma to zoom in, period to zoom out and R to reset.',
             resetChart: 'Reset diagram view'
         },
         commentWithFooter: {

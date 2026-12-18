@@ -2,12 +2,14 @@ input[type="range"]::-webkit-slider-runnable-track {
     border: var(--global-border-normal) var(--global-border-color);
     border-radius: var(--global-el-border-radius);
     background-color: var(--global-slider-track);
+    transition: var(--global-transition-color);
 }
 
 input[type="range"][data-progress]::-webkit-slider-runnable-track {
+    color: var(--global-slider-track);
     background: linear-gradient(to right,
-            var(--global-slider-track) var(--slider-progress),
-            var(--global-slider-track-inactive) var(--slider-progress));
+            currentColor var(--slider-progress),
+            transparent var(--slider-progress)) var(--global-slider-track-inactive);
 }
 
 input[type="range"]::-webkit-slider-thumb {
@@ -26,5 +28,4 @@ input[type="range"]:enabled::-webkit-slider-thumb:hover {
 input[type="range"]:enabled::-webkit-slider-thumb:active {
     border-color: var(--global-slider-border-press);
     transform: var(--global-slider-scale-press);
-    transition: var(--global-transition-transform);
 }

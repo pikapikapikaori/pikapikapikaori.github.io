@@ -2,7 +2,7 @@
 
 ## 键盘操作
 
-按 <kbd>Tab</kbd> 切换焦点。按 <kbd>&emsp;&emsp;␣&emsp;&emsp;</kbd> 或 <kbd>Enter</kbd> 操作当前控件，按 <kbd>Esc</kbd> 退出。使用快捷键时，需要关闭 <kbd>Caps Lock</kbd>，一次只按一个键。
+按 <kbd>Tab</kbd> 切换焦点。按 <kbd class="space-key"><span>空格</span></kbd> 或 <kbd>Enter</kbd> 操作当前控件，按 <kbd>Esc</kbd> 退出。使用快捷键时，需要关闭 <kbd>Caps Lock</kbd>，一次只按一个键。
 
 | 操作对象 | <kbd>←</kbd> / <kbd>→</kbd> | <kbd>↑</kbd> / <kbd>↓</kbd> |
 | --- | --- | --- |

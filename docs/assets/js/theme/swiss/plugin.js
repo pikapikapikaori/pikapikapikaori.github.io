@@ -98,6 +98,7 @@ function setupTocSpy() {
     if (!nav) return null
 
     let items = []
+    let currentLink = null
     let ticking = false
     let frame = 0
 
@@ -118,7 +119,7 @@ function setupTocSpy() {
             const match = heads.find(item => item.text === title)
             const li = a.closest('li')
             if (!match || !li) continue
-            found.push({ li: li, heading: match.el })
+            found.push({ li, link: a, heading: match.el })
         }
 
         found.sort((a, b) =>
@@ -142,6 +143,13 @@ function setupTocSpy() {
 
         if (doc.scrollTop + window.innerHeight >= doc.scrollHeight - 2) {
             current = items[items.length - 1]
+        }
+
+        // Docsify 和 tocSwitcher 在滚动时会重写 li.active，目录高亮只跟随实际标题变化。
+        if (currentLink !== current.link) {
+            currentLink?.removeAttribute('aria-current')
+            currentLink = current.link
+            currentLink.setAttribute('aria-current', 'location')
         }
 
         const marked = items.filter(item => hasClass(item.li, elementStatus.active))
@@ -174,6 +182,7 @@ function setupTocSpy() {
     return function cleanup() {
         window.cancelAnimationFrame(frame)
         fixer.disconnect()
+        currentLink?.removeAttribute('aria-current')
         stopScroll()
         stopResize()
     }

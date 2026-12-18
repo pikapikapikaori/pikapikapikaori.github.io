@@ -523,7 +523,7 @@ class ThemeController {
         this.sakura = data && typeof data.sakura === 'boolean' ? data.sakura : true
         this.live2d = data && typeof data.live2d === 'boolean' ? data.live2d : true
 
-        return this.applyRestored()
+        return this.queueThemeChange(() => this.applyRestored())
     }
 
     applyRestored() {
@@ -553,8 +553,6 @@ class ThemeController {
     }
 
     applyTheme() {
-        lockNoTransition()
-
         return this.applyColorOnce()
             .then(cssApplied => {
                 const cssOk = cssApplied !== false
@@ -562,7 +560,6 @@ class ThemeController {
                 return Promise.resolve(this.hooks.renderTheme())
                     .then(rendered => cssOk && rendered !== false)
             })
-            .finally(unlockNoTransition)
     }
 
     cycleMode() {
@@ -583,8 +580,13 @@ class ThemeController {
     }
 
     applyThemeTransaction(commit) {
-        const run = () => this.runThemeTransaction(commit)
-        const pending = this.themeQueue.then(run, run)
+        return this.queueThemeChange(() => this.runThemeTransaction(commit))
+    }
+
+    queueThemeChange(run) {
+        // 从入队到界面同步或回滚结束，连续切换时也保持暂停。
+        lockNoTransition()
+        const pending = this.themeQueue.then(run).finally(unlockNoTransition)
 
         this.themeQueue = pending.then(() => undefined, () => undefined)
 
@@ -667,8 +669,13 @@ class ThemeController {
         const next = Number.isInteger(hue) && hue >= 0 && hue <= 360 ? hue : null
         this.colorHue = next
 
-        this.hooks.applyHue(next)
-        this.hooks.onColor(next)
+        lockNoTransition()
+        try {
+            this.hooks.applyHue(next)
+            this.hooks.onColor(next)
+        } finally {
+            unlockNoTransition()
+        }
 
         this.persist()
     }
@@ -702,7 +709,9 @@ class ThemeController {
     onSystemModeChange() {
         if (this.modeIndex !== 0) return Promise.resolve()
 
-        return this.applyTheme()
+        return this.queueThemeChange(() => {
+            if (this.modeIndex === 0) return this.applyTheme()
+        })
     }
 }
 
@@ -823,9 +832,7 @@ function plugin(hook, vm) {
     }
 
     function applyThemeColorCss(themeColor) {
-        lockNoTransition()
         setCssVar('--theme-color', themeColor)
-        unlockNoTransition()
     }
 
     function waitForStylesheet(link, cssPath) {
@@ -1446,24 +1453,24 @@ function plugin(hook, vm) {
                     attrs: { type: 'range', id: 'color-picker-slider', min: 0, max: 360, value: 270, step }
                 })
 
-                let isDraggingColorPicker = false
+                let dragPointer = null
 
-                let endColorPickerDrag = function () {
-                    if (!isDraggingColorPicker) return
+                let endColorPickerDrag = function (event) {
+                    if (dragPointer === null || (event.type !== 'blur' && event.pointerId !== dragPointer)) return
 
-                    isDraggingColorPicker = false
+                    dragPointer = null
                     unlockNoTransition()
                 }
 
-                onListen(colorPickerSlider, 'pointerdown', function () {
-                    if (isDraggingColorPicker) return
+                onListen(colorPickerSlider, 'pointerdown', function (event) {
+                    if (event.button !== 0 || dragPointer !== null) return
 
-                    isDraggingColorPicker = true
+                    dragPointer = event.pointerId
                     lockNoTransition()
                 })
-                onListen(window, 'pointerup', endColorPickerDrag)
-                onListen(window, 'pointercancel', endColorPickerDrag)
-                onListen(colorPickerSlider, 'change', endColorPickerDrag)
+                onListen(window, 'pointerup', endColorPickerDrag, true)
+                onListen(window, 'pointercancel', endColorPickerDrag, true)
+                onListen(window, 'blur', endColorPickerDrag)
 
                 onListen(colorPickerSlider, 'input', function () {
                     themeController.setColorHue(Number(colorPickerSlider.value))
@@ -1670,7 +1677,10 @@ function plugin(hook, vm) {
             fontSizeLevels: fontSizeLevels,
             hslFixed: hslFixed,
             hooks: {
-                beforeColor: themeCleanup,
+                beforeColor: function () {
+                    themeCleanup()
+                    syncThemePickerActiveBtn()
+                },
                 applyColor: applyThemeColor,
                 applyHue: function (hue) {
                     if (hue === null) {
@@ -1685,7 +1695,6 @@ function plugin(hook, vm) {
                     const effective = hue === null ? (isEnabled(themeColor) ? hexToHsl(themeColor)[0] : null) : hue
 
                     syncColorPicker(effective)
-                    syncThemePickerActiveBtn()
                 },
                 onMode: function (index) {
                     const widget = registry.get('switch-mode-span')

@@ -2,7 +2,7 @@
 
 ## Keyboard controls
 
-Use <kbd>Tab</kbd> to move focus. Press <kbd>&emsp;&emsp;␣&emsp;&emsp;</kbd> or <kbd>Enter</kbd> to activate the focused control and <kbd>Esc</kbd> to exit. For shortcuts, turn off <kbd>Caps Lock</kbd> and press one key at a time.
+Use <kbd>Tab</kbd> to move focus. Press <kbd class="space-key"><span>Space</span></kbd> or <kbd>Enter</kbd> to activate the focused control and <kbd>Esc</kbd> to exit. For shortcuts, turn off <kbd>Caps Lock</kbd> and press one key at a time.
 
 | Focus | <kbd>←</kbd> / <kbd>→</kbd> | <kbd>↑</kbd> / <kbd>↓</kbd> |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 ## キーボード操作
 
-<kbd>Tab</kbd> でフォーカスを移動。<kbd>&emsp;&emsp;␣&emsp;&emsp;</kbd> または <kbd>Enter</kbd> でフォーカス中の項目を操作し、<kbd>Esc</kbd> で終了。ショートカットは <kbd>Caps Lock</kbd> をオフにし、各キーを単独で押す。
+<kbd>Tab</kbd> でフォーカスを移動。<kbd class="space-key"><span>スペース</span></kbd> または <kbd>Enter</kbd> でフォーカス中の項目を操作し、<kbd>Esc</kbd> で終了。ショートカットは <kbd>Caps Lock</kbd> をオフにし、各キーを単独で押す。
 
 | 操作対象 | <kbd>←</kbd> / <kbd>→</kbd> | <kbd>↑</kbd> / <kbd>↓</kbd> |
 | --- | --- | --- |

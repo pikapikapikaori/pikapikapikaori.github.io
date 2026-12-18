@@ -1,3 +1,5 @@
+@import url("../nonstandard/plugins/markdownHelper.css");
+
 /* --- Docsify --- */
 .markdown-section[tabindex="-1"]:focus {
     outline: none;
@@ -492,4 +494,26 @@ body.no-transition *::after {
     background-color: var(--global-surface-solid-press);
     border-color: var(--global-surface-solid-press);
     box-shadow: var(--global-surface-solid-inset-ring-press);
+}
+
+/* --- Space Key --- */
+.markdown-section kbd.space-key {
+    position: relative;
+    width: 5.25em;
+}
+
+.markdown-section kbd.space-key>span {
+    display: block;
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.markdown-section kbd.space-key::after {
+    content: "";
+    position: absolute;
+    inset-inline: 18%;
+    bottom: 32%;
+    height: 0.375em;
+    border: var(--global-border-normal) currentColor;
+    border-top: 0;
 }

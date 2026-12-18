@@ -330,8 +330,10 @@
     --global-surface-solid-ring-press: var(--global-theme-color-dark-normal);
 
     --global-surface-solid-inset-ring-hover: var(--global-inset-box-shadow-normal) var(--global-surface-solid-ring-hover);
+    --global-surface-solid-inset-ring-active: var(--global-inset-box-shadow-normal) var(--global-surface-solid-ring-active);
     --global-surface-solid-inset-ring-press: var(--global-inset-box-shadow-semi-strong) var(--global-surface-solid-ring-press);
 
+    --global-indicator-opacity-disabled: var(--global-opacity-weak);
     --global-indicator-rest: var(--global-theme-color-extra-strong-blur-normal);
     --global-indicator-background-rest: transparent;
     --global-indicator-active: var(--global-theme-color-extra-strong);

@@ -743,8 +743,15 @@ html .video-player button.video-player-center {
 }
 
 html .video-player-volume,
-html .video-player-timeline {
+html .video-player-timeline,
+html .video-player-preview {
     border: var(--global-surface-hollow-border-rest);
+}
+
+html .video-player :is(.video-player-center, .video-player-fullscreen, .video-player-sound):enabled[aria-pressed="true"] {
+    color: var(--global-surface-hollow-text-active);
+    border: var(--global-surface-hollow-border-active);
+    background-color: var(--global-surface-hollow-active);
 }
 
 html .video-player button:enabled:not([aria-disabled="true"]):is([aria-expanded="true"], [aria-pressed="true"]):is(:hover, :active) {

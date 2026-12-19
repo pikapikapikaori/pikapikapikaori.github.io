@@ -6,7 +6,6 @@ import {
     widgetHiddenClass,
     progressWidgetId
 } from '../../plugins/widgets.js'
-import { tocPageDivClass } from '../../plugins/tocPage.js'
 import { breadcrumbClass } from '../../plugins/breadcrumb.js'
 import { countWordsBlockId } from '../../plugins/countWords.js'
 import { docsifyClasses, elementStatus } from '../../utils/constants.js'
@@ -25,12 +24,6 @@ import {
 } from '../../utils/dom.js'
 
 const doubleUpArrow = arrow.doubleUpArrow
-
-function eagerTocPageImages(root) {
-    getAllEls(`.${tocPageDivClass} img`, root).forEach((img, index) => {
-        if (index < 6) img.loading = 'eager'
-    })
-}
 
 function setupWidgetsRow() {
     const container = getElById(widgetsContainerId)
@@ -203,9 +196,7 @@ export function takeSlots(root) {
     ]
 }
 
-export function setupPlugin(root, text) {
-    if (root) eagerTocPageImages(root)
-
+export function setupPlugin(text) {
     const stops = [setupWidgetsRow(), setupReadProgress(text), setupTocSpy()].filter(Boolean)
 
     return function stopPlugin() {

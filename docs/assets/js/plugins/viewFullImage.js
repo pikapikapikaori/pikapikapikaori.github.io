@@ -41,18 +41,25 @@ export const imageButtonClass = 'view-image-button'
 export const imageCaptionClass = 'img-caption'
 export const ignoreViewFullImageClass = 'ignore-view-full-image-img'
 
+export const viewImageEvent = 'view-image'
 export const imageViewerOpenClass = 'image-viewer-open'
 
-function setupImageCaption(img) {
+let isIgnoredExternalImage
+
+export function setExternalImageFilter(filter) {
+    isIgnoredExternalImage = filter
+}
+
+function setupImageCaption(img, media) {
     if (img.matches('.emoji, [data-no-caption]')) return
 
     const title = img.getAttribute('title')
-    const single = img.parentNode.childNodes.length === 1
+    const single = media.parentNode.childNodes.length === 1
     if (!single && title === null) return
 
     const wrapper = single ? createEl('center') : createEl('div', { className: 'view-image-inline' })
-    img.replaceWith(wrapper)
-    wrapper.append(img)
+    media.replaceWith(wrapper)
+    wrapper.append(media)
     if (title !== null) {
         wrapper.append(createEl('br'), createEl('div', { className: imageCaptionClass, text: title }))
     }
@@ -65,7 +72,7 @@ function isInteractiveImage(img) {
 function isIgnoredImage(img) {
     return hasClass(img, ignoreViewFullImageClass) ||
         img.className.includes('emoji') ||
-        img.src.includes('avatars.githubusercontent') ||
+        isIgnoredExternalImage?.(img) ||
         isInteractiveImage(img)
 }
 
@@ -366,18 +373,26 @@ function plugin(hook, vm) {
         let backdrop
         let closing = false
 
-        function showImage(imgArray, index, direction) {
+        function showImage(images, index, direction) {
             zoom?.cancel()
             zoom = null
-            const oldBackground = imageButton.style.backgroundImage
-            const newBackground = 'url(' + imgArray[index].src + ')'
+            const img = images[index]
+            curImg = img
+            img.dispatchEvent(new CustomEvent(viewImageEvent, { bubbles: true, detail: { images, index } }))
 
-            setStyleProperty(imageButton, 'background-image', newBackground)
-            curImg = imgArray[index]
+            function displayImage() {
+                if (img !== curImg || closing) return
+                const previous = imageButton.style.backgroundImage
+                const next = 'url("' + (img.currentSrc || img.src) + '")'
+                setStyleProperty(imageButton, 'background-image', next)
+                if (direction !== undefined) createImageSwitchKeyframe(imageButton, direction, previous, next)
+            }
 
-            createImageSwitchKeyframe(imageButton, direction, oldBackground, newBackground)
-            updateCounter(index, imgArray.length)
-            updateNavigation(imgArray, index)
+            if (!img.currentSrc && (img.srcset || img.closest('picture'))) {
+                onListen(img, 'load', displayImage, { once: true })
+            } else displayImage()
+            updateCounter(index, images.length)
+            updateNavigation(images, index)
         }
 
         switchImage = function (action) {
@@ -463,13 +478,8 @@ function plugin(hook, vm) {
             if (!button || viewer.open) return
 
             opener = button
-            curImg = getEl('img', button)
             const images = collectImages()
-            const index = images.indexOf(curImg)
-
-            setStyleProperty(imageButton, 'background-image', 'url(' + curImg.src + ')')
-            updateCounter(index, images.length)
-            updateNavigation(images, index)
+            showImage(images, images.indexOf(getEl('img', button)))
             lockScroll()
             viewer.showModal()
             if (event.detail > 0) imageButton.blur()
@@ -517,7 +527,8 @@ function plugin(hook, vm) {
         if (!root) return
 
         for (const img of getAllEls('img', root)) {
-            setupImageCaption(img)
+            const media = img.closest('picture') || img
+            setupImageCaption(img, media)
             if (isIgnoredImage(img)) continue
 
             const label = text.viewImage.replace('{name}', () => img.alt)
@@ -528,8 +539,8 @@ function plugin(hook, vm) {
             const width = img.getAttribute('width')
             if (width?.endsWith('%')) setStyleProperty(button, 'width', width)
 
-            img.replaceWith(button)
-            button.appendChild(img)
+            media.replaceWith(button)
+            button.appendChild(media)
         }
 
         for (const group of getAllEls(`.${multiImagesContainerSectionClass}`, root)) {

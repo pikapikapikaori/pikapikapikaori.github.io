@@ -3,6 +3,7 @@ import { createEl, getAllEls, getElByClass, onListen, setAttrs, setCssVar, setDa
 import { video as icons } from '../utils/icons.js'
 import { isEditable, isSingleKey } from '../utils/keyboard.js'
 import { calLocalized } from '../utils/localization.js'
+import { loadMedia } from './markdownHelper.js'
 
 let videoPlayerOptions = {
     enable: false,
@@ -37,23 +38,11 @@ export const videoPlayerClass = 'video-player'
 
 const canHover = matchMedia('(hover: hover)')
 const supportsProgressAttr = CSS.supports('width', 'attr(data-progress %)')
-const firstFrameObserver = new IntersectionObserver(entries => {
+const playbackObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
-        if (entry.isIntersecting) loadFirstFrame(entry.target)
+        if (!entry.isIntersecting) entry.target.pause()
     }
-}, { rootMargin: '300px 0px' })
-
-function loadFirstFrame(video) {
-    if (!video.isConnected || video.preload !== 'none') return
-    firstFrameObserver.unobserve(video)
-    onListen(video, 'loadedmetadata', function () {
-        // WebKit 可能只读取元数据，停在第 0 秒时请求首帧。
-        if (video.readyState === video.HAVE_METADATA && video.paused && !video.poster && video.currentTime === 0) {
-            video.currentTime = 0
-        }
-    }, { once: true })
-    video.preload = 'metadata'
-}
+})
 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60)
@@ -153,8 +142,14 @@ function setupPlayer(video, text) {
 
     function syncControls() {
         clearTimeout(idleTimer)
-        const visible = center.disabled || video.paused || video.ended || !menu.hidden ||
-            (canHover.matches && player.matches(':hover')) || player.matches(':has(:focus-visible, input:active)')
+        const hovering = canHover.matches && player.matches(':hover')
+        const focused = player.matches(':focus-within')
+        const visible = center.disabled || hovering || player.matches(':has(:focus-visible, input:active)') ||
+            (focused && (!menu.hidden || (canHover.matches && video.paused)))
+        if (!visible) {
+            preview.hidden = true
+            if (!menu.hidden) setMenuOpen(false)
+        }
         toggleClass(player, 'is-idle', !visible)
     }
 
@@ -162,7 +157,12 @@ function setupPlayer(video, text) {
         if (canHover.matches) return syncControls()
         clearTimeout(idleTimer)
         toggleClass(player, 'is-idle', false)
-        if (!center.disabled && !video.paused && menu.hidden) idleTimer = setTimeout(syncControls, 2600)
+        if (!center.disabled && menu.hidden) idleTimer = setTimeout(syncControls, 2600)
+    }
+
+    function syncPlaybackObserver() {
+        if (video.paused || video.ended || isFullscreen() || inPicture()) playbackObserver.unobserve(video)
+        else playbackObserver.observe(video)
     }
 
     function updatePlay() {
@@ -170,7 +170,9 @@ function setupPlayer(video, text) {
         const label = center.disabled ? text.playError : video.ended ? text.replay : video.paused ? text.play : text.pause
         labelControl(center, label, playing)
         center.firstElementChild.innerHTML = center.disabled ? icons.playDisabled : playing ? icons.pause : icons.play
-        showControls()
+        syncPlaybackObserver()
+        if (playing) showControls()
+        else syncControls()
     }
 
     function setUnavailable(disabled) {
@@ -191,6 +193,7 @@ function setupPlayer(video, text) {
     async function togglePlay() {
         if (center.disabled) return
         if (!video.paused) return video.pause()
+        loadMedia(video)
         try {
             await video.play()
         } catch (error) {
@@ -239,11 +242,12 @@ function setupPlayer(video, text) {
         return document.fullscreenElement === player || document.webkitFullscreenElement === player || video.webkitDisplayingFullscreen === true
     }
 
-    function updateFullscreen() {
+    function updateFullscreen(event) {
         const active = isFullscreen()
         labelControl(full, active ? text.exitFullscreen : text.fullscreen, active)
         full.firstElementChild.innerHTML = active ? icons.contract : icons.expand
-        showControls()
+        syncPlaybackObserver()
+        if (event) showControls()
     }
 
     async function toggleFullscreen() {
@@ -267,6 +271,7 @@ function setupPlayer(video, text) {
     function updatePicture() {
         const active = inPicture()
         labelControl(picture, active ? text.exitPicture : text.picture, active)
+        syncPlaybackObserver()
         if (!noticeTimer) restoreNotice()
     }
 
@@ -282,10 +287,14 @@ function setupPlayer(video, text) {
         }
     }
 
-    function toggleMenu(open) {
+    function setMenuOpen(open) {
         menu.hidden = !open
         more.setAttribute('aria-expanded', String(open))
         if (open) more.focus({ preventScroll: true })
+    }
+
+    function toggleMenu(open) {
+        setMenuOpen(open)
         showControls()
     }
 
@@ -387,16 +396,24 @@ function setupPlayer(video, text) {
     for (const name of ['pointerenter', 'pointerleave']) onListen(player, name, function (event) {
         if (event.pointerType !== 'touch') syncControls()
     })
-    onListen(player, 'pointerdown', () => loadFirstFrame(video), { once: true })
+    onListen(player, 'pointerdown', () => loadMedia(video), { once: true })
     onListen(player, 'focusin', function (event) {
-        loadFirstFrame(video)
-        if (event.target.matches(':focus-visible')) syncControls()
+        loadMedia(video)
+        if (canHover.matches || event.target.matches(':focus-visible')) syncControls()
     })
     onListen(player, 'focusout', function (event) {
-        if (!player.contains(event.relatedTarget)) syncControls()
+        if (player.contains(event.relatedTarget)) return
+        // WebKit 触屏点按按钮时，视频会先失焦，等点击完成后由计时器收起控件。
+        if (canHover.matches || event.relatedTarget) syncControls()
     })
     for (const input of [seek, volume]) onListen(input, 'change', showControls)
     for (const name of ['play', 'pause', 'ended']) onListen(video, name, updatePlay)
+    onListen(video, 'loadedmetadata', function () {
+        // WebKit 可能只读取元数据，停在第 0 秒时请求首帧。
+        if (video.readyState === video.HAVE_METADATA && video.paused && !video.poster && video.currentTime === 0) {
+            video.currentTime = 0
+        }
+    }, { once: true })
     for (const name of ['loadedmetadata', 'durationchange', 'timeupdate']) onListen(video, name, updateTime)
     for (const name of ['fullscreenchange', 'webkitfullscreenchange']) onListen(player, name, updateFullscreen)
     for (const name of ['webkitbeginfullscreen', 'webkitendfullscreen']) onListen(video, name, updateFullscreen)
@@ -415,9 +432,8 @@ function setupPlayer(video, text) {
     video.before(player)
     screen.prepend(video)
     video.controls = false
-    if (video.preload === 'none') firstFrameObserver.observe(video)
     return function () {
-        firstFrameObserver.unobserve(video)
+        playbackObserver.unobserve(video)
         stopOutside()
         stopFocus()
         clearTimeout(idleTimer)

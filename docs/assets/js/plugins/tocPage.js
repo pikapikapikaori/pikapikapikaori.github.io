@@ -58,6 +58,12 @@ export const hasTocClass = 'has-toc'
 export const tocPageDivClass = 'toc-page-div'
 export const tocPaginatorDivClass = 'toc-paginator-div'
 
+let prepareCardHtml
+
+export function setCardHtmlProcessor(processor) {
+    prepareCardHtml = processor
+}
+
 const tocRenderStyles = {
     card: { name: 'card', render: renderCardPage },
     list: { name: 'list', render: renderListPage }
@@ -121,10 +127,10 @@ function renderCardPage(tocPageDiv, pages, context) {
         const title = page.title.replace(/'/g, '&#39;')
         const label = `${title} ${formattedDate}`
 
-        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}' title='${label}' aria-label='${label}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' loading='lazy' onerror='this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
+        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}' title='${label}' aria-label='${label}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
     })
 
-    tocPageDiv.innerHTML = html
+    tocPageDiv.innerHTML = prepareCardHtml?.(html) ?? html
 }
 
 function renderListPage(tocPageDiv, pages, context) {

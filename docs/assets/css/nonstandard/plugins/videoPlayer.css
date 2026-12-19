@@ -1,7 +1,7 @@
 .video-player-screen button,
 .video-player-controls button,
 .video-player-volume,
-.video-player-timeline,
+.video-player-timeline::before,
 .video-player-preview,
 .video-player-menu,
 .video-player-notice {

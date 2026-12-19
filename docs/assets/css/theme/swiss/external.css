@@ -39,6 +39,10 @@ html #comment-container .gt-container .gt-avatar-github .gt-svg {
     position: relative;
 }
 
+html #comment-container .gt-container .gt-avatar-github svg>path {
+    transform: none;
+}
+
 html #comment-container .gt-container .gt-avatar-github .gt-svg::after {
     content: "";
     position: absolute;

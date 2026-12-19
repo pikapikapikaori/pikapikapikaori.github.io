@@ -92,6 +92,11 @@
     transition: var(--global-transition-transform), var(--global-transition-filter);
 }
 
+#comment-container .gt-container .gt-avatar-github svg>path {
+    transform-origin: center;
+    transform: var(--global-transform-ratio-very-small);
+}
+
 #comment-container .gt-container .gt-avatar-github:hover svg {
     transform: var(--global-image-link-scale-hover);
     filter: var(--global-image-link-filter-hover);

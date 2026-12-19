@@ -899,7 +899,7 @@
             <h2 data-en="Video player">视频播放器</h2>
             <section class="video-player" id="player" tabindex="0" aria-label="视频播放器" data-label-en="Video player">
                 <div class="video-player-screen">
-                    <video class="article-video" id="film" controls playsinline preload="none" tabindex="-1" title="「水属性の魔法使い」 OP"
+                    <video class="article-video" id="film" controls playsinline loading="lazy" preload="none" tabindex="-1" title="「水属性の魔法使い」 OP"
                         src="../docs/writings/_media/SeasonBest-202507-20250826/watermagician-1.mp4"></video>
                     <button type="button" class="video-player-center" id="centerPlay" aria-label="播放视频" hidden><svg class="video-player-icon" aria-hidden="true"><use href="#i-play"/></svg></button>
 
@@ -965,6 +965,8 @@
         </section>
     </main>
     <script>
+        const firstFrameRootMargin = '100% 0px'
+
         const byId = id => document.getElementById(id)
         const root = document.documentElement
         const player = byId('player')
@@ -976,9 +978,9 @@
         const more = byId('more')
         const center = byId('centerPlay')
         const rates = menu.querySelectorAll('button')
-        const firstFrameObserver = new IntersectionObserver(entries => {
+        const firstFrameObserver = 'loading' in video ? null : new IntersectionObserver(entries => {
             if (entries.some(entry => entry.isIntersecting)) loadFirstFrame()
-        }, { rootMargin: '300px 0px' })
+        }, { rootMargin: firstFrameRootMargin })
         let idleTimer, noticeTimer, noticeMessage, demo
         let lastVolume = volume.valueAsNumber / 100
 
@@ -1072,8 +1074,9 @@
         }
 
         function loadFirstFrame() {
+            if (video.loading === 'lazy') video.loading = 'eager'
             if (video.preload !== 'none') return
-            firstFrameObserver.disconnect()
+            firstFrameObserver?.disconnect()
             video.addEventListener('loadedmetadata', () => {
                 if (video.readyState === video.HAVE_METADATA && video.paused && !video.poster && video.currentTime === 0) {
                     video.currentTime = 0
@@ -1136,6 +1139,7 @@
         async function togglePlay() {
             if (center.disabled) return
             if (!video.paused) return video.pause()
+            loadFirstFrame()
             try { await video.play() }
             catch (error) {
                 if (center.disabled || error.name === 'AbortError') return
@@ -1753,7 +1757,8 @@
         video.onratechange = updateRate
         video.onloadstart = () => updateSource(Boolean(video.error))
         video.onerror = () => updateSource(true)
-        firstFrameObserver.observe(video)
+        if (firstFrameObserver) firstFrameObserver.observe(video)
+        else video.preload = 'metadata'
         for (const name of ['pointerdown', 'focusin']) player.addEventListener(name, loadFirstFrame, { once: true })
         for (const control of document.querySelectorAll('button[aria-label], input[aria-label], select[aria-label]')) {
             control.title = control.getAttribute('aria-label')

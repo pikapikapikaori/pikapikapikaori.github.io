@@ -14,8 +14,9 @@ import {
     getAllEls,
     getElByClass
 } from '../utils/dom.js'
-import { hasTocClass } from './tocPage.js'
-import { imageViewerOpenClass } from './viewFullImage.js'
+import { hasTocClass, setCardHtmlProcessor, tocPageDivClass } from './tocPage.js'
+import { ignoreViewFullImageClass, imageViewerOpenClass, viewImageEvent } from './viewFullImage.js'
+import { isIgnoredExternalImage } from './commentWithFooter.js'
 
 let markdownHelperOptions = {
     enable: false,
@@ -30,12 +31,109 @@ let markdownHelperOptions = {
     highlightNavMenuCurrent: false
 }
 
+const lazyLoadMarginRem = 18.75
+const adjacentImageCount = 2
+
 const appNavToggleClass = 'app-nav-toggle'
 const appNavToggleInnerClass = 'app-nav-toggle-inner'
 const appNavToggleGhostClass = 'app-nav-toggle-ghost'
 
+let mediaObserver
+
+function setMediaDeferred(el, deferred) {
+    function move(target, attr) {
+        const dataAttr = 'data-lazy-' + attr
+        const from = deferred ? attr : dataAttr
+        if (!target.hasAttribute(from)) return
+        target.setAttribute(deferred ? dataAttr : attr, target.getAttribute(from))
+        target.removeAttribute(from)
+    }
+
+    if (el.matches('video, audio')) {
+        move(el, 'poster')
+        if (deferred) el.preload = 'none'
+        else if (el.preload === 'none') el.preload = 'metadata'
+        return
+    }
+
+    if (el.parentElement?.matches('picture')) {
+        for (const source of getAllEls('source', el.parentElement)) move(source, 'srcset')
+    }
+    move(el, 'srcset')
+    move(el, 'src')
+}
+
+function prepareLazyMedia(html) {
+    if (!/<(?:img|iframe|video|audio)\b/i.test(html)) return html
+
+    const template = createEl('template', { html })
+    for (const el of getAllEls('img, iframe, video, audio', template.content)) {
+        if (el.matches('[loading="eager"]')) continue
+        el.removeAttribute('loading')
+        if (el.tagName === 'IMG' && isIgnoredExternalImage(el)) addClass(el, ignoreViewFullImageClass)
+        if (!el.autoplay) setMediaDeferred(el, true)
+    }
+    return template.innerHTML
+}
+
+export function loadMedia(el) {
+    if (!el.isConnected) return
+    mediaObserver?.unobserve(el)
+    setMediaDeferred(el, false)
+}
+
+function setupLazyMedia(hook) {
+    const root = document.documentElement
+    let margin
+
+    function observeMedia() {
+        mediaObserver?.disconnect()
+        const section = getElByClass(docsifyClasses.markdownSection)
+        const pending = 'img[data-lazy-src], img[data-lazy-srcset], picture > source[data-lazy-srcset] ~ img, ' +
+            'iframe[data-lazy-src], video[preload="none"], audio[preload="none"]'
+        for (const el of getAllEls(pending, section)) mediaObserver.observe(el)
+    }
+
+    function updateMargin() {
+        const next = lazyLoadMarginRem * parseFloat(getComputedStyle(root).fontSize)
+        if (next === margin) return
+        margin = next
+        mediaObserver?.disconnect()
+        mediaObserver = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) loadMedia(entry.target)
+            }
+        }, { rootMargin: margin + 'px 0px' })
+        observeMedia()
+    }
+
+    onListen(document, viewImageEvent, ({ detail: { images, index } }) => {
+        loadMedia(images[index])
+        for (let i = 1; i <= adjacentImageCount; i++) {
+            if (images[index - i]) loadMedia(images[index - i])
+            if (images[index + i]) loadMedia(images[index + i])
+        }
+    })
+
+    const cards = new MutationObserver(observeMedia)
+    hook.init(function () {
+        setCardHtmlProcessor(prepareLazyMedia)
+        updateMargin()
+        new MutationObserver(updateMargin).observe(root, { attributes: true, attributeFilter: ['style'] })
+        // 在自定义标记转为媒体标签之后、正文插入文档之前暂存地址。
+        hook.afterEach(prepareLazyMedia)
+        hook.doneEach(function () {
+            cards.disconnect()
+            const toc = getElByClass(tocPageDivClass)
+            if (toc) cards.observe(toc, { childList: true })
+            observeMedia()
+        })
+    })
+}
+
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
+    setupLazyMedia(hook)
 
     function observeProgress() {
         let progress

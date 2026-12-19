@@ -399,6 +399,11 @@
     margin: 0.3125rem 0 0;
 }
 
+.multi-images-container-section img:not([width], [height]) {
+    width: 100%;
+    aspect-ratio: auto var(--global-aspect-ratio-square);
+}
+
 @media screen and (max-width: 1000px) {
     .multi-images-container-section>p {
         column-count: 2;

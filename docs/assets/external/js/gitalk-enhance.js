@@ -16,6 +16,10 @@ const actionLabels = {
 let gitalkLoadPromise = null
 let detachInteraction = null
 
+export function isIgnoredImg(img) {
+    return img.src.includes('avatars.githubusercontent')
+}
+
 function loadCss(href) {
     const loaded = document.querySelector('link[data-comment-stylesheet="' + href + '"]')
     if (loaded) return Promise.resolve(true)

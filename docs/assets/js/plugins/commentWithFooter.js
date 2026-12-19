@@ -5,7 +5,7 @@ import { toDate, formatDate } from '../utils/common.js'
 import { docsifyIds } from '../utils/constants.js'
 import { bindPaginationKeys, isSingleKey, pageActions, paginationTarget } from '../utils/keyboard.js'
 import { createEl, getElById, getAllEls, addClass, setAttrs, setData, getData, setCssVar, onListen } from '../utils/dom.js'
-import { ignoreViewFullImageClass } from './viewFullImage.js'
+import { ignoreViewFullImageClass, setExternalImageFilter } from './viewFullImage.js'
 
 let commentWithFooterOptions = {
     enable: false,
@@ -96,6 +96,11 @@ const providerFileNames = {
 }
 
 const providerCache = new Map()
+const externalImageFilters = []
+
+export function isIgnoredExternalImage(img) {
+    return externalImageFilters.some(filter => filter(img))
+}
 
 function resolveProviderUrl(name) {
     const fileName = providerFileNames[name]
@@ -117,11 +122,14 @@ function loadProvider(name) {
     }
 
     const promise = import(url)
-        .then(mod => mod.default || mod.gitalkProvider || null)
-        .catch(() => {
-            providerCache.delete(name)
-            return null
+        .then(mod => {
+            const provider = mod.default || mod.gitalkProvider || null
+            if (provider && typeof mod.isIgnoredImg === 'function') {
+                externalImageFilters.push(mod.isIgnoredImg)
+            }
+            return provider
         })
+        .catch(() => null)
     providerCache.set(name, promise)
     return promise
 }
@@ -656,6 +664,8 @@ function plugin(hook, vm) {
         return
     }
 
+    setExternalImageFilter(isIgnoredExternalImage)
+
     const pluginIdentifier = 'comment_footer'
     const replacer = new TokenReplacer({
         prefix: pluginIdentifier,
@@ -767,6 +777,8 @@ function plugin(hook, vm) {
             }
 
             if (!provider) {
+                // 本页各阶段共用同一次加载结果，失败后等下次导航再重试。
+                providerCache.delete(name)
                 destroyComment()
                 return
             }
@@ -802,10 +814,16 @@ function plugin(hook, vm) {
             }
         })
     })
-    hook.beforeEach(function (content) {
+    hook.beforeEach(function (content, next) {
         renderSeq++
         destroyComment()
-        return content
+        // 在懒加载暂存图片地址前，确保外部评论模块的图片判断函数已就绪。
+        const name = commentWithFooterOptions.use
+        if (providerFileNames[name]) {
+            loadProvider(name).then(() => next(content))
+        } else {
+            next(content)
+        }
     })
     hook.doneEach(function () {
         const footer = ensureLayout()

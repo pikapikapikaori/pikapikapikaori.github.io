@@ -372,7 +372,7 @@ export function renderTheme(options) {
         if (title) titleTimer = window.setTimeout(() => addClass(title, 'sw-in'), 60)
     }
 
-    const stopPlugin = setupPlugin(root, options.text)
+    const stopPlugin = setupPlugin(options.text)
 
     onCleanup(() => {
         window.clearTimeout(titleTimer)

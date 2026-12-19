@@ -102,10 +102,29 @@
 }
 
 .video-player-timeline {
+    position: relative;
+    z-index: 0;
     min-width: min(8.5rem, 100%);
     flex: 1;
     gap: min(0.875rem, 4%);
     padding-inline: min(0.875rem, 2%);
+    background-color: var(--global-popup-widget-bg);
+}
+
+/* 将模糊放在独立背景层，让进度预览也能采样视频画面。 */
+.video-player-timeline::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    backdrop-filter: var(--global-popup-widget-backdrop-filter);
+    pointer-events: none;
+}
+
+.video-player-timeline:has(input:enabled) time,
+.video-player-preview {
+    color: var(--global-surface-hollow-text-rest);
 }
 
 .video-player-seek {
@@ -163,7 +182,6 @@
 .video-player-screen button,
 .video-player-controls button,
 .video-player-volume,
-.video-player-timeline,
 .video-player-preview,
 .video-player-menu,
 .video-player-notice {
@@ -177,7 +195,9 @@
     background-color: var(--global-surface-hollow-hover);
 }
 
-.video-player button:enabled:is([aria-expanded="true"], [aria-pressed="true"]) {
+.video-player .video-player-picture:enabled[aria-pressed="true"],
+.video-player-speeds button:enabled[aria-pressed="true"],
+.video-player button:enabled[aria-expanded="true"] {
     color: var(--global-surface-hollow-text-active);
     border: var(--global-surface-hollow-border-active);
     background-color: var(--global-surface-hollow-active);
@@ -262,11 +282,15 @@
 .video-player-preview {
     box-sizing: content-box;
     position: absolute;
-    bottom: calc(100% + 0.625rem);
+    bottom: calc(50% + var(--video-player-button-size) / 2 + var(--video-player-gap));
     left: var(--video-preview-position);
     translate: -50%;
-    padding: 0.45rem 0.65rem;
+    padding: 0.25rem 0.5rem;
     pointer-events: none;
+}
+
+.video-player:has(.video-player-menu:not([hidden]), .video-player-notice:not(:empty)) .video-player-preview {
+    display: none;
 }
 
 .video-player-menu {
@@ -315,7 +339,9 @@
     transition: var(--global-transition-filter-fast);
 }
 
-.video-player.is-idle :is(.video-player-view, .video-player-audio, .video-player-controls, .video-player-center),
+.video-player.is-idle :is(.video-player-view, .video-player-audio, .video-player-controls),
+.video-player.is-idle .video-player-center[aria-pressed="true"],
+.video-player.is-idle:has(.video-player-center[aria-pressed="false"]) .video-player-notice,
 .video-player:has(.video-player-menu:not([hidden])) .video-player-center {
     opacity: var(--global-opacity-none);
     pointer-events: none;

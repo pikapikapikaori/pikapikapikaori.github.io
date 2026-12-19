@@ -109,6 +109,7 @@
     gap: min(0.875rem, 4%);
     padding-inline: min(0.875rem, 2%);
     background-color: var(--global-popup-widget-bg);
+    transition: var(--global-transition-color);
 }
 
 /* 将模糊放在独立背景层，让进度预览也能采样视频画面。 */
@@ -172,7 +173,7 @@
     background-color: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
     font: inherit;
-    transition: var(--global-transition-color), var(--global-transition-filter-fast);
+    transition: var(--global-transition-color), var(--global-transition-filter);
 }
 
 .video-player-audio button {
@@ -273,9 +274,6 @@
 
 .video-player input[type="range"] {
     height: 1rem;
-}
-
-.video-player input[type="range"]:focus-visible {
     outline: none;
 }
 
@@ -333,13 +331,29 @@
     display: none;
 }
 
-.video-player-view,
-.video-player-audio,
-.video-player-controls {
-    transition: var(--global-transition-filter-fast);
+/* 控件各自淡入淡出，避免父容器的透明度阻断背景模糊。 */
+.video-player-volume,
+.video-player-timeline::before,
+.video-player-timeline time,
+.video-player-seek input,
+.video-player-preview,
+.video-player-notice {
+    transition: var(--global-transition-filter);
 }
 
-.video-player.is-idle :is(.video-player-view, .video-player-audio, .video-player-controls),
+.video-player.is-idle :is(.video-player-view, .video-player-audio, .video-player-controls) {
+    pointer-events: none;
+}
+
+.video-player.is-idle .video-player-timeline {
+    border-color: transparent;
+    background-color: transparent;
+}
+
+.video-player.is-idle :is(.video-player-view, .video-player-audio, .video-player-controls) button,
+.video-player.is-idle .video-player-volume,
+.video-player.is-idle .video-player-timeline::before,
+.video-player.is-idle .video-player-timeline :is(time, input, .video-player-preview),
 .video-player.is-idle .video-player-center[aria-pressed="true"],
 .video-player.is-idle:has(.video-player-center[aria-pressed="false"]) .video-player-notice,
 .video-player:has(.video-player-menu:not([hidden])) .video-player-center {

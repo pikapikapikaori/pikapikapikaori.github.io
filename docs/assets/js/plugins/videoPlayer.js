@@ -34,6 +34,8 @@ let videoPlayerOptions = {
     }
 }
 
+const touchControlsHideDelayMs = 2500
+
 export const videoPlayerClass = 'video-player'
 
 const canHover = matchMedia('(hover: hover)')
@@ -157,7 +159,7 @@ function setupPlayer(video, text) {
         if (canHover.matches) return syncControls()
         clearTimeout(idleTimer)
         toggleClass(player, 'is-idle', false)
-        if (!center.disabled && menu.hidden) idleTimer = setTimeout(syncControls, 2600)
+        if (!center.disabled && menu.hidden) idleTimer = setTimeout(syncControls, touchControlsHideDelayMs)
     }
 
     function syncPlaybackObserver() {

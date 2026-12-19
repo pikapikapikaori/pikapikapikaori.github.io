@@ -1,6 +1,6 @@
 {
     "version": "4.11.0",
-    "hash": "063e8af7faccf0ec",
+    "hash": "f58eed410b5de4a3",
     "schemaVersion": 2,
     "batches": [
         {
@@ -425,7 +425,7 @@
                 {"path": "assets/css/plugins/replaceHtmlAnnotation.css", "hash": "3258e717977f8aee", "size": 12662},
                 {"path": "assets/css/plugins/tocPage.css", "hash": "e6299289834e8a78", "size": 6055},
                 {"path": "assets/css/plugins/tocSwitcher.css", "hash": "753237f207897b3a", "size": 2640},
-                {"path": "assets/css/plugins/videoPlayer.css", "hash": "b01861d14467405c", "size": 10892},
+                {"path": "assets/css/plugins/videoPlayer.css", "hash": "ed1f576a891faa1b", "size": 11477},
                 {"path": "assets/css/plugins/viewFullImage.css", "hash": "6eccab73feeeb769", "size": 3917},
                 {"path": "assets/css/plugins/widgets.css", "hash": "aa1c1b2476acbdaf", "size": 11993},
                 {"path": "assets/css/theme/base-dark.css", "hash": "79cb7830334c6ee3", "size": 509},
@@ -500,7 +500,7 @@
                 {"path": "assets/js/plugins/replaceHtmlAnnotation.js", "hash": "6f1ed02a25dac5f7", "size": 8796},
                 {"path": "assets/js/plugins/tocPage.js", "hash": "1f133c4bff72e940", "size": 18387},
                 {"path": "assets/js/plugins/tocSwitcher.js", "hash": "c6a90992923b34f4", "size": 3716},
-                {"path": "assets/js/plugins/videoPlayer.js", "hash": "1c6b6b1391acb2f1", "size": 18643},
+                {"path": "assets/js/plugins/videoPlayer.js", "hash": "db3d2bc42f0955d0", "size": 18702},
                 {"path": "assets/js/plugins/viewFullImage.js", "hash": "71d43a75927fab98", "size": 21578},
                 {"path": "assets/js/plugins/widgets.js", "hash": "e63a7c60acdcbd32", "size": 56388},
                 {"path": "assets/js/theme/swiss/dark.js", "hash": "01fd8b07b991272d", "size": 140},

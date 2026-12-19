@@ -817,7 +817,7 @@ function plugin(hook, vm) {
     hook.beforeEach(function (content, next) {
         renderSeq++
         destroyComment()
-        // 在懒加载暂存图片地址前，确保外部评论模块的图片判断函数已就绪。
+        // 在大图查看器扫描正文前，确保外部评论模块的图片判断函数已就绪。
         const name = commentWithFooterOptions.use
         if (providerFileNames[name]) {
             loadProvider(name).then(() => next(content))

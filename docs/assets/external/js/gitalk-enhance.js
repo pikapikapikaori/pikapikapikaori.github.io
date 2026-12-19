@@ -1,6 +1,7 @@
 import { isSingleKey, makeButtonLike } from '../../js/utils/keyboard.js'
 import { setAttrs } from '../../js/utils/dom.js'
 import { calLocalized } from '../../js/utils/localization.js'
+import { getMediaSrc } from '../../js/plugins/markdownHelper.js'
 
 const gitalkBaseUrl = new URL('../../sources/npm/gitalk/dist/', import.meta.url).href
 const gitalkCssUrl = new URL('gitalk.css', gitalkBaseUrl).href
@@ -17,7 +18,7 @@ let gitalkLoadPromise = null
 let detachInteraction = null
 
 export function isIgnoredImg(img) {
-    return img.src.includes('avatars.githubusercontent')
+    return getMediaSrc(img).includes('avatars.githubusercontent')
 }
 
 function loadCss(href) {

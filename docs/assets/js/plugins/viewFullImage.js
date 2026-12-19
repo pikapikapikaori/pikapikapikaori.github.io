@@ -72,7 +72,6 @@ function isInteractiveImage(img) {
 function isIgnoredImage(img) {
     return hasClass(img, ignoreViewFullImageClass) ||
         img.className.includes('emoji') ||
-        isIgnoredExternalImage?.(img) ||
         isInteractiveImage(img)
 }
 
@@ -529,6 +528,7 @@ function plugin(hook, vm) {
         for (const img of getAllEls('img', root)) {
             const media = img.closest('picture') || img
             setupImageCaption(img, media)
+            if (isIgnoredExternalImage?.(img)) addClass(img, ignoreViewFullImageClass)
             if (isIgnoredImage(img)) continue
 
             const label = text.viewImage.replace('{name}', () => img.alt)

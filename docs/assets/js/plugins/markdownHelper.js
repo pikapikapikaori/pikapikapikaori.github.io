@@ -10,13 +10,13 @@ import {
     hasClass,
     createEl,
     setAttrs,
+    getData,
     getEl,
     getAllEls,
     getElByClass
 } from '../utils/dom.js'
 import { hasTocClass, setCardHtmlProcessor, tocPageDivClass } from './tocPage.js'
-import { ignoreViewFullImageClass, imageViewerOpenClass, viewImageEvent } from './viewFullImage.js'
-import { isIgnoredExternalImage } from './commentWithFooter.js'
+import { imageViewerOpenClass, viewImageEvent } from './viewFullImage.js'
 
 let markdownHelperOptions = {
     enable: false,
@@ -39,6 +39,10 @@ const appNavToggleInnerClass = 'app-nav-toggle-inner'
 const appNavToggleGhostClass = 'app-nav-toggle-ghost'
 
 let mediaObserver
+
+export function getMediaSrc(el) {
+    return getData(el, 'lazySrc') ?? el.getAttribute('src') ?? ''
+}
 
 function setMediaDeferred(el, deferred) {
     function move(target, attr) {
@@ -70,7 +74,6 @@ function prepareLazyMedia(html) {
     for (const el of getAllEls('img, iframe, video, audio', template.content)) {
         if (el.matches('[loading="eager"]')) continue
         el.removeAttribute('loading')
-        if (el.tagName === 'IMG' && isIgnoredExternalImage(el)) addClass(el, ignoreViewFullImageClass)
         if (!el.autoplay) setMediaDeferred(el, true)
     }
     return template.innerHTML

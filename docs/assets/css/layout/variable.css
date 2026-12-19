@@ -48,6 +48,7 @@
     --global-scrollbar-width: 4px;
     --global-scrollbar-border-radius: 4px;
     --global-link-decoration-width: 0.15em;
+    --global-image-circle-inset: 6.25%;
 
     /* ============================================================
      *  框架变量
@@ -153,6 +154,7 @@
 
     --global-clip-path-vertical-none: inset(0);
     --global-clip-path-vertical-full: inset(0 0 100% 0);
+    --global-clip-path-visually-hidden: inset(50%);
 
     --global-transition-duration-none: 0s;
     --global-transition-duration-fast: 250ms;
@@ -237,16 +239,11 @@
         opacity var(--global-transition-duration-fast) var(--global-transition-ease),
         filter var(--global-transition-duration-fast) var(--global-transition-ease);
 
-    --global-scale-hover: var(--global-transform-ratio-small);
-    --global-scale-active: var(--global-transform-ratio-normal);
-    --global-scale-press: var(--global-transform-ratio-big);
-
     --global-accent-level-1: var(--global-theme-color-blur-normal);
     --global-accent-level-2: var(--global-theme-color-normal);
     --global-accent-level-3: var(--global-theme-color-extra-strong);
     --global-accent-level-4: var(--global-theme-color-ultra-strong);
 
-    --global-nav-opacity-disabled: var(--global-opacity-weak);
     --global-nav-bar-rest: transparent;
     --global-nav-bar-hover: var(--global-accent-level-1);
     --global-nav-bar-active: var(--global-accent-level-2);
@@ -258,77 +255,89 @@
     --global-link-decoration-hover: var(--global-accent-level-3);
     --global-link-decoration-active: var(--global-accent-level-4);
 
+    --global-icon-link-scale-hover: var(--global-transform-ratio-small);
+    --global-icon-link-scale-press: var(--global-transform-ratio-big);
+
     --global-image-link-scale-hover: var(--global-transform-ratio-very-small);
     --global-image-link-filter-hover: var(--global-brightness-weak);
 
-    --global-ghost-icon-opacity-disabled: var(--global-opacity-weak);
-    --global-ghost-icon-hover: var(--global-scale-hover);
-    --global-ghost-icon-press: var(--global-scale-press);
-
-    --global-control-border-rest: var(--global-border-color);
-    --global-control-border-hover: var(--global-accent-level-1);
-    --global-control-border-active: var(--global-accent-level-2);
-    --global-control-border-press: var(--global-accent-level-3);
-
     --global-input-opacity-disabled: var(--global-opacity-weak);
-
-    --global-swatch-opacity-disabled: var(--global-opacity-weak);
-    --global-swatch-border-rest: var(--global-control-border-rest);
-    --global-swatch-border-hover: var(--global-control-border-hover);
-    --global-swatch-scale-hover: var(--global-scale-hover);
-    --global-swatch-border-active: var(--global-control-border-active);
-    --global-swatch-scale-active: var(--global-scale-active);
-    --global-swatch-border-press: var(--global-control-border-press);
-    --global-swatch-scale-press: var(--global-scale-press);
+    --global-input-rest: transparent;
+    --global-input-border-rest: var(--global-border-normal) var(--global-border-color);
+    --global-input-border-hover: var(--global-border-normal) var(--global-accent-level-1);
+    --global-input-border-active: var(--global-border-normal) var(--global-accent-level-2);
+    --global-input-border-press: var(--global-border-normal) var(--global-accent-level-3);
 
     --global-checkbox-mark: var(--global-theme-color-dark-normal);
     --global-checkbox-disabled: transparent;
-    --global-checkbox-border-disabled: var(--global-theme-color-extra-strong-blur-normal);
+    --global-checkbox-border-disabled: var(--global-border-normal) var(--global-theme-color-extra-strong-blur-normal);
     --global-checkbox-mark-disabled: var(--global-theme-color-extra-strong);
-    --global-checkbox-border-rest: var(--global-surface-hollow-border-hover);
-    --global-checkbox-rest: var(--global-surface-hollow-rest);
-    --global-checkbox-border-hover: var(--global-theme-color-extra-strong);
-    --global-checkbox-hover: var(--global-surface-hollow-hover);
+    --global-checkbox-border-rest: var(--global-border-normal) var(--global-theme-color-strong);
+    --global-checkbox-rest: transparent;
+    --global-checkbox-border-hover: var(--global-border-normal) var(--global-theme-color-extra-strong);
+    --global-checkbox-hover: var(--global-theme-color-blur-very-weak);
+    --global-checkbox-border-press: var(--global-border-normal) var(--global-theme-color-ultra-strong);
+    --global-checkbox-press: var(--global-theme-color-blur-weak);
+
     --global-checkbox-active: var(--global-theme-color-normal);
-    --global-checkbox-border-press: var(--global-surface-hollow-border-press);
-    --global-checkbox-press: var(--global-surface-hollow-press);
-    --global-checkbox-active-press: var(--global-surface-solid-press);
+    --global-checkbox-border-active: var(--global-border-normal) var(--global-checkbox-active);
+    --global-checkbox-selected-hover: var(--global-checkbox-active);
+    --global-checkbox-mark-selected-hover: var(--global-checkbox-mark);
+    --global-checkbox-selected-press: var(--global-theme-color-light-strong);
+    --global-checkbox-border-selected-press: var(--global-border-normal) var(--global-checkbox-selected-press);
+    --global-checkbox-mark-selected-press: var(--global-checkbox-mark);
+
+    --global-select-hover: var(--global-theme-color-blur-very-weak);
+    --global-select-active: var(--global-theme-color-blur-very-weak);
+    --global-select-press: var(--global-theme-color-blur-weak);
 
     --global-slider-track: var(--global-theme-color-normal);
     --global-slider-track-inactive: var(--global-theme-color-blur-very-weak);
-    --global-slider-opacity-disabled: var(--global-opacity-weak);
+    --global-slider-track-border-width: var(--global-border-normal-width);
+    --global-slider-track-border: var(--global-border-normal) var(--global-border-color);
     --global-slider-rest: transparent;
-    --global-slider-border-rest: var(--global-control-border-rest);
-    --global-slider-border-hover: var(--global-control-border-hover);
-    --global-slider-scale-hover: var(--global-scale-hover);
-    --global-slider-border-press: var(--global-control-border-active);
-    --global-slider-scale-press: var(--global-scale-press);
+    --global-slider-border-rest: var(--global-border-normal) var(--global-border-color);
+    --global-slider-border-hover: var(--global-border-normal) var(--global-accent-level-1);
+    --global-slider-scale-hover: var(--global-transform-ratio-small);
+    --global-slider-border-press: var(--global-border-normal) var(--global-accent-level-2);
+    --global-slider-scale-press: var(--global-transform-ratio-big);
 
-    --global-surface-hollow-opacity-disabled: var(--global-opacity-weak);
+    --global-button-opacity-disabled: var(--global-opacity-weak);
+    --global-button-scale-hover: var(--global-transform-ratio-small);
+    --global-button-scale-active: var(--global-transform-ratio-normal);
+    --global-button-scale-press: var(--global-transform-ratio-big);
+
+    --global-swatch-border-rest: var(--global-border-normal) var(--global-border-color);
+    --global-swatch-border-hover: var(--global-border-normal) var(--global-accent-level-1);
+    --global-swatch-border-active: var(--global-border-normal) var(--global-accent-level-2);
+    --global-swatch-border-press: var(--global-border-normal) var(--global-accent-level-3);
+
     --global-surface-hollow-disabled: transparent;
-    --global-surface-hollow-border-disabled: var(--global-theme-color-normal);
+    --global-surface-hollow-border-disabled: var(--global-border-normal) var(--global-surface-hollow-text-disabled);
     --global-surface-hollow-text-disabled: var(--global-theme-color-normal);
     --global-surface-hollow-rest: transparent;
-    --global-surface-hollow-border-rest: var(--global-theme-color-normal);
-    --global-surface-hollow-text-rest: var(--global-surface-hollow-border-rest);
+    --global-surface-hollow-border-rest: var(--global-border-normal) var(--global-surface-hollow-text-rest);
+    --global-surface-hollow-text-rest: var(--global-theme-color-normal);
     --global-surface-hollow-hover: var(--global-theme-color-blur-very-weak);
-    --global-surface-hollow-border-hover: var(--global-theme-color-strong);
-    --global-surface-hollow-text-hover: var(--global-surface-hollow-border-hover);
+    --global-surface-hollow-border-hover: var(--global-border-normal) var(--global-surface-hollow-text-hover);
+    --global-surface-hollow-text-hover: var(--global-theme-color-strong);
     --global-surface-hollow-active: var(--global-theme-color-blur-very-weak);
-    --global-surface-hollow-border-active: var(--global-theme-color-extra-strong);
-    --global-surface-hollow-text-active: var(--global-surface-hollow-border-active);
+    --global-surface-hollow-border-active: var(--global-border-normal) var(--global-surface-hollow-text-active);
+    --global-surface-hollow-text-active: var(--global-theme-color-extra-strong);
     --global-surface-hollow-press: var(--global-theme-color-blur-weak);
-    --global-surface-hollow-border-press: var(--global-theme-color-ultra-strong);
-    --global-surface-hollow-text-press: var(--global-surface-hollow-border-press);
+    --global-surface-hollow-border-press: var(--global-border-normal) var(--global-surface-hollow-text-press);
+    --global-surface-hollow-text-press: var(--global-theme-color-ultra-strong);
 
     --global-surface-solid-text: var(--global-theme-color-dark-normal);
-    --global-surface-solid-opacity-disabled: var(--global-opacity-weak);
     --global-surface-solid-rest: var(--global-accent-level-2);
+    --global-surface-solid-border-rest: var(--global-border-normal) var(--global-surface-solid-rest);
     --global-surface-solid-hover: var(--global-theme-color-light-extra-strong);
+    --global-surface-solid-border-hover: var(--global-border-normal) var(--global-surface-solid-hover);
     --global-surface-solid-ring-hover: var(--global-theme-color-dark-blur-normal);
     --global-surface-solid-active: var(--global-theme-color-light-very-strong);
     --global-surface-solid-ring-active: var(--global-theme-color-dark-normal);
     --global-surface-solid-press: var(--global-theme-color-light-strong);
+    --global-surface-solid-border-press: var(--global-border-normal) var(--global-surface-solid-press);
     --global-surface-solid-ring-press: var(--global-theme-color-dark-normal);
 
     --global-surface-solid-inset-ring-hover: var(--global-inset-box-shadow-normal) var(--global-surface-solid-ring-hover);
@@ -336,12 +345,32 @@
     --global-surface-solid-inset-ring-press: var(--global-inset-box-shadow-semi-strong) var(--global-surface-solid-ring-press);
 
     --global-indicator-opacity-disabled: var(--global-opacity-weak);
-    --global-indicator-rest: var(--global-theme-color-extra-strong-blur-normal);
+    --global-indicator-border-rest: var(--global-border-normal) var(--global-theme-color-extra-strong-blur-normal);
     --global-indicator-background-rest: transparent;
-    --global-indicator-active: var(--global-theme-color-extra-strong);
+    --global-indicator-border-active: var(--global-border-normal) var(--global-indicator-background-active);
+    --global-indicator-background-active: var(--global-theme-color-extra-strong);
 
     --global-table-row-hover: var(--global-theme-color-blur-extra-weak);
     --global-table-group-hover: var(--global-theme-color-blur-ultra-weak);
+
+    --global-popup-widget-bg: var(--global-theme-color-blur-ultra-weak);
+    --global-popup-widget-border: var(--global-border-normal) var(--global-theme-color-normal);
+    --global-popup-widget-backdrop-filter: var(--global-backdrop-filter);
+    --global-popup-regular-bg: var(--global-zebra-bg);
+    --global-popup-regular-border: var(--global-border-normal) var(--global-border-color-strong);
+    --global-popup-highlight-bg: var(--global-theme-color-blur-ultra-weak);
+    --global-popup-highlight-border: var(--global-popup-regular-border);
+
+    --global-popup-item-divider: var(--global-border-normal) var(--global-border-color-mid);
+    --global-popup-item-rest: transparent;
+    --global-popup-item-text-rest: var(--global-text-color);
+    --global-popup-item-hover: var(--global-theme-color-blur-ultra-weak);
+    --global-popup-item-text-hover: var(--global-popup-item-text-rest);
+    --global-popup-item-active: var(--global-theme-color-blur-very-weak);
+    --global-popup-item-text-active: var(--global-popup-item-text-rest);
+    --global-popup-item-font-weight-active: var(--global-font-weight-extra-bold);
+    --global-popup-item-press: var(--global-theme-color-blur-weak);
+    --global-popup-item-text-press: var(--global-popup-item-text-rest);
 
     --global-writing-container-height: var(--global-container-height);
     --global-sidenote-width: var(--global-container-width);

@@ -575,7 +575,7 @@
                 {
                     type: 'inline',
                     tag: 'video-link',
-                    startHtml: '<video class="article-video" controls preload="metadata" playsinline ',
+                    startHtml: '<video class="article-video" controls preload="none" playsinline ',
                     endHtml: '></video>'
                 },
 

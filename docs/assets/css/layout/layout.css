@@ -163,7 +163,7 @@ input[type="checkbox"] {
     height: 1.125em;
     margin: 0;
     padding: 0;
-    border: var(--global-border-normal) var(--global-checkbox-border-rest);
+    border: var(--global-checkbox-border-rest);
     border-radius: var(--global-border-radius-small);
     background-color: var(--global-checkbox-rest);
     color: var(--global-checkbox-mark);
@@ -176,23 +176,29 @@ label:has(>input[type="checkbox"]:enabled) {
 }
 
 input[type="checkbox"]:enabled:not(:checked, :indeterminate):hover {
-    border-color: var(--global-checkbox-border-hover);
+    border: var(--global-checkbox-border-hover);
     background-color: var(--global-checkbox-hover);
 }
 
 input[type="checkbox"]:enabled:not(:checked, :indeterminate):active {
-    border-color: var(--global-checkbox-border-press);
+    border: var(--global-checkbox-border-press);
     background-color: var(--global-checkbox-press);
 }
 
 input[type="checkbox"]:enabled:is(:checked, :indeterminate) {
-    border-color: var(--global-checkbox-active);
+    border: var(--global-checkbox-border-active);
     background-color: var(--global-checkbox-active);
 }
 
+input[type="checkbox"]:enabled:is(:checked, :indeterminate):hover {
+    background-color: var(--global-checkbox-selected-hover);
+    color: var(--global-checkbox-mark-selected-hover);
+}
+
 input[type="checkbox"]:enabled:is(:checked, :indeterminate):active {
-    border-color: var(--global-checkbox-active-press);
-    background-color: var(--global-checkbox-active-press);
+    border: var(--global-checkbox-border-selected-press);
+    background-color: var(--global-checkbox-selected-press);
+    color: var(--global-checkbox-mark-selected-press);
 }
 
 input[type="checkbox"]:is(:checked, :indeterminate)::before {
@@ -212,12 +218,12 @@ input[type="checkbox"]:indeterminate::before {
 }
 
 input[type="checkbox"]:disabled {
-    border-color: var(--global-checkbox-border-disabled);
+    border: var(--global-checkbox-border-disabled);
     background-color: var(--global-checkbox-disabled);
     color: var(--global-checkbox-mark-disabled);
 }
 
-:where(input[type="range"]) {
+input[type="range"] {
     appearance: none;
     display: block;
     width: 100%;
@@ -232,12 +238,12 @@ input[type="range"][data-progress] {
 }
 
 input[type="range"]:disabled {
-    opacity: var(--global-slider-opacity-disabled);
+    opacity: var(--global-input-opacity-disabled);
 }
 
 a[disabled] {
     cursor: not-allowed;
-    opacity: var(--global-opacity-normal);
+    opacity: var(--global-link-opacity-disabled);
 }
 
 kbd {
@@ -315,14 +321,14 @@ li input[type="checkbox"] {
 }
 
 .app-nav li ul {
-    background-color: var(--global-zebra-bg);
-    border: var(--global-border-normal) var(--global-border-color-strong);
-    border-radius: 0.25rem;
+    background-color: var(--global-popup-regular-bg);
+    border: var(--global-popup-regular-border);
+    border-radius: var(--global-control-border-radius);
     box-sizing: border-box;
     display: none;
     max-height: calc(100vh - 3.8125rem);
     overflow-y: auto;
-    padding: 0.625rem 0;
+    padding: 0.25rem 0;
     position: absolute;
     right: -0.9375rem;
     text-align: left;
@@ -332,21 +338,39 @@ li input[type="checkbox"] {
 
 .app-nav li ul li {
     display: block;
-    font-size: 0.875rem;
-    line-height: 1rem;
-    margin: 0.5rem 0.875rem;
-    white-space: nowrap
+    margin: 0;
+    padding: 0;
 }
 
 .app-nav li ul a {
     display: block;
-    font-size: inherit;
-    margin: 0;
-    padding: 0
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border: 0;
+    outline-offset: calc(-1 * var(--global-focus-outline-width));
+    background-color: var(--global-popup-item-rest);
+    color: var(--global-popup-item-text-rest);
 }
 
-.app-nav li ul a.active {
-    border-bottom-color: var(--global-nav-bar-active)
+.app-nav li ul a:hover {
+    background-color: var(--global-popup-item-hover);
+    color: var(--global-popup-item-text-hover);
+}
+
+.app-nav li ul a:is(.active, [aria-current="true"]) {
+    background-color: var(--global-popup-item-active);
+    color: var(--global-popup-item-text-active);
+    font-weight: var(--global-popup-item-font-weight-active);
+}
+
+.app-nav li ul a[aria-current="true"] {
+    cursor: default;
+}
+
+.app-nav li ul a:not([aria-current="true"]):active {
+    background-color: var(--global-popup-item-press);
+    color: var(--global-popup-item-text-press);
 }
 
 .app-nav li:hover ul {

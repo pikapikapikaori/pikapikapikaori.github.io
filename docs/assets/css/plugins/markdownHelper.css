@@ -59,11 +59,11 @@ section.cover img.ignore-view-full-image-img {
 }
 
 .cover-page-scroll-down-chevron:hover svg {
-    transform: var(--global-ghost-icon-hover);
+    transform: var(--global-button-scale-hover);
 }
 
 .cover-page-scroll-down-chevron:active svg {
-    transform: var(--global-ghost-icon-press);
+    transform: var(--global-button-scale-press);
 }
 
 /* Sidebar */
@@ -101,11 +101,11 @@ button.sidebar-toggle {
 }
 
 .sidebar-toggle:hover .sidebar-toggle-button {
-    transform: var(--global-ghost-icon-hover);
+    transform: var(--global-button-scale-hover);
 }
 
 .sidebar-toggle:active .sidebar-toggle-button {
-    transform: var(--global-ghost-icon-press);
+    transform: var(--global-button-scale-press);
 }
 
 .sidebar-nav>ul>li {
@@ -209,7 +209,7 @@ button.sidebar-toggle {
 
 /* --- Docsify Search --- */
 .input-wrap input[type=search] {
-    background: var(--global-bg-color);
+    background: var(--global-input-rest);
     color: var(--global-sidebar-text-color);
 }
 
@@ -230,7 +230,7 @@ button.sidebar-toggle {
 
 .search .input-wrap {
     position: relative;
-    border-block: var(--global-border-normal) var(--global-border-color);
+    border-block: var(--global-input-border-rest);
     transition: var(--global-transition-color);
 }
 
@@ -242,12 +242,12 @@ button.sidebar-toggle {
 
 .search .input-wrap:has(input[type=search]:hover) {
     box-shadow: none;
-    border-block-color: var(--global-control-border-hover);
+    border-block: var(--global-input-border-hover);
 }
 
 .search .input-wrap:has(input[type=search]:focus) {
     box-shadow: none;
-    border-block: var(--global-border-normal) var(--global-control-border-active);
+    border-block: var(--global-input-border-active);
 }
 
 .search .input-wrap input:focus,
@@ -274,7 +274,7 @@ button.sidebar-toggle {
     width: 100%;
     height: 100%;
     transform: none;
-    border: var(--global-border-normal) var(--global-surface-hollow-border-rest);
+    border: var(--global-surface-hollow-border-rest);
     border-radius: inherit;
     background: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
@@ -283,13 +283,13 @@ button.sidebar-toggle {
 
 .search button.clear-button:hover>svg {
     background-color: var(--global-surface-hollow-hover);
-    border-color: var(--global-surface-hollow-border-hover);
+    border: var(--global-surface-hollow-border-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
 .search button.clear-button:active>svg {
     background-color: var(--global-surface-hollow-press);
-    border-color: var(--global-surface-hollow-border-press);
+    border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
 }
 
@@ -325,8 +325,8 @@ button.sidebar-toggle {
 .docsify-tabs .docsify-tabs__tab--active {
     border-bottom-color: var(--global-nav-bar-active);
     box-shadow: none;
-    color: var(--global-theme-color-normal);
-    font-weight: var(--global-font-weight-very-bold);
+    color: var(--global-nav-text-active);
+    font-weight: var(--global-nav-font-weight-active);
     cursor: default;
 }
 
@@ -476,7 +476,7 @@ body.no-transition *::after {
     cursor: pointer;
     color: var(--global-surface-solid-text);
     background-color: var(--global-surface-solid-rest);
-    border: var(--global-border-normal) var(--global-surface-solid-rest);
+    border: var(--global-surface-solid-border-rest);
     border-radius: var(--global-control-border-radius);
     transition: var(--global-transition-color), var(--global-transition-transform);
 }
@@ -487,13 +487,13 @@ body.no-transition *::after {
 
 #skip-to-content:hover {
     background-color: var(--global-surface-solid-hover);
-    border-color: var(--global-surface-solid-hover);
+    border: var(--global-surface-solid-border-hover);
     box-shadow: var(--global-surface-solid-inset-ring-hover);
 }
 
 #skip-to-content:active {
     background-color: var(--global-surface-solid-press);
-    border-color: var(--global-surface-solid-press);
+    border: var(--global-surface-solid-border-press);
     box-shadow: var(--global-surface-solid-inset-ring-press);
 }
 
@@ -506,7 +506,7 @@ body.no-transition *::after {
 .markdown-section kbd.space-key>span {
     display: block;
     white-space: nowrap;
-    clip-path: inset(50%);
+    clip-path: var(--global-clip-path-visually-hidden);
 }
 
 .markdown-section kbd.space-key::after {
@@ -517,4 +517,147 @@ body.no-transition *::after {
     height: 0.375em;
     border: var(--global-border-normal) currentColor;
     border-top: 0;
+}
+
+/* --- Dropdown Select --- */
+.choice {
+    position: relative;
+    max-width: 100%;
+}
+
+.choice>button,
+.choice>.choice-list {
+    width: 100%;
+    color: var(--global-text-color);
+    border-radius: var(--global-control-border-radius);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.choice>button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    margin: 0;
+    background-color: var(--global-input-rest);
+    border: var(--global-input-border-rest);
+    transition: var(--global-transition-color);
+}
+
+.choice>button>span:first-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.choice-icon {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: var(--global-transition-transform);
+}
+
+.choice-icon>svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.choice>button:enabled {
+    cursor: pointer;
+}
+
+.choice>button:enabled:hover {
+    border: var(--global-input-border-hover);
+    background-color: var(--global-select-hover);
+}
+
+.choice>button:enabled[aria-expanded="true"] {
+    border: var(--global-input-border-active);
+    background-color: var(--global-select-active);
+}
+
+.choice>button[aria-expanded="true"]>.choice-icon {
+    transform: rotate(180deg);
+}
+
+.choice>button:enabled:active {
+    border: var(--global-input-border-press);
+    background-color: var(--global-select-press);
+}
+
+.choice>button:disabled {
+    opacity: var(--global-input-opacity-disabled);
+}
+
+.choice>.choice-list {
+    position: absolute;
+    z-index: 11;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    text-align: left;
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 0;
+    background-color: var(--global-popup-regular-bg);
+    border: var(--global-popup-regular-border);
+    clip-path: var(--global-clip-path-vertical-full);
+    visibility: hidden;
+    pointer-events: none;
+    transition: var(--global-transition-close-vertical);
+}
+
+.choice>button[aria-expanded="true"]+.choice-list {
+    visibility: visible;
+    clip-path: var(--global-clip-path-vertical-none);
+    pointer-events: auto;
+    transition: var(--global-transition-open-vertical);
+}
+
+.choice>.choice-list>:is(li, label) {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    margin: 0;
+    background-color: var(--global-popup-item-rest);
+    color: var(--global-popup-item-text-rest);
+    transition: var(--global-transition-color), var(--global-transition-font);
+}
+
+.choice-list>li>input[type="checkbox"] {
+    margin: 0;
+}
+
+.choice-list.is-pointer input:focus-visible {
+    outline: none;
+}
+
+.choice-list>label:first-child {
+    border-bottom: var(--global-popup-item-divider);
+}
+
+.choice-list>li.highlighted {
+    outline: var(--global-focus-outline) var(--global-focus-outline-color);
+    outline-offset: calc(-1 * var(--global-focus-outline-width));
+}
+
+.choice-list>:is(li, label):hover {
+    background-color: var(--global-popup-item-hover);
+    color: var(--global-popup-item-text-hover);
+}
+
+.choice>.choice-list>:is([aria-selected="true"], label:has(:checked)) {
+    background-color: var(--global-popup-item-active);
+    color: var(--global-popup-item-text-active);
+    font-weight: var(--global-popup-item-font-weight-active);
+}
+
+.choice>.choice-list>:is(li, label):active {
+    background-color: var(--global-popup-item-press);
+    color: var(--global-popup-item-text-press);
 }

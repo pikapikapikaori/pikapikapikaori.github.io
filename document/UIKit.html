@@ -1,0 +1,1772 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="default" data-mode="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UIKit · ピカピカピ</title>
+    <link rel="icon" href="../docs/assets/resources/logo/favicon.ico">
+    <link rel="stylesheet" href="../docs/assets/css/fonts/fonts.css">
+    <link rel="stylesheet" href="../docs/assets/css/base.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/widgets.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/tocPage.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/replaceHtmlAnnotation.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/tocSwitcher.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/markdownHelper.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/copyCode.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/videoPlayer.css">
+    <link rel="stylesheet" id="themeSheet" href="../docs/assets/css/theme/default/light.css">
+    <style>
+        html, body, main { height: auto }
+        :root {
+            --content-font: 'SortsMillGoudy', 'HYQuanTangShiJF-Kana', 'HYQuanTangShiJF', 'HYKaiTiS', serif;
+            --sub: color-mix(in srgb, var(--global-text-color) 80%, var(--global-bg-color));
+            --quiet: color-mix(in srgb, var(--global-text-color) 26%, var(--global-bg-color));
+            --btn: 2.25rem;
+        }
+        [data-mode="light"] { color-scheme: light }
+        [data-mode="dark"] { color-scheme: dark }
+        body {
+            min-height: 100svh;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-content: center;
+            background: var(--global-bg-color);
+            color: var(--global-text-color);
+            font: 14px/1.5 var(--content-font);
+            padding: 32px 22px;
+        }
+        main {
+            margin: 0 auto;
+            padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+            width: min(100%, 920px);
+            min-width: 0;
+            overflow-x: clip;
+        }
+        svg {
+            display: block;
+            flex: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+        [data-theme="swiss"] svg { stroke-width: 2 }
+        button, input { font: inherit; margin: 0 }
+        .switch-toc-wrap-div button { font-family: inherit; font-size: inherit }
+        button {
+            cursor: pointer;
+            position: relative;
+            background: none;
+            border: 0;
+            padding: 0;
+            color: inherit;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+        [data-preview] {
+            outline: var(--global-focus-outline) var(--global-focus-outline-color);
+            outline-offset: var(--global-focus-outline-offset);
+        }
+        header, footer, .settings, .shortcuts, .shortcuts span {
+            display: flex;
+            align-items: center;
+        }
+        header, footer { justify-content: space-between; gap: 16px }
+        header { margin-bottom: 20px }
+        /* 下拉选择框的示例尺寸和静态状态 */
+        .comparison .choice { width: 6rem; margin: auto }
+        .comparison .choice-list { min-width: max-content; z-index: 2 }
+        .choice > button.hover {
+            border: var(--global-input-border-hover);
+            background-color: var(--global-select-hover);
+        }
+        .choice > button.press {
+            border: var(--global-input-border-press);
+            background-color: var(--global-select-press);
+        }
+        [data-theme="swiss"] .choice > button.hover { color: var(--global-select-text-hover) }
+        [data-theme="swiss"] .choice > button.press { color: var(--global-select-text-press) }
+        .switch { display: flex; gap: 0.375rem }
+        .switch button {
+            min-width: 4rem;
+            height: var(--btn);
+            border: var(--global-border-normal) var(--quiet);
+            border-radius: var(--global-control-border-radius);
+            transition: var(--global-transition-color-fast);
+        }
+        .switch button:hover { border-color: var(--global-theme-color-extra-strong) }
+        .switch button[aria-pressed="true"] {
+            background: var(--global-surface-solid-rest);
+            border: var(--global-surface-solid-border-rest);
+            color: var(--global-surface-solid-text);
+            font-weight: var(--global-font-weight-very-bold);
+        }
+        [data-theme="swiss"] .switch button { border-width: var(--sw-rule-mid) }
+        [data-theme="swiss"] .switch button:hover { border-color: var(--sw-ink-strong) }
+        [data-theme="swiss"] .switch button[aria-pressed="true"] {
+            background: var(--global-surface-hollow-active);
+            border: var(--global-surface-hollow-border-active);
+            color: var(--global-surface-hollow-text-active);
+        }
+        .icon {
+            width: var(--btn);
+            height: var(--btn);
+            flex: none;
+            border: var(--global-surface-hollow-border-rest);
+            border-radius: var(--global-control-border-radius);
+            background-color: var(--global-surface-hollow-rest);
+            color: var(--global-surface-hollow-text-rest);
+            transition: var(--global-transition-color);
+        }
+        .icon:enabled:hover {
+            background-color: var(--global-surface-hollow-hover);
+            color: var(--global-surface-hollow-text-hover);
+            border: var(--global-surface-hollow-border-hover);
+        }
+        .icon:enabled:active {
+            background-color: var(--global-surface-hollow-press);
+            color: var(--global-surface-hollow-text-press);
+            border: var(--global-surface-hollow-border-press);
+        }
+        footer { margin-top: 21px; color: var(--sub); font-size: 13px }
+        .shortcuts { gap: 20px; flex-wrap: wrap; row-gap: 8px }
+        .shortcuts span { gap: 6px }
+        kbd { font: 500 12px/1 var(--content-font); min-width: 23px; text-align: center }
+        #preview {
+            gap: 7px;
+            flex: none;
+            padding-block: 5px;
+            border-radius: var(--global-control-border-radius);
+            color: var(--global-theme-color-extra-strong);
+        }
+        [data-theme="swiss"] #preview { color: var(--sw-ink-strong) }
+        #preview svg { width: 18px; height: 18px }
+        #preview:hover { text-decoration: underline; text-underline-offset: 4px }
+
+        /* 表中固定展示的状态。可操作的复选框使用主站样式。 */
+        .check input.hover:not(:checked, :indeterminate) {
+            border: var(--global-checkbox-border-hover);
+            background-color: var(--global-checkbox-hover);
+        }
+        .check input.press:not(:checked, :indeterminate) {
+            border: var(--global-checkbox-border-press);
+            background-color: var(--global-checkbox-press);
+        }
+        .check input.hover:is(:checked, :indeterminate) {
+            background-color: var(--global-checkbox-selected-hover);
+            color: var(--global-checkbox-mark-selected-hover);
+        }
+        .check input.press:is(:checked, :indeterminate) {
+            border: var(--global-checkbox-border-selected-press);
+            background-color: var(--global-checkbox-selected-press);
+            color: var(--global-checkbox-mark-selected-press);
+        }
+
+        /* 页内导航及随页面滚动的切换控件 */
+        h1 { margin: 0; font: 600 2.25rem/1.1 var(--content-font) }
+        .contents { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem }
+        .contents a {
+            color: inherit;
+            text-decoration: none;
+            padding-block: 0.25rem;
+            border-bottom: var(--global-border-strong) transparent;
+            transition: var(--global-transition-color);
+        }
+        .contents a:hover { border-bottom-color: var(--global-nav-bar-hover) }
+        .settings {
+            position: fixed;
+            z-index: 10;
+            right: 1.125rem;
+            bottom: calc(1.125rem + env(safe-area-inset-bottom));
+            gap: 0.5rem;
+        }
+        #language { font-size: 0.8125rem; font-weight: 500 }
+        @media (min-width: 1160px) {
+            .settings, .switch { flex-direction: column }
+            .settings button { width: 3.875rem; min-width: 0 }
+        }
+        @media (max-width: 700px) {
+            .settings { right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)) }
+            .settings .switch button { min-width: 3.5rem }
+            .contents { gap: 0.25rem 1rem; font-size: 0.8125rem }
+        }
+        /* 补足 Docsify 搜索插件动态注入的布局 */
+        .search-sample { display: flex; align-items: center }
+        .search-sample input { appearance: none; width: 100%; outline: none }
+        .search-sample input::-webkit-search-cancel-button { appearance: none }
+        .search .input-wrap:has(.hover) { border-block: var(--global-input-border-hover) }
+        .search .input-wrap:has(.active) { border-block: var(--global-input-border-active) }
+        .search-sample:has(input:disabled), .page-number:disabled { opacity: var(--global-input-opacity-disabled) }
+        .search .clear.hover svg {
+            border: var(--global-surface-hollow-border-hover);
+            color: var(--global-surface-hollow-text-hover);
+            background-color: var(--global-surface-hollow-hover);
+        }
+        .search .clear.press svg {
+            border: var(--global-surface-hollow-border-press);
+            color: var(--global-surface-hollow-text-press);
+            background-color: var(--global-surface-hollow-press);
+        }
+        html[data-theme="swiss"] .comparison .search .input-wrap { border-top: 0 }
+        [data-theme="swiss"] .search .input-wrap>input[type=search] { padding: 0.65rem 1.875rem 0.65rem 0 }
+        @media (max-width: 700px) {
+            html .comparison .search .input-wrap>input[type=search] { padding: 0.5rem 1.875rem 0.5rem 0; font-size: 0.8125rem }
+            .comparison .search button.clear-button { margin: 0; width: 1.5rem; height: 1.5rem; padding: 0.25rem }
+        }
+
+        /* 设计文档中的其他组件 */
+        .examples, .comparison {
+            margin-top: 2rem;
+            border-top: var(--global-border-normal) var(--quiet);
+            font-size: 1rem;
+            scroll-margin-top: 1rem;
+        }
+        [data-theme="swiss"] :is(.examples, .comparison) { border-top-width: var(--sw-rule-mid) }
+        .examples h2 { margin: 1.375rem 0; font: 500 1.5rem/1.4 var(--content-font) }
+        .examples h3, .examples caption {
+            text-align: left;
+            font: 500 0.9375rem/1.5 var(--content-font);
+            margin: 0 0 0.75rem;
+        }
+        .guide-lines, .tables, .popup-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr));
+            gap: 1.625rem;
+            align-items: start;
+        }
+        .guide-lines, .tables { grid-template-columns: repeat(2, minmax(0,1fr)) }
+        .guide-buttons { display: flex }
+        .guide-buttons button {
+            padding: 0.5rem 0.75rem;
+            border-bottom: var(--global-border-strong) transparent;
+            transition: var(--global-transition-color), var(--global-transition-font);
+        }
+        .guide-buttons.vertical { flex-direction: column; align-items: stretch }
+        .vertical button {
+            border: 0;
+            border-left: var(--global-border-strong) transparent;
+            justify-content: flex-start;
+            padding-block: 0.25rem;
+        }
+        .vertical.sideline { border-left: var(--global-border-normal) var(--global-border-color-strong) }
+        .sideline button {
+            border-left-width: var(--global-border-very-strong-width);
+            margin-left: calc(-1 * var(--global-border-normal-width));
+        }
+        .guide-buttons button:hover { border-color: var(--global-nav-bar-hover) }
+        .guide-buttons [aria-pressed="true"] {
+            border-color: var(--global-nav-bar-active);
+            color: var(--global-nav-text-active);
+            font-weight: var(--global-nav-font-weight-active);
+        }
+        [data-theme="swiss"] .guide-buttons button {
+            font-size: var(--sw-fs-small);
+        }
+        [data-theme="swiss"] .vertical button { border-left-width: var(--sw-rule) }
+        [data-theme="swiss"] .sideline { border-left: var(--sw-border-soft) }
+        [data-theme="swiss"] .sideline button { margin-left: calc(-1 * var(--sw-rule-mid)) }
+
+        main .markdown-section { max-width: none; margin: 0; padding: 0 }
+        .tables tbody:has([rowspan]):hover tr { background-color: var(--global-table-group-hover) }
+        .tables tbody:has([rowspan]) tr:has(td:not([rowspan]):hover) td:not([rowspan]) { background-color: var(--global-table-row-hover) }
+
+        /* 展开时立即可见，收起动画结束后再隐藏。 */
+        .popup-body, .sample-menu nav {
+            clip-path: var(--global-clip-path-vertical-full);
+            visibility: hidden;
+            pointer-events: none;
+            transition: var(--global-transition-close-vertical);
+        }
+        [aria-expanded="true"] + :is(.popup-body, nav) {
+            visibility: visible;
+            clip-path: var(--global-clip-path-vertical-none);
+            pointer-events: auto;
+            transition: var(--global-transition-open-vertical);
+        }
+        [data-theme="swiss"] :is(.popup-body, .sample-menu nav) {
+            transform: translateY(-0.4375rem);
+            transition: var(--global-transition-close-vertical), var(--global-transition-transform);
+        }
+        [data-theme="swiss"] [aria-expanded="true"] + :is(.popup-body, nav) {
+            transform: translateY(0);
+            transition: var(--global-transition-open-vertical), var(--global-transition-transform);
+        }
+        .popup { position: relative }
+        .popup:has([aria-expanded="true"]) { z-index: 2 }
+        .popup > :is(button, .popup-body), .sample-menu nav {
+            border: var(--global-popup-regular-border);
+            background-color: var(--global-popup-regular-bg);
+        }
+        .popup > :is(button, .popup-body) { border-radius: var(--global-el-border-radius) }
+        .popup.widget > :is(button, .popup-body) {
+            border: var(--global-popup-widget-border);
+            background-color: var(--global-popup-widget-bg);
+            -webkit-backdrop-filter: var(--global-popup-widget-backdrop-filter);
+            backdrop-filter: var(--global-popup-widget-backdrop-filter);
+        }
+        .popup.highlight > :is(button, .popup-body) {
+            border: var(--global-popup-highlight-border);
+            background-color: var(--global-popup-highlight-bg);
+        }
+        .popup > button {
+            padding: 0.875rem 1rem;
+            width: 100%;
+            gap: 0.375rem;
+            justify-content: space-between;
+            font-size: 0.9375rem;
+        }
+        .popup > button svg { width: 1rem; height: 1rem; transition: var(--global-transition-transform) }
+        .popup [aria-expanded="true"] svg { transform: rotate(180deg) }
+        .popup-body {
+            position: absolute;
+            inset: calc(100% + 0.5rem) 0 auto;
+            padding: 1rem;
+            text-align: center;
+            font: var(--popup-size, 1rem)/1.625 var(--content-font);
+        }
+        [data-theme="swiss"] .popup-body { padding: 0.75rem }
+        [data-theme="default"] .highlight .popup-body {
+            background-image: linear-gradient(var(--global-popup-highlight-bg), var(--global-popup-highlight-bg));
+            background-color: var(--global-bg-color);
+        }
+        .popup-body p { margin: 0.25rem 0 0 }
+        .sizes { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.5rem }
+        .sizes button:first-child { font-size: 0.75rem }
+        .sizes button:last-child { font-size: 1.125rem }
+        #video h3 { margin-top: 2rem }
+        .video-player { scroll-margin-block: 1rem }
+        @media (max-width: 830px) {
+            .tables, .popup-list, .guide-lines { grid-template-columns: minmax(0, 1fr); gap: 1rem }
+            .tables :is(td, th), [data-theme="swiss"] .tables :is(td, th) { padding-inline: 0.375rem; overflow-wrap: anywhere }
+        }
+
+        /* 与设计文档的组件类型表保持相同顺序。首列示例可操作，其余列固定展示各状态。 */
+        .comparison {
+            --toolbar-height: 4.5rem;
+            padding-top: 0;
+            scroll-margin-top: 1rem;
+        }
+        .comparison-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            height: var(--toolbar-height);
+            background: var(--global-bg-color);
+        }
+        .comparison-top h2 { margin: 0; font: 500 1.5rem/1.4 var(--content-font) }
+        .comparison table { width: 100%; table-layout: fixed; border-spacing: 0 }
+        .comparison th, .comparison td { text-align: center; padding: 0.625rem 0.25rem }
+        .comparison th { font-weight: 500 }
+        .comparison th:first-child { width: 21%; text-align: left; padding-left: 0 }
+        .comparison thead {
+            position: sticky;
+            top: var(--toolbar-height);
+            z-index: 3;
+            color: var(--sub);
+            font-size: 0.875rem;
+            background: var(--global-bg-color);
+        }
+        .comparison thead tr:first-child th { padding-bottom: 0.125rem }
+        .comparison thead tr:last-child > * {
+            padding-top: 0.125rem;
+            font-size: 0.75rem;
+            overflow-wrap: anywhere;
+            border-bottom: var(--global-border-normal) var(--quiet);
+        }
+        [data-theme="swiss"] .comparison thead tr:last-child > * { border-bottom-width: var(--sw-rule-mid) }
+        :lang(en) .comparison thead small { display: none }
+        .comparison thead small { display: block; font: 400 0.75rem/1.5 var(--content-font) }
+        .comparison tbody :is(th, td) {
+            border-bottom: var(--global-border-normal) color-mix(in srgb, var(--global-text-color) 15%, var(--global-bg-color));
+            height: 3.625rem;
+        }
+        .comparison tbody th { font-size: 0.9375rem }
+        .comparison tbody td { font: 1rem/1.5 var(--content-font) }
+        .comparison .missing > [hidden] { display: none }
+        .comparison .missing::after { content: "—" }
+        .comparison .missing { color: var(--quiet); font: 1rem/1 var(--content-font) }
+        .comparison .guide { font: 0.8125rem/1.65 var(--content-font); color: var(--sub); margin: 0.875rem 0 0 }
+        .comparison :is(a, input, button, summary) { scroll-margin-block: 12rem 2rem }
+        .symbol-link { color: inherit }
+        .comparison :is(:disabled, [aria-disabled="true"]) { cursor: default }
+        .comparison :is(a, summary)[aria-disabled="true"],
+        .nav-item:disabled { opacity: var(--global-link-opacity-disabled) }
+        :is(.tool, .swatch, .hollow, .solid):disabled { opacity: var(--global-button-opacity-disabled) }
+        .comparison .nav-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--global-sidebar-text-color);
+            text-decoration: none;
+            border-bottom: var(--global-border-strong) var(--global-nav-bar-rest);
+            transition: var(--global-transition-color), var(--global-transition-font);
+        }
+        .nav-item svg { width: 0.75rem; height: 0.75rem }
+        .nav-item:is(.hover, [href]:hover, :enabled:hover) { border-bottom-color: var(--global-nav-bar-hover) }
+        .comparison .nav-item:is(.active, [aria-expanded="true"]) {
+            border-bottom-color: var(--global-nav-bar-active);
+            color: var(--global-nav-text-active);
+            font-weight: var(--global-nav-font-weight-active);
+        }
+        [data-theme="swiss"] .nav-item {
+            border-bottom-width: var(--sw-rule);
+            padding-bottom: 0.2rem;
+        }
+        .sample-menu { position: relative; display: inline-block }
+        .sample-menu nav {
+            position: absolute;
+            z-index: 2;
+            top: 100%;
+            right: -0.9375rem;
+            margin-top: 0.5rem;
+            text-align: left;
+            white-space: nowrap;
+            padding: 0.25rem 0;
+            border-radius: var(--global-control-border-radius);
+        }
+        .sample-menu nav a {
+            display: block;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            padding: 0.5rem 0.625rem;
+            text-decoration: none;
+            outline-offset: calc(-1 * var(--global-focus-outline-width));
+            background-color: var(--global-popup-item-rest);
+            color: var(--global-popup-item-text-rest);
+            transition: var(--global-transition-color), var(--global-transition-font);
+        }
+        .sample-menu nav a:hover {
+            background-color: var(--global-popup-item-hover);
+            color: var(--global-popup-item-text-hover);
+        }
+        .sample-menu nav a[aria-current] {
+            background-color: var(--global-popup-item-active);
+            color: var(--global-popup-item-text-active);
+            font-weight: var(--global-popup-item-font-weight-active);
+            cursor: default;
+        }
+        .sample-menu nav a:not([aria-current]):active {
+            background-color: var(--global-popup-item-press);
+            color: var(--global-popup-item-text-press);
+        }
+        [data-theme="swiss"] .sample-menu nav { min-width: 9rem }
+        [data-theme="swiss"] .sample-menu nav a:focus-visible { outline-color: currentColor }
+
+        .comparison .markdown-section :is(p, details) { margin: 0; font-size: var(--example-font, 1em) }
+        .comparison details { display: inline-block; text-align: left }
+        .comparison .markdown-section .text-link.hover { text-decoration-color: var(--global-link-decoration-hover) }
+        .symbol-link, .tool {
+            display: inline-grid;
+            place-items: center;
+            vertical-align: middle;
+            width: var(--btn);
+            height: var(--btn);
+            transition: var(--global-transition-transform), var(--global-transition-color);
+        }
+        :is(.symbol-link, .tool) svg { width: 1.5rem; height: 1.5rem }
+        [data-theme="default"] :is(.tool, .symbol-link) { color: var(--global-theme-color-normal) }
+        [data-theme="default"] .symbol-link:is(.hover, [href]:hover) { transform: var(--global-icon-link-scale-hover) }
+        [data-theme="default"] .symbol-link:is(.press, [href]:active) { transform: var(--global-icon-link-scale-press) }
+        .tool.hover { transform: var(--global-button-scale-hover) }
+        .tool.press { transform: var(--global-button-scale-press) }
+        [data-theme="swiss"] .symbol-link:is(.hover, [href]:hover) { color: var(--sw-ink-strong) }
+        .comparison .toc-page-div { display: block; width: 100% }
+        .picture-link {
+            --tocpage-display-img-height: 100%;
+            min-height: 0;
+            max-height: none;
+            width: min(100%, 7.25rem);
+            margin: auto;
+            aspect-ratio: 2 / 1;
+        }
+        .picture-link .toc-page-display-title-img { display: block }
+        .picture-link.hover img { transform: var(--global-image-link-scale-hover); filter: var(--global-image-link-filter-hover) }
+        [data-theme="swiss"] .picture-link.hover .toc-page-display-title-img::after { box-shadow: var(--sw-image-link-inset-hover) }
+        .toc-paginator-input .page-number { margin: 0 }
+        .toc-paginator-input input.hover { border: var(--global-input-border-hover) }
+        .toc-paginator-input input.active { border: var(--global-input-border-active) }
+        [data-theme="swiss"] .toc-paginator-input .page-number { border-top: 0; border-inline: 0 }
+        .comparison .check { display: inline-flex; vertical-align: middle }
+        .comparison .page-right-popups, .widget .page-right-popups { position: static; z-index: auto }
+        .comparison .swatch { --widgets-hsl-h: 180; width: 1.5rem; vertical-align: middle }
+        .swatch.hover {
+            border: var(--global-swatch-border-hover);
+            transform: var(--global-button-scale-hover);
+        }
+        .swatch.press {
+            border: var(--global-swatch-border-press);
+            transform: var(--global-button-scale-press);
+        }
+        [data-theme="swiss"] .swatch:is(.hover, .press)::after { box-shadow: var(--sw-swatch-inset) }
+        .slider .color-picker-slider { width: min(92%, 7rem); margin: auto }
+        .slider input.hover::-webkit-slider-thumb {
+            transform: var(--global-slider-scale-hover);
+            border: var(--global-slider-border-hover);
+        }
+        .slider input.press::-webkit-slider-thumb {
+            transform: var(--global-slider-scale-press);
+            border: var(--global-slider-border-press);
+        }
+        .page-right-popups .hollow { width: 1.875rem }
+        .comparison .hollow { margin: auto }
+        .hollow.hover {
+            border: var(--global-surface-hollow-border-hover);
+            color: var(--global-surface-hollow-text-hover);
+            background-color: var(--global-surface-hollow-hover);
+        }
+        .hollow.press {
+            border: var(--global-surface-hollow-border-press);
+            color: var(--global-surface-hollow-text-press);
+            background-color: var(--global-surface-hollow-press);
+        }
+        .hollow:disabled {
+            color: var(--global-surface-hollow-text-disabled);
+            border: var(--global-surface-hollow-border-disabled);
+            background-color: var(--global-surface-hollow-disabled);
+        }
+        [data-theme="swiss"] .tool.hover {
+            background-color: var(--global-surface-hollow-hover);
+            border: var(--global-surface-hollow-border-hover);
+        }
+        [data-theme="swiss"] .tool.press {
+            background-color: var(--global-surface-hollow-press);
+            border: var(--global-surface-hollow-border-press);
+        }
+        [data-theme="swiss"] .tool.hover svg { color: var(--global-surface-hollow-text-hover) }
+        [data-theme="swiss"] .tool.press svg { color: var(--global-surface-hollow-text-press) }
+        .comparison pre { margin: 0; font: inherit }
+        .comparison .solid { position: static; padding: 0.375rem 1rem; font: 500 0.875rem/1.5 var(--content-font) }
+        .solid.hover {
+            background-color: var(--global-surface-solid-hover);
+            box-shadow: var(--global-surface-solid-inset-ring-hover);
+        }
+        [data-theme="default"] .solid.active {
+            background-color: var(--global-surface-solid-active);
+            box-shadow: var(--global-surface-solid-inset-ring-active);
+            font-weight: var(--global-font-weight-very-bold);
+        }
+        .solid.press {
+            background-color: var(--global-surface-solid-press);
+            box-shadow: var(--global-surface-solid-inset-ring-press);
+        }
+        [data-theme="swiss"] .solid:is(.hover, .press) {
+            box-shadow: none;
+            background-color: var(--sw-paper);
+            color: var(--sw-ink-strong);
+        }
+        [data-theme="swiss"] .solid.hover { border: var(--global-surface-solid-border-hover) }
+        [data-theme="swiss"] .solid.press { border: var(--global-surface-solid-border-press) }
+        .dot[aria-disabled="true"] { opacity: var(--global-indicator-opacity-disabled) }
+        @media (max-width: 700px) {
+            .comparison { --toolbar-height: 3.875rem }
+            .comparison-top h2 { font-size: 1.25rem }
+            .comparison :is(table, thead, tbody) { display: block }
+            .comparison tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) }
+            .comparison th:first-child { width: auto }
+            .comparison thead :is(th, td) { padding: 0.375rem 0; font-size: 0.8125rem }
+            .comparison thead th:first-child { display: none }
+            .comparison thead small { font-size: 0.6875rem }
+            .comparison thead tr:last-child > * { font-size: clamp(0.625rem, 3.125vw, 0.6875rem) }
+            .comparison tbody th { grid-column: 1/-1; padding-block: 0.625rem 0; height: auto; border: 0; font-size: 0.8125rem }
+            .comparison tbody td {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                place-items: center;
+                height: auto;
+                min-height: 3.625rem;
+                padding: 0.25rem 0.125rem;
+                font-size: 0.875rem;
+            }
+            .comparison .solid { font-size: 0.8125rem; padding: 0.3125rem clamp(0.25rem, 1.25vw, 0.5rem) }
+            .sample-menu nav { right: auto; left: 0 }
+            .comparison .swatch { width: 1.25rem }
+        }
+        :is(button, div, span)[hidden] { display: none }
+        @media (max-width: 700px) {
+            body { padding: 24px 16px }
+            main { padding-bottom: calc(5rem + env(safe-area-inset-bottom)) }
+            header { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 14px }
+            .comparison .choice > button { gap: 0.125rem; font-size: 0.75rem; padding: 0.375rem 0.25rem }
+            footer { flex-wrap: wrap; margin-top: 14px; gap: 10px }
+            .shortcuts { gap: 9px }
+        }
+        @media (hover: none) and (max-width: 700px) {
+            .shortcuts { display: none }
+            footer { justify-content: flex-end }
+        }
+    </style>
+</head>
+<body class="ready">
+    <svg width="0" height="0" style="display:none" aria-hidden="true">
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.7Q6 3 7.6 3.9L20 11Q21.6 12 20 13L7.6 20.1Q6 21 6 19.3Z" stroke="none" fill="currentColor"/></symbol>
+        <symbol id="i-play-disabled" viewBox="0 0 24 24"><path d="M3 3l18 18M6 10v9.3q0 1.7 1.6.8l5.9-3.4M17 14.7l3-1.7q1.6-1 0-2L7.6 3.9"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m0-6 7 7m5 11h6v-6m0 6-7-7"/></symbol>
+        <symbol id="i-contract" viewBox="0 0 24 24"><path d="M3 10h7V3m0 7L3 3m18 11h-7v7m0-7 7 7"/></symbol>
+        <symbol id="i-pip" viewBox="0 0 24 24"><rect x="2" y="4" width="18" height="14" rx="2"/><rect x="12" y="12" width="10" height="8" rx="1" fill="currentColor"/><path d="m5.5 7.5 3.3 3.3m-3 0h3v-3"/></symbol>
+        <symbol id="i-on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+        <symbol id="i-off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5"/></symbol>
+        <symbol id="i-back" viewBox="0 0 28 28"><path d="M14 4.4a10.2 10.2 0 1 1-7.2 3m7.6-6L11 4.5l3.4 3.1"/><use href="#fifteen"/></symbol>
+        <symbol id="i-next" viewBox="0 0 28 28"><path d="M14 4.4a10.2 10.2 0 1 0 7.2 3m-7.6-6L17 4.5l-3.4 3.1"/><use href="#fifteen"/></symbol>
+        <path id="fifteen" d="m9.3 13 2.1-1.5v7m7-7h-3.6l-.3 3.4q4.1-1.4 4.1 1.5 0 2.2-2.3 2.2-1.3 0-2.1-.9" stroke-width="1.55"/>
+        <symbol id="i-air" viewBox="0 0 24 24"><path d="M5 17H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="m12 14 5.4 6H6.6Z" fill="currentColor"/></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><path d="m5 4 8 8-8 8m8-16 8 8-8 8"/></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+        <symbol id="i-top" viewBox="0 0 24 24"><path d="M5 4h14M5 14l7-7 7 7M12 7v14"/></symbol>
+        <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="4"/></symbol>
+        <symbol id="i-auto" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M11 2.5a9.5 9.5 0 1 0 10.5 10.6A8 8 0 0 1 11 2.5Z"/></symbol>
+    </svg>
+    <aside class="settings" aria-label="界面设置" data-label-en="Display settings">
+        <div class="switch" role="group" aria-label="主题" data-label-en="Theme">
+            <button type="button" data-style="default" aria-pressed="true" data-en="Default">默认</button>
+            <button type="button" data-style="swiss" aria-pressed="false">Swiss</button>
+        </div>
+        <button type="button" class="icon" id="mode" data-mode-switch aria-label="跟随系统"><svg aria-hidden="true"><use href="#i-auto"/></svg></button>
+        <button type="button" class="icon" id="language" lang="zh-Hans">中文</button>
+    </aside>
+    <main id="top">
+        <header>
+            <h1>UIKit</h1>
+            <nav class="contents">
+                <a href="#states" data-en="Controls">控件状态</a>
+                <a href="#guides" data-en="Guide lines">引导线</a>
+                <a href="#tables" data-en="Tables">表格</a>
+                <a href="#popups" data-en="Popups">浮窗</a>
+                <a href="#video" data-en="Video">视频</a>
+            </nav>
+        </header>
+        <section class="comparison" id="states">
+            <div class="comparison-top"><h2 data-en="Control states">控件状态</h2></div>
+            <table aria-label="控件样式对照" data-label-en="Control styles">
+                <thead>
+                    <tr>
+                        <th scope="col" data-en="Component type">组件类型</th>
+                        <th scope="col"><span data-en="Rest">静止</span><small>rest</small></th>
+                        <th scope="col"><span data-en="Hover">悬停</span><small>hover</small></th>
+                        <th scope="col"><span data-en="Active">激活</span><small>active</small></th>
+                        <th scope="col"><span data-en="Press">按下</span><small>press</small></th>
+                        <th scope="col"><span data-en="Disabled">禁用</span><small>disabled</small></th>
+                    </tr>
+                    <tr>
+                        <th scope="row" data-en="State selectors">对应状态</th>
+                        <td data-en="Default">常规</td>
+                        <td>:hover</td>
+                        <td>.is-active / .is-current / [aria-current]</td>
+                        <td>:active / .press</td>
+                        <td>:disabled</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-kind="nav" data-missing="press">
+                        <th scope="row" data-en="Navigation link">导航链接</th>
+                        <td><a href="#states" class="nav-item" data-en="Video">视频</a></td>
+                    </tr>
+                    <tr data-kind="menu" data-missing="press">
+                        <th scope="row" data-en="Non-standard navigation link (button)">非标准导航链接（按钮）</th>
+                        <td><div class="sample-menu"><button type="button" class="nav-item" aria-expanded="false"><span data-en="Menu">章节</span><svg aria-hidden="true"><use href="#i-down"/></svg></button></div></td>
+                    </tr>
+                    <tr data-kind="text1" data-missing="active press">
+                        <th scope="row" data-en="Body text link 1">正文文字链接 1</th>
+                        <td><div class="markdown-section"><p><a href="#video" class="text-link" data-en="Clips">片段</a></p></div></td>
+                    </tr>
+                    <tr data-kind="text2" data-missing="press" data-swiss-missing="active press">
+                        <th scope="row" data-en="Body text link 2">正文文字链接 2</th>
+                        <td>
+                            <div class="markdown-section">
+                                <details><summary class="text-link" data-en="More">详情</summary></details>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-kind="symbol" data-missing="active" data-swiss-missing="active press">
+                        <th scope="row" data-en="Inline icon link">正文图标链接</th>
+                        <td><a href="#top" class="symbol-link" title="回到顶部" aria-label="回到顶部" data-label-en="Back to top"><svg aria-hidden="true"><use href="#i-top"/></svg></a></td>
+                    </tr>
+                    <tr data-kind="picture" data-missing="active press">
+                        <th scope="row" data-en="Body image link">正文图片链接</th>
+                        <td>
+                            <div class="toc-page-div">
+                                <a href="#player" class="picture-link toc-page-display-a" title="返回播放器" aria-label="返回播放器" data-label-en="Back to player">
+                                    <span class="toc-page-display-title-img">
+                                        <img src="../docs/writings/_media/SeasonBest-202507-20250826/cover-picture.jpg" alt="2025 年 7 月新番">
+                                    </span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-kind="tool" data-missing="active" data-swiss-name="不带激活态按钮" data-swiss-en="Unlatched button">
+                        <th scope="row" data-en="Ghost icon">幽灵图标</th>
+                        <td><button type="button" class="tool page-right-tools-widgets-span" data-mode-switch aria-label="跟随系统"><svg aria-hidden="true"><use href="#i-auto"/></svg></button></td>
+                    </tr>
+                    <tr data-kind="input" data-missing="press">
+                        <th scope="row" data-en="Input">输入框</th>
+                        <td><span class="toc-paginator-input"><input class="page-number toc-paginator-input-box" type="number" min="1" max="99" value="12" aria-label="文章列表页码" data-label-en="Article page number"></span></td>
+                    </tr>
+                    <tr data-kind="search">
+                        <th scope="row" data-en="Full-width input with clear button">满宽输入框（带清除按钮）</th>
+                        <td>
+                            <div class="search"><div class="input-wrap search-sample">
+                                <input type="search" aria-label="搜索" data-label-en="Search" value="UI">
+                                <button type="button" class="clear clear-button" aria-label="清空搜索" data-label-en="Clear search">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="1.5"/></svg>
+                                </button>
+                            </div></div>
+                        </td>
+                    </tr>
+                    <tr data-kind="unchecked" data-missing="active">
+                        <th scope="row" data-en="Checkbox · Unchecked">复选框 · 未选中</th>
+                        <td><label class="check"><input type="checkbox" aria-label="未选中的复选框" data-label-en="Unchecked example"></label></td>
+                    </tr>
+                    <tr data-kind="checked" data-missing="active">
+                        <th scope="row" data-en="Checkbox · Checked">复选框 · 选中</th>
+                        <td><label class="check"><input type="checkbox" aria-label="选中的复选框" data-label-en="Checked example" checked></label></td>
+                    </tr>
+                    <tr data-kind="mixed" data-missing="active">
+                        <th scope="row" data-en="Checkbox · Mixed">复选框 · 部分选中</th>
+                        <td><label class="check"><input type="checkbox" aria-label="部分选中的复选框" data-label-en="Mixed example"></label></td>
+                    </tr>
+                    <tr data-kind="select">
+                        <th scope="row" data-en="Dropdown · Single select">下拉选择框 · 单选</th>
+                        <td>
+                            <div class="choice">
+                                <button type="button" role="combobox" aria-expanded="false" aria-label="排序" data-label-en="Sort order">
+                                    <span data-en="New">最新</span>
+                                    <span class="choice-icon" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
+                                </button>
+                                <ul class="choice-list" id="sort" role="listbox" aria-label="排序" data-label-en="Sort order" inert>
+                                    <li role="option" aria-selected="true"><span data-en="New">最新</span></li>
+                                    <li role="option" aria-selected="false"><span data-en="Old">最早</span></li>
+                                    <li role="option" aria-selected="false"><span data-en="Top">热门</span></li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-kind="multi-select">
+                        <th scope="row" data-en="Dropdown · Multi-select">下拉选择框 · 多选</th>
+                        <td>
+                            <div class="choice">
+                                <button type="button" aria-expanded="false" aria-label="分类" data-label-en="Categories">
+                                    <span>1/3</span>
+                                    <span class="choice-icon" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
+                                </button>
+                                <div class="choice-list" id="categories" role="group" aria-label="分类" data-label-en="Categories" inert>
+                                    <label><input type="checkbox"><span data-en="Select all">全选</span></label>
+                                    <label><input type="checkbox" checked><span data-en="Tech">技术</span></label>
+                                    <label><input type="checkbox"><span data-en="Life">生活</span></label>
+                                    <label><input type="checkbox"><span data-en="Notes">随笔</span></label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-kind="swatch">
+                        <th scope="row" data-en="Selection swatch">选择类色卡</th>
+                        <td><div class="page-right-widgets-container page-right-popups"><button class="swatch color-picker-preset-color-btn-div" type="button" aria-label="选择青色" data-label-en="Choose cyan" aria-pressed="false"></button></div></td>
+                    </tr>
+                    <tr data-kind="slider" data-missing="active">
+                        <th scope="row" data-en="Range input">滑条输入框</th>
+                        <td><div class="slider"><input class="color-picker-slider" type="range" aria-label="色相" data-label-en="Hue" min="0" max="360" step="5" value="270"></div></td>
+                    </tr>
+                    <tr data-kind="hollow" data-swiss-name="带激活态按钮" data-swiss-en="Latched button">
+                        <th scope="row" data-en="Hollow surface button">表面（空心）按钮</th>
+                        <td><div class="page-right-widgets-container page-right-popups"><button type="button" class="hollow font-picker-preset-size-btn-div" aria-pressed="false" aria-label="选择大号字" data-label-en="Select large text">A</button></div></td>
+                    </tr>
+                    <tr data-kind="solid" data-swiss-name="常驻激活按钮" data-swiss-en="Permanently latched button">
+                        <th scope="row" data-en="Solid surface button">表面（实心）按钮</th>
+                        <td><pre><button type="button" class="solid copy-code-button" data-en="Reset">重置</button></pre></td>
+                    </tr>
+                    <tr data-kind="indicator" data-missing="hover press">
+                        <th scope="row" data-en="Status indicator">状态指示器</th>
+                        <td><div class="widgets-preset-dots"><span class="dot"></span></div></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="guide" data-en="Try the controls in the Rest column. A dash means there’s no separate style. Checked and mixed checkboxes have their own rows.">可在「静止」列试用控件。横线表示没有单独的样式。复选框的选中和部分选中已单独列出。</p>
+        </section>
+        <section id="guides" class="examples">
+            <h2 data-en="Guide lines">引导线</h2>
+            <div class="guide-lines">
+                <div>
+                    <h3 data-en="Without a border">无底边</h3>
+                    <div class="guide-buttons">
+                        <button type="button" aria-pressed="true" data-en="Posts">文章</button>
+                        <button type="button" aria-pressed="false" data-en="Archive">归档</button>
+                        <button type="button" aria-pressed="false" data-en="About">关于</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 data-en="With a baseline">有底边</h3>
+                    <div class="switch-toc-wrap-div">
+                        <button type="button" aria-pressed="false" data-en="Posts">文章</button>
+                        <button type="button" aria-pressed="true" data-en="Archive">归档</button>
+                        <button type="button" aria-pressed="false" data-en="About">关于</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 data-en="Sidebar without a guide">侧栏（无侧边）</h3>
+                    <div class="guide-buttons vertical">
+                        <button type="button" aria-pressed="false" data-en="Posts">文章</button>
+                        <button type="button" aria-pressed="true" data-en="Archive">归档</button>
+                        <button type="button" aria-pressed="false" data-en="About">关于</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 data-en="Sidebar with a guide">侧栏（有侧边）</h3>
+                    <div class="guide-buttons vertical sideline">
+                        <button type="button" aria-pressed="false" data-en="Posts">文章</button>
+                        <button type="button" aria-pressed="true" data-en="Archive">归档</button>
+                        <button type="button" aria-pressed="false" data-en="About">关于</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="tables" class="examples">
+            <h2 data-en="Tables">表格</h2>
+            <div class="tables markdown-section">
+                <table>
+                    <caption data-en="Simple table">普通表格</caption>
+                    <thead>
+                        <tr><th data-en="Line">线路</th><th data-en="From">出发站</th><th data-en="To">到达站</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td data-en="Ginza">银座线</td><td data-en="Shibuya">涩谷</td><td data-en="Asakusa">浅草</td></tr>
+                        <tr><td data-en="Hibiya">日比谷线</td><td data-en="Naka-meguro">中目黑</td><td data-en="Kita-senju">北千住</td></tr>
+                        <tr><td data-en="Tozai">东西线</td><td data-en="Nakano">中野</td><td data-en="Nishi-funabashi">西船桥</td></tr>
+                        <tr><td data-en="Chiyoda">千代田线</td><td data-en="Yoyogi-uehara">代代木上原</td><td data-en="Ayase">绫濑</td></tr>
+                    </tbody>
+                </table>
+                <table>
+                    <caption data-en="Grouped rows">合并单元格</caption>
+                    <thead>
+                        <tr><th data-en="Line">线路</th><th data-en="Station">车站</th><th data-en="Code">编号</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td rowspan="2" data-en="Ginza">银座线</td><td data-en="Shibuya">涩谷</td><td>G01</td></tr>
+                        <tr><td data-en="Omote-sando">表参道</td><td>G02</td></tr>
+                    </tbody>
+                    <tbody>
+                        <tr><td rowspan="2" data-en="Hibiya">日比谷线</td><td data-en="Naka-meguro">中目黑</td><td>H01</td></tr>
+                        <tr><td data-en="Ebisu">惠比寿</td><td>H02</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section id="popups" class="examples">
+            <h2 data-en="Popups">浮窗</h2>
+            <div class="popup-list">
+                <div class="popup widget">
+                    <button type="button" aria-expanded="false" aria-controls="widget-popup">
+                        <span data-en="Widget popup">组件浮窗</span><svg aria-hidden="true"><use href="#i-down"/></svg>
+                    </button>
+                    <div id="widget-popup" class="popup-body" inert>
+                        <strong data-en="Font size">正文字号</strong>
+                        <div class="sizes page-right-widgets-container page-right-popups">
+                            <button type="button" class="hollow font-picker-preset-size-btn-div" aria-label="小号" data-label-en="Small" aria-pressed="false">A</button>
+                            <button type="button" class="hollow font-picker-preset-size-btn-div" aria-label="中号" data-label-en="Medium" aria-pressed="true">A</button>
+                            <button type="button" class="hollow font-picker-preset-size-btn-div" aria-label="大号" data-label-en="Large" aria-pressed="false">A</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="popup regular">
+                    <button type="button" aria-expanded="false" aria-controls="regular-popup">
+                        <span data-en="Regular popup">常规浮窗</span><svg aria-hidden="true"><use href="#i-down"/></svg>
+                    </button>
+                    <div id="regular-popup" class="popup-body" inert>
+                        <strong data-en="Reader">读者</strong>
+                        <p data-en="Thanks for sharing!">感谢分享！</p>
+                    </div>
+                </div>
+                <div class="popup highlight">
+                    <button type="button" aria-expanded="false" aria-controls="highlight-popup">
+                        <span data-en="Highlighted popup">突出浮窗</span><svg aria-hidden="true"><use href="#i-down"/></svg>
+                    </button>
+                    <div id="highlight-popup" class="popup-body" inert>
+                        <strong data-en="Author">博主</strong>
+                        <p data-en="Thanks for visiting.">欢迎访问。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="video" class="examples">
+            <h2 data-en="Video player">视频播放器</h2>
+            <section class="video-player" id="player" tabindex="0" aria-label="视频播放器" data-label-en="Video player">
+                <div class="video-player-screen">
+                    <video class="article-video" id="film" controls playsinline preload="none" tabindex="-1" title="「水属性の魔法使い」 OP"
+                        src="../docs/writings/_media/SeasonBest-202507-20250826/watermagician-1.mp4"></video>
+                    <button type="button" class="video-player-center" id="centerPlay" aria-label="播放视频" hidden><svg class="video-player-icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+
+                    <div class="video-player-view" hidden>
+                        <button type="button" class="video-player-fullscreen" id="full" aria-pressed="false" aria-label="进入全屏" data-label-en="Enter fullscreen"><svg class="video-player-icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+                        <button type="button" class="video-player-picture" id="pip" aria-pressed="false" aria-label="进入画中画" data-label-en="Enter picture-in-picture"><svg class="video-player-icon" aria-hidden="true"><use href="#i-pip"/></svg></button>
+                    </div>
+                    <div class="video-player-audio" hidden>
+                        <div class="video-player-volume">
+                            <input aria-label="音量" data-label-en="Volume" type="range" min="0" max="100" value="70" id="volume">
+                        </div>
+                        <button type="button" class="video-player-sound" id="sound" aria-label="静音" data-label-en="Mute"><svg class="video-player-icon" aria-hidden="true"><use href="#i-on"/></svg></button>
+                    </div>
+                </div>
+
+                <div class="video-player-controls" hidden>
+                    <div class="video-player-transport">
+                        <button type="button" class="video-player-back" id="back" aria-label="后退 15 秒" data-label-en="Back 15 seconds"><svg class="video-player-icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+                        <button type="button" class="video-player-forward" id="next" aria-label="前进 15 秒" data-label-en="Forward 15 seconds"><svg class="video-player-icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+                    </div>
+                    <div class="video-player-timeline">
+                        <time id="elapsed">00:00</time>
+                        <div class="video-player-seek">
+                            <input type="range" id="seek" aria-label="播放进度" data-label-en="Playback position" min="0" max="1" step="0.1" value="0">
+                            <span class="video-player-preview" id="mark" hidden aria-hidden="true"></span>
+                        </div>
+                        <time id="total">--:--</time>
+                    </div>
+                    <div class="video-player-options">
+                        <button type="button" class="video-player-airplay" id="air" aria-label="使用 AirPlay 播放" data-label-en="AirPlay"><svg class="video-player-icon" aria-hidden="true"><use href="#i-air"/></svg></button>
+                        <button type="button" class="video-player-more" id="more" aria-controls="menu" aria-expanded="false" aria-label="更多播放选项" data-label-en="More playback options"><svg class="video-player-icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+                    </div>
+                </div>
+                <div class="video-player-menu" id="menu" hidden>
+                    <div id="speed" data-en="Playback speed">播放速度</div>
+                    <div class="video-player-speeds" role="group" aria-labelledby="speed">
+                        <button type="button" aria-pressed="false">0.5×</button>
+                        <button type="button" aria-pressed="false">0.75×</button>
+                        <button type="button" aria-pressed="true">1×</button>
+                        <button type="button" aria-pressed="false">1.5×</button>
+                        <button type="button" aria-pressed="false">2×</button>
+                    </div>
+                    <label><input id="loop" type="checkbox" aria-label="循环播放" data-label-en="Loop"><span data-en="Loop">循环播放</span></label>
+                </div>
+                <div class="video-player-notice" id="notice" role="status"></div>
+            </section>
+            <footer>
+                <div class="shortcuts">
+                    <span><kbd>Tab</kbd> <span data-en="Move focus">切换焦点</span></span>
+                    <span><kbd data-en="Space">空格</kbd> <span data-en="Play / Pause">播放 / 暂停</span></span>
+                    <span><kbd>←</kbd><kbd>→</kbd> <span data-en="Skip 15 s">跳转 15 秒</span></span>
+                    <span><kbd>M</kbd> <span data-en="Mute">静音</span></span>
+                    <span><kbd>F</kbd> <span data-en="Fullscreen">全屏</span></span>
+                </div>
+                <button type="button" id="preview"><svg aria-hidden="true"><use href="#i-focus"/></svg><span data-en="Preview focus ring">预览焦点环</span></button>
+            </footer>
+            <h3 id="disabled-heading" data-en="Disabled">禁用状态</h3>
+            <section class="video-player" id="disabled-player" aria-labelledby="disabled-heading" aria-disabled="true">
+                <div class="video-player-screen">
+                    <video class="article-video" playsinline aria-hidden="true"></video>
+                </div>
+            </section>
+        </section>
+    </main>
+    <script>
+        const byId = id => document.getElementById(id)
+        const root = document.documentElement
+        const player = byId('player')
+        const video = byId('film')
+        const seek = byId('seek')
+        const volume = byId('volume')
+        const supportsProgressAttr = CSS.supports('width', 'attr(data-progress %)')
+        const menu = byId('menu')
+        const more = byId('more')
+        const center = byId('centerPlay')
+        const rates = menu.querySelectorAll('button')
+        const firstFrameObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) loadFirstFrame()
+        }, { rootMargin: '300px 0px' })
+        let idleTimer, noticeTimer, noticeMessage, demo
+        let lastVolume = volume.valueAsNumber / 100
+
+        function setLabel(element, label) {
+            element.title = label
+            element.setAttribute('aria-label', label)
+        }
+
+        function icon(button, glyph, label) {
+            button.querySelector('use').setAttribute('href', '#i-' + glyph)
+            setLabel(button, label)
+        }
+
+        function updateNotice() {
+            byId('notice').textContent = noticeMessage ? localize(...noticeMessage)
+                : !center.disabled && inPicture() ? localize('正以画中画模式播放', 'Playing in picture-in-picture') : ''
+        }
+
+        function notify(...message) {
+            clearTimeout(noticeTimer)
+            noticeMessage = message
+            updateNotice()
+            noticeTimer = setTimeout(() => {
+                noticeMessage = null
+                updateNotice()
+            }, 3200)
+        }
+
+        function showControls() {
+            player.classList.remove('is-idle')
+            clearTimeout(idleTimer)
+            if (center.disabled || video.paused || !menu.hidden) return
+            idleTimer = setTimeout(() => {
+                if (video.paused || !menu.hidden || player.querySelector(':focus-visible') || player.matches(':focus-visible')) return
+                if (player.querySelector('.video-player-view:hover, .video-player-audio:hover, .video-player-controls:hover')) return
+                player.classList.add('is-idle')
+            }, 2600)
+        }
+
+        function clock(seconds) {
+            const min = Math.floor(seconds / 60)
+            const sec = Math.floor(seconds % 60)
+            return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0')
+        }
+
+        function paint(input, value, description) {
+            input.value = value
+            const progress = 100 * value / input.max
+            input.dataset.progress = progress
+            if (!supportsProgressAttr) input.style.setProperty('--slider-progress', progress + '%')
+            input.setAttribute('aria-valuetext', description)
+        }
+
+        function setControlsDisabled(target, disabled) {
+            if (disabled && target.contains(document.activeElement)) document.activeElement.blur()
+            if (disabled) target.removeAttribute('tabindex')
+            else target.tabIndex = 0
+            target.setAttribute('aria-disabled', String(disabled))
+            for (const control of target.querySelectorAll('input, button')) control.disabled = disabled
+        }
+
+        function setupDisabledPlayer() {
+            const sample = byId('disabled-player')
+            const screen = sample.querySelector('.video-player-screen')
+            for (const element of player.querySelectorAll('.video-player-screen > :not(video)')) {
+                screen.append(element.cloneNode(true))
+            }
+            sample.append(player.querySelector('.video-player-controls').cloneNode(true))
+            for (const element of sample.querySelectorAll('[id]')) element.removeAttribute('id')
+            setControlsDisabled(sample, true)
+            sample.querySelector('.video-player-more').removeAttribute('aria-controls')
+            paint(sample.querySelector('.video-player-seek input'), 0, '00:00 / --:--')
+        }
+
+        function updateSource(disabled) {
+            setControlsDisabled(player, disabled)
+            byId('preview').disabled = disabled
+            if (disabled) {
+                video.removeAttribute('tabindex')
+                byId('mark').hidden = true
+                toggleMenu(false)
+                notify('无法读取视频，请确认 UIKit 和视频文件都在此项目内。', 'Unable to load the video. Check that the project includes the video files.')
+            } else {
+                video.tabIndex = -1
+                clearTimeout(noticeTimer)
+                noticeMessage = null
+                updateNotice()
+            }
+            updateTime()
+            updatePlay()
+        }
+
+        function loadFirstFrame() {
+            if (video.preload !== 'none') return
+            firstFrameObserver.disconnect()
+            video.addEventListener('loadedmetadata', () => {
+                if (video.readyState === video.HAVE_METADATA && video.paused && !video.poster && video.currentTime === 0) {
+                    video.currentTime = 0
+                }
+            }, { once: true })
+            video.preload = 'metadata'
+        }
+
+        function updateTime() {
+            const ready = !center.disabled && Number.isFinite(video.duration) && video.duration > 0
+            const elapsed = clock(ready ? video.currentTime : 0)
+            const total = ready ? clock(video.duration) : '--:--'
+            byId('elapsed').textContent = elapsed
+            byId('total').textContent = total
+            seek.disabled = byId('back').disabled = byId('next').disabled = !ready
+            seek.max = ready ? video.duration : 1
+            paint(seek, ready ? video.currentTime : 0, elapsed + ' / ' + total)
+        }
+
+        function skip(seconds) {
+            if (seek.disabled) return
+            video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds))
+            updateTime()
+        }
+
+        function updateVolume() {
+            const muted = video.muted || !video.volume
+            const value = muted ? 0 : Math.round(video.volume * 100)
+            if (video.volume) lastVolume = video.volume
+            paint(volume, value, value + '%')
+            byId('sound').setAttribute('aria-pressed', String(muted))
+            icon(byId('sound'), muted ? 'off' : 'on', muted ? localize('取消静音', 'Unmute') : localize('静音', 'Mute'))
+        }
+
+        function setVolume(value) {
+            video.volume = Math.max(0, Math.min(1, value))
+            video.muted = !value
+            updateVolume()
+        }
+
+        function mute() {
+            if (video.volume === 0) setVolume(lastVolume)
+            else video.muted = !video.muted
+            updateVolume()
+        }
+
+        function updatePlayButton(button) {
+            const playing = !button.disabled && !video.paused && !video.ended
+            button.setAttribute('aria-pressed', String(playing))
+            if (button.disabled) return icon(button, 'play-disabled', localize('无法播放视频', 'Unable to play the video'))
+            const label = video.ended ? localize('重新播放视频', 'Replay video') : playing ? localize('暂停视频', 'Pause video') : localize('播放视频', 'Play video')
+            icon(button, playing ? 'pause' : 'play', label)
+        }
+
+        function updatePlay() {
+            updatePlayButton(center)
+            showControls()
+        }
+
+        async function togglePlay() {
+            if (center.disabled) return
+            if (!video.paused) return video.pause()
+            try { await video.play() }
+            catch (error) {
+                if (center.disabled || error.name === 'AbortError') return
+                if (video.error || error.name === 'NotSupportedError') updateSource(true)
+                else notify('无法播放视频，请重试。', 'Unable to play the video. Please try again.')
+            }
+        }
+
+        function inFullScreen() {
+            return document.fullscreenElement === player || document.webkitFullscreenElement === player || !!video.webkitDisplayingFullscreen
+        }
+
+        function updateFull() {
+            const full = inFullScreen()
+            byId('full').setAttribute('aria-pressed', String(full))
+            icon(byId('full'), full ? 'contract' : 'expand', full ? localize('退出全屏', 'Exit fullscreen') : localize('进入全屏', 'Enter fullscreen'))
+            showControls()
+        }
+
+        async function fullScreen() {
+            try {
+                if (inFullScreen()) {
+                    if (document.exitFullscreen) await document.exitFullscreen()
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen()
+                    else video.webkitExitFullscreen()
+                } else if (player.requestFullscreen) await player.requestFullscreen()
+                else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen()
+                else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen()
+                else notify('当前浏览器不支持全屏', 'This browser does not support fullscreen.')
+            } catch { notify('当前窗口无法切换全屏', 'Unable to change fullscreen mode.') }
+        }
+
+        function inPicture() {
+            return document.pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture'
+        }
+
+        function updatePicture() {
+            const pip = byId('pip')
+            const active = inPicture()
+            setLabel(pip, active ? localize('退出画中画', 'Exit picture-in-picture') : localize('进入画中画', 'Enter picture-in-picture'))
+            pip.setAttribute('aria-pressed', String(active))
+            updateNotice()
+        }
+
+        async function picture() {
+            try {
+                if (document.pictureInPictureElement === video) await document.exitPictureInPicture()
+                else if (document.pictureInPictureEnabled && video.requestPictureInPicture) await video.requestPictureInPicture()
+                else if (video.webkitSupportsPresentationMode?.('picture-in-picture')) {
+                    video.webkitSetPresentationMode(inPicture() ? 'inline' : 'picture-in-picture')
+                } else notify('当前浏览器不支持画中画', 'This browser does not support picture-in-picture.')
+            } catch (error) {
+                if (error.name === 'NotSupportedError') notify('当前播放环境不支持画中画', 'Picture-in-picture is unavailable for this video.')
+                else notify('暂时无法打开画中画，请先播放视频再试。', 'Play the video first, then try picture-in-picture again.')
+            }
+        }
+
+        function airPlay() {
+            if (!video.webkitShowPlaybackTargetPicker) return notify('请使用支持 AirPlay 的 Safari 浏览器', 'Use Safari with AirPlay support.')
+            try { video.webkitShowPlaybackTargetPicker() }
+            catch { notify('当前无法打开 AirPlay 设备列表', 'Unable to open the AirPlay device list.') }
+        }
+
+        function toggleMenu(open) {
+            menu.hidden = !open
+            more.setAttribute('aria-expanded', String(open))
+            showControls()
+        }
+
+        function updateRate() {
+            for (const btn of rates) {
+                const selected = parseFloat(btn.textContent) === video.playbackRate
+                btn.setAttribute('aria-pressed', String(selected))
+                if (selected) btn.setAttribute('aria-disabled', 'true')
+                else btn.removeAttribute('aria-disabled')
+            }
+        }
+
+        function clearDemo() {
+            if (demo) demo.removeAttribute('data-preview')
+            demo = null
+        }
+
+        let pendingSheet = null
+        let dragPointer = null
+        function pauseTransitions() {
+            document.body.classList.add('no-transition')
+        }
+        function resumeTransitions() {
+            if (dragPointer !== null || pendingSheet) return
+            void document.body.offsetHeight
+            document.body.classList.remove('no-transition')
+        }
+
+        const table = document.querySelector('.comparison tbody')
+        const rows = Array.from(table.rows)
+        const samples = ['hover', 'active', 'press', 'disabled']
+        for (const row of rows) {
+            const cell = row.cells[1]
+            cell.dataset.state = 'rest'
+            row.dataset.name = row.cells[0].textContent
+            for (const state of samples) {
+                const copy = cell.cloneNode(true)
+                copy.dataset.state = state
+                copy.inert = true
+                copy.querySelector('.choice-list')?.remove()
+                const details = copy.querySelector('details')
+                if (details) details.open = state === 'active'
+                for (const control of copy.querySelectorAll('a, summary, button, input, .dot')) {
+                    if (state !== 'disabled') {
+                        control.classList.add(state)
+                        if (state === 'active') {
+                            if (control.matches('.choice > button')) control.setAttribute('aria-expanded', 'true')
+                            if (control.matches('.hollow, .swatch')) control.classList.add('is-active')
+                            if (control.matches('.dot')) control.classList.add('is-current')
+                        }
+                    } else if (control.matches('input, button')) {
+                        control.disabled = true
+                    } else {
+                        if (control.matches('a')) {
+                            control.removeAttribute('href')
+                            control.setAttribute('role', 'link')
+                        }
+                        control.setAttribute('aria-disabled', 'true')
+                    }
+                }
+                row.append(copy)
+            }
+        }
+        for (const input of table.querySelectorAll('[data-kind="mixed"] input')) input.indeterminate = true
+
+        // Swiss 将三类按钮列在输入框之前，且部分控件共用悬停和按下样式。
+        function arrangeRows() {
+            const swiss = root.dataset.theme === 'swiss'
+            const before = table.querySelector(swiss ? '[data-kind="input"]' : '[data-kind="indicator"]')
+            for (const row of rows) {
+                if (row.dataset.swissName && row.dataset.kind !== 'tool') table.insertBefore(row, before)
+                row.cells[0].textContent = swiss && row.dataset.swissName
+                    ? localize(row.dataset.swissName, row.dataset.swissEn)
+                    : localize(row.dataset.name, row.cells[0].dataset.en)
+                const missing = (swiss && row.dataset.swissMissing || row.dataset.missing || '').split(' ')
+                for (const cell of row.querySelectorAll('[data-state]')) {
+                    const skip = missing.includes(cell.dataset.state)
+                    cell.classList.toggle('missing', skip)
+                    cell.firstElementChild.hidden = skip
+                }
+            }
+        }
+
+        const live = selector => table.querySelector('[data-state="rest"] ' + selector)
+        live('a.nav-item').onclick = event => event.preventDefault()
+        const mixed = live('input:indeterminate')
+        let partial = true
+        mixed.onchange = () => {
+            partial = !partial
+            mixed.checked = false
+            mixed.indeterminate = partial
+        }
+
+        const hueSlider = live('input[type="range"]')
+        const swatch = live('.swatch')
+        const hollow = live('.hollow')
+        const pageField = live('.page-number')
+        const search = live('input[type="search"]')
+        const clear = live('.clear')
+        search.oninput = () => { clear.hidden = !search.value }
+        clear.onclick = () => {
+            search.value = ''
+            clear.hidden = true
+            search.focus()
+        }
+        function updateHue(hue) {
+            pauseTransitions()
+            if (hue === undefined) {
+                root.style.removeProperty('--theme-color')
+                hue = root.dataset.theme === 'swiss' ? 355 : 270
+            } else {
+                root.style.setProperty('--theme-color', 'hsl(' + hue + ' 66% 78%)')
+            }
+            for (const input of table.querySelectorAll('input[type="range"]')) {
+                input.value = hue
+                input.setAttribute('aria-valuetext', hue + '°')
+            }
+            swatch.classList.toggle('is-active', hue === 180)
+            swatch.setAttribute('aria-pressed', String(hue === 180))
+            resumeTransitions()
+        }
+        hueSlider.onpointerdown = event => {
+            if (event.button !== 0 || dragPointer !== null) return
+            dragPointer = event.pointerId
+            pauseTransitions()
+        }
+        function endDrag(event) {
+            if (dragPointer === null || (event.type !== 'blur' && dragPointer !== event.pointerId)) return
+            dragPointer = null
+            resumeTransitions()
+        }
+        window.addEventListener('pointerup', endDrag, true)
+        window.addEventListener('pointercancel', endDrag, true)
+        window.addEventListener('blur', endDrag)
+        hueSlider.oninput = () => updateHue(hueSlider.valueAsNumber)
+        swatch.onclick = () => updateHue(180)
+        pageField.oninput = () => {
+            for (const input of table.querySelectorAll('.page-number')) input.value = pageField.value
+        }
+        hollow.onclick = () => {
+            const large = hollow.getAttribute('aria-pressed') !== 'true'
+            hollow.classList.toggle('is-active', large)
+            hollow.setAttribute('aria-pressed', String(large))
+            table.style.setProperty('--example-font', large ? '1.125em' : '1em')
+        }
+        live('.solid').onclick = () => {
+            pageField.value = pageField.defaultValue
+            pageField.oninput()
+            for (const input of table.querySelectorAll('[data-state="rest"] input[type="checkbox"]:not([inert])')) {
+                input.checked = input.defaultChecked
+                input.indeterminate = input.closest('tr').dataset.kind === 'mixed'
+            }
+            partial = true
+            live('details').open = false
+            selectSort(0)
+            syncCategories()
+            search.value = search.defaultValue
+            search.oninput()
+            hollow.classList.remove('is-active')
+            hollow.setAttribute('aria-pressed', 'false')
+            table.style.removeProperty('--example-font')
+            updateHue()
+        }
+
+        function setupChoice(list) {
+            const button = list.previousElementSibling
+            const options = Array.from(list.children)
+            let selected = 0
+            let highlighted = 0
+            button.setAttribute('aria-controls', list.id)
+
+            function highlight(index) {
+                options[highlighted].classList.remove('highlighted')
+                highlighted = index
+                button.setAttribute('aria-activedescendant', options[index].id)
+            }
+            function open() {
+                button.focus({ preventScroll: true })
+                button.setAttribute('aria-expanded', 'true')
+                list.inert = false
+                highlight(selected)
+            }
+            function close() {
+                button.setAttribute('aria-expanded', 'false')
+                button.removeAttribute('aria-activedescendant')
+                list.inert = true
+            }
+            function select(index) {
+                if (!list.inert) highlight(index)
+                if (selected === index) return
+                options[selected].firstElementChild.checked = false
+                options[selected].setAttribute('aria-selected', 'false')
+                selected = index
+                const option = options[index]
+                option.firstElementChild.checked = true
+                option.setAttribute('aria-selected', 'true')
+                button.firstElementChild.textContent = option.textContent
+            }
+            options.forEach((option, index) => {
+                const mark = document.createElement('input')
+                mark.type = 'checkbox'
+                mark.inert = true
+                mark.checked = index === selected
+                option.prepend(mark)
+                option.id = list.id + '-' + index
+                option.onpointerenter = () => highlight(index)
+                option.onclick = () => select(index)
+            })
+            list.onpointerleave = () => {
+                if (!list.inert) highlight(selected)
+            }
+            // WebKit 再次点击展开的按钮时会先触发 blur。
+            list.parentElement.onmousedown = event => {
+                if (!list.inert) event.preventDefault()
+            }
+            button.onclick = () => list.inert ? open() : close()
+            button.onblur = close
+            button.onkeydown = event => {
+                if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    if (list.inert) open()
+                    const step = event.key === 'ArrowDown' ? 1 : -1
+                    highlight((highlighted + step + options.length) % options.length)
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    if (!event.repeat) list.inert ? open() : select(highlighted)
+                } else if (event.key === 'Escape' && !list.inert) close()
+                else return
+                if (!list.inert) options[highlighted].classList.add('highlighted')
+                event.preventDefault()
+            }
+            document.addEventListener('click', event => {
+                if (!list.inert && !list.parentElement.contains(event.target)) close()
+            })
+            return select
+        }
+        const selectSort = setupChoice(byId('sort'))
+
+        const sections = live('.sample-menu')
+        const links = document.createElement('nav')
+        links.innerHTML = document.querySelector('.contents').innerHTML
+        sections.append(links)
+        links.onclick = event => {
+            if (event.target.closest('a[aria-current]')) event.preventDefault()
+        }
+        function setupPopup(popup, body, onToggle) {
+            const toggle = popup.querySelector('button')
+            function setOpen(open) {
+                toggle.setAttribute('aria-expanded', String(open))
+                body.inert = !open
+                onToggle?.(open)
+            }
+            setOpen(false)
+            toggle.onclick = () => {
+                toggle.focus({ preventScroll: true })
+                setOpen(body.inert)
+            }
+            document.addEventListener('click', event => {
+                if (!body.inert && (!popup.contains(event.target) || event.target.closest('a:not([aria-current])'))) setOpen(false)
+            })
+            popup.addEventListener('focusout', event => {
+                if (event.relatedTarget && !popup.contains(event.relatedTarget)) setOpen(false)
+            })
+            popup.onkeydown = event => {
+                if (event.key === 'Escape' && !body.inert) {
+                    setOpen(false)
+                    toggle.focus()
+                }
+            }
+        }
+        function setupMultiChoice(list) {
+            const choice = list.parentElement
+            const button = list.previousElementSibling
+            const boxes = Array.from(list.querySelectorAll('input'))
+            const [all, ...options] = boxes
+            button.setAttribute('aria-controls', list.id)
+            for (const box of boxes) box.tabIndex = -1
+
+            function sync() {
+                const count = options.filter(box => box.checked).length
+                all.checked = count === options.length
+                all.indeterminate = count > 0 && !all.checked
+                button.firstElementChild.textContent = count + '/' + options.length
+                setLabel(button, localize('分类，已选 ' + count + ' 项', 'Categories, ' + count + ' selected'))
+            }
+            setupPopup(choice, list, open => {
+                if (open) all.focus({ preventScroll: true })
+                else list.classList.remove('is-pointer')
+            })
+            choice.onpointerdown = () => list.classList.add('is-pointer')
+            list.onchange = event => {
+                if (event.target === all) {
+                    for (const box of options) box.checked = all.checked
+                }
+                sync()
+                event.target.focus({ preventScroll: true })
+            }
+            choice.addEventListener('keydown', event => {
+                list.classList.remove('is-pointer')
+                if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
+                if (event.key === 'Tab') {
+                    if (!list.inert) button.focus({ preventScroll: true })
+                } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    const step = event.key === 'ArrowDown' ? 1 : -1
+                    const index = list.inert ? (step > 0 ? 0 : boxes.length - 1)
+                        : (boxes.indexOf(event.target) + step + boxes.length) % boxes.length
+                    if (list.inert) button.click()
+                    boxes[index].focus()
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    if (!event.repeat) event.target.click()
+                }
+            })
+            return sync
+        }
+        const syncCategories = setupMultiChoice(byId('categories'))
+        setupPopup(sections, links, open => {
+            if (!open) return
+            const current = byId(location.hash.slice(1))?.closest('main > section')?.id || 'states'
+            for (const link of links.children) {
+                if (link.hash === '#' + current) link.setAttribute('aria-current', 'location')
+                else link.removeAttribute('aria-current')
+            }
+        })
+        for (const popup of document.querySelectorAll('.popup')) setupPopup(popup, popup.querySelector('.popup-body'))
+
+        for (const group of document.querySelectorAll('.guide-buttons, .switch-toc-wrap-div, .sizes')) {
+            const buttons = Array.from(group.querySelectorAll('button'))
+            const activeClass = group.classList.contains('sizes') ? 'is-active' : 'active-btn'
+            for (const button of buttons) {
+                button.classList.toggle(activeClass, button.getAttribute('aria-pressed') === 'true')
+                button.onclick = () => {
+                    for (const other of buttons) {
+                        other.classList.toggle(activeClass, other === button)
+                        other.setAttribute('aria-pressed', String(other === button))
+                    }
+                    if (group.classList.contains('sizes')) {
+                        button.focus({ preventScroll: true })
+                        byId('popups').style.setProperty('--popup-size', [0.875, 1, 1.125][buttons.indexOf(button)] + 'rem')
+                    }
+                }
+            }
+        }
+
+        const language = byId('language')
+        function localize(zh, en) {
+            return root.lang === 'en' ? en : zh
+        }
+
+        function applyLanguage() {
+            const english = root.lang === 'en'
+            language.textContent = english ? 'EN' : '中文'
+            language.lang = root.lang
+            setLabel(language, localize('中文，切换至英文', 'English, switch to Chinese'))
+            for (const element of document.querySelectorAll('[data-en]')) {
+                if (!element.dataset.zh) element.dataset.zh = element.textContent
+                element.textContent = localize(element.dataset.zh, element.dataset.en)
+            }
+            for (const control of document.querySelectorAll('[data-label-en]')) {
+                if (!control.dataset.labelZh) control.dataset.labelZh = control.getAttribute('aria-label')
+                const label = localize(control.dataset.labelZh, control.dataset.labelEn)
+                if (control.matches('button, input, select, a')) setLabel(control, label)
+                else control.setAttribute('aria-label', label)
+            }
+            syncCategories()
+            const sort = byId('sort')
+            sort.previousElementSibling.firstElementChild.textContent = sort.querySelector('[aria-selected="true"]').textContent
+            for (const image of table.querySelectorAll('img')) image.alt = localize('2025 年 7 月新番', 'Summer 2025 anime')
+            for (const btn of rates) setLabel(btn, localize('播放速度 ' + parseFloat(btn.textContent) + ' 倍', 'Playback speed ' + btn.textContent))
+            byId('loop').parentElement.title = byId('loop').title
+            updatePlayButton(byId('disabled-player').querySelector('.video-player-center'))
+            arrangeRows()
+            updateMode()
+            updatePlay()
+            updateVolume()
+            updateFull()
+            updatePicture()
+        }
+        language.onclick = () => {
+            root.lang = root.lang === 'en' ? 'zh-Hans' : 'en'
+            applyLanguage()
+        }
+        updateHue()
+
+        const systemMode = matchMedia('(prefers-color-scheme: dark)')
+        const modes = ['auto', 'light', 'dark']
+        const themes = document.querySelectorAll('[data-style]')
+        let theme = root.dataset.theme
+        let mode = 'auto'
+        let appliedMode = mode
+        for (const button of themes) {
+            button.onclick = () => {
+                theme = button.dataset.style
+                if (theme === root.dataset.theme) updateHue()
+                applyMode()
+            }
+        }
+
+        function applyMode() {
+            const resolved = mode === 'auto' ? (systemMode.matches ? 'dark' : 'light') : mode
+            const current = byId('themeSheet')
+            pauseTransitions()
+            pendingSheet?.remove()
+            pendingSheet = null
+            if (theme === root.dataset.theme && resolved === root.dataset.mode) {
+                appliedMode = mode
+                updateMode()
+                resumeTransitions()
+                return
+            }
+
+            // 新样式加载完成后再切换，快速连点时只应用最后一次选择。
+            const next = document.createElement('link')
+            pendingSheet = next
+            next.rel = 'stylesheet'
+            next.href = '../docs/assets/css/theme/' + theme + '/' + resolved + '.css'
+            next.media = 'not all'
+            next.onload = next.onerror = event => {
+                if (pendingSheet !== next) return
+                if (event.type === 'load') {
+                    current.remove()
+                    next.id = 'themeSheet'
+                    next.media = 'all'
+                    root.dataset.mode = resolved
+                    appliedMode = mode
+                    if (theme !== root.dataset.theme) {
+                        root.dataset.theme = theme
+                        for (const button of themes) button.setAttribute('aria-pressed', String(button.dataset.style === theme))
+                        arrangeRows()
+                        updateHue()
+                    }
+                } else {
+                    next.remove()
+                    theme = root.dataset.theme
+                    mode = appliedMode
+                }
+                updateMode()
+                pendingSheet = null
+                resumeTransitions()
+            }
+            current.after(next)
+        }
+        function toggleMode() {
+            mode = modes[(modes.indexOf(mode) + 1) % modes.length]
+            applyMode()
+        }
+        function updateMode() {
+            const [glyph, label] = {
+                auto: ['auto', localize('跟随系统，切换至浅色', 'System, switch to light mode')],
+                light: ['sun', localize('浅色，切换至深色', 'Light, switch to dark mode')],
+                dark: ['moon', localize('深色，切换至跟随系统', 'Dark, follow system settings')]
+            }[mode]
+            for (const button of document.querySelectorAll('[data-mode-switch]')) icon(button, glyph, label)
+        }
+        systemMode.addEventListener('change', () => {
+            if (mode === 'auto') applyMode()
+        })
+        applyMode()
+        for (const button of document.querySelectorAll('[data-mode-switch]:enabled')) button.onclick = toggleMode
+        byId('preview').onclick = () => {
+            demo = player
+            demo.setAttribute('data-preview', '')
+            demo.focus({ preventScroll: true })
+            showControls()
+        }
+        document.addEventListener('pointerdown', clearDemo)
+        document.addEventListener('keydown', clearDemo)
+        player.addEventListener('blur', clearDemo)
+        more.onclick = () => toggleMenu(menu.hidden)
+        document.addEventListener('click', event => {
+            if (!menu.hidden && !menu.contains(event.target) && !more.contains(event.target)) toggleMenu(false)
+        })
+        document.addEventListener('focusin', event => {
+            // 点击“循环播放”的文字时，Chrome 会先把焦点移到播放器。
+            if (event.target === player && !player.matches(':focus-visible')) return
+            if (!menu.hidden && !menu.contains(event.target) && event.target !== more) toggleMenu(false)
+        })
+        byId('loop').onchange = event => { video.loop = event.target.checked }
+        for (const btn of rates) {
+            btn.onclick = () => {
+                btn.focus({ preventScroll: true })
+                if (btn.getAttribute('aria-disabled') === 'true') return
+                video.defaultPlaybackRate = video.playbackRate = parseFloat(btn.textContent)
+                updateRate()
+            }
+        }
+
+        byId('air').onclick = airPlay
+        byId('full').onclick = fullScreen
+        byId('pip').onclick = picture
+        byId('sound').onclick = mute
+        byId('back').onclick = () => skip(-15)
+        byId('next').onclick = () => skip(15)
+        center.onclick = togglePlay
+        video.onclick = () => {
+            if (player.classList.contains('is-idle')) return showControls()
+            if (!menu.hidden) return toggleMenu(false)
+            togglePlay()
+        }
+        volume.oninput = () => setVolume(volume.valueAsNumber / 100)
+        seek.oninput = () => {
+            video.currentTime = seek.valueAsNumber
+            updateTime()
+        }
+        seek.onpointermove = event => {
+            if (seek.disabled) return
+            const box = seek.getBoundingClientRect()
+            const knob = box.height
+            const fraction = Math.min(1, Math.max(0, (event.clientX - box.x - knob / 2) / (box.width - knob)))
+            const position = knob / 2 + fraction * (box.width - knob)
+            const mark = byId('mark')
+            mark.style.setProperty('--video-preview-position', position + 'px')
+            mark.textContent = clock(video.duration * fraction)
+            mark.hidden = false
+        }
+        seek.onpointerleave = () => { byId('mark').hidden = true }
+        player.addEventListener('keydown', event => {
+            if (center.disabled || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return
+            const key = event.key.toLowerCase()
+            if (key === 'escape' && !menu.hidden) {
+                toggleMenu(false)
+                more.focus()
+                event.preventDefault()
+                return
+            }
+            if (event.target.matches('input')) return
+            if ((key === ' ' || key === 'enter') && event.target !== player) return
+            switch (key) {
+                case ' ':
+                case 'enter': togglePlay(); break
+                case 'arrowleft': skip(-15); break
+                case 'arrowright': skip(15); break
+                case 'arrowup': setVolume(video.volume + 0.05); break
+                case 'arrowdown': setVolume(video.volume - 0.05); break
+                case 'f': fullScreen(); break
+                case 'm': mute(); break
+                default: return
+            }
+            event.preventDefault()
+            showControls()
+        })
+        for (const name of ['pointermove', 'focusin', 'keydown', 'pointerleave']) player.addEventListener(name, showControls)
+        for (const name of ['play', 'pause', 'ended']) video.addEventListener(name, updatePlay)
+        for (const name of ['timeupdate', 'durationchange', 'loadedmetadata']) video.addEventListener(name, updateTime)
+        for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, updateFull)
+        for (const name of ['webkitbeginfullscreen', 'webkitendfullscreen']) video.addEventListener(name, updateFull)
+        for (const name of ['enterpictureinpicture', 'leavepictureinpicture', 'webkitpresentationmodechanged']) video.addEventListener(name, updatePicture)
+        video.onvolumechange = updateVolume
+        video.onratechange = updateRate
+        video.onloadstart = () => updateSource(Boolean(video.error))
+        video.onerror = () => updateSource(true)
+        firstFrameObserver.observe(video)
+        for (const name of ['pointerdown', 'focusin']) player.addEventListener(name, loadFirstFrame, { once: true })
+        for (const control of document.querySelectorAll('button[aria-label], input[aria-label], select[aria-label]')) {
+            control.title = control.getAttribute('aria-label')
+        }
+        video.controls = false
+        center.hidden = false
+        for (const bar of player.querySelectorAll('.video-player-view, .video-player-audio, .video-player-controls')) bar.hidden = false
+        setVolume(lastVolume)
+        setupDisabledPlayer()
+        updateSource(Boolean(video.error))
+        updateRate()
+        applyLanguage()
+        setLabel(video, video.title)
+    </script>
+</body>
+</html>

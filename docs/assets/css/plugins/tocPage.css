@@ -160,9 +160,9 @@
     padding: 0 0.25rem;
     margin: 0 0.3rem;
     text-align: center;
-    background-color: transparent;
+    background-color: var(--global-input-rest);
     border-radius: var(--global-widget-border-radius);
-    border: var(--global-border-normal) var(--global-border-color);
+    border: var(--global-input-border-rest);
     transition: var(--global-transition-color);
     appearance: textfield;
 }
@@ -172,11 +172,11 @@
 }
 
 .toc-paginator-input input:hover {
-    border-color: var(--global-control-border-hover);
+    border: var(--global-input-border-hover);
 }
 
 .toc-paginator-input input:focus {
-    border-color: var(--global-control-border-active);
+    border: var(--global-input-border-active);
 }
 
 .toc-paginator-input-box {
@@ -201,8 +201,9 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    border: var(--global-border-normal) var(--global-surface-hollow-border-rest);
+    border: var(--global-surface-hollow-border-rest);
     border-radius: var(--global-control-border-radius);
+    background-color: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
     transition: var(--global-transition-color);
 }
@@ -214,13 +215,13 @@
 
 .toc-paginator-button-div:not(:disabled):hover .toc-paginator-button-span {
     background-color: var(--global-surface-hollow-hover);
-    border-color: var(--global-surface-hollow-border-hover);
+    border: var(--global-surface-hollow-border-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
 .toc-paginator-button-div:not(:disabled):active .toc-paginator-button-span {
     background-color: var(--global-surface-hollow-press);
-    border-color: var(--global-surface-hollow-border-press);
+    border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
 }
 
@@ -233,12 +234,12 @@ body.has-toc .sidebar-toggle {
 }
 
 .toc-paginator-button-div:disabled {
-    opacity: var(--global-surface-hollow-opacity-disabled);
+    opacity: var(--global-button-opacity-disabled);
     cursor: not-allowed;
 }
 
 .toc-paginator-button-div:disabled .toc-paginator-button-span {
     background: var(--global-surface-hollow-disabled);
-    border-color: var(--global-surface-hollow-border-disabled);
+    border: var(--global-surface-hollow-border-disabled);
     color: var(--global-surface-hollow-text-disabled);
 }

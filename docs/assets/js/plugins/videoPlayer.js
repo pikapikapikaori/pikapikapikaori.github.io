@@ -20,9 +20,11 @@ let videoPlayerOptions = {
         exitFullscreen: 'Exit fullscreen',
         picture: 'Enter picture-in-picture',
         exitPicture: 'Exit picture-in-picture',
+        pictureActive: 'Playing in picture-in-picture',
         airPlay: 'Play via AirPlay',
         more: 'More playback options',
         speed: 'Playback speed',
+        speedLabel: 'Playback speed {rate}×',
         loop: 'Loop',
         fullscreenError: 'Fullscreen is unavailable',
         pictureError: 'Picture-in-picture is unavailable',
@@ -35,6 +37,23 @@ export const videoPlayerClass = 'video-player'
 
 const canHover = matchMedia('(hover: hover)')
 const supportsProgressAttr = CSS.supports('width', 'attr(data-progress %)')
+const firstFrameObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+        if (entry.isIntersecting) loadFirstFrame(entry.target)
+    }
+}, { rootMargin: '300px 0px' })
+
+function loadFirstFrame(video) {
+    if (!video.isConnected || video.preload !== 'none') return
+    firstFrameObserver.unobserve(video)
+    onListen(video, 'loadedmetadata', function () {
+        // WebKit 可能只读取元数据，停在第 0 秒时请求首帧。
+        if (video.readyState === video.HAVE_METADATA && video.paused && !video.poster && video.currentTime === 0) {
+            video.currentTime = 0
+        }
+    }, { once: true })
+    video.preload = 'metadata'
+}
 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60)
@@ -42,8 +61,8 @@ function formatTime(seconds) {
     return String(minutes).padStart(2, '0') + ':' + String(remainder).padStart(2, '0')
 }
 
-function labelControl(control, label) {
-    setAttrs(control, { title: label, 'aria-label': label })
+function labelControl(control, label, pressed) {
+    setAttrs(control, { title: label, 'aria-label': label, 'aria-pressed': pressed })
 }
 
 function button(name, label, icon) {
@@ -85,7 +104,6 @@ function setupPlayer(video, text) {
     const screen = group('screen', center, group('view', full, picture), group('audio', group('volume', volume), sound))
 
     const back = button('back', text.back, icons.back)
-    const play = button('play', text.play, icons.play)
     const forward = button('forward', text.forward, icons.forward)
     const elapsed = createEl('time')
     const total = createEl('time')
@@ -95,18 +113,22 @@ function setupPlayer(video, text) {
     const timeline = group('timeline', elapsed, group('seek', seek, preview), total)
     const airPlay = button('airplay', text.airPlay, icons.airPlay)
     const more = button('more', text.more, icons.more)
-    const controls = group('controls', group('transport', back, play, forward), timeline, group('options', airPlay, more))
+    const controls = group('controls', group('transport', back, forward), timeline, group('options', airPlay, more))
 
-    const speeds = [0.5, 0.75, 1, 1.5, 2].map(rate => createEl('button', {
-        text: rate + '×',
-        attrs: { type: 'button', value: rate }
-    }))
+    const speeds = [0.5, 0.75, 1, 1.5, 2].map(rate => {
+        const el = createEl('button', { text: rate + '×', attrs: { type: 'button', value: rate } })
+        labelControl(el, text.speedLabel.replace('{rate}', rate))
+        return el
+    })
+    const speedGroup = group('speeds', ...speeds)
+    setAttrs(speedGroup, { role: 'group', 'aria-label': text.speed })
     const loop = createEl('input', { attrs: { type: 'checkbox' } })
     labelControl(loop, text.loop)
     loop.checked = video.loop
     const repeat = createEl('label')
+    repeat.title = text.loop
     repeat.append(loop, text.loop)
-    const menu = group('menu', text.speed, group('speeds', ...speeds), repeat)
+    const menu = group('menu', text.speed, speedGroup, repeat)
     menu.hidden = true
     more.setAttribute('aria-expanded', 'false')
     const notice = createEl('span', { className: 'video-player-notice', attrs: { role: 'status' } })
@@ -117,10 +139,16 @@ function setupPlayer(video, text) {
     let noticeTimer
     let idleTimer
 
+    function restoreNotice() {
+        clearTimeout(noticeTimer)
+        noticeTimer = null
+        notice.textContent = !center.disabled && inPicture() ? text.pictureActive : ''
+    }
+
     function notify(message) {
         clearTimeout(noticeTimer)
         notice.textContent = message
-        noticeTimer = setTimeout(() => { notice.textContent = '' }, 3200)
+        noticeTimer = setTimeout(restoreNotice, 3200)
     }
 
     function syncControls() {
@@ -134,33 +162,28 @@ function setupPlayer(video, text) {
         if (canHover.matches) return syncControls()
         clearTimeout(idleTimer)
         toggleClass(player, 'is-idle', false)
-        if (!video.paused && menu.hidden) idleTimer = setTimeout(syncControls, 2600)
+        if (!center.disabled && !video.paused && menu.hidden) idleTimer = setTimeout(syncControls, 2600)
     }
 
     function updatePlay() {
+        const playing = !center.disabled && !video.paused && !video.ended
         const label = center.disabled ? text.playError : video.ended ? text.replay : video.paused ? text.play : text.pause
-        const icon = video.paused || center.disabled ? icons.play : icons.pause
-        for (const el of [center, play]) {
-            labelControl(el, label)
-            el.firstElementChild.innerHTML = el === center && el.disabled ? icons.playDisabled : icon
-        }
+        labelControl(center, label, playing)
+        center.firstElementChild.innerHTML = center.disabled ? icons.playDisabled : playing ? icons.pause : icons.play
         showControls()
     }
 
-    function updateSource() {
-        const disabled = Boolean(video.error)
-        for (const el of [center, play, full, picture, sound, volume, airPlay, more, loop, ...speeds]) {
+    function setUnavailable(disabled) {
+        for (const el of [center, full, picture, sound, volume, airPlay, more, loop, ...speeds]) {
             el.disabled = disabled
         }
-        video.tabIndex = disabled ? -1 : 0
+        setAttrs(video, { tabindex: disabled ? null : 0 })
         if (disabled) {
+            video.blur()
             preview.hidden = true
             toggleMenu(false)
             notify(text.playError)
-        } else {
-            clearTimeout(noticeTimer)
-            notice.textContent = ''
-        }
+        } else restoreNotice()
         updateTime()
         updatePlay()
     }
@@ -171,13 +194,15 @@ function setupPlayer(video, text) {
         try {
             await video.play()
         } catch (error) {
-            if (error.name !== 'AbortError') notify(text.playError)
+            if (center.disabled || error.name === 'AbortError') return
+            if (video.error || error.name === 'NotSupportedError') setUnavailable(true)
+            else notify(text.playError)
         }
     }
 
     function updateTime() {
         const ready = !center.disabled && Number.isFinite(video.duration) && video.duration > 0
-        elapsed.textContent = formatTime(video.currentTime)
+        elapsed.textContent = formatTime(center.disabled ? 0 : video.currentTime)
         total.textContent = ready ? formatTime(video.duration) : '--:--'
         seek.disabled = !ready
         back.disabled = forward.disabled = !ready
@@ -196,7 +221,7 @@ function setupPlayer(video, text) {
         const value = muted ? 0 : Math.round(video.volume * 100)
         if (video.volume) lastVolume = video.volume
         updateSlider(volume, value, value + '%')
-        labelControl(sound, muted ? text.unmute : text.mute)
+        labelControl(sound, muted ? text.unmute : text.mute, muted)
         sound.firstElementChild.innerHTML = muted ? icons.mute : icons.sound
     }
 
@@ -211,12 +236,12 @@ function setupPlayer(video, text) {
     }
 
     function isFullscreen() {
-        return document.fullscreenElement === player || document.webkitFullscreenElement === player || video.webkitDisplayingFullscreen
+        return document.fullscreenElement === player || document.webkitFullscreenElement === player || video.webkitDisplayingFullscreen === true
     }
 
     function updateFullscreen() {
         const active = isFullscreen()
-        labelControl(full, active ? text.exitFullscreen : text.fullscreen)
+        labelControl(full, active ? text.exitFullscreen : text.fullscreen, active)
         full.firstElementChild.innerHTML = active ? icons.contract : icons.expand
         showControls()
     }
@@ -240,8 +265,9 @@ function setupPlayer(video, text) {
     }
 
     function updatePicture() {
-        labelControl(picture, inPicture() ? text.exitPicture : text.picture)
-        picture.setAttribute('aria-pressed', String(inPicture()))
+        const active = inPicture()
+        labelControl(picture, active ? text.exitPicture : text.picture, active)
+        if (!noticeTimer) restoreNotice()
     }
 
     async function togglePicture() {
@@ -264,7 +290,10 @@ function setupPlayer(video, text) {
     }
 
     function updateRate() {
-        for (const el of speeds) el.setAttribute('aria-pressed', String(Number(el.value) === video.playbackRate))
+        for (const el of speeds) {
+            const current = Number(el.value) === video.playbackRate
+            setAttrs(el, { 'aria-pressed': current, 'aria-disabled': current || null })
+        }
     }
 
     onListen(video, 'click', function () {
@@ -273,7 +302,6 @@ function setupPlayer(video, text) {
         togglePlay()
     })
     onListen(center, 'click', togglePlay)
-    onListen(play, 'click', togglePlay)
     onListen(back, 'click', () => skip(-15))
     onListen(forward, 'click', () => skip(15))
     onListen(seek, 'input', function () {
@@ -315,9 +343,11 @@ function setupPlayer(video, text) {
     onListen(loop, 'change', () => { video.loop = loop.checked })
     for (const el of speeds) {
         onListen(el, 'click', function () {
-            video.defaultPlaybackRate = video.playbackRate = Number(el.value)
-            toggleMenu(false)
-            more.focus({ preventScroll: true })
+            el.focus({ preventScroll: true })
+            const rate = Number(el.value)
+            if (rate === video.playbackRate) return
+            video.defaultPlaybackRate = video.playbackRate = rate
+            updateRate()
         })
     }
 
@@ -357,7 +387,9 @@ function setupPlayer(video, text) {
     for (const name of ['pointerenter', 'pointerleave']) onListen(player, name, function (event) {
         if (event.pointerType !== 'touch') syncControls()
     })
+    onListen(player, 'pointerdown', () => loadFirstFrame(video), { once: true })
     onListen(player, 'focusin', function (event) {
+        loadFirstFrame(video)
         if (event.target.matches(':focus-visible')) syncControls()
     })
     onListen(player, 'focusout', function (event) {
@@ -371,17 +403,21 @@ function setupPlayer(video, text) {
     for (const name of ['enterpictureinpicture', 'leavepictureinpicture', 'webkitpresentationmodechanged']) onListen(video, name, updatePicture)
     onListen(video, 'volumechange', updateVolume)
     onListen(video, 'ratechange', updateRate)
-    for (const name of ['loadstart', 'error']) onListen(video, name, updateSource)
+    onListen(video, 'loadstart', () => setUnavailable(Boolean(video.error)))
+    onListen(video, 'error', () => setUnavailable(true))
 
-    updateSource()
+    setUnavailable(Boolean(video.error))
     updateVolume()
     updateRate()
+    updateFullscreen()
     updatePicture()
 
     video.before(player)
     screen.prepend(video)
     video.controls = false
+    if (video.preload === 'none') firstFrameObserver.observe(video)
     return function () {
+        firstFrameObserver.unobserve(video)
         stopOutside()
         stopFocus()
         clearTimeout(idleTimer)

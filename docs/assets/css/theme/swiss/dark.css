@@ -18,7 +18,7 @@
     --code-bg: #191919;
     --zebra-bg: var(--code-bg);
     --tip-code-bg: #232323;
-    --inline-code-color: var(--text-color);
+    --inline-code-color: var(--code-text-color);
     --code-text-color: #e6e4df;
     --sidebar-border-color: var(--heading-color);
     --accent-color: var(--heading-color);
@@ -32,10 +32,7 @@ html .sw-plate>figure>img {
     filter: brightness(0.92) contrast(1.02);
 }
 
-html ::selection {
-    color: var(--sw-paper);
-}
-
+html ::selection,
 html .markdown-section mark {
     color: var(--sw-paper);
 }

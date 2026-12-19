@@ -18,17 +18,14 @@
     --code-bg: #f4f4f2;
     --zebra-bg: var(--code-bg);
     --tip-code-bg: #ececea;
-    --inline-code-color: var(--text-color);
+    --inline-code-color: var(--code-text-color);
     --code-text-color: #222;
     --sidebar-border-color: var(--heading-color);
     --accent-color: var(--heading-color);
     --accent-text-color: var(--bg-color);
 }
 
-html ::selection {
-    color: var(--sw-ink-strong);
-}
-
+html ::selection,
 html .markdown-section mark {
     color: var(--sw-ink-strong);
 }

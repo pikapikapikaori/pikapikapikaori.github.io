@@ -77,11 +77,11 @@
 }
 
 .page-right-tools-widgets-span:hover {
-    transform: var(--global-ghost-icon-hover);
+    transform: var(--global-button-scale-hover);
 }
 
 .page-right-tools-widgets-span:active {
-    transform: var(--global-ghost-icon-press);
+    transform: var(--global-button-scale-press);
 }
 
 .page-right-tools-widgets-span>svg {
@@ -100,10 +100,10 @@
 }
 
 .page-right-popups-div {
-    border: var(--global-border-normal) var(--global-theme-color-normal);
+    border: var(--global-popup-widget-border);
     border-radius: var(--global-el-border-radius);
-    background-color: var(--global-theme-color-blur-ultra-weak);
-    backdrop-filter: var(--global-backdrop-filter);
+    background-color: var(--global-popup-widget-bg);
+    backdrop-filter: var(--global-popup-widget-backdrop-filter);
     width: var(--widgets-popup-width);
 }
 
@@ -157,15 +157,15 @@
 .widgets-preset-dots span {
     width: var(--widgets-preset-dot-size);
     height: var(--widgets-preset-dot-size);
-    border: var(--global-border-normal) var(--global-indicator-rest);
+    border: var(--global-indicator-border-rest);
     border-radius: var(--global-border-radius-round);
     background-color: var(--global-indicator-background-rest);
     transition: var(--global-transition-color);
 }
 
 .widgets-preset-dots span.is-current {
-    border-color: var(--global-indicator-active);
-    background-color: var(--global-indicator-active);
+    border: var(--global-indicator-border-active);
+    background-color: var(--global-indicator-background-active);
 }
 
 .theme-picker-preset-color-list-div,
@@ -212,26 +212,26 @@
     padding: 0;
     border-radius: var(--global-icon-border-radius);
     cursor: pointer;
-    border: var(--global-border-normal) var(--global-swatch-border-rest);
+    border: var(--global-swatch-border-rest);
     transition: var(--global-transition-color), var(--global-transition-transform);
 }
 
 .theme-picker-preset-color-btn-div:hover,
 .color-picker-preset-color-btn-div:hover {
-    border-color: var(--global-swatch-border-hover);
-    transform: var(--global-swatch-scale-hover);
+    border: var(--global-swatch-border-hover);
+    transform: var(--global-button-scale-hover);
 }
 
 .theme-picker-preset-color-btn-div.is-active,
 .color-picker-preset-color-btn-div.is-active {
-    border-color: var(--global-swatch-border-active);
-    transform: var(--global-swatch-scale-active);
+    border: var(--global-swatch-border-active);
+    transform: var(--global-button-scale-active);
 }
 
 .theme-picker-preset-color-btn-div:active,
 .color-picker-preset-color-btn-div:active {
-    border-color: var(--global-swatch-border-press);
-    transform: var(--global-swatch-scale-press);
+    border: var(--global-swatch-border-press);
+    transform: var(--global-button-scale-press);
 }
 
 /* 主题切换 */
@@ -299,7 +299,7 @@
     text-align: center;
 }
 
-.color-picker-slider {
+input.color-picker-slider {
     width: 80%;
     height: 1rem;
     margin: calc(5 / 12 * var(--global-widget-size-normal) - 0.3125rem) auto 0;
@@ -317,7 +317,7 @@
     aspect-ratio: var(--global-aspect-ratio-square);
     box-sizing: border-box;
     border-radius: var(--global-icon-border-radius);
-    border: var(--global-border-normal) var(--global-surface-hollow-border-rest);
+    border: var(--global-surface-hollow-border-rest);
     background-color: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
     cursor: pointer;
@@ -329,19 +329,19 @@
 }
 
 .font-picker-preset-size-btn-div:hover {
-    border-color: var(--global-surface-hollow-border-hover);
+    border: var(--global-surface-hollow-border-hover);
     background-color: var(--global-surface-hollow-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
 .font-picker-preset-size-btn-div.is-active {
-    border-color: var(--global-surface-hollow-border-active);
+    border: var(--global-surface-hollow-border-active);
     background-color: var(--global-surface-hollow-active);
     color: var(--global-surface-hollow-text-active);
 }
 
 .font-picker-preset-size-btn-div:active {
-    border-color: var(--global-surface-hollow-border-press);
+    border: var(--global-surface-hollow-border-press);
     background-color: var(--global-surface-hollow-press);
     color: var(--global-surface-hollow-text-press);
 }

@@ -217,9 +217,9 @@
     overflow: hidden;
     min-height: 11.375rem;
     padding: 1rem 1.25rem;
-    background-color: var(--global-zebra-bg);
+    background-color: var(--global-popup-regular-bg);
     border-radius: var(--global-el-border-radius);
-    border: var(--global-border-normal) var(--global-border-color-strong);
+    border: var(--global-popup-regular-border);
     align-items: center;
     box-sizing: border-box;
 }
@@ -315,8 +315,8 @@
 /* About Page */
 .main-page-right-panel-container {
     font-family: var(--global-poem-font);
-    border: var(--global-border-normal) var(--global-border-color-strong);
-    background-color: var(--global-zebra-bg);
+    border: var(--global-popup-regular-border);
+    background-color: var(--global-popup-regular-bg);
     border-radius: var(--global-el-border-radius);
     margin: 1.2rem auto;
     max-width: var(--global-sidenote-width);
@@ -364,11 +364,11 @@
 }
 
 .main-page-about-me-links>a:hover>svg {
-    transform: var(--global-scale-hover);
+    transform: var(--global-icon-link-scale-hover);
 }
 
 .main-page-about-me-links>a:active>svg {
-    transform: var(--global-scale-press);
+    transform: var(--global-icon-link-scale-press);
 }
 
 .main-page-right-panel-container .main-page-about-me-image-links {

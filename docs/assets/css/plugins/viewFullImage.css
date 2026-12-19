@@ -40,7 +40,7 @@
     width: var(--global-visually-hidden-size);
     height: var(--global-visually-hidden-size);
     overflow: hidden;
-    clip-path: inset(50%);
+    clip-path: var(--global-clip-path-visually-hidden);
 }
 
 #view-full-image-span::backdrop {
@@ -71,7 +71,7 @@
     position: absolute;
     cursor: pointer;
     box-sizing: border-box;
-    border: var(--global-border-normal) var(--global-surface-hollow-border-rest);
+    border: var(--global-surface-hollow-border-rest);
     border-radius: var(--global-control-border-radius);
     color: var(--global-surface-hollow-text-rest);
     display: flex;
@@ -91,10 +91,10 @@
 
 #view-full-image-span-inner-left-div:disabled,
 #view-full-image-span-inner-right-div:disabled {
-    opacity: var(--global-surface-hollow-opacity-disabled);
+    opacity: var(--global-button-opacity-disabled);
     cursor: not-allowed;
     background: var(--global-surface-hollow-disabled);
-    border-color: var(--global-surface-hollow-border-disabled);
+    border: var(--global-surface-hollow-border-disabled);
     color: var(--global-surface-hollow-text-disabled);
 }
 
@@ -109,14 +109,14 @@
 #view-full-image-span-inner-left-div:not(:disabled):hover,
 #view-full-image-span-inner-right-div:not(:disabled):hover {
     background-color: var(--global-surface-hollow-hover);
-    border-color: var(--global-surface-hollow-border-hover);
+    border: var(--global-surface-hollow-border-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
 #view-full-image-span-inner-left-div:not(:disabled):active,
 #view-full-image-span-inner-right-div:not(:disabled):active {
     background-color: var(--global-surface-hollow-press);
-    border-color: var(--global-surface-hollow-border-press);
+    border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
 }
 

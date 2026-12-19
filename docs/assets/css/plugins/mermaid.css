@@ -41,7 +41,7 @@
     height: var(--mermaid-button-size);
     padding: 0.3125rem;
     box-sizing: border-box;
-    border: var(--global-border-normal) var(--global-surface-hollow-border-rest);
+    border: var(--global-surface-hollow-border-rest);
     border-radius: var(--global-control-border-radius);
     background: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
@@ -57,12 +57,12 @@
 
 .mermaid-reset-button:hover {
     background-color: var(--global-surface-hollow-hover);
-    border-color: var(--global-surface-hollow-border-hover);
+    border: var(--global-surface-hollow-border-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
 .mermaid-reset-button:active {
     background-color: var(--global-surface-hollow-press);
-    border-color: var(--global-surface-hollow-border-press);
+    border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
 }

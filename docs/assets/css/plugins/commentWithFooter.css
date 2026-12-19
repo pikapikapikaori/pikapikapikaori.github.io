@@ -100,13 +100,14 @@
     min-width: 0;
     margin-left: 1.25rem;
     padding: 1.25rem;
-    border: var(--global-border-normal) var(--global-border-color-strong);
+    border: var(--global-popup-regular-border);
     border-radius: var(--global-el-border-radius);
-    background: var(--global-zebra-bg);
+    background: var(--global-popup-regular-bg);
 }
 
 #comment-container .cwf-comment.is-owner .cwf-content {
-    background: var(--global-theme-color-blur-ultra-weak);
+    border: var(--global-popup-highlight-border);
+    background: var(--global-popup-highlight-bg);
 }
 
 #comment-container .cwf-meta {
@@ -164,7 +165,7 @@
 
 #comment-container .cwf-text-control:disabled {
     cursor: not-allowed;
-    opacity: var(--global-surface-hollow-opacity-disabled);
+    opacity: var(--global-link-opacity-disabled);
 }
 
 #comment-container .cwf-sort {

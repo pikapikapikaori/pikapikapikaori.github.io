@@ -1,5 +1,5 @@
 import { isEditable, isSingleKey } from '../utils/keyboard.js'
-import { calLocalized } from '../utils/localization.js'
+import { calLocalized, matchesLocalePath } from '../utils/localization.js'
 import { article } from '../utils/icons.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
 import {
@@ -209,6 +209,8 @@ function plugin(hook, vm) {
         setAttrs(getEl(`:scope > .${appNavToggleClass}`, li), { 'aria-expanded': open })
     }
 
+    const localePaths = Object.keys(markdownHelperOptions.localization.lang || {}).filter(path => path.startsWith('/'))
+    let currentLanguageLink = null
     let navObserver = null
     let navScheduled = false
 
@@ -234,6 +236,8 @@ function plugin(hook, vm) {
         if (!nav) return
 
         cleanLinkTitles(nav)
+        currentLanguageLink?.removeAttribute('aria-current')
+        currentLanguageLink = null
 
         for (const list of getAllEls(`.${docsifyClasses.appNav} > ul`)) {
             for (const li of list.children) {
@@ -278,8 +282,15 @@ function plugin(hook, vm) {
                     })
                 }
 
+                const links = getAllEls('a', menu)
+                if (links.length === localePaths.length && localePaths.every(path => getEl(`a[href="#${path}"]`, menu))) {
+                    const locale = localePaths.find(path => matchesLocalePath(vm.route.path, path)) || '/'
+                    currentLanguageLink = getEl(`a[href="#${locale}"]`, menu)
+                    setAttrs(currentLanguageLink, { 'aria-current': true })
+                }
+
                 if (markdownHelperOptions.highlightNavMenuCurrent) {
-                    toggleClass(li, elementStatus.isCurrent, getAllEls('a', menu).some(function (a) {
+                    toggleClass(li, elementStatus.isCurrent, links.some(function (a) {
                         const href = (a.getAttribute('href') || '').split('?')[0].replace(/\/+$/, '')
                         return href === current
                     }))
@@ -330,6 +341,7 @@ function plugin(hook, vm) {
         })
 
         onListen(document, 'click', function (e) {
+            if (currentLanguageLink?.contains(e.target)) e.preventDefault()
             for (const li of getAllEls(`.${docsifyClasses.appNav} > ul > li.${elementStatus.isOpen}`)) {
                 if (!li.contains(e.target)) setMenuOpen(li, false)
             }

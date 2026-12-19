@@ -39,37 +39,38 @@
 #comment-container .gt-btn-public {
     color: var(--global-surface-solid-text);
     background-color: var(--global-surface-solid-rest);
-    border: var(--global-border-normal) var(--global-surface-solid-rest);
+    border: var(--global-surface-solid-border-rest);
 }
 
 #comment-container .gt-btn-preview {
     color: var(--global-surface-hollow-text-rest);
-    border: var(--global-border-normal) var(--global-surface-hollow-border-rest);
+    background-color: var(--global-surface-hollow-rest);
+    border: var(--global-surface-hollow-border-rest);
 }
 
 #comment-container .gt-container .gt-btn-preview:hover {
     background-color: var(--global-surface-hollow-hover);
-    border-color: var(--global-surface-hollow-border-hover);
+    border: var(--global-surface-hollow-border-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
 #comment-container .gt-container .gt-btn-preview:active {
     background-color: var(--global-surface-hollow-press);
-    border-color: var(--global-surface-hollow-border-press);
+    border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
 }
 
 #comment-container .gt-container .gt-btn-login:hover,
 #comment-container .gt-container .gt-btn-public:hover {
     background-color: var(--global-surface-solid-hover);
-    border-color: var(--global-surface-solid-hover);
+    border: var(--global-surface-solid-border-hover);
     box-shadow: var(--global-surface-solid-inset-ring-hover);
 }
 
 #comment-container .gt-container .gt-btn-login:active,
 #comment-container .gt-container .gt-btn-public:active {
     background-color: var(--global-surface-solid-press);
-    border-color: var(--global-surface-solid-press);
+    border: var(--global-surface-solid-border-press);
     box-shadow: var(--global-surface-solid-inset-ring-press);
 }
 
@@ -83,8 +84,7 @@
 }
 
 #comment-container .gt-container .gt-avatar-github .gt-svg {
-    /* Gitalk viewBox 1024 × 1024, center (512, 524), radius 448. */
-    clip-path: circle(43.75% at 50% 51.171875%);
+    clip-path: circle(calc(50% - var(--global-image-circle-inset)));
 }
 
 #comment-container .gt-container .gt-ico-github .gt-svg svg {
@@ -99,10 +99,6 @@
 
 #comment-container .gt-container .gt-svg svg {
     fill: var(--global-theme-color-normal);
-}
-
-#comment-container .gt-popup .gt-action.is--active:before {
-    content: none;
 }
 
 #comment-container .gt-avatar,
@@ -151,33 +147,18 @@
     outline-color: var(--global-focus-outline-color);
 }
 
-#comment-container .gt-meta.is-hover .gt-user-name {
+#comment-container .gt-container a[href]:hover,
+#comment-container .gt-meta.is-hover .gt-user-name,
+#comment-container .gt-user-name:hover {
     text-decoration-color: var(--global-link-decoration-hover);
 }
 
-#comment-container .gt-meta.is-popup-open .gt-user-name,
-#comment-container .gt-popup .gt-action.is--active,
-#comment-container .gt-popup .gt-action.is--active:hover {
+#comment-container .gt-meta.is-popup-open .gt-user-name {
     text-decoration-color: var(--global-link-decoration-active);
 }
 
-#comment-container .gt-user-inner.is-popup-open .gt-user-name,
-#comment-container .gt-popup .gt-action.is--active,
-#comment-container .gt-popup .gt-action.is--active:hover {
+#comment-container .gt-user-inner.is-popup-open .gt-user-name {
     color: var(--global-heading-color);
-}
-
-#comment-container .gt-popup .gt-action {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: var(--global-link-decoration-width);
-}
-
-#comment-container .gt-container a:hover,
-#comment-container .gt-user-name:hover,
-#comment-container .gt-popup .gt-action:hover {
-    text-decoration-color: var(--global-link-decoration-hover);
 }
 
 #comment-container .gt-container a.gt-comment-like,
@@ -195,13 +176,13 @@
 #comment-container .gt-comment-like:hover svg,
 #comment-container .gt-comment-reply:hover svg,
 #comment-container .gt-comment-edit:hover svg {
-    transform: var(--global-ghost-icon-hover);
+    transform: var(--global-button-scale-hover);
 }
 
 #comment-container .gt-comment-like:active svg,
 #comment-container .gt-comment-reply:active svg,
 #comment-container .gt-comment-edit:active svg {
-    transform: var(--global-ghost-icon-press);
+    transform: var(--global-button-scale-press);
 }
 
 #comment-container .gt-comment-header {
@@ -210,7 +191,7 @@
     overflow-wrap: anywhere;
 }
 
-#comment-container .gt-comment-header:where(:has(.gt-comment-like .gt-ico-text)) {
+#comment-container .gt-comment-header:has(.gt-ico-text) {
     padding-right: calc(4.25em + 4ch);
 }
 
@@ -227,13 +208,14 @@
 
 #comment-container .gt-container .gt-comment-content {
     border-radius: var(--global-el-border-radius);
-    background: var(--global-zebra-bg);
-    border: var(--global-border-normal) var(--global-border-color-strong);
+    background: var(--global-popup-regular-bg);
+    border: var(--global-popup-regular-border);
     transition: var(--global-transition-color);
 }
 
 #comment-container .gt-container .gt-comment.gt-comment-admin .gt-comment-content {
-    background: var(--global-theme-color-blur-ultra-weak);
+    background: var(--global-popup-highlight-bg);
+    border: var(--global-popup-highlight-border);
 }
 
 #comment-container .gt-container .gt-comment-content:hover {
@@ -249,10 +231,6 @@
 #comment-container .gt-container .gt-header-textarea {
     border-radius: var(--global-el-border-radius);
     color: inherit;
-}
-
-#comment-container .gt-popup {
-    border-radius: var(--global-icon-border-radius);
 }
 
 @keyframes gt-popup-in {
@@ -276,6 +254,13 @@
 }
 
 #comment-container .gt-container .gt-popup {
+    background-color: var(--global-popup-regular-bg);
+    border: var(--global-popup-regular-border);
+    border-radius: var(--global-control-border-radius);
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    letter-spacing: normal;
     animation: gt-popup-in var(--global-transition-duration-normal) var(--global-transition-ease);
 }
 
@@ -284,25 +269,64 @@
     pointer-events: none;
 }
 
+#comment-container .gt-popup :is(.gt-action, .gt-copyright) {
+    position: relative;
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    white-space: nowrap;
+    text-decoration: none;
+    outline-offset: calc(-1 * var(--global-focus-outline-width));
+    background-color: var(--global-popup-item-rest);
+    color: var(--global-popup-item-text-rest);
+    transition: var(--global-transition-color), var(--global-transition-font);
+}
+
+#comment-container .gt-popup .gt-action.is--active::before {
+    content: none;
+}
+
+#comment-container .gt-popup .gt-copyright {
+    border-top: var(--global-popup-item-divider);
+}
+
+#comment-container .gt-popup .gt-copyright .gt-link-project {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+}
+
+#comment-container .gt-popup .gt-link-project::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+#comment-container .gt-popup .gt-version {
+    color: inherit;
+}
+
+#comment-container .gt-popup .gt-copyright:has(:focus-visible) {
+    outline: var(--global-focus-outline) var(--global-focus-outline-color);
+}
+
+#comment-container .gt-popup :is(.gt-action, .gt-copyright):hover {
+    background-color: var(--global-popup-item-hover);
+    color: var(--global-popup-item-text-hover);
+}
+
+#comment-container .gt-popup .gt-action.is--active {
+    background-color: var(--global-popup-item-active);
+    color: var(--global-popup-item-text-active);
+    font-weight: var(--global-popup-item-font-weight-active);
+}
+
+#comment-container .gt-popup :is(.gt-action, .gt-copyright):active {
+    background-color: var(--global-popup-item-press);
+    color: var(--global-popup-item-text-press);
+}
+
 #comment-container .gt-container .gt-comment-content .gt-comment-body {
     color: inherit !important;
-}
-
-#comment-container .gt-container .gt-popup {
-    background-color: var(--global-zebra-bg);
-    border-color: var(--global-border-color-strong);
-}
-
-#comment-container .gt-container .gt-popup .gt-copyright {
-    border-color: var(--global-border-color);
-}
-
-#comment-container .gt-container .gt-popup .gt-copyright .gt-version {
-    color: var(--global-em-color);
-}
-
-#comment-container .gt-container .gt-btn-preview {
-    background-color: var(--global-bg-color);
 }
 
 #comment-container .gt-container .gt-btn {
@@ -320,7 +344,7 @@
 
     .gt-header-textarea,
     .gt-header-preview {
-        background-color: var(--global-zebra-bg);
+        background-color: var(--global-input-rest);
         border: var(--global-border-normal) var(--global-border-color-strong);
     }
 }
@@ -342,18 +366,15 @@
 
 #comment-container .gt-container .gt-header-textarea {
     transition: var(--global-transition-color);
-}
-
-#comment-container .gt-container .gt-header-textarea {
-    border-color: var(--global-control-border-rest);
+    border: var(--global-input-border-rest);
 }
 
 #comment-container .gt-container .gt-header-textarea:hover {
-    border-color: var(--global-control-border-hover);
+    border: var(--global-input-border-hover);
 }
 
 #comment-container .gt-container .gt-header-textarea:focus {
-    border-color: var(--global-control-border-active);
+    border: var(--global-input-border-active);
 }
 
 #comment-container .gt-container .gt-comment-avatar>img {

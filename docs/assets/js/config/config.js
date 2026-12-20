@@ -160,8 +160,8 @@
         // 添加小组件
         widgets: {
             enable: true,
-            top: 20,
-            topOffset: 500,
+            top: 1.25,
+            topOffset: 31.25,
             defaultTheme: 'swiss',
             localization: i18n.widgets,
             storage: 'local',
@@ -169,8 +169,8 @@
                 {
                     width: 300,
                     height: 300,
-                    right: '50px',
-                    bottom: '0px',
+                    right: '3.125rem',
+                    bottom: '0',
                     offsetX: -60,
                     offsetY: 0,
                     role: 'assets/resources/live2d/rice_pro_en/runtime/rice_pro_t03.model3.json',
@@ -229,8 +229,8 @@
                     css: 'assets/css/theme/calligraphy',
                     icon: {
                         common: '--light-color: #fbfbf5; --dark-color: #1a2028; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #a2c7ec; --d-soft: #a2c7ec66;',
-                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .18) 1px, transparent 1px); background-size: 0.375rem 0.375rem;',
-                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .1) 1px, transparent 1px); background-size: 0.375rem 0.375rem;'
+                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .18) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(120, 160, 200, .18) 0.0625rem, transparent 0.0625rem); background-size: 0.375rem 0.375rem;',
+                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .1) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(120, 160, 200, .1) 0.0625rem, transparent 0.0625rem); background-size: 0.375rem 0.375rem;'
                     }
                 },
                 {
@@ -238,8 +238,8 @@
                     css: 'assets/css/theme/typography',
                     icon: {
                         common: '--light-color: #fafaf5; --dark-color: #1e2128; --l: #ecc7a2; --l-soft: #ecc7a266; --d: #a2c7ec; --d-soft: #a2c7ec66;',
-                        light: 'background-image: radial-gradient(circle, rgba(180, 200, 220, .12) .7px, transparent 1.1px); background-size: 0.375rem 0.375rem;',
-                        dark: 'background-image: radial-gradient(circle, rgba(80, 100, 120, .25) .7px, transparent 1.1px); background-size: 0.375rem 0.375rem;'
+                        light: 'background-image: radial-gradient(circle, rgba(180, 200, 220, .12) 0.04375rem, transparent 0.06875rem); background-size: 0.375rem 0.375rem;',
+                        dark: 'background-image: radial-gradient(circle, rgba(80, 100, 120, .25) 0.04375rem, transparent 0.06875rem); background-size: 0.375rem 0.375rem;'
                     }
                 },
                 {
@@ -247,8 +247,8 @@
                     css: 'assets/css/theme/misty',
                     icon: {
                         common: '--light-color: #fbfbf5; --dark-color: #14171c; --l: #a2d9ec; --l-soft: #a2d9ec66; --d: #a2d9ec; --d-soft: #a2d9ec66;',
-                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .32) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .32) 1px, transparent 1px), linear-gradient(rgba(120, 160, 200, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .18) 1px, transparent 1px); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;',
-                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .20) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .20) 1px, transparent 1px), linear-gradient(rgba(120, 160, 200, .10) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 200, .10) 1px, transparent 1px); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;'
+                        light: 'background-image: linear-gradient(rgba(120, 160, 200, .32) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(120, 160, 200, .32) 0.0625rem, transparent 0.0625rem), linear-gradient(rgba(120, 160, 200, .18) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(120, 160, 200, .18) 0.0625rem, transparent 0.0625rem); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;',
+                        dark: 'background-image: linear-gradient(rgba(120, 160, 200, .20) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(120, 160, 200, .20) 0.0625rem, transparent 0.0625rem), linear-gradient(rgba(120, 160, 200, .10) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(120, 160, 200, .10) 0.0625rem, transparent 0.0625rem); background-size: 1.875rem 1.875rem, 1.875rem 1.875rem, 0.375rem 0.375rem, 0.375rem 0.375rem;'
                     }
                 },
                 {
@@ -256,8 +256,8 @@
                     css: 'assets/css/theme/sunlit',
                     icon: {
                         common: '--light-color: #faf6ee; --dark-color: #1a1614; --l: #eca2ae; --l-soft: #eca2ae66; --d: #eca2ae; --d-soft: #eca2ae66;',
-                        light: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(180, 160, 130, .22) 0.5rem calc(0.5rem + 1px));',
-                        dark: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(200, 180, 150, .10) 0.5rem calc(0.5rem + 1px));'
+                        light: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(180, 160, 130, .22) 0.5rem 0.5625rem);',
+                        dark: 'background-image: repeating-linear-gradient(to bottom, transparent 0 0.5rem, rgba(200, 180, 150, .10) 0.5rem 0.5625rem);'
                     }
                 },
                 {
@@ -265,8 +265,8 @@
                     css: 'assets/css/theme/linen',
                     icon: {
                         common: '--light-color: #f7f3ec; --dark-color: #18150f; --l: #eca2ae; --l-soft: #eca2ae66; --d: #eca2ae; --d-soft: #eca2ae66;',
-                        light: 'background-image: repeating-linear-gradient(45deg, rgba(160, 140, 110, .12) 0 1px, transparent 1px 0.375rem), repeating-linear-gradient(-45deg, rgba(160, 140, 110, .12) 0 1px, transparent 1px 0.375rem);',
-                        dark: 'background-image: repeating-linear-gradient(45deg, rgba(180, 160, 120, .08) 0 1px, transparent 1px 0.375rem), repeating-linear-gradient(-45deg, rgba(180, 160, 120, .08) 0 1px, transparent 1px 0.375rem);'
+                        light: 'background-image: repeating-linear-gradient(45deg, rgba(160, 140, 110, .12) 0 0.0625rem, transparent 0.0625rem 0.375rem), repeating-linear-gradient(-45deg, rgba(160, 140, 110, .12) 0 0.0625rem, transparent 0.0625rem 0.375rem);',
+                        dark: 'background-image: repeating-linear-gradient(45deg, rgba(180, 160, 120, .08) 0 0.0625rem, transparent 0.0625rem 0.375rem), repeating-linear-gradient(-45deg, rgba(180, 160, 120, .08) 0 0.0625rem, transparent 0.0625rem 0.375rem);'
                     }
                 },
                 {
@@ -274,8 +274,8 @@
                     css: 'assets/css/theme/cross',
                     icon: {
                         common: '--light-color: #f7fafc; --dark-color: #12161c; --l: #d3a2ec; --l-soft: #d3a2ec66; --d: #a2d3ec; --d-soft: #a2d3ec66;',
-                        light: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%236a8aaa%22%20stroke-opacity%3D%220.30%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;',
-                        dark: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%237a9abb%22%20stroke-opacity%3D%220.26%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;'
+                        light: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%236a8aaa%22%20stroke-opacity%3D%220.30%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;',
+                        dark: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M6%204v4M4%206h4%22%20fill%3D%22none%22%20stroke%3D%22%237a9abb%22%20stroke-opacity%3D%220.26%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E"); background-size: 0.75rem 0.75rem;'
                     }
                 },
                 {
@@ -283,8 +283,8 @@
                     css: 'assets/css/theme/haunted',
                     icon: {
                         common: '--light-color: #faf8fd; --dark-color: #100e17; --l: #ecc1a2; --l-soft: #ecc1a266; --d: #ecc1a2; --d-soft: #ecc1a266;',
-                        light: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .10), transparent 70%), radial-gradient(circle, rgba(124, 71, 201, .13) 1px, transparent 1.5px); background-size: 100% 100%, 0.375rem 0.375rem;',
-                        dark: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .22), transparent 70%), radial-gradient(circle, rgba(255, 170, 80, .10) 1px, transparent 1.5px); background-size: 100% 100%, 0.375rem 0.375rem;'
+                        light: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .10), transparent 70%), radial-gradient(circle, rgba(124, 71, 201, .13) 0.0625rem, transparent 0.09375rem); background-size: 100% 100%, 0.375rem 0.375rem;',
+                        dark: 'background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .22), transparent 70%), radial-gradient(circle, rgba(255, 170, 80, .10) 0.0625rem, transparent 0.09375rem); background-size: 100% 100%, 0.375rem 0.375rem;'
                     }
                 },
                 {

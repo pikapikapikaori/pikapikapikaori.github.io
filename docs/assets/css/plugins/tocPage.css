@@ -54,13 +54,16 @@
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--global-link-decoration-rest);
+    text-decoration-thickness: var(--global-link-decoration-width);
     color: inherit;
+    transition: var(--global-transition-color);
 }
 
 .toc-page-div.toc-page-list .toc-post-link:hover {
     color: var(--global-theme-color-normal);
-    text-decoration: underline;
+    text-decoration-color: var(--global-link-decoration-hover);
 }
 
 @media screen and (max-width: 768px) {

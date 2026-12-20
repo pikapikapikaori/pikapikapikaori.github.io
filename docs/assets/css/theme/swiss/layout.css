@@ -107,6 +107,8 @@
     --global-nav-text-active: var(--sw-ink-strong);
     --global-nav-font-weight-active: var(--global-font-weight-extra-bold);
 
+    --global-inline-link-decoration-rest: var(--sw-ink-strong);
+    --global-inline-link-decoration-hover: var(--sw-accent);
     --global-link-decoration-hover: var(--sw-accent);
     --global-link-decoration-active: var(--sw-accent);
 
@@ -146,7 +148,6 @@
     --global-select-press: var(--sw-ink-strong);
     --global-select-text-press: var(--sw-paper);
 
-    --global-slider-track-border-width: var(--global-border-strong-width);
     --global-slider-track-border: var(--global-border-strong) var(--sw-tone-line);
     --global-slider-border-rest: var(--global-border-strong) var(--sw-tone-line);
     --global-slider-border-hover: var(--global-border-strong) var(--sw-ink-strong);
@@ -499,14 +500,7 @@ html .sw-run>p {
 
 html .markdown-section a {
     color: var(--sw-on-rest);
-    text-decoration: underline;
-    text-decoration-color: var(--sw-ink-strong);
-    text-decoration-thickness: var(--sw-rule-mid);
     text-underline-offset: 0.1875rem;
-}
-
-html .markdown-section a:hover {
-    text-decoration-color: var(--global-link-decoration-hover);
 }
 
 html .sw-mast>h1,
@@ -525,7 +519,6 @@ html .markdown-section li {
 html .markdown-section :is(h1, h2, h3, h4, h5, h6) a {
     color: inherit;
     font-weight: inherit;
-    text-decoration-color: transparent;
 }
 
 html .markdown-section :is(h1, h2, h3, h4, h5, h6)>a.anchor {
@@ -811,10 +804,7 @@ html .sw-wordmark {
     line-height: 1.2;
     color: var(--sw-ink-strong);
     white-space: nowrap;
-}
-
-html .sw-wordmark:hover {
-    border-bottom-color: var(--global-accent-level-1);
+    border-bottom-width: var(--sw-rule);
 }
 
 html .app-nav>ul,

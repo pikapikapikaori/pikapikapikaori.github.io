@@ -111,7 +111,7 @@ span.emoji {
 
 .search .results-panel a {
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--global-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     transition: var(--global-transition-color)
 }
@@ -412,7 +412,8 @@ main.hidden {
 .anchor {
     display: inline-block;
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-thickness: var(--global-link-decoration-width);
+    text-decoration-color: var(--global-link-decoration-rest);
     transition: var(--global-transition-color)
 }
 
@@ -565,8 +566,7 @@ body.sticky .sidebar-toggle {
 
 .markdown-section iframe {
     border: var(--global-border-normal) var(--global-border-color);
-    width: 1px;
-    min-width: 100%
+    width: 100%
 }
 
 .markdown-section table {
@@ -887,13 +887,13 @@ section.cover ul {
 
 section.cover :is(p, li, blockquote) a {
     text-decoration: underline;
-    text-decoration-color: var(--global-link-decoration-rest);
+    text-decoration-color: var(--global-inline-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     transition: var(--global-transition-color)
 }
 
 section.cover :is(p, li, blockquote) a:hover {
-    text-decoration-color: var(--global-link-decoration-hover)
+    text-decoration-color: var(--global-inline-link-decoration-hover)
 }
 
 .sidebar,
@@ -944,6 +944,7 @@ body {
 
 .markdown-section a {
     color: var(--global-theme-color-normal);
+    text-decoration-thickness: var(--global-link-decoration-width);
     font-weight: var(--global-font-weight-very-bold)
 }
 
@@ -1150,7 +1151,7 @@ body {
     position: relative;
     padding-left: 1.5em;
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--global-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     transition: var(--global-transition-color);
 }
@@ -1196,13 +1197,12 @@ body {
         a {
             color: inherit;
             font-weight: inherit;
-            text-decoration-color: var(--global-link-decoration-rest);
-            text-decoration-thickness: var(--global-link-decoration-width);
+            text-decoration-color: var(--global-inline-link-decoration-rest);
             transition: var(--global-transition-color)
         }
 
         a:hover {
-            text-decoration-color: var(--global-link-decoration-hover);
+            text-decoration-color: var(--global-inline-link-decoration-hover);
         }
 
         svg {

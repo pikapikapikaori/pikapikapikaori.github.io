@@ -69,12 +69,6 @@ html #comment-container .cwf-quote {
     color: var(--sw-on-rest);
 }
 
-html #comment-container .cwf-body a,
-html #comment-container .cwf-quote-excerpt {
-    text-decoration-color: var(--sw-ink);
-}
-
-
 /* --- widgets --- */
 html .page-right-tools-widgets-span {
     padding: 0.1rem;
@@ -344,6 +338,9 @@ html .markdown-section .toc-page-display-title-div {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
+    text-decoration: underline var(--global-link-decoration-rest) var(--global-link-decoration-width);
+    text-underline-offset: 0.2rem;
+    transition: var(--global-transition-color);
 }
 
 html .markdown-section .toc-page-display-date-div {
@@ -355,8 +352,7 @@ html .markdown-section .toc-page-display-date-div {
 }
 
 html .markdown-section .toc-page-display-a:hover .toc-page-display-title-div {
-    text-decoration: underline var(--global-link-decoration-hover) var(--sw-rule-mid);
-    text-underline-offset: 0.2rem;
+    text-decoration-color: var(--global-link-decoration-hover);
 }
 
 html .toc-paginator-div {
@@ -436,6 +432,10 @@ html .markdown-section ul.breadcrumb li::after {
     color: var(--sw-tone-line);
 }
 
+html .markdown-section ul.breadcrumb :is(li, a) {
+    border-bottom-width: var(--sw-rule);
+}
+
 html .markdown-section ul.breadcrumb li.active {
     color: var(--sw-ink-muted);
 }
@@ -479,11 +479,6 @@ html .brief-comments-in-blog-comments-divider:before {
     filter: grayscale(1);
 }
 
-/* Personal Ten */
-html .personal-ten-best-content-img img {
-    border-radius: 0;
-}
-
 /* Footnote */
 html .footnote-num-sup,
 html .footnote-div ol li::marker {
@@ -507,7 +502,7 @@ html .markdown-section .article-video {
 
 /* --- tocSwitcher --- */
 html .switch-toc-wrap-div {
-    border-bottom: var(--sw-border-soft);
+    box-shadow: none;
 }
 
 html .switch-toc-wrap-div button {
@@ -517,11 +512,7 @@ html .switch-toc-wrap-div button {
     white-space: nowrap;
     padding: 0.6rem 0.25rem;
     color: var(--sw-ink-muted);
-    margin-bottom: calc(-1 * var(--sw-rule-mid));
-}
-
-html .switch-toc-wrap-div button.active-btn {
-    border-bottom-width: var(--sw-rule);
+    border-bottom: var(--sw-border-soft-rule);
 }
 
 html .switch-toc-wrap-div button:not(.active-btn):active {
@@ -538,7 +529,7 @@ html .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li.active>a {
 }
 
 html .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul {
-    border-left-color: transparent;
+    box-shadow: none;
 }
 
 html .sidebar:has(.default-btn.active-btn) .sidebar-nav>ul>li>ul>li:has(li.active)>a {
@@ -621,6 +612,10 @@ html .docsify-tabs {
     margin: 0 0 var(--sw-gap-block);
 }
 
+html .docsify-tabs--material::before {
+    background: none;
+}
+
 html .markdown-section .docsify-tabs__tab {
     padding: 0.5rem 0.9rem;
     border: 0;
@@ -632,7 +627,7 @@ html .markdown-section .docsify-tabs__tab {
 }
 
 html .markdown-section .docsify-tabs__tab--active {
-    border-bottom: var(--sw-rule) solid var(--global-nav-bar-active);
+    border-bottom-color: var(--global-nav-bar-active);
     color: var(--global-nav-text-active);
     font-weight: var(--global-nav-font-weight-active);
 }
@@ -649,7 +644,6 @@ html .docsify-pagination-container .pagination-item-title {
 }
 
 html .docsify-pagination-container .pagination-item a .pagination-item-title {
-    text-decoration-thickness: var(--sw-rule-mid);
     text-underline-offset: 0.2rem;
 }
 

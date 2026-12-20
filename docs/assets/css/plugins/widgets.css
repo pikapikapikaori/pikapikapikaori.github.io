@@ -354,7 +354,7 @@ input.color-picker-slider {
 /* 进度条 */
 .read-progress {
     --p: 0;
-    --thickness: 0.2rem;
+    --thickness: 0.1875rem;
     --ring-border: var(--global-theme-color-normal);
     --bw: var(--global-border-normal-width);
 
@@ -365,12 +365,6 @@ input.color-picker-slider {
     border-radius: var(--global-widget-border-radius);
     width: var(--widgets-size);
     height: var(--widgets-size);
-}
-
-@media screen and (max-width:768px) {
-    .read-progress {
-        --thickness: 0.15rem;
-    }
 }
 
 .read-progress::before {

@@ -77,7 +77,7 @@ section.cover img.ignore-view-full-image-img {
 
 .sidebar>h1.app-name a {
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--global-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     transition: var(--global-transition-color);
 }
@@ -295,6 +295,7 @@ button.sidebar-toggle {
 
 .search h2 {
     font-size: 1.0625rem;
+    margin: 0.625rem 0;
 }
 
 .search p {
@@ -305,11 +306,16 @@ button.sidebar-toggle {
     padding: 0.625rem 1.25rem;
 }
 
-.search .results-panel .matching-post {
-    border-color: var(--global-border-color);
+.search .results-panel .matching-post:not(:last-child) {
+    border-bottom: var(--global-border-normal) var(--global-border-color);
 }
 
 /* --- Docsify Tabs --- */
+.docsify-tabs--material::before,
+.docsify-tabs--material>.docsify-tabs__tab {
+    background: linear-gradient(var(--global-border-color) 0 0) bottom / 100% var(--global-border-normal-width) no-repeat border-box;
+}
+
 .docsify-tabs .docsify-tabs__tab {
     border-bottom: var(--global-border-very-strong) var(--global-nav-bar-rest);
     margin-bottom: 0;
@@ -331,13 +337,19 @@ button.sidebar-toggle {
 }
 
 .docsify-tabs--material>.docsify-tabs__content {
-    border-color: var(--global-border-color);
+    border-top: 0;
+    border-bottom: var(--global-border-normal) var(--global-border-color);
 }
 
 /* --- Docsify Pagination --- */
+.docsify-pagination-container .pagination-item-label svg {
+    stroke-width: var(--global-border-normal-width);
+}
+
 .docsify-pagination-container .pagination-item a .pagination-item-title {
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-thickness: var(--global-link-decoration-width);
+    text-decoration-color: var(--global-link-decoration-rest);
     transition: var(--global-transition-color);
 }
 

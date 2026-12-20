@@ -28,9 +28,9 @@
     --global-poem-font: 'HuiZongGong-tc', 'HuiZongGong-sc', cursive;
     --global-fancy-font: 'HYLuoHuaShiW', cursive;
 
-    --global-backdrop-filter: blur(30px);
+    --global-backdrop-filter: blur(1.875rem);
 
-    --global-outline-offset: 2px;
+    --global-outline-offset: 0.125rem;
 
     --global-transition-ease: ease;
     --global-transition-ease-in: ease-in;
@@ -44,10 +44,10 @@
     --global-container-height: 18.75rem;
     --global-container-width: 25rem;
 
-    --global-progress-width: 2px;
-    --global-scrollbar-width: 4px;
-    --global-scrollbar-border-radius: 4px;
-    --global-link-decoration-width: 0.15em;
+    --global-progress-width: 0.125rem;
+    --global-scrollbar-width: 0.25rem;
+    --global-scrollbar-border-radius: 0.25rem;
+    --global-link-decoration-width: 0.125em;
     --global-image-circle-inset: 6.25%;
 
     /* ============================================================
@@ -133,18 +133,21 @@
 
     --global-dark-blur: color-mix(in srgb, var(--global-dark) calc(var(--global-opacity-weak) * 100%), transparent);
 
-    --global-border-normal: 1px solid;
-    --global-border-strong: 2px solid;
-    --global-border-very-strong: 3px solid;
-    --global-border-extra-strong: 4px solid;
-    --global-border-weak: 1px dotted;
+    --global-border-normal-width: 0.0625rem;
+    --global-border-strong-width: 0.125rem;
+    --global-border-very-strong-width: 0.1875rem;
+    --global-border-extra-strong-width: 0.25rem;
 
-    --global-border-normal-width: 1px;
-    --global-border-strong-width: 2px;
-    --global-border-very-strong-width: 3px;
+    --global-border-normal: var(--global-border-normal-width) solid;
+    --global-border-strong: var(--global-border-strong-width) solid;
+    --global-border-very-strong: var(--global-border-very-strong-width) solid;
+    --global-border-extra-strong: var(--global-border-extra-strong-width) solid;
+    --global-border-weak: var(--global-border-normal-width) dotted;
 
-    --global-inset-box-shadow-normal: inset 0 0 0 2px;
-    --global-inset-box-shadow-semi-strong: inset 0 0 0 3px;
+    --global-inset-box-shadow-normal-width: 0.125rem;
+    --global-inset-box-shadow-semi-strong-width: 0.1875rem;
+    --global-inset-box-shadow-normal: inset 0 0 0 var(--global-inset-box-shadow-normal-width);
+    --global-inset-box-shadow-semi-strong: inset 0 0 0 var(--global-inset-box-shadow-semi-strong-width);
 
     --global-border-radius-big: 0.625rem;
     --global-border-radius-normal: 0.3125rem;
@@ -176,13 +179,13 @@
     --global-font-weight-very-bold: 600;
     --global-font-weight-extra-bold: 700;
 
-    --global-icon-size-very-big: 100px;
-    --global-icon-size-big: 80px;
+    --global-icon-size-very-big: 6.25rem;
+    --global-icon-size-big: 5rem;
     --global-widget-size-normal: 1.5rem;
     --global-widget-size-small: 1.3rem;
     --global-widget-size-very-small: 1.1rem;
 
-    --global-visually-hidden-size: 1px;
+    --global-pixel: 1px;
 
     /* ============================================================
      *  控件变量
@@ -251,7 +254,9 @@
     --global-nav-font-weight-active: var(--global-font-weight-very-bold);
 
     --global-link-opacity-disabled: var(--global-opacity-normal);
-    --global-link-decoration-rest: var(--global-accent-level-2);
+    --global-inline-link-decoration-rest: var(--global-accent-level-2);
+    --global-inline-link-decoration-hover: var(--global-accent-level-3);
+    --global-link-decoration-rest: transparent;
     --global-link-decoration-hover: var(--global-accent-level-3);
     --global-link-decoration-active: var(--global-accent-level-4);
 
@@ -293,7 +298,6 @@
 
     --global-slider-track: var(--global-theme-color-normal);
     --global-slider-track-inactive: var(--global-theme-color-blur-very-weak);
-    --global-slider-track-border-width: var(--global-border-normal-width);
     --global-slider-track-border: var(--global-border-normal) var(--global-border-color);
     --global-slider-rest: transparent;
     --global-slider-border-rest: var(--global-border-normal) var(--global-border-color);

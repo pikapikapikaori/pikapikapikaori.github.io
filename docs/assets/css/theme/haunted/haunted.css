@@ -1,7 +1,10 @@
 @import url('../../nonstandard/theme/haunted/haunted.css');
 
 :root {
-    --dot-size: 24px;
+    --dot-size: 1.5rem;
+
+    --wave-width: 75rem;
+    --wave-height: 7.5rem;
 
     --jack-w: 11rem;
     --jack-h: 10rem;
@@ -25,18 +28,19 @@
 
 html {
     min-height: 100%;
+}
+
+body,
+section.cover::before,
+section.cover::after {
     background-color: var(--global-bg-color);
     background-size: 100% 100%, var(--dot-size) var(--dot-size);
     background-repeat: no-repeat, repeat;
     background-attachment: fixed, fixed;
 }
 
-body {
-    background-color: transparent;
-}
-
 .sidebar {
-    background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1.5px);
+    background-image: radial-gradient(circle, var(--dot-color) 0.0625rem, transparent 0.09375rem);
     background-size: var(--dot-size) var(--dot-size);
     background-attachment: local;
 }
@@ -94,28 +98,24 @@ section.cover::before, section.cover::after {
     content: '';
     position: absolute;
     left: 0;
-    bottom: -1px;
+    bottom: calc(-1 * var(--global-pixel));
     width: 100%;
     pointer-events: none;
-    background-color: var(--global-bg-color);
-    background-size: 100% 100%, var(--dot-size) var(--dot-size);
-    background-repeat: no-repeat, repeat;
-    background-attachment: fixed, fixed;
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,120 L0,80 C200,120 400,40 600,80 C800,120 1000,40 1200,80 L1200,120 Z' fill='white'/%3E%3C/svg%3E");
-    mask-size: 1200px 120px;
+    mask-size: var(--wave-width) var(--wave-height);
     mask-repeat: repeat-x;
     mask-position: 0 bottom;
     z-index: 1;
 }
 
 section.cover::before {
-    height: 120px;
+    height: var(--wave-height);
     opacity: 0.45;
     animation: coverWaveMove 18s linear infinite;
 }
 
 section.cover::after {
-    height: 90px;
+    height: 5.625rem;
     animation: coverWaveMove 10s linear infinite reverse;
 }
 
@@ -129,6 +129,6 @@ section.cover .cover-main {
     }
 
     to {
-        mask-position: 1200px bottom;
+        mask-position: var(--wave-width) bottom;
     }
 }

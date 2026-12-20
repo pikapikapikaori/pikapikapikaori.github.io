@@ -14,6 +14,9 @@ input[type="range"][data-progress]::-webkit-slider-runnable-track {
 
 input[type="range"]::-webkit-slider-thumb {
     appearance: none;
+    position: relative;
+    top: 50%;
+    translate: 0 -50%;
     background-color: var(--global-slider-track);
     border: var(--global-slider-border-rest);
     border-radius: var(--global-border-radius-round);

@@ -2,7 +2,7 @@
 
 .switch-toc-wrap-div {
     margin: 0 0 1.25rem;
-    border-bottom: var(--global-border-normal) var(--global-border-color);
+    box-shadow: inset 0 calc(-1 * var(--global-border-normal-width)) var(--global-border-color);
     display: flex;
     width: 100%;
     box-sizing: border-box;
@@ -24,7 +24,6 @@
     justify-content: center;
     align-items: center;
     flex: 1;
-    margin-bottom: calc(-1 * var(--global-border-normal-width));
     transition: var(--global-transition-color), var(--global-transition-font);
 }
 
@@ -57,7 +56,13 @@
 }
 
 .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul {
-    border-left: var(--global-border-normal) var(--global-theme-color-normal);
+    margin-left: 0.5rem;
+    box-shadow: inset var(--global-border-normal-width) 0 var(--global-theme-color-normal);
+}
+
+.sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul li>a {
+    margin-left: 0;
+    border-left-width: var(--global-border-very-strong-width);
 }
 
 .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li:not(:has(li.active)),
@@ -79,9 +84,4 @@
 
 .sidebar:has(.search .results-panel.show) .switch-toc-wrap-div {
     display: none;
-}
-
-.sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul :is(li>a:hover, li.active>a) {
-    border-left-width: var(--global-border-very-strong-width);
-    margin-left: calc(-1 * var(--global-border-very-strong-width));
 }

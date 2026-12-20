@@ -4,7 +4,7 @@ import { calLocalized } from '../utils/localization.js'
 import { toDate, formatDate } from '../utils/common.js'
 import { docsifyIds } from '../utils/constants.js'
 import { bindPaginationKeys, isSingleKey, pageActions, paginationTarget } from '../utils/keyboard.js'
-import { createEl, getElById, getAllEls, addClass, setAttrs, setData, getData, setCssVar, onListen } from '../utils/dom.js'
+import { createEl, getElById, getAllEls, addClass, setAttrs, setData, getData, setCssVar, getPixel, onListen } from '../utils/dom.js'
 import { ignoreViewFullImageClass, setExternalImageFilter } from './viewFullImage.js'
 
 let commentWithFooterOptions = {
@@ -190,6 +190,9 @@ async function loadComments(file) {
 }
 
 function mountBuiltinComments(host, comments, config, routePath, isStale, marked) {
+    const pixel = getPixel()
+    const lineTolerance = pixel / 2
+    const heightTolerance = pixel * 2
     const bodyNodes = new Map()
     const commentIndices = new Map(comments.map((item, index) => [item.id, index]))
     const domId = (id, kind) => 'cwf-' + kind + '-' + commentIndices.get(id)
@@ -433,26 +436,26 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
                     const range = document.createRange()
                     range.selectNodeContents(walker.currentNode)
                     for (const rect of range.getClientRects()) {
-                        if (rect.bottom <= top + previewHeight + .5) {
+                        if (rect.bottom <= top + previewHeight + lineTolerance) {
                             lastLine = Math.max(lastLine, rect.bottom)
                         }
                     }
                 }
 
                 if (lastLine > top) {
-                    clippedHeight = Math.min(previewHeight, lastLine - top + 2)
+                    clippedHeight = Math.min(previewHeight, lastLine - top + heightTolerance)
                 }
             }
 
             const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
             setCssVar('--cwf-preview-height', clippedHeight / rootFontSize + 'rem', detail)
-            const hasOverflow = detail.scrollHeight > previewHeight + 2
+            const hasOverflow = detail.scrollHeight > previewHeight + heightTolerance
             const boundary = detail.getBoundingClientRect()
             for (const link of getAllEls('a[href]', detail)) {
                 link.inert = false
                 setAttrs(link, {tabindex: null})
                 const box = link.getBoundingClientRect()
-                if (!expanded && hasOverflow && (box.bottom > boundary.bottom + .5 || box.top >= boundary.bottom)) {
+                if (!expanded && hasOverflow && (box.bottom > boundary.bottom + lineTolerance || box.top >= boundary.bottom)) {
                     link.inert = true
                     setAttrs(link, {tabindex: -1})
                 }

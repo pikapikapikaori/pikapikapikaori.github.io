@@ -1,16 +1,16 @@
 :root {
-    --dot-size: 22px;
+    --dot-size: 1.375rem;
 }
 
 body {
     background-color: var(--global-bg-color);
-    background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1.5px);
+    background-image: radial-gradient(circle, var(--dot-color) 0.0625rem, transparent 0.09375rem);
     background-size: var(--dot-size) var(--dot-size);
 }
 
 .sidebar {
     background-color: var(--global-bg-color);
-    background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1.5px);
+    background-image: radial-gradient(circle, var(--dot-color) 0.0625rem, transparent 0.09375rem);
     background-size: var(--dot-size) var(--dot-size);
     background-attachment: local;
 }

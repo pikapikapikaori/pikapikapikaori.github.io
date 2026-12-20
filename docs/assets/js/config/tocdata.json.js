@@ -962,7 +962,7 @@ export default [
         'title': 'About',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2026.08.20',
+        'editedTime': '2026.12.20',
         'cover': '',
         'href': '/en-us/About',
         'baseUrl': '/en-us'

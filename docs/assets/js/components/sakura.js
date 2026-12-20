@@ -10,6 +10,10 @@ import {
 
 let controller = null
 
+function petalSize(value) {
+    return value / 16 + 'rem'
+}
+
 function petalSelector(className) {
     return String(className)
         .trim()
@@ -105,11 +109,13 @@ export function Sakura(selector, options = {}) {
 
         petal.style.background = 'linear-gradient('.concat(color.gradientColorDegree, 'deg, ').concat(color.gradientColorStart, ', ').concat(color.gradientColorEnd, ')')
         petal.style.animation = animations
-        petal.style.borderRadius = ''.concat(randomInt(_this.settings.maxSize, _this.settings.maxSize + Math.floor(Math.random() * 10)), 'px ').concat(randomInt(1, Math.floor(width / 4)), 'px')
-        petal.style.height = ''.concat(height, 'px')
-        petal.style.left = ''.concat(Math.random() * document.documentElement.clientWidth - 100, 'px')
-        petal.style.marginTop = ''.concat(-(Math.floor(Math.random() * 20) + 15), 'px')
-        petal.style.width = ''.concat(width, 'px')
+        const longRadius = randomInt(_this.settings.maxSize, _this.settings.maxSize + randomInt(0, 9))
+        const shortRadius = randomInt(1, Math.floor(width / 4))
+        petal.style.borderRadius = petalSize(longRadius) + ' ' + petalSize(shortRadius)
+        petal.style.height = petalSize(height)
+        petal.style.left = `calc(${Math.random() * 100}% - 6.25rem)`
+        petal.style.marginTop = petalSize(-randomInt(15, 34))
+        petal.style.width = petalSize(width)
 
         onListen(petal, 'animationend', function () {
             petal.remove()

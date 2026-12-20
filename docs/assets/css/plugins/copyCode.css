@@ -1,7 +1,7 @@
 .copy-code-status {
     position: absolute;
-    width: var(--global-visually-hidden-size);
-    height: var(--global-visually-hidden-size);
+    width: var(--global-pixel);
+    height: var(--global-pixel);
     overflow: hidden;
     clip-path: var(--global-clip-path-visually-hidden);
 }

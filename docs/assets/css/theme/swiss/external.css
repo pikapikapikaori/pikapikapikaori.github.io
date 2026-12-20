@@ -148,9 +148,19 @@ html #comment-container .gt-container .gt-comment-header {
 
 html #comment-container .gt-comment-body,
 html #comment-container .gt-comment-text,
-html #comment-container .gt-comment-body * {
+html #comment-container .gt-comment-body *,
+html #comment-container .gt-container .gt-comment-body .email-hidden-toggle a {
     font-size: var(--sw-fs-body);
     line-height: var(--sw-lh-body);
+}
+
+html #comment-container .markdown-body kbd {
+    background: transparent;
+    border: var(--sw-border-mid);
+    color: var(--sw-ink-strong);
+    font-size: 0.8em;
+    line-height: 1.25;
+    padding: 0.1em 0.42em;
 }
 
 html #comment-container .gt-comment-date,

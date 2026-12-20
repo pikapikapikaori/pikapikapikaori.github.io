@@ -12,6 +12,9 @@
     --global-input-border-hover: var(--global-border-normal) var(--theme-color-3);
     --global-input-border-active: var(--global-border-normal) var(--theme-color);
     --global-control-border-radius: var(--border-radius);
+    --global-link-decoration-width: 0.125em;
+    --global-link-decoration-rest: transparent;
+    --global-link-decoration-hover: var(--theme-color);
     --global-minority-lang-font: var(--font-family);
     --global-muted-color: var(--blockquote-color);
     --global-poem-font: var(--font-family);
@@ -31,7 +34,6 @@
     --global-surface-hollow-text-rest: var(--color-text);
     --global-theme-color-normal: var(--theme-color);
     --global-theme-color-very-weak: var(--theme-color-1);
-    --global-transition-color: color var(--duration-fast) ease, text-decoration-color var(--duration-fast) ease, border-color var(--duration-fast) ease, outline-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease;
     --global-widget-border-radius: var(--border-radius);
     --global-widget-size-very-small: var(--font-size-s);
     --global-writing-container-height: 18.75rem;
@@ -39,15 +41,6 @@
 }
 
 .markdown-section a {
-    overflow-wrap: anywhere;
-}
-
-.markdown-section .multi-images-container-section>p:has(>.blocked-media) {
-    line-height: inherit;
-    column-count: 1;
-}
-
-.multi-images-container-section>p>.blocked-media {
     overflow-wrap: anywhere;
 }
 
@@ -65,6 +58,15 @@
     max-width: 100%;
     overflow-x: auto;
     vertical-align: middle;
+}
+
+.markdown-section .multi-images-container-section>p:has(>.blocked-media) {
+    line-height: inherit;
+    column-count: 1;
+}
+
+.multi-images-container-section>p>.blocked-media {
+    overflow-wrap: anywhere;
 }
 
 button.toc-paginator-button-div {

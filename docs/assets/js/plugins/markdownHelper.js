@@ -4,6 +4,7 @@ import { article } from '../utils/icons.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
+    observeRem,
     addClass,
     removeClass,
     toggleClass,
@@ -86,9 +87,6 @@ export function loadMedia(el) {
 }
 
 function setupLazyMedia(hook) {
-    const root = document.documentElement
-    let margin
-
     function observeMedia() {
         mediaObserver?.disconnect()
         const section = getElByClass(docsifyClasses.markdownSection)
@@ -97,10 +95,7 @@ function setupLazyMedia(hook) {
         for (const el of getAllEls(pending, section)) mediaObserver.observe(el)
     }
 
-    function updateMargin() {
-        const next = lazyLoadMarginRem * parseFloat(getComputedStyle(root).fontSize)
-        if (next === margin) return
-        margin = next
+    function updateMargin(margin) {
         mediaObserver?.disconnect()
         mediaObserver = new IntersectionObserver(entries => {
             for (const entry of entries) {
@@ -121,8 +116,7 @@ function setupLazyMedia(hook) {
     const cards = new MutationObserver(observeMedia)
     hook.init(function () {
         setCardHtmlProcessor(prepareLazyMedia)
-        updateMargin()
-        new MutationObserver(updateMargin).observe(root, { attributes: true, attributeFilter: ['style'] })
+        observeRem(lazyLoadMarginRem, updateMargin)
         // 在自定义标记转为媒体标签之后、正文插入文档之前暂存地址。
         hook.afterEach(prepareLazyMedia)
         hook.doneEach(function () {
@@ -137,6 +131,24 @@ function setupLazyMedia(hook) {
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
     setupLazyMedia(hook)
+
+    const narrow = window.matchMedia(mediaQueries.narrow)
+
+    // 避免 Docsify 4 的移动端自动收起事件在切换到宽屏后仍然生效。
+    if (window.Docsify.util.isMobile) {
+        vm.initEvent = function () {
+            onListen(getElByClass(docsifyClasses.sidebarToggle), 'click', event => {
+                event.stopPropagation()
+                toggleClass(document.body, elementStatus.close)
+            })
+            onListen(getElByClass(docsifyClasses.sidebar), 'click', event => {
+                const link = event.target
+                if (link.tagName === 'A' && hasClass(link.nextElementSibling, 'app-sub-sidebar')) {
+                    toggleClass(link.parentElement, 'collapse')
+                }
+            })
+        }
+    }
 
     function observeProgress() {
         let progress
@@ -171,9 +183,13 @@ function plugin(hook, vm) {
     }
 
     function openSidebar() {
-        const isNarrow = window.matchMedia(mediaQueries.narrow).matches
+        toggleClass(document.body, elementStatus.close, narrow.matches)
+    }
 
-        toggleClass(document.body, elementStatus.close, isNarrow)
+    function dismissSidebar(event) {
+        if (!narrow.matches || !hasClass(document.body, elementStatus.close) || hasClass(document.body, hasTocClass)) return
+        if (event.target.closest(`.${docsifyClasses.sidebar}`) && !event.target.closest('a[href]')) return
+        removeClass(document.body, elementStatus.close)
     }
 
     function leaveSearch(input) {
@@ -310,6 +326,12 @@ function plugin(hook, vm) {
         setAttrs(getEl(`:scope > .${appNavToggleClass}`, li), { 'aria-expanded': open })
     }
 
+    function closeOutsideMenus(event) {
+        for (const li of getAllEls(`.${docsifyClasses.appNav} > ul > li.${elementStatus.isOpen}`)) {
+            if (!li.contains(event.target)) setMenuOpen(li, false)
+        }
+    }
+
     const localePaths = Object.keys(markdownHelperOptions.localization.lang || {}).filter(path => path.startsWith('/'))
     let currentLanguageLink = null
     let navObserver = null
@@ -443,10 +465,11 @@ function plugin(hook, vm) {
 
         onListen(document, 'click', function (e) {
             if (currentLanguageLink?.contains(e.target)) e.preventDefault()
-            for (const li of getAllEls(`.${docsifyClasses.appNav} > ul > li.${elementStatus.isOpen}`)) {
-                if (!li.contains(e.target)) setMenuOpen(li, false)
-            }
+            closeOutsideMenus(e)
+            dismissSidebar(e)
         })
+        // WebKit 点击菜单项后焦点可能留在 body，下一次 Tab 不会触发菜单的 focusout。
+        onListen(document, 'focusin', closeOutsideMenus)
 
         observeNav()
 

@@ -341,7 +341,7 @@ function setupMotion(root) {
             })
             observer.unobserve(entry.target)
         }
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 })
+    }, { rootMargin: '0% 0% -6%', threshold: 0.04 })
 
     for (const el of targets) {
         setData(el, 'swIn', '')

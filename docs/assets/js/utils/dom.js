@@ -104,6 +104,27 @@ export function getElByClass(className, root = document) {
     return getEl(`.${name}`, root)
 }
 
+export function getPixel() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--global-pixel'))
+}
+
+export function observeRem(rem, onChange) {
+    const root = document.documentElement
+    let pixels
+
+    function update() {
+        const next = rem * parseFloat(getComputedStyle(root).fontSize)
+        if (next === pixels) return
+        pixels = next
+        onChange(pixels)
+    }
+
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ['style'] })
+    update()
+    return () => observer.disconnect()
+}
+
 export function setCssVar(name, value, root = document.documentElement) {
     if (!name || !root || !root.style) return
 

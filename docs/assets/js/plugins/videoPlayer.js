@@ -1,4 +1,5 @@
 import { docsifyClasses } from '../utils/constants.js'
+import { clamp } from '../utils/common.js'
 import { createEl, getAllEls, getElByClass, onListen, setAttrs, setCssVar, setData, toggleClass } from '../utils/dom.js'
 import { video as icons } from '../utils/icons.js'
 import { isEditable, isSingleKey } from '../utils/keyboard.js'
@@ -126,7 +127,9 @@ function setupPlayer(video, text) {
     const player = createEl('div', { className: videoPlayerClass })
     player.append(screen, controls, menu, notice)
 
-    let lastVolume = video.volume || 1
+    const dragPointers = new Set()
+    const dragListeners = []
+    let lastVolume = 100
     let noticeTimer
     let idleTimer
 
@@ -146,7 +149,7 @@ function setupPlayer(video, text) {
         clearTimeout(idleTimer)
         const hovering = canHover.matches && player.matches(':hover')
         const focused = player.matches(':focus-within')
-        const visible = center.disabled || hovering || player.matches(':has(:focus-visible, input:active)') ||
+        const visible = center.disabled || dragPointers.size > 0 || hovering || player.matches(':has(:focus-visible, input:active)') ||
             (focused && (!menu.hidden || (canHover.matches && video.paused)))
         if (!visible) {
             preview.hidden = true
@@ -159,7 +162,30 @@ function setupPlayer(video, text) {
         if (canHover.matches) return syncControls()
         clearTimeout(idleTimer)
         toggleClass(player, 'is-idle', false)
-        if (!center.disabled && menu.hidden) idleTimer = setTimeout(syncControls, touchControlsHideDelayMs)
+        if (!center.disabled && menu.hidden && !dragPointers.size) idleTimer = setTimeout(syncControls, touchControlsHideDelayMs)
+    }
+
+    function clearSliderDrag() {
+        dragPointers.clear()
+        for (const stop of dragListeners) stop()
+        dragListeners.length = 0
+    }
+
+    function endSliderDrag(event) {
+        if (event.type !== 'blur' && (!dragPointers.delete(event.pointerId) || dragPointers.size)) return
+        clearSliderDrag()
+        showControls()
+    }
+
+    function startSliderDrag(event) {
+        if (event.button !== 0 || event.currentTarget.disabled) return
+        if (!dragPointers.size) {
+            dragListeners.push(onListen(window, 'pointerup', endSliderDrag, true))
+            dragListeners.push(onListen(window, 'pointercancel', endSliderDrag, true))
+            dragListeners.push(onListen(window, 'blur', endSliderDrag))
+        }
+        dragPointers.add(event.pointerId)
+        showControls()
     }
 
     function syncPlaybackObserver() {
@@ -167,11 +193,17 @@ function setupPlayer(video, text) {
         else playbackObserver.observe(video)
     }
 
-    function updatePlay() {
+    function syncPlayButton() {
         const playing = !center.disabled && !video.paused && !video.ended
         const label = center.disabled ? text.playError : video.ended ? text.replay : video.paused ? text.play : text.pause
+        if (center.title === label && center.getAttribute('aria-pressed') === String(playing)) return playing
         labelControl(center, label, playing)
         center.firstElementChild.innerHTML = center.disabled ? icons.playDisabled : playing ? icons.pause : icons.play
+        return playing
+    }
+
+    function updatePlay() {
+        const playing = syncPlayButton()
         syncPlaybackObserver()
         if (playing) showControls()
         else syncControls()
@@ -183,6 +215,7 @@ function setupPlayer(video, text) {
         }
         setAttrs(video, { tabindex: disabled ? null : 0 })
         if (disabled) {
+            clearSliderDrag()
             video.blur()
             preview.hidden = true
             toggleMenu(false)
@@ -221,22 +254,30 @@ function setupPlayer(video, text) {
         updateTime()
     }
 
+    function volumePercent() {
+        return Math.round(video.volume * 100)
+    }
+
     function updateVolume() {
-        const muted = video.muted || !video.volume
-        const value = muted ? 0 : Math.round(video.volume * 100)
-        if (video.volume) lastVolume = video.volume
+        const percent = volumePercent()
+        const muted = video.muted || percent === 0
+        const value = muted ? 0 : percent
+        if (percent) lastVolume = percent
         updateSlider(volume, value, value + '%')
+        if (sound.getAttribute('aria-pressed') === String(muted)) return
         labelControl(sound, muted ? text.unmute : text.mute, muted)
         sound.firstElementChild.innerHTML = muted ? icons.mute : icons.sound
     }
 
-    function setVolume(value) {
-        video.volume = Math.max(0, Math.min(1, value))
+    function setVolume(percent) {
+        // 连续按键可能早于上一档的 volumechange。
+        if (percent <= 0) lastVolume = volumePercent() || lastVolume
+        video.volume = clamp(percent, 0, 100) / 100
         video.muted = video.volume === 0
     }
 
     function toggleMute() {
-        if (video.volume === 0) setVolume(lastVolume)
+        if (volumePercent() === 0) setVolume(lastVolume)
         else video.muted = !video.muted
     }
 
@@ -330,7 +371,7 @@ function setupPlayer(video, text) {
     })
     onListen(seek, 'pointerleave', () => { preview.hidden = true })
     onListen(volume, 'input', function () {
-        setVolume(volume.valueAsNumber / 100)
+        setVolume(volume.valueAsNumber)
         updateVolume()
     })
     onListen(sound, 'click', toggleMute)
@@ -386,8 +427,8 @@ function setupPlayer(video, text) {
             case 'Enter': togglePlay(); break
             case 'ArrowLeft': skip(-15); break
             case 'ArrowRight': skip(15); break
-            case 'ArrowUp': setVolume(video.volume + 0.05); break
-            case 'ArrowDown': setVolume(video.volume - 0.05); break
+            case 'ArrowUp': setVolume(volumePercent() + 5); break
+            case 'ArrowDown': setVolume(volumePercent() - 5); break
             case 'KeyM': toggleMute(); break
             case 'KeyF': toggleFullscreen(); break
             default: return
@@ -408,8 +449,12 @@ function setupPlayer(video, text) {
         // WebKit 触屏点按按钮时，视频会先失焦，等点击完成后由计时器收起控件。
         if (canHover.matches || event.relatedTarget) syncControls()
     })
-    for (const input of [seek, volume]) onListen(input, 'change', showControls)
+    for (const input of [seek, volume]) {
+        onListen(input, 'pointerdown', startSliderDrag)
+        onListen(input, 'change', showControls)
+    }
     for (const name of ['play', 'pause', 'ended']) onListen(video, name, updatePlay)
+    onListen(video, 'seeked', syncPlayButton)
     onListen(video, 'loadedmetadata', function () {
         // WebKit 可能只读取元数据，停在第 0 秒时请求首帧。
         if (video.readyState === video.HAVE_METADATA && video.paused && !video.poster && video.currentTime === 0) {
@@ -438,6 +483,7 @@ function setupPlayer(video, text) {
         playbackObserver.unobserve(video)
         stopOutside()
         stopFocus()
+        clearSliderDrag()
         clearTimeout(idleTimer)
         clearTimeout(noticeTimer)
         video.pause()

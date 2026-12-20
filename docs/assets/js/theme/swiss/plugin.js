@@ -8,10 +8,13 @@ import {
 } from '../../plugins/widgets.js'
 import { breadcrumbClass } from '../../plugins/breadcrumb.js'
 import { countWordsBlockId } from '../../plugins/countWords.js'
+import { tocActiveOffsetRem } from '../../plugins/tocSwitcher.js'
 import { docsifyClasses, elementStatus } from '../../utils/constants.js'
 import { arrow } from '../../utils/icons.js'
 import {
     onListen,
+    observeRem,
+    getPixel,
     addClass,
     toggleClass,
     hasClass,
@@ -90,6 +93,8 @@ function setupTocSpy() {
     const nav = getElByClass(docsifyClasses.sidebarNav)
     if (!nav) return null
 
+    const bottomTolerance = getPixel() * 2
+    let threshold
     let items = []
     let currentLink = null
     let ticking = false
@@ -126,7 +131,6 @@ function setupTocSpy() {
         if (!items.length) return
 
         const doc = document.scrollingElement || document.documentElement
-        const threshold = 100
         let current = items[0]
 
         for (const item of items) {
@@ -134,7 +138,7 @@ function setupTocSpy() {
             current = item
         }
 
-        if (doc.scrollTop + window.innerHeight >= doc.scrollHeight - 2) {
+        if (doc.scrollTop + window.innerHeight >= doc.scrollHeight - bottomTolerance) {
             current = items[items.length - 1]
         }
 
@@ -165,11 +169,9 @@ function setupTocSpy() {
 
     const stopScroll = onListen(document, 'scroll', onScroll, { capture: true, passive: true })
     const stopResize = onListen(window, 'resize', onScroll)
-
-    ticking = true
-    frame = requestAnimationFrame(() => {
-        apply()
-        ticking = false
+    const stopOffset = observeRem(tocActiveOffsetRem, pixels => {
+        threshold = pixels
+        onScroll()
     })
 
     return function cleanup() {
@@ -178,6 +180,7 @@ function setupTocSpy() {
         currentLink?.removeAttribute('aria-current')
         stopScroll()
         stopResize()
+        stopOffset()
     }
 }
 

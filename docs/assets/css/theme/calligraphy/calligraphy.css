@@ -1,16 +1,16 @@
 :root {
-    --grid-size: 22px;
+    --grid-size: 1.375rem;
 }
 
 body {
     background-color: var(--global-bg-color);
-    background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-image: linear-gradient(var(--grid-color) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, var(--grid-color) 0.0625rem, transparent 0.0625rem);
     background-size: var(--grid-size) var(--grid-size);
 }
 
 .sidebar {
     background-color: var(--global-bg-color);
-    background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-image: linear-gradient(var(--grid-color) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, var(--grid-color) 0.0625rem, transparent 0.0625rem);
     background-size: var(--grid-size) var(--grid-size);
     background-attachment: local;
 }

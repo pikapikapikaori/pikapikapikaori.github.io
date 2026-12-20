@@ -53,15 +53,15 @@ let widgetsOptions = {
         toTop: 'Back to top'
     },
     top: 0,
-    topOffset: 500,
+    topOffset: 31.25,
     defaultTheme: '',
     storage: 'local',
     live2d: [
         {
             width: 300,
             height: 300,
-            right: '50px',
-            bottom: '0px',
+            right: '3.125rem',
+            bottom: '0',
             offsetX: -60,
             offsetY: 0,
             role: 'assets/resources/live2d/rice_pro_en/runtime/rice_pro_t03.model3.json',
@@ -99,6 +99,7 @@ let widgetsOptions = {
     ]
 }
 
+const presetDragThresholdPx = 5
 const popupHiddenClass = 'page-right-popups-disappear'
 const popupPanelClass = 'page-right-popups-div'
 const modes = ['auto', 'light', 'dark']
@@ -720,7 +721,7 @@ function plugin(hook, vm) {
         return
     }
 
-    setCssVar('--widgets-top', widgetsOptions.top + 'px')
+    setCssVar('--widgets-top', widgetsOptions.top + 'rem')
 
     let widgetsContainer = null
     let themeController = null
@@ -1233,6 +1234,7 @@ function plugin(hook, vm) {
     function applyFontSize(px) {
         setCssVar('--global-font-size', px + 'px')
         syncFontPickerActiveBtn(px)
+        syncScrollToTop()
     }
 
     function render() {
@@ -1251,9 +1253,10 @@ function plugin(hook, vm) {
         if (n) n.textContent = text
     }
 
-    let isScrollToTopVisible = function () {
-        let offset = window.document.documentElement.scrollTop
-        return offset >= widgetsOptions.topOffset
+    function syncScrollToTop() {
+        const button = registry.get('scroll-to-top-span').element
+        const threshold = widgetsOptions.topOffset * themeController.fontSize
+        toggleClass(button, elementStatus.isVisible, window.scrollY >= threshold)
     }
 
     let initSwitchMode = function () {
@@ -1352,7 +1355,7 @@ function plugin(hook, vm) {
             if (!drag) return
             const dx = event.clientX - drag.start
             if (!drag.moved) {
-                if (Math.abs(dx) < 5) return
+                if (Math.abs(dx) < presetDragThresholdPx) return
                 drag.moved = true
                 pages.setPointerCapture(event.pointerId)
                 addClass(pages, 'is-dragging')
@@ -1600,9 +1603,10 @@ function plugin(hook, vm) {
         })
 
         widget.onActivate(function () {
+            if (!widget.element.hasAttribute('aria-pressed')) return
             const n = getEl('.num', widget.element)
             if (n) toggleClass(n, 'progress-num-hide')
-            if (widget.element.hasAttribute('aria-pressed')) syncProgress()
+            syncProgress()
         })
 
         registry.register(widget)
@@ -1635,10 +1639,7 @@ function plugin(hook, vm) {
 
         registry.register(widget)
 
-        let onScroll = function () {
-            if (widget.element) toggleClass(widget.element, elementStatus.isVisible, isScrollToTopVisible())
-        }
-        onListen(window, 'scroll', onScroll)
+        onListen(window, 'scroll', syncScrollToTop, { passive: true })
     }
 
     hook.mounted(function () {
@@ -1662,11 +1663,6 @@ function plugin(hook, vm) {
         popupManager.syncIndexes()
 
         setCssVar('--widgets-cnt', registry.slotCount())
-
-        const scrollToTop = registry.get('scroll-to-top-span')
-        if (scrollToTop && scrollToTop.element) {
-            toggleClass(scrollToTop.element, elementStatus.isVisible, isScrollToTopVisible())
-        }
 
         themeController = new ThemeController({
             storage: storage,

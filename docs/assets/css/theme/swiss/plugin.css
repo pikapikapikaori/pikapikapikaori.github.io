@@ -433,10 +433,6 @@ html .markdown-section ul.breadcrumb li::after {
     color: var(--sw-tone-line);
 }
 
-html .markdown-section ul.breadcrumb :is(li, a) {
-    border-bottom-width: var(--sw-rule);
-}
-
 html .markdown-section ul.breadcrumb li.active {
     color: var(--sw-ink-muted);
 }
@@ -513,7 +509,7 @@ html .switch-toc-wrap-div button {
     white-space: nowrap;
     padding: 0.6rem 0.25rem;
     color: var(--sw-ink-muted);
-    border-bottom: var(--sw-border-soft-rule);
+    border-bottom-color: var(--sw-tone-line);
 }
 
 html .switch-toc-wrap-div button:not(.active-btn):active {
@@ -529,14 +525,12 @@ html .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li.active>a {
     font-weight: var(--global-font-weight-extra-bold);
 }
 
-html .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul {
-    box-shadow: none;
+html .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul::before {
+    content: none;
 }
 
 html .sidebar:has(.default-btn.active-btn) .sidebar-nav>ul>li>ul>li:has(li.active)>a {
-    border-left: var(--sw-rule) solid var(--global-nav-bar-active);
     color: var(--sw-ink-strong);
-    margin-left: calc(-1 * var(--sw-rule));
 }
 
 
@@ -590,7 +584,6 @@ html .app-nav > ul > li.is-open > ul {
 
 html .app-nav > ul > li > .app-nav-toggle {
     padding: 0 0 0.2rem;
-    border-bottom-width: var(--sw-rule);
     font-size: var(--sw-fs-small);
 }
 
@@ -626,8 +619,7 @@ html .docsify-tabs--material::before {
 
 html .markdown-section .docsify-tabs__tab {
     padding: 0.5rem 0.9rem;
-    border: 0;
-    border-bottom: var(--sw-border-soft-rule);
+    border-bottom-color: var(--sw-tone-line);
     background: none;
     font-size: var(--sw-fs-small);
     font-weight: var(--global-font-weight-extra-bold);

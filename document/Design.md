@@ -91,7 +91,7 @@ Play, fullscreen, picture-in-picture and mute buttons use `active` to reflect th
 
 #### Guide Line
 
-Guide lines are `0.125rem` wide by default. At rest, tabs and the TOC switcher show only a `0.0625rem` line along the bottom. Third-level TOC links show the same thin line on the left. A `0.1875rem` guide line covers the thin line only when the item is hovered or selected. Only the colour differs between these two states. Use padding between adjacent navigation items so their guide lines meet.
+Guide lines are `0.125em` wide by default and scale with each navigation item's font size. At rest, tabs and the TOC switcher show a baseline along the bottom, while third-level TOC links show a vertical baseline on the left. Both use `--global-border-normal-width` and `--global-border-color`. A guide line covers the item's baseline only on hover (`--global-nav-bar-hover`) or selection (`--global-nav-bar-active`). Adding the baseline width keeps the visible extension at `0.125em`, giving it the same visual weight as a guide line without a baseline. Use padding between adjacent navigation items so their guide lines meet.
 
 #### Tables
 
@@ -119,7 +119,7 @@ Dropdowns use the regular popup background and border. The corner radius uses `-
 
 Swiss shares the default control groups and state variables. The palette uses paper, ink and grey. The theme colour is reserved for masthead and footer rules, underlines on hovered and selected links, highlights, text selections, slider thumbs and tracks.
 
-- **Navigation** All guide lines are `0.1875rem` wide. Tabs and the TOC switcher keep a grey line of the same width at rest. Selected navbar links, sidebar links, tabs and TOC controls use a font weight of 700.
+- **Navigation** Guide lines are `0.1875em` wide and scale with each navigation item's font size. Tabs and the TOC switcher keep a grey baseline of the same width at rest. Selected navbar links, sidebar links, tabs and TOC controls use a font weight of 700.
 - **Links** At rest, body text links of type 1 have an ink-coloured underline and type 2 links have a transparent one. Both use the theme colour on hover. Type 2 also uses it when selected. Image links use greyscale and an inset frame on hover without resizing.
 - **Swatches** The selection ring sits inside the border, leaving the outside clear for keyboard focus.
 - **Inputs** Search and page number fields keep only the bottom border. Checkboxes reverse paper and ink on hover and press. Dropdown triggers use `select-text (color)` for text colour.

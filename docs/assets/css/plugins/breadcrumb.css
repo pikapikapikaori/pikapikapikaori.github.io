@@ -23,7 +23,7 @@
 }
 
 .markdown-section .breadcrumb li {
-    border-bottom: var(--global-border-strong) var(--global-nav-bar-rest);
+    border-bottom: var(--global-navlink-decoration-width) solid var(--global-nav-bar-rest);
     transition: var(--global-transition-color), var(--global-transition-font);
 }
 
@@ -35,7 +35,7 @@
 
 .markdown-section .breadcrumb a {
     text-decoration: none;
-    border-bottom: var(--global-border-strong) var(--global-nav-bar-rest);
+    border-bottom: var(--global-navlink-decoration-width) solid var(--global-nav-bar-rest);
     transition: var(--global-transition-color);
 }
 

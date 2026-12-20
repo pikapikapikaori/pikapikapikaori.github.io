@@ -121,8 +121,7 @@ function setupPlayer(video, text) {
     repeat.title = text.loop
     repeat.append(loop, text.loop)
     const menu = group('menu', text.speed, speedGroup, repeat)
-    menu.hidden = true
-    more.setAttribute('aria-expanded', 'false')
+    setMenuOpen(false)
     const notice = createEl('span', { className: 'video-player-notice', attrs: { role: 'status' } })
     const player = createEl('div', { className: videoPlayerClass })
     player.append(screen, controls, menu, notice)
@@ -148,12 +147,10 @@ function setupPlayer(video, text) {
     function syncControls() {
         clearTimeout(idleTimer)
         const hovering = canHover.matches && player.matches(':hover')
-        const focused = player.matches(':focus-within')
-        const visible = center.disabled || dragPointers.size > 0 || hovering || player.matches(':has(:focus-visible, input:active)') ||
-            (focused && (!menu.hidden || (canHover.matches && video.paused)))
+        const visible = center.disabled || dragPointers.size > 0 || hovering || player.matches(':has(:focus-visible, input:active)')
         if (!visible) {
             preview.hidden = true
-            if (!menu.hidden) setMenuOpen(false)
+            if (!menu.inert) setMenuOpen(false)
         }
         toggleClass(player, 'is-idle', !visible)
     }
@@ -162,7 +159,7 @@ function setupPlayer(video, text) {
         if (canHover.matches) return syncControls()
         clearTimeout(idleTimer)
         toggleClass(player, 'is-idle', false)
-        if (!center.disabled && menu.hidden && !dragPointers.size) idleTimer = setTimeout(syncControls, touchControlsHideDelayMs)
+        if (!center.disabled && menu.inert && !dragPointers.size) idleTimer = setTimeout(syncControls, touchControlsHideDelayMs)
     }
 
     function clearSliderDrag() {
@@ -331,7 +328,7 @@ function setupPlayer(video, text) {
     }
 
     function setMenuOpen(open) {
-        menu.hidden = !open
+        menu.inert = !open
         more.setAttribute('aria-expanded', String(open))
         if (open) more.focus({ preventScroll: true })
     }
@@ -350,7 +347,7 @@ function setupPlayer(video, text) {
 
     onListen(video, 'click', function () {
         if (player.classList.contains('is-idle')) return showControls()
-        if (!menu.hidden) return toggleMenu(false)
+        if (!menu.inert) return toggleMenu(false)
         togglePlay()
     })
     onListen(center, 'click', togglePlay)
@@ -386,9 +383,9 @@ function setupPlayer(video, text) {
         }
     })
 
-    onListen(more, 'click', () => toggleMenu(menu.hidden))
+    onListen(more, 'click', () => toggleMenu(menu.inert))
     onListen(menu, 'click', function (event) {
-        if (menu.hidden || document.activeElement !== document.body) return
+        if (menu.inert || document.activeElement !== document.body) return
         const target = repeat.contains(event.target) ? loop : more
         target.focus({ preventScroll: true })
     })
@@ -404,13 +401,15 @@ function setupPlayer(video, text) {
     }
 
     function closeOutside(event) {
-        if (!menu.hidden && !menu.contains(event.target) && !more.contains(event.target)) toggleMenu(false)
+        // 点击画面时由 video 的 click 收起菜单，避免同一次点击切换播放。
+        if (event.type === 'focusin' && event.target === video && !video.matches(':focus-visible')) return
+        if (!menu.inert && !menu.contains(event.target) && !more.contains(event.target)) toggleMenu(false)
     }
     const stopOutside = onListen(document, 'click', closeOutside)
     const stopFocus = onListen(document, 'focusin', closeOutside)
     onListen(player, 'keydown', function (event) {
         if (center.disabled || video.controls || !isSingleKey(event)) return
-        if (event.key === 'Escape' && !menu.hidden) {
+        if (event.key === 'Escape' && !menu.inert) {
             event.preventDefault()
             toggleMenu(false)
             more.focus({ preventScroll: true })

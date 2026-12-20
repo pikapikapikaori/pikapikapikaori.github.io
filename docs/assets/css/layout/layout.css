@@ -299,7 +299,7 @@ li input[type="checkbox"] {
     font-weight: var(--global-font-weight-normal);
     text-decoration: none;
     transition: var(--global-transition-color), var(--global-transition-font);
-    border-bottom: var(--global-border-strong) var(--global-nav-bar-rest)
+    border-bottom: var(--global-navlink-decoration-width) solid var(--global-nav-bar-rest)
 }
 
 .app-nav a:hover {
@@ -910,8 +910,8 @@ body {
     font-size: 0.875rem;
     font-weight: var(--global-font-weight-normal);
     overflow: hidden;
-    border-left: var(--global-border-strong) var(--global-nav-bar-rest);
-    margin-left: calc(-1 * var(--global-border-strong-width));
+    border-left: var(--global-navlink-decoration-width) solid var(--global-nav-bar-rest);
+    margin-left: calc(-1 * var(--global-navlink-decoration-width));
     text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;

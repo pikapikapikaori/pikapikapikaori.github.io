@@ -163,7 +163,7 @@ button.sidebar-toggle {
 
 .app-nav > ul > li > .app-nav-toggle {
     display: inline-grid;
-    border-bottom: var(--global-border-strong) var(--global-nav-bar-rest);
+    border-bottom: var(--global-navlink-decoration-width) solid var(--global-nav-bar-rest);
     color: var(--global-sidebar-text-color);
     font: inherit;
     font-weight: var(--global-font-weight-normal);
@@ -317,7 +317,7 @@ button.sidebar-toggle {
 }
 
 .docsify-tabs .docsify-tabs__tab {
-    border-bottom: var(--global-border-very-strong) var(--global-nav-bar-rest);
+    border-bottom: var(--global-navlink-decoration-width-overlay) solid var(--global-nav-bar-rest);
     margin-bottom: 0;
     box-shadow: none;
     cursor: pointer;

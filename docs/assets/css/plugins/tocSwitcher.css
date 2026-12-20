@@ -11,7 +11,7 @@
 
 .switch-toc-wrap-div button {
     border: none;
-    border-bottom: var(--global-border-very-strong) var(--global-nav-bar-rest);
+    border-bottom: var(--global-navlink-decoration-width-overlay) solid var(--global-nav-bar-rest);
     background: none;
     font-family: var(--global-sidebar-title-font);
     color: inherit;
@@ -57,12 +57,28 @@
 
 .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul {
     margin-left: 0.5rem;
-    box-shadow: inset var(--global-border-normal-width) 0 var(--global-theme-color-normal);
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        font-size: 0.875rem;
+        border-left: var(--global-navlink-decoration-width-overlay) solid var(--global-nav-bar-rest);
+        background: linear-gradient(
+            to left,
+            var(--global-border-color) var(--global-border-normal-width),
+            var(--global-nav-bar-rest) 0
+        ) border-box;
+        z-index: -1;
+        pointer-events: none;
+    }
 }
 
 .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li>ul>li ul ul li>a {
     margin-left: 0;
-    border-left-width: var(--global-border-very-strong-width);
+    border-left-width: var(--global-navlink-decoration-width-overlay);
 }
 
 .sidebar:has(.toc-btn.active-btn) .sidebar-nav>ul>li:not(:has(li.active)),
@@ -76,10 +92,9 @@
 }
 
 .sidebar:has(.default-btn.active-btn) .sidebar-nav>ul>li>ul>li:has(li.active)>a {
-    border-left: var(--global-border-strong);
+    border-left-color: var(--global-nav-bar-active);
     color: var(--global-theme-color-normal);
     font-weight: var(--global-font-weight-very-bold);
-    margin-left: calc(-1 * var(--global-border-strong-width));
 }
 
 .sidebar:has(.search .results-panel.show) .switch-toc-wrap-div {

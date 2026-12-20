@@ -48,6 +48,8 @@
     --global-scrollbar-width: 0.25rem;
     --global-scrollbar-border-radius: 0.25rem;
     --global-link-decoration-width: 0.125em;
+    --global-navlink-decoration-width: 0.125em;
+    --global-navlink-decoration-width-overlay: calc(var(--global-navlink-decoration-width) + var(--global-border-normal-width));
     --global-image-circle-inset: 6.25%;
 
     /* ============================================================

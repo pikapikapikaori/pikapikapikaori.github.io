@@ -45,7 +45,6 @@
     --sw-border-mast: var(--sw-rule-mast) solid var(--sw-ink-strong);
     --sw-border-mid: var(--sw-rule-mid) solid var(--sw-ink-strong);
     --sw-border-soft: var(--sw-rule-mid) solid var(--sw-tone-line);
-    --sw-border-soft-rule: var(--sw-rule) solid var(--sw-tone-line);
     --sw-border-accent: var(--sw-rule-mast) solid var(--sw-accent);
 
     --sw-dur-slow: 400ms;
@@ -81,6 +80,8 @@
     --global-transition-ease-in-out: var(--global-transition-ease);
 
     --global-scrollbar-border-radius: 0;
+    --global-navlink-decoration-width: 0.1875em;
+    --global-navlink-decoration-width-overlay: var(--global-navlink-decoration-width);
 
     --global-border-radius-big: 0;
     --global-border-radius-normal: 0;
@@ -697,8 +698,6 @@ html .sidebar ul li a {
     font-size: var(--sw-fs-small);
     line-height: 1.45;
     padding: 0.35rem 0 0.35rem 0.5rem;
-    margin-left: calc(-1 * var(--sw-rule));
-    border-left-width: var(--sw-rule);
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -804,7 +803,6 @@ html .app-nav>.sw-wordmark {
     line-height: 1.2;
     color: var(--sw-ink-strong);
     white-space: nowrap;
-    border-bottom-width: var(--sw-rule);
 }
 
 html .app-nav>ul,
@@ -823,7 +821,6 @@ html .app-nav a {
 
 html .app-nav>ul>li>a,
 html .app-nav>p>a {
-    border-bottom-width: var(--sw-rule);
     padding-bottom: 0.2rem;
 }
 

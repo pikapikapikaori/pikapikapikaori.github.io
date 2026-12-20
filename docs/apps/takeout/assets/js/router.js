@@ -119,11 +119,11 @@ async function renderRoute(force = false) {
         route = routes[path]
     }
 
+    closeSearch()
     const key = routeKey(path, params)
     if (!force && key === activeKey) return
     const seq = ++renderSeq
     closeMenu()
-    closeSearch()
     closeHeaderPopovers()
 
     const returning = activePath === '/detail' && path === '/'

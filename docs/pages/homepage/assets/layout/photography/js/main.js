@@ -477,18 +477,12 @@ export default {
 
             if (event.key !== 'Tab') return
 
-            const items = [lightbox.close]
-            if (!lightbox.source.hidden) items.push(lightbox.source)
-
-            const first = items[0]
-            const last = items[items.length - 1]
-
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault()
-                last.focus()
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault()
-                first.focus()
+            // 只有关闭按钮和可选的来源链接，Tab 和 Shift+Tab 的下一个目标相同。
+            event.preventDefault()
+            if (!lightbox.source.hidden && document.activeElement === lightbox.close) {
+                lightbox.source.focus()
+            } else {
+                lightbox.close.focus()
             }
         }
 

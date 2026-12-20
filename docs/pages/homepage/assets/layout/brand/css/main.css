@@ -564,7 +564,7 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
 }
 
 .rail {
-    --cols: 4;
+    --cols: 2.5;
     --gap: 1.15rem;
     display: flex;
     gap: var(--gap);
@@ -576,9 +576,9 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     backface-visibility: hidden;
 }
 
-@media screen and (max-width: 1000px) {
+@media screen and (min-width: 1001px) {
     .rail {
-        --cols: 2.5;
+        --cols: 4;
     }
 }
 

@@ -382,7 +382,7 @@
 /* Multiple Image Container */
 .multi-images-container-section>p {
     line-height: 0;
-    column-count: 3;
+    column-count: 2;
     column-gap: 0.3125rem;
 }
 
@@ -399,9 +399,9 @@
     aspect-ratio: auto var(--global-aspect-ratio-square);
 }
 
-@media screen and (max-width: 1000px) {
+@media screen and (min-width: 1001px) {
     .multi-images-container-section>p {
-        column-count: 2;
+        column-count: 3;
     }
 }
 

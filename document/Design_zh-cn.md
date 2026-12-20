@@ -10,9 +10,10 @@
 
 | 断点 | 媒体查询 | 用途 |
 | --- | --- | --- |
+| 宽屏 | `screen and (min-width: 1001px)` | 展开分栏和宽屏控件 |
+| 默认（标准屏） | — | 以 769–1000px 为基础布局 |
 | 窄屏 | `screen and (max-width: 768px)` | 窄屏布局的判定基准 |
 | 超窄 | `screen and (max-width: 400px)` | 超窄视口下的进一步收窄 |
-| 宽屏 | `screen and (max-width: 1000px)` | 介于窄屏与桌面之间的过渡档 |
 
 ### 变量命名
 
@@ -26,7 +27,8 @@
 | 透明度 | `opacity` | `weak` / `strong` | `none` 为 0、`full` 为 1 |
 | 边框 | `border` | `weak` / `strong` | 除 `weak` 为点线外，均为实线 |
 | 边框宽度 | `border-<level>-width` | — | 与 `border` 同档 |
-| 内阴影 | `inset-box-shadow` | `strong` | 用于实心按钮的内圈 |
+| 内阴影 | `inset-box-shadow` | `weak` / `strong` | 用于实心按钮的内圈 |
+| 内阴影宽度 | `inset-box-shadow-<level>-width` | — | 与 `inset-box-shadow` 同档 |
 | 圆角 | `border-radius` | `small` / `big` | `none` 是直角、`round` 是圆形 |
 | 裁剪 | `clip-path-vertical` | `none` / `full` | 垂直方向上从顶边展开 / 折叠的两个端点 |
 | 过渡时长 | `transition-duration` | `fast` / `slow` | 悬停反馈默认用 `normal` |
@@ -65,8 +67,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | **导航链接** | 链接 | 顶栏、侧栏、Docsify 标签页、TOC 切换器、面包屑 | `nav-bar (border-bottom-color、border-left-color)`、`nav-text (color)`、`nav-font-weight (font-weight)`、`link-opacity (opacity)` | `press` | `pointer`，已选标签和 TOC 切换项用 `default` | 顶栏和侧栏静止时用 `--global-sidebar-text-color`。当前页的面包屑保持选中。 |
 | **非标准导航链接（按钮）** | 链接 | 顶栏里带子菜单的项 | `nav-bar (border-bottom-color)`、`nav-text (color)`、`nav-font-weight (font-weight)`、`link-opacity (opacity)` | `press` | `pointer` | 展开时用 `active`。 |
-| **正文文字链接 1** | 链接 | 正文和封面中的内联链接 | `link-decoration (text-decoration-color)`、`link-opacity (opacity)` | `active`、`press` | `pointer` | 下划线从 `accent-level-2` 起。 |
-| **正文文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、搜索结果、评论链接、评论排序、长评论展开与收起、Gitalk 提示链接和用户名 | `link-decoration (text-decoration-color)`、`link-opacity (opacity)` | `press` | `pointer` | 静止时下划线透明。展开后，`summary` 或 Gitalk 用户名用 `active`。 |
+| **正文文字链接 1** | 链接 | 正文和封面中的内联链接、内置评论正文链接与引用摘要 | `inline-link-decoration (text-decoration-color)`、`link-opacity (opacity)` | `active`、`press` | `pointer` | 下划线从 `accent-level-2` 起。 |
+| **正文文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、搜索结果、评论排序、长评论展开与收起、Gitalk 链接和用户名 | `link-decoration (text-decoration-color)`、`link-opacity (opacity)` | `press` | `pointer` | 静止时下划线透明。展开后，`summary` 或 Gitalk 用户名用 `active`。 |
 | **正文图标链接** | 链接 | 关于页图标 | `icon-link-scale (transform)`、`link-opacity (opacity)` | `active` | `pointer` | — |
 | **正文图片链接** | 链接 | 目录卡片、站点卡片、Gitalk 登录图标 | `image-link-scale (transform)`、`image-link-filter (filter)`、`link-opacity (opacity)` | `active`、`press` | `pointer` | 外框固定，裁切溢出部分。 |
 | **输入框** | 输入 | 页码框、Gitalk 编辑框 | `input (background-color)`、`input-border (border)`、`input-opacity (opacity)` | `press` | `text` | Gitalk 预览区沿用 `--global-input-rest` 的透明底色。 |
@@ -89,7 +91,7 @@
 
 #### 引导线
 
-引导线宽度为 2px。与已有边框重叠时，线宽加上原边框宽度。同组导航项用内边距分隔，让引导线连续相接。
+引导线默认宽 `0.125rem`。标签页和目录切换器的底部、三级目录的左侧在静止时只显示 `0.0625rem` 的细线。仅在悬停或选中时，该项才显示覆盖细线的 `0.1875rem` 引导线。两种状态的引导线仅颜色不同。同组导航项用内边距分隔，让引导线连续相接。
 
 #### 表格
 
@@ -117,11 +119,11 @@
 
 Swiss 沿用默认主题的控件分组和状态变量，以纸色、墨色和灰色为主。主题色仅用于文章报头短线、页脚顶线、链接悬停或选中时的下划线、文本高亮与选区、滑块和轨道。
 
-- **导航** 顶栏、侧栏、标签页和 TOC 切换器的选中项统一用 700 字重。
-- **链接** 文字链接选中和悬停的下划线同色。图片链接悬停时用灰度和内框代替缩放。
+- **导航** 引导线统一宽 `0.1875rem`。标签页和目录切换器静止时保留同宽灰线。顶栏、侧栏、标签页和目录切换器的选中项统一用 700 字重。
+- **链接** 正文文字链接 1 静止时用墨色下划线，正文文字链接 2 用透明下划线。两类链接悬停时都用主题色，第二类选中时也用主题色。图片链接悬停时用灰度和内框代替缩放。
 - **色卡** 选中标记画在边框内，外侧留给键盘焦点环。
 - **输入** 搜索框和页码框只保留下边框。复选框悬停和按下时纸墨反转。下拉选择框用 `select-text (color)` 控制触发按钮的字色。
-- **滑条** 轨道和滑块的描边均为 2px，滑块不缩放。
+- **滑条** 轨道和滑块的描边均为 `0.125rem`，滑块不缩放。
 - **浮窗** 直角、无阴影，组件浮窗不模糊背景。下拉浮窗的整行在悬停、选中和按下时纸墨反转。
 
 ### 特殊组件类型

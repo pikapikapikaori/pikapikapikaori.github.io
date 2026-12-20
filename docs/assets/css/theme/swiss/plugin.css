@@ -288,6 +288,7 @@ html #view-full-image-span-inner-text-div {
 /* --- tocPage --- */
 html .markdown-section .toc-page-div {
     display: grid;
+    grid-template-columns: repeat(var(--tocpage-narrow-columns), minmax(0, 1fr));
     gap: 0 3rem;
     margin: var(--sw-gap-block) 0 0;
     border-top: var(--sw-border);
@@ -385,9 +386,9 @@ html body.has-toc .sidebar-toggle {
     display: none;
 }
 
-@media screen and (max-width: 1000px) {
+@media screen and (min-width: 1001px) {
     html .markdown-section .toc-page-div {
-        grid-template-columns: repeat(var(--tocpage-narrow-columns), minmax(0, 1fr));
+        grid-template-columns: repeat(var(--tocpage-columns), minmax(0, 1fr));
     }
 }
 
@@ -590,6 +591,13 @@ html .app-nav > ul > li.is-open > ul {
 html .app-nav > ul > li > .app-nav-toggle {
     padding: 0 0 0.2rem;
     border-bottom-width: var(--sw-rule);
+    font-size: var(--sw-fs-small);
+}
+
+@media screen and (min-width: 1001px) {
+    html .app-nav > ul > li > .app-nav-toggle {
+        font-size: var(--sw-fs-body);
+    }
 }
 
 /* Docsify Search */

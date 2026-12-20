@@ -393,12 +393,25 @@ button.sidebar-toggle {
 /* --- Docsify Example Panels --- */
 :root {
     --docsify-example-panels-document-width: var(--global-content-width);
+    --docsify-example-panels-padding-inner: 0 1rem;
 }
 
-.docsify-example-panels .left-panel,
-.docsify-example-panels .right-panel {
-    padding-bottom: 0;
-    padding-top: 0;
+.markdown-section .docsify-example-panels {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+@media screen and (min-width: 1001px) {
+    .docsify-example-panels .left-panel {
+        width: var(--docsify-example-panels-left-panel-width) !important;
+        padding-right: 1rem !important;
+    }
+
+    .docsify-example-panels .right-panel {
+        width: var(--docsify-example-panels-right-panel-width) !important;
+        padding-left: 1rem !important;
+    }
 }
 
 .markdown-section>:not(blockquote):not(.tip):not(.warn):has(+.docsify-example-panels) {

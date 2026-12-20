@@ -40,7 +40,7 @@
             padding-bottom: calc(4rem + env(safe-area-inset-bottom));
             width: min(100%, 920px);
             min-width: 0;
-            overflow-x: clip;
+            overflow-x: visible;
         }
         svg {
             display: block;
@@ -68,10 +68,7 @@
             justify-content: center;
             align-items: center;
         }
-        [data-preview] {
-            outline: var(--global-focus-outline) var(--global-focus-outline-color);
-            outline-offset: var(--global-focus-outline-offset);
-        }
+        #player[data-preview] { outline-color: var(--global-focus-outline-color) }
         header, footer, .settings, .shortcuts, .shortcuts span {
             display: flex;
             align-items: center;
@@ -80,7 +77,8 @@
         header { margin-bottom: 20px }
         /* 下拉选择框的示例尺寸和静态状态 */
         .comparison .choice { width: 6rem; margin: auto }
-        .comparison .choice-list { min-width: max-content; z-index: 2 }
+        .comparison .choice-list { min-width: max-content }
+        .comparison .choice-list, .sample-menu nav { z-index: 5 }
         .choice > button.hover {
             border: var(--global-input-border-hover);
             background-color: var(--global-select-hover);
@@ -174,7 +172,7 @@
             color: inherit;
             text-decoration: none;
             padding-block: 0.25rem;
-            border-bottom: var(--global-border-strong) transparent;
+            border-bottom: var(--global-border-strong) var(--global-nav-bar-rest);
             transition: var(--global-transition-color);
         }
         .contents a:hover { border-bottom-color: var(--global-nav-bar-hover) }
@@ -243,33 +241,30 @@
         .guide-buttons { display: flex }
         .guide-buttons button {
             padding: 0.5rem 0.75rem;
-            border-bottom: var(--global-border-strong) transparent;
+            border-bottom: var(--global-border-strong) var(--global-nav-bar-rest);
             transition: var(--global-transition-color), var(--global-transition-font);
         }
         .guide-buttons.vertical { flex-direction: column; align-items: stretch }
         .vertical button {
             border: 0;
-            border-left: var(--global-border-strong) transparent;
+            border-left: var(--global-border-strong) var(--global-nav-bar-rest);
             justify-content: flex-start;
             padding-block: 0.25rem;
         }
-        .vertical.sideline { border-left: var(--global-border-normal) var(--global-border-color-strong) }
-        .sideline button {
-            border-left-width: var(--global-border-very-strong-width);
-            margin-left: calc(-1 * var(--global-border-normal-width));
-        }
+        .vertical.sideline { box-shadow: inset var(--global-border-normal-width) 0 var(--global-border-color-strong) }
+        .sideline button { border-left-width: var(--global-border-very-strong-width) }
+        [data-theme="swiss"] .guide-buttons button { font-size: var(--sw-fs-small) }
+        [data-theme="swiss"] .contents a,
+        [data-theme="swiss"] .guide-buttons:not(.vertical) button { border-bottom-width: var(--sw-rule) }
+        [data-theme="swiss"] .vertical button { border-left-width: var(--sw-rule) }
+        [data-theme="swiss"] .sideline { box-shadow: none }
+        [data-theme="swiss"] .sideline button { border-left-color: var(--sw-tone-line) }
         .guide-buttons button:hover { border-color: var(--global-nav-bar-hover) }
-        .guide-buttons [aria-pressed="true"] {
+        .guide-buttons button[aria-pressed="true"] {
             border-color: var(--global-nav-bar-active);
             color: var(--global-nav-text-active);
             font-weight: var(--global-nav-font-weight-active);
         }
-        [data-theme="swiss"] .guide-buttons button {
-            font-size: var(--sw-fs-small);
-        }
-        [data-theme="swiss"] .vertical button { border-left-width: var(--sw-rule) }
-        [data-theme="swiss"] .sideline { border-left: var(--sw-border-soft) }
-        [data-theme="swiss"] .sideline button { margin-left: calc(-1 * var(--sw-rule-mid)) }
 
         main .markdown-section { max-width: none; margin: 0; padding: 0 }
         .tables tbody:has([rowspan]):hover tr { background-color: var(--global-table-group-hover) }
@@ -423,7 +418,6 @@
         .sample-menu { position: relative; display: inline-block }
         .sample-menu nav {
             position: absolute;
-            z-index: 2;
             top: 100%;
             right: -0.9375rem;
             margin-top: 0.5rem;
@@ -966,6 +960,8 @@
     </main>
     <script>
         const firstFrameRootMargin = '100% 0px'
+        const touchControlsHideDelayMs = 2500
+        const canHover = matchMedia('(hover: hover)')
 
         const byId = id => document.getElementById(id)
         const root = document.documentElement
@@ -978,6 +974,7 @@
         const more = byId('more')
         const center = byId('centerPlay')
         const rates = menu.querySelectorAll('button')
+        const sliderPointers = new Set()
         const firstFrameObserver = 'loading' in video ? null : new IntersectionObserver(entries => {
             if (entries.some(entry => entry.isIntersecting)) loadFirstFrame()
         }, { rootMargin: firstFrameRootMargin })
@@ -1012,12 +1009,19 @@
         function showControls() {
             player.classList.remove('is-idle')
             clearTimeout(idleTimer)
-            if (center.disabled || video.paused || !menu.hidden) return
+            if (center.disabled || video.paused || !menu.hidden || sliderPointers.size) return
             idleTimer = setTimeout(() => {
                 if (video.paused || !menu.hidden || player.querySelector(':focus-visible') || player.matches(':focus-visible')) return
-                if (player.querySelector('.video-player-view:hover, .video-player-audio:hover, .video-player-controls:hover')) return
+                if (canHover.matches && player.querySelector('.video-player-view:hover, .video-player-audio:hover, .video-player-controls:hover')) return
                 player.classList.add('is-idle')
-            }, 2600)
+            }, touchControlsHideDelayMs)
+        }
+
+        function endSliderDrag(event) {
+            if (!sliderPointers.size) return
+            if (event.type === 'blur') sliderPointers.clear()
+            else if (!sliderPointers.delete(event.pointerId) || sliderPointers.size) return
+            showControls()
         }
 
         function clock(seconds) {
@@ -1305,10 +1309,15 @@
         const pageField = live('.page-number')
         const search = live('input[type="search"]')
         const clear = live('.clear')
-        search.oninput = () => { clear.hidden = !search.value }
+        search.oninput = () => {
+            for (const input of table.querySelectorAll('input[type="search"]')) {
+                if (input !== search) input.value = search.value
+                input.nextElementSibling.hidden = !search.value
+            }
+        }
         clear.onclick = () => {
             search.value = ''
-            clear.hidden = true
+            search.oninput()
             search.focus()
         }
         function updateHue(hue) {
@@ -1747,7 +1756,25 @@
             event.preventDefault()
             showControls()
         })
-        for (const name of ['pointermove', 'focusin', 'keydown', 'pointerleave']) player.addEventListener(name, showControls)
+        for (const input of [seek, volume]) {
+            input.onpointerdown = event => {
+                if (event.button !== 0 || input.disabled) return
+                sliderPointers.add(event.pointerId)
+                showControls()
+            }
+        }
+        for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, endSliderDrag, true)
+        window.addEventListener('blur', endSliderDrag)
+        for (const name of ['pointermove', 'pointerleave']) player.addEventListener(name, event => {
+            if (event.pointerType !== 'touch') showControls()
+        })
+        player.addEventListener('focusin', event => {
+            if (canHover.matches || event.target.matches(':focus-visible')) showControls()
+        })
+        player.addEventListener('focusout', event => {
+            if (!player.contains(event.relatedTarget) && !player.classList.contains('is-idle')) showControls()
+        })
+        for (const name of ['click', 'keydown']) player.addEventListener(name, showControls)
         for (const name of ['play', 'pause', 'ended']) video.addEventListener(name, updatePlay)
         for (const name of ['timeupdate', 'durationchange', 'loadedmetadata']) video.addEventListener(name, updateTime)
         for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, updateFull)

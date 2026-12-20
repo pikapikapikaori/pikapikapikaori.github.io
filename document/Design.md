@@ -10,9 +10,10 @@ English | [简体中文](Design_zh-cn.md)
 
 | Breakpoint | Media query | Purpose |
 | --- | --- | --- |
+| Wide | `screen and (min-width: 1001px)` | Expand columns and controls on wide screens |
+| Default (standard screen) | — | Use the 769–1000px range as the base layout |
 | Narrow | `screen and (max-width: 768px)` | Switch to the narrow layout |
 | Extra narrow | `screen and (max-width: 400px)` | Reduce spacing on small screens |
-| Wide | `screen and (max-width: 1000px)` | Adjust the layout below desktop widths |
 
 ### Variable Naming
 
@@ -26,7 +27,8 @@ Each side of `normal` has up to five steps. The `strong` side runs from `semi-st
 | Opacity | `opacity` | `weak` / `strong` | `none` is 0 and `full` is 1 |
 | Border | `border` | `weak` / `strong` | Solid except for the dotted `weak` border |
 | Border width | `border-<level>-width` | — | Same steps as `border` |
-| Inset shadow | `inset-box-shadow` | `strong` | Inset ring on solid buttons |
+| Inset shadow | `inset-box-shadow` | `weak` / `strong` | Inset ring on solid buttons |
+| Inset shadow width | `inset-box-shadow-<level>-width` | — | Same steps as `inset-box-shadow` |
 | Corner radius | `border-radius` | `small` / `big` | `none` is square and `round` is a circle |
 | Clip | `clip-path-vertical` | `none` / `full` | Show or hide content from the top edge |
 | Transition duration | `transition-duration` | `fast` / `slow` | Hover uses `normal` by default |
@@ -65,8 +67,8 @@ State variables follow `--global-<name>-<suffix>`. The table lists `name (proper
 | --- | --- | --- | --- | --- | --- | --- |
 | **Navigation link** | Link | Navbar, sidebar, Docsify tabs, TOC switcher, breadcrumbs | `nav-bar (border-bottom-color, border-left-color)`, `nav-text (color)`, `nav-font-weight (font-weight)`, `link-opacity (opacity)` | `press` | `pointer`, `default` for selected tabs and TOC controls | Navbar and sidebar links use `--global-sidebar-text-color` at rest. The current breadcrumb keeps the selected style. |
 | **Non-standard navigation link (button)** | Link | Navbar items with submenus | `nav-bar (border-bottom-color)`, `nav-text (color)`, `nav-font-weight (font-weight)`, `link-opacity (opacity)` | `press` | `pointer` | Use `active` while expanded. |
-| **Body text link 1** | Link | Inline links in articles and on the cover | `link-decoration (text-decoration-color)`, `link-opacity (opacity)` | `active`, `press` | `pointer` | The underline starts at `accent-level-2`. |
-| **Body text link 2** | Link | Site name, heading anchors, `summary`, pagination titles, search results, comment links, comment sorting, controls to expand or collapse comments, Gitalk help links and usernames | `link-decoration (text-decoration-color)`, `link-opacity (opacity)` | `press` | `pointer` | The underline is transparent at rest. A `summary` or Gitalk username uses `active` while its panel is open. |
+| **Body text link 1** | Link | Inline links in articles and on the cover, links and quoted excerpts in built-in comments | `inline-link-decoration (text-decoration-color)`, `link-opacity (opacity)` | `active`, `press` | `pointer` | The underline starts at `accent-level-2`. |
+| **Body text link 2** | Link | Site name, heading anchors, `summary`, pagination titles, search results, comment sorting, controls to expand or collapse comments, Gitalk links and usernames | `link-decoration (text-decoration-color)`, `link-opacity (opacity)` | `press` | `pointer` | The underline is transparent at rest. A `summary` or Gitalk username uses `active` while its panel is open. |
 | **Inline icon link** | Link | About page icons | `icon-link-scale (transform)`, `link-opacity (opacity)` | `active` | `pointer` | — |
 | **Body image link** | Link | Article cards, site cards and the Gitalk login icon | `image-link-scale (transform)`, `image-link-filter (filter)`, `link-opacity (opacity)` | `active`, `press` | `pointer` | The fixed frame clips the image. |
 | **Input** | Input | Page number fields and the Gitalk editor | `input (background-color)`, `input-border (border)`, `input-opacity (opacity)` | `press` | `text` | The Gitalk preview shares the transparent `--global-input-rest` background. |
@@ -89,7 +91,7 @@ Play, fullscreen, picture-in-picture and mute buttons use `active` to reflect th
 
 #### Guide Line
 
-Guide lines are 2px wide. Where a line overlaps an existing border, add the border width to the line width. Use padding between adjacent navigation items so their guide lines meet.
+Guide lines are `0.125rem` wide by default. At rest, tabs and the TOC switcher show only a `0.0625rem` line along the bottom. Third-level TOC links show the same thin line on the left. A `0.1875rem` guide line covers the thin line only when the item is hovered or selected. Only the colour differs between these two states. Use padding between adjacent navigation items so their guide lines meet.
 
 #### Tables
 
@@ -117,11 +119,11 @@ Dropdowns use the regular popup background and border. The corner radius uses `-
 
 Swiss shares the default control groups and state variables. The palette uses paper, ink and grey. The theme colour is reserved for masthead and footer rules, underlines on hovered and selected links, highlights, text selections, slider thumbs and tracks.
 
-- **Navigation** Selected navbar links, sidebar links, tabs and TOC controls use a font weight of 700.
-- **Links** Selected and hovered text links share an underline colour. Image links use greyscale and an inset frame on hover without resizing.
+- **Navigation** All guide lines are `0.1875rem` wide. Tabs and the TOC switcher keep a grey line of the same width at rest. Selected navbar links, sidebar links, tabs and TOC controls use a font weight of 700.
+- **Links** At rest, body text links of type 1 have an ink-coloured underline and type 2 links have a transparent one. Both use the theme colour on hover. Type 2 also uses it when selected. Image links use greyscale and an inset frame on hover without resizing.
 - **Swatches** The selection ring sits inside the border, leaving the outside clear for keyboard focus.
 - **Inputs** Search and page number fields keep only the bottom border. Checkboxes reverse paper and ink on hover and press. Dropdown triggers use `select-text (color)` for text colour.
-- **Sliders** Tracks and thumbs have 2px borders. Thumbs keep their size.
+- **Sliders** Tracks and thumbs have `0.125rem` borders. Thumbs keep their size.
 - **Popups** Popups have square corners and no shadows. Widget popups have no backdrop blur. Dropdown rows reverse paper and ink on hover, selection and press.
 
 ### Special Component Types

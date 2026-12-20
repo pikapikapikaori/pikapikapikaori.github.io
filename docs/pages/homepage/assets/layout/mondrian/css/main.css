@@ -700,7 +700,7 @@ html[data-layout="mondrian"][data-theme="dark"] {
     }
 }
 
-@media screen and (min-width: 1000px) {
+@media screen and (min-width: 1001px) {
     .mondrian-layout {
         --m-size: min(84vh, 52vw, 860px);
 

@@ -374,6 +374,10 @@
     display: none;
 }
 
+.video-player-notice[inert] {
+    opacity: var(--global-opacity-none);
+}
+
 /* 控件各自淡入淡出，避免父容器的透明度阻断背景模糊。 */
 .video-player-volume,
 .video-player-timeline::before,
@@ -398,7 +402,6 @@
 .video-player.is-idle .video-player-timeline::before,
 .video-player.is-idle .video-player-timeline :is(time, input, .video-player-preview),
 .video-player.is-idle .video-player-center[aria-pressed="true"],
-.video-player.is-idle:has(.video-player-center[aria-pressed="false"]) .video-player-notice,
 .video-player:has(.video-player-menu:not([inert])) .video-player-center {
     opacity: var(--global-opacity-none);
     pointer-events: none;

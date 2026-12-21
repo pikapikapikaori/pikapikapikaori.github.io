@@ -490,6 +490,18 @@ export default {
             openLightbox(shot)
         }
 
+        function onTrackFocus(event) {
+            const shot = event.target
+            if (!shot.matches('.pg-shot:focus-visible')) return
+            cancelMomentum()
+            shot.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            if (narrow.matches) {
+                const top = shot.getBoundingClientRect().top
+                const header = root.querySelector('.pg-head').getBoundingClientRect()
+                if (top < header.bottom) window.scrollBy(0, top - header.bottom)
+            }
+        }
+
         function onWheel(event) {
             if (narrow.matches) return
             if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
@@ -660,6 +672,7 @@ export default {
         document.addEventListener('keydown', onKeydown)
 
         track.addEventListener('click', onTrackClick)
+        track.addEventListener('focusin', onTrackFocus)
         track.addEventListener('dragstart', onDragStart)
         track.addEventListener('keydown', onTrackKey)
         track.addEventListener('scroll', scheduleProgress, { passive: true })
@@ -698,6 +711,7 @@ export default {
                 resetDrag()
 
                 track.removeEventListener('click', onTrackClick)
+                track.removeEventListener('focusin', onTrackFocus)
                 track.removeEventListener('dragstart', onDragStart)
                 track.removeEventListener('keydown', onTrackKey)
                 track.removeEventListener('scroll', scheduleProgress)

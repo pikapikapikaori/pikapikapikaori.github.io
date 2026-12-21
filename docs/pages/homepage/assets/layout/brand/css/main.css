@@ -1,3 +1,5 @@
+@import url('nonstandard/main.css');
+
 html[data-layout="brand"] {
     --font-default: "SortsMillGoudy", "HYKaiTiS", serif;
     --font-en: var(--font-default);
@@ -13,6 +15,8 @@ html[data-layout="brand"] {
     --line: rgba(28, 26, 23, .13);
     --ease: cubic-bezier(.22, 1, .36, 1);
     --pad: clamp(1.2rem, 7vw, 7rem);
+    --rail-space: clamp(.5rem, 6svh - 1.5rem, 1.5rem);
+    --rail-excerpt-lines: clamp(1, round(down, (100svh - 16rem) / 6rem), 3);
 }
 
 html[data-layout="brand"][data-theme="dark"] {
@@ -374,7 +378,7 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 4.5rem 0 3rem;
+    padding: 4.5rem 0 calc(2 * var(--rail-space));
     overflow: hidden;
     background: var(--bg);
     transition: background .5s var(--ease);
@@ -385,13 +389,17 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     display: flex;
     align-items: flex-end;
     gap: 1.5rem;
-    margin-bottom: 1.4rem;
+    margin-bottom: min(1.4rem, var(--rail-space));
 }
 
 .shelf-head h2 {
     font-size: clamp(1.6rem, 4vw, 2.4rem);
     font-weight: 400;
     line-height: 1.2;
+}
+
+#blog .shelf-head h2 {
+    margin-block: clamp(0rem, 12svh - 4rem, .83em);
 }
 
 .shelf-head .hint {
@@ -433,14 +441,10 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     color: var(--accent);
 }
 
-.rail-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
 .rail-progress {
-    margin: 1.2rem var(--pad) 0;
+    margin: min(1.2rem, var(--rail-space)) var(--pad) 0;
     height: 1px;
+    flex-shrink: 0;
     background: var(--line);
     position: relative;
     overflow: hidden;
@@ -525,7 +529,8 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
 
 .rail-wrap {
     position: relative;
-    overflow: hidden;
+    min-height: 0;
+    overflow: clip;
 }
 
 .rail-wrap::before,
@@ -534,7 +539,7 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     position: absolute;
     top: 0;
     bottom: 0;
-    width: clamp(28px, 7vw, 90px);
+    width: min(var(--pad), 90px);
     pointer-events: none;
     z-index: 2;
     transition: opacity .4s;
@@ -569,7 +574,8 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     display: flex;
     gap: var(--gap);
     align-items: stretch;
-    padding: 8px var(--pad) 2.6rem;
+    max-height: 100%;
+    padding: 8px var(--pad) clamp(.5rem, 10svh - 2.5rem, 2.6rem);
     touch-action: pan-y;
     will-change: transform;
     transform: translate3d(0, 0, 0);
@@ -589,6 +595,10 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
 }
 
 @media screen and (max-width: 400px) {
+    #blog .shelf-sticky {
+        padding-top: 7rem;
+    }
+
     .rail {
         --cols: 1.1;
     }
@@ -596,9 +606,9 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
 
 .post-card {
     flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    min-width: 0;
     border: 1px solid var(--line);
     border-radius: 4px;
-    overflow: hidden;
     background: var(--bg);
     display: flex;
     flex-direction: column;
@@ -617,6 +627,7 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-height: 0;
     text-decoration: none;
     color: inherit;
 }
@@ -624,8 +635,7 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
 .post-cover {
     height: 150px;
     overflow: hidden;
-    position: relative;
-    flex: 0 0 auto;
+    border-radius: 3px 3px 0 0;
     background:
         repeating-linear-gradient(0deg, rgba(28, 26, 23, .07) 0 1px, transparent 1px 15px),
         linear-gradient(140deg, #e9dfcb, #d5c4a5);
@@ -639,7 +649,7 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
 }
 
 .post-body {
-    padding: 1.25rem 1.3rem 1.5rem;
+    padding: min(1.25rem, var(--rail-space)) 1.3rem var(--rail-space);
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -665,14 +675,9 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     font-size: .85rem;
     color: var(--muted);
     line-height: 1.75;
-    margin-top: auto;
-    line-clamp: 3;
+    margin-block: auto clamp(0rem, 5svh - 1.5rem, 1em);
+    line-clamp: var(--rail-excerpt-lines);
     overflow: hidden;
-}
-
-.post-card:focus-within a {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
 }
 
 .shelf-photo .shelf-sticky {
@@ -823,7 +828,7 @@ html.booted .boot {
     }
 
     .shelf-sticky {
-        padding: 4rem 0 2rem;
+        padding-bottom: min(2rem, 2 * var(--rail-space));
     }
 
     .shelf-photo .shelf-sticky {

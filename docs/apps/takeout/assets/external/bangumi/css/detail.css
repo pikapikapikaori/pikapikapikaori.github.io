@@ -82,7 +82,11 @@
     color: var(--color-text-dim);
     font-size: var(--fs-sm);
     user-select: none;
-    outline: none;
+}
+
+.info-details summary:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
 }
 
 .info-details summary:hover {

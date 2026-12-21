@@ -1,26 +1,19 @@
-function Lunar(date) {
-    this.year = this.getDateData().year
-    this.month = this.getDateData().month
-    this.day = this.getDateData().day
-    this.ylYear = 0
-    this.ylMonth = 0
-    this.ylDay = 0
-    this._date = date ? date : null
-    this._leap = 0
-    this._leapDays = 0
-    this._difDay = 0
+import { solarTerms } from '../../data/solarTerms.js'
+
+function Lunar(date, time) {
+    const [year, month, day] = date.split('-').map(Number)
+    this.year = year
+    this.month = month
+    this.day = day
     this._leapMonth = false
 
-    this.checkDate()
+    const instant = date.slice(-2) + 'T' + (time.length === 5 ? time + ':00' : time)
+    const solarMonth = instant < solarTerms[year][month - 1] ? month - 1 : month
+    // 立春换年，寅月为首月。小寒前仍是上一年的子月。
+    this.solarYear = solarMonth < 2 ? year - 1 : year
+    this.monthOffset = (solarMonth + 10) % 12
     this.init()
 }
-Lunar.prototype.D = 0.2422
-
-Lunar.prototype.C = [
-    3.87, 18.73, 5.63, 20.646, 4.81, 20.1, 5.52, 21.04,
-    5.678, 21.37, 7.108, 22.83, 7.5, 23.13, 7.646, 23.042,
-    8.318, 23.438, 7.438, 22.36, 7.18, 21.94, 5.4055, 20.12
-]
 
 Lunar.prototype.tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']
 
@@ -52,26 +45,6 @@ Lunar.prototype.dateInfo = [
     0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252,
     0x0d520
 ]
-
-Lunar.prototype.jieqi = [
-    '立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑',
-    '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒'
-]
-
-Lunar.prototype.checkDate = function () {
-    let date = this._date
-    if (!date) return
-    if (!(/\d{4}-\d{1,2}-\d{1,2}/.test(date))) return
-
-    date = date.split('-')
-    if (parseInt(date[0]) % 4 !== 0 && parseInt(date[0]) % 100 !== 0 && parseInt(date[1]) === 2 && parseInt(date[2]) === 29) return
-    if ((parseInt(date[1]) === 1 || parseInt(date[1]) === 3 || parseInt(date[1]) === 5 || parseInt(date[1]) === 7 || parseInt(date[1]) === 8 || parseInt(date[1]) === 10 || parseInt(date[1]) === 12) && parseInt(date[2]) > 31) return
-    if ((parseInt(date[1]) === 4 || parseInt(date[1]) === 6 || parseInt(date[1]) === 9 || parseInt(date[1]) === 11) && parseInt(date[2]) > 30) return
-
-    this.year = parseInt(date[0])
-    this.month = parseInt(date[1])
-    this.day = parseInt(date[2])
-}
 
 Lunar.prototype.init = function () {
     const firstDay = Date.UTC(1900, 0, 31)
@@ -177,216 +150,48 @@ Lunar.prototype.getLunarTime = function () {
     return dateStr
 }
 
-Lunar.prototype.getYearGanZhi = function (ylYear) {
-    ylYear = ylYear ? ylYear : this.ylYear
-    return this.getYearTianGan(ylYear) + this.getYearDiZhi(ylYear) + '年'
+Lunar.prototype.getYearGanZhi = function () {
+    const offset = this.solarYear - 4
+    return this.tianGan[offset % 10] + this.yearDiZhi[offset % 12] + '年'
 }
 
-Lunar.prototype.getYearTianGan = function (ylYear) {
-    ylYear = ylYear ? ylYear : this.ylYear
-    return this.tianGan[(ylYear - 4) % 10]
-}
-
-Lunar.prototype.getYearDiZhi = function (ylYear) {
-    ylYear = ylYear ? ylYear : this.ylYear
-    return this.yearDiZhi[(ylYear - 4) % 12]
-}
-
-Lunar.prototype.getMonthGanZhi = function (ylYear, ylMonth) {
-    ylYear = ylYear ? ylYear : this.ylYear
-    ylMonth = ylMonth ? ylMonth : this.ylMonth
-    return this.getMonthTianGan(ylYear) + this.getMonthDiZhi(ylMonth)
-}
-
-Lunar.prototype.getMonthTianGan = function (ylYear) {
-    ylYear = ylYear ? ylYear : this.ylYear
-    let jieQi = []
-    let yearTianGan = this.getYearTianGan(ylYear)
-    let monthFirstTianGan = ''
-    let offset = 0
-    switch (yearTianGan) {
-        case '甲':
-        case '己':
-            monthFirstTianGan = '丙'
-            break
-        case '乙':
-        case '庚':
-            monthFirstTianGan = '戊'
-            break
-        case '丙':
-        case '辛':
-            monthFirstTianGan = '庚'
-            break
-        case '丁':
-        case '壬':
-            monthFirstTianGan = '壬'
-            break
-        case '戊':
-        case '癸':
-            monthFirstTianGan = '甲'
-            break
-    }
-    for (let i = 1; i < 13; i++) {
-        jieQi.push(this.getJieQi(null, i))
-    }
-    jieQi.push(this.getJieQi(this.year + 1, 1))
-    switch (true) {
-        case (this.month == 1 && this.day >= jieQi[0]['小寒']):
-            offset = -1
-            break
-        case (this.month == 1 && this.day < jieQi[0]['小寒']):
-            offset = -2
-            break
-        case (this.month == 2 && this.day >= jieQi[1]['立春']):
-            offset = 0
-            break
-        case (this.month == 2 && this.day < jieQi[1]['立春']):
-            offset = -1
-            break
-        case (this.month == 3 && this.day >= jieQi[2]['惊蛰']):
-            offset = 1
-            break
-        case (this.month == 3 && this.day < jieQi[2]['惊蛰']):
-            offset = 0
-            break
-        case (this.month == 4 && this.day >= jieQi[3]['清明']):
-            offset = 2
-            break
-        case (this.month == 4 && this.day < jieQi[3]['清明']):
-            offset = 1
-            break
-        case (this.month == 5 && this.day >= jieQi[4]['立夏']):
-            offset = 3
-            break
-        case (this.month == 5 && this.day < jieQi[4]['立夏']):
-            offset = 2
-            break
-        case (this.month == 6 && this.day >= jieQi[5]['芒种']):
-            offset = 4
-            break
-        case (this.month == 6 && this.day < jieQi[5]['芒种']):
-            offset = 3
-            break
-        case (this.month == 7 && this.day >= jieQi[6]['小暑']):
-            offset = 5
-            break
-        case (this.month == 7 && this.day < jieQi[6]['小暑']):
-            offset = 4
-            break
-        case (this.month == 8 && this.day >= jieQi[7]['立秋']):
-            offset = 6
-            break
-        case (this.month == 8 && this.day < jieQi[7]['立秋']):
-            offset = 5
-            break
-        case (this.month == 9 && this.day >= jieQi[8]['白露']):
-            offset = 7
-            break
-        case (this.month == 9 && this.day < jieQi[8]['白露']):
-            offset = 6
-            break
-        case (this.month == 10 && this.day >= jieQi[9]['寒露']):
-            offset = 8
-            break
-        case (this.month == 10 && this.day < jieQi[9]['寒露']):
-            offset = 7
-            break
-        case (this.month == 11 && this.day >= jieQi[10]['立冬']):
-            offset = 9
-            break
-        case (this.month == 11 && this.day < jieQi[10]['立冬']):
-            offset = 8
-            break
-        case (this.month == 12 && this.day >= jieQi[11]['大雪']):
-            offset = 10
-            break
-        case (this.month == 12 && this.day < jieQi[11]['大雪']):
-            offset = 9
-            break
-    }
-    const index = this.tianGan.indexOf(monthFirstTianGan) + offset
-    return this.tianGan[(index + this.tianGan.length) % this.tianGan.length]
-}
-
-Lunar.prototype.getMonthDiZhi = function (ylMonth) {
-    let month = ylMonth ? ylMonth : this.ylMonth
-    return this.monthDiZhi[month - 1]
+Lunar.prototype.getMonthGanZhi = function () {
+    const yearStem = (this.solarYear - 4) % 10
+    const firstStem = (yearStem * 2 + 2) % 10
+    return this.tianGan[(firstStem + this.monthOffset) % 10] + this.monthDiZhi[this.monthOffset] + '月'
 }
 
 Lunar.prototype.getDayGanZhi = function () {
     return this.tianGan[this._difDay % 10] + this.yearDiZhi[(this._difDay + 4) % 12] + '日'
 }
 
-Lunar.prototype.getJieQi = function (year, month) {
-    let min = 0, max = 0
-    year = year ? year % 100 : this.year % 100
-    month = month ? month : this.month
-    if (month > 1) {
-        min = 2 * month - 4
-        max = 2 * month - 3
-    } else {
-        min = 22
-        max = 23
-    }
-    let temp = {}
-    if ((this.year === 1911 && month === 5) || (this.year === 1902 && month === 6) || ((this.year === 1925 || this.year === 2016) && month === 7) || (this.year === 1982 && month === 1) || (this.year === 2002 && month === 8) || (this.year === 1927 && month === 9) || (this.year === 2089 && month === 11) || (this.year === 1954 && month === 12)) {
-        temp[this.jieqi[min]] = parseInt(year * this.D + this.C[min]) - Math.floor((year - 1) / 4) + 1
-        temp[this.jieqi[max]] = parseInt(year * this.D + this.C[max]) - Math.floor((year - 1) / 4)
-        return temp
-    }
-    if ((this.year === 2084 && month === 3) || (this.year === 2008 && month === 5) || (this.year === 1928 && month === 6) || (this.year === 1922 && month === 7) || (this.year === 1994 && month === 1) || (this.year === 2082 && month === 1) || (this.year === 1942 && month === 9) || (this.year === 2089 && month === 10) || (this.year === 1978 && month === 11)) {
-        temp[this.jieqi[min]] = parseInt(year * this.D + this.C[min]) - Math.floor((year - 1) / 4)
-        temp[this.jieqi[max]] = parseInt(year * this.D + this.C[max]) - Math.floor((year - 1) / 4) + 1
-        return temp
-    }
-    if ((this.year === 2026 && month === 2) || (this.year === 1918 || this.year === 2021) && month === 7) {
-        temp[this.jieqi[min]] = parseInt(year * this.D + this.C[min]) - Math.floor((year - 1) / 4)
-        temp[this.jieqi[max]] = parseInt(year * this.D + this.C[max]) - Math.floor((year - 1) / 4) - 1
-        return temp
-    }
-    if (this.year === 2019 && month === 1) {
-        temp[this.jieqi[min]] = parseInt(year * this.D + this.C[min]) - Math.floor((year - 1) / 4) - 1
-        temp[this.jieqi[max]] = parseInt(year * this.D + this.C[max]) - Math.floor((year - 1) / 4)
-        return temp
-    }
-
-    temp[this.jieqi[min]] = parseInt(year * this.D + this.C[min]) - Math.floor((year - 1) / 4)
-    temp[this.jieqi[max]] = parseInt(year * this.D + this.C[max]) - Math.floor((year - 1) / 4)
-    return temp
-}
-
-Lunar.prototype.getDateData = function () {
-    let date = new Date()
-    return {
-        year: date.getFullYear(),
-        month: date.getMonth() + 1,
-        day: date.getDate()
-    }
-}
-
-let calculatorInput = document.getElementById('calculatorInput')
-let calculatorOutputYear = document.getElementById('calculatorOutputYear')
-let calculatorOutputMonth = document.getElementById('calculatorOutputMonth')
-let calculatorOutputDay = document.getElementById('calculatorOutputDay')
-let calculatorLunarOutput = document.getElementById('calculatorLunarOutput')
-const today = new Date()
-calculatorInput.valueAsNumber = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+const calculatorInput = document.getElementById('calculatorInput')
+const calculatorTime = document.getElementById('calculatorTime')
+const calculatorOutputYear = document.getElementById('calculatorOutputYear')
+const calculatorOutputMonth = document.getElementById('calculatorOutputMonth')
+const calculatorOutputDay = document.getElementById('calculatorOutputDay')
+const calculatorLunarOutput = document.getElementById('calculatorLunarOutput')
+const beijingTime = new Date(Date.now() + 8 * 3600000).toISOString()
+calculatorInput.value = beijingTime.slice(0, 10)
+calculatorTime.value = beijingTime.slice(11, 19)
 
 function calculate() {
-    if (!calculatorInput.value || !calculatorInput.validity.valid) {
+    if (!calculatorInput.value || !calculatorInput.validity.valid || !calculatorTime.value || !calculatorTime.validity.valid) {
         for (const el of [calculatorOutputYear, calculatorOutputMonth, calculatorOutputDay, calculatorLunarOutput]) {
             el.textContent = ''
         }
         return
     }
 
-    const lunar = new Lunar(calculatorInput.value)
+    const lunar = new Lunar(calculatorInput.value, calculatorTime.value)
     calculatorOutputYear.textContent = lunar.getYearGanZhi()
-    calculatorOutputMonth.textContent = lunar.getMonthGanZhi() + '月'
+    calculatorOutputMonth.textContent = lunar.getMonthGanZhi()
     calculatorOutputDay.textContent = lunar.getDayGanZhi()
     calculatorLunarOutput.textContent = '农历' + lunar.getLunarTime()
 }
 
 calculate()
-
-calculatorInput.addEventListener('change', calculate)
+for (const input of [calculatorInput, calculatorTime]) {
+    input.addEventListener('input', calculate)
+    input.addEventListener('change', calculate)
+}

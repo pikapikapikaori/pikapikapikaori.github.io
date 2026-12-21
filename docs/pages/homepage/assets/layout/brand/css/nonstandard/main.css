@@ -1,0 +1,13 @@
+.post-body h3,
+.post-body p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+}
+
+.post-body h3 {
+    -webkit-line-clamp: 2;
+}
+
+.post-body p {
+    -webkit-line-clamp: var(--rail-excerpt-lines);
+}

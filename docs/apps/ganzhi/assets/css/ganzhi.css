@@ -1,13 +1,21 @@
 @import url('nonstandard/ganzhi.css');
 
 .calculatorContainer {
-    justify-content: center;
     text-align: center;
-    padding: 3rem;
+    padding-block: 1.5rem;
+}
 
-    input[type=date] {
-        margin: 0.5rem;
-        width: 8rem;
+.calculatorFields {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-block: 0.75rem;
+
+    input {
+        box-sizing: border-box;
+        width: min(10rem, 100%);
+        min-width: 0;
         height: 2rem;
         font-family: 'Roboto Mono', Monaco, courier, monospace;
         text-align: center;
@@ -21,12 +29,8 @@
     display: flex;
     justify-content: center;
     text-align: center;
-    padding: 0.5rem;
-
-    div {
-        padding: 0.2rem 0.3rem;
-        width: 3rem;
-    }
+    padding-block: 0.5rem;
+    gap: min(0.6rem, 4%);
 }
 
 body {

@@ -35,7 +35,7 @@ let videoPlayerOptions = {
     }
 }
 
-const touchControlsHideDelayMs = 2500
+const autoHideDelayMs = 2500
 
 export const videoPlayerClass = 'video-player'
 
@@ -132,16 +132,19 @@ function setupPlayer(video, text) {
     let noticeTimer
     let idleTimer
 
-    function restoreNotice() {
+    async function hideNotice() {
         clearTimeout(noticeTimer)
-        noticeTimer = null
-        notice.textContent = !center.disabled && inPicture() ? text.pictureActive : ''
+        notice.inert = true
+        await Promise.allSettled(notice.getAnimations().map(animation => animation.finished))
+        if (notice.inert) notice.textContent = ''
     }
 
     function notify(message) {
+        if (!video.isConnected) return
         clearTimeout(noticeTimer)
+        notice.inert = false
         notice.textContent = message
-        noticeTimer = setTimeout(restoreNotice, 3200)
+        noticeTimer = setTimeout(hideNotice, autoHideDelayMs)
     }
 
     function syncControls() {
@@ -159,7 +162,7 @@ function setupPlayer(video, text) {
         if (canHover.matches) return syncControls()
         clearTimeout(idleTimer)
         toggleClass(player, 'is-idle', false)
-        if (!center.disabled && menu.inert && !dragPointers.size) idleTimer = setTimeout(syncControls, touchControlsHideDelayMs)
+        if (!center.disabled && menu.inert && !dragPointers.size) idleTimer = setTimeout(syncControls, autoHideDelayMs)
     }
 
     function clearSliderDrag() {
@@ -207,6 +210,7 @@ function setupPlayer(video, text) {
     }
 
     function setUnavailable(disabled) {
+        const wasDisabled = center.disabled
         for (const el of [center, full, picture, sound, volume, airPlay, more, loop, ...speeds]) {
             el.disabled = disabled
         }
@@ -217,7 +221,7 @@ function setupPlayer(video, text) {
             preview.hidden = true
             toggleMenu(false)
             notify(text.playError)
-        } else restoreNotice()
+        } else if (wasDisabled) hideNotice()
         updateTime()
         updatePlay()
     }
@@ -310,9 +314,12 @@ function setupPlayer(video, text) {
 
     function updatePicture() {
         const active = inPicture()
+        const changed = picture.getAttribute('aria-pressed') !== String(active)
         labelControl(picture, active ? text.exitPicture : text.picture, active)
         syncPlaybackObserver()
-        if (!noticeTimer) restoreNotice()
+        if (!changed || center.disabled) return
+        if (active) notify(text.pictureActive)
+        else if (notice.textContent === text.pictureActive) hideNotice()
     }
 
     async function togglePicture() {

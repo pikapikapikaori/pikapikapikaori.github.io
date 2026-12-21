@@ -243,7 +243,6 @@ html[data-layout="mondrian"][data-theme="dark"] {
     position: relative;
     width: var(--m-size);
     max-width: 100%;
-    aspect-ratio: 1 / 1;
     padding: 6px;
     border-radius: 2px;
     background: var(--m-frame);
@@ -292,7 +291,7 @@ html[data-layout="mondrian"][data-theme="dark"] {
     grid-template-areas: var(--m-grid-areas);
     gap: var(--m-line);
     width: 100%;
-    height: 100%;
+    aspect-ratio: 1 / 1;
 }
 
 .area-red {
@@ -576,11 +575,9 @@ html[data-layout="mondrian"][data-theme="dark"] {
     transform: rotateY(180deg);
 }
 
-.m-cell:focus-visible,
-.m-link:focus-visible,
-.m-flip:focus-visible {
-    outline: 3px solid #FF6B6B;
-    outline-offset: 2px;
+.m-cell:focus-visible {
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--page-bg);
     z-index: 10;
 }
 

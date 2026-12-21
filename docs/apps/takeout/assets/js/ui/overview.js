@@ -118,17 +118,11 @@ export function renderOverview() {
     }
     const items = state.data.items || []
     const counts = countByCategory(items)
-    const catCount = counts[currentCat] || { total: 0, byStatus: {} }
-
-    const catStatuses = statusOrder.map(k => ({
-        key: k,
-        label: statusLabels[currentCat]?.[k] || commonStatusLabels[k] || k,
-    }))
 
     main.innerHTML = `
         <div class="tabs" id="cat-tabs">
             ${categories.map(c => `
-                <button type="button" class="tab ${c.key === currentCat ? 'is-active' : ''}" data-cat="${c.key}">
+                <button type="button" class="tab" data-cat="${c.key}">
                 ${c.label}<span class="tab-count">${counts[c.key]?.total || 0}</span>
                 </button>
             `).join('')}
@@ -136,10 +130,8 @@ export function renderOverview() {
 
         <div class="overview-header">
             <div class="subtabs" id="status-tabs">
-                ${catStatuses.map(s => `
-                <button type="button" class="subtab ${s.key === currentStatus ? 'is-active' : ''}" data-status="${s.key}">
-                    ${s.label}<span class="subtab-count">${catCount.byStatus[s.key] || 0}</span>
-                </button>
+                ${statusOrder.map(key => `
+                    <button type="button" class="subtab" data-status="${key}"></button>
                 `).join('')}
             </div>
 
@@ -191,18 +183,32 @@ export function renderOverview() {
     const orderButton = main.querySelector('#sort-order-btn')
     paintOrderButton(orderButton)
 
-    main.querySelectorAll('#cat-tabs .tab').forEach(btn => {
+    const tabs = main.querySelectorAll('#cat-tabs .tab, #status-tabs .subtab')
+    function paintTabs() {
+        for (const btn of tabs) {
+            const { cat, status } = btn.dataset
+            const active = cat ? cat === currentCat : status === currentStatus
+            btn.classList.toggle('is-active', active)
+            btn.setAttribute('aria-pressed', String(active))
+            if (status) {
+                const label = statusLabels[currentCat]?.[status] || commonStatusLabels[status] || status
+                const count = counts[currentCat]?.byStatus[status] || 0
+                btn.innerHTML = `${label}<span class="subtab-count">${count}</span>`
+            }
+        }
+    }
+    paintTabs()
+    tabs.forEach(btn => {
+        if (btn.dataset.cat) {
+            btn.addEventListener('focus', () => btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+        }
         btn.addEventListener('click', () => {
-            currentCat = btn.dataset.cat
+            if (btn.dataset.cat) currentCat = btn.dataset.cat
+            else currentStatus = btn.dataset.status
             resetPage()
-            renderOverview()
-        })
-    })
-    main.querySelectorAll('#status-tabs .subtab').forEach(btn => {
-        btn.addEventListener('click', () => {
-            currentStatus = btn.dataset.status
-            resetPage()
-            renderOverview()
+            paintTabs()
+            renderGrid()
+            saveState()
         })
     })
     sortButton.addEventListener('click', () => {

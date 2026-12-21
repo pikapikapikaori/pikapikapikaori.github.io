@@ -27,6 +27,7 @@ PYTHON_DIR="$SCRIPTS_DIR/python"
 GIT_CLEAN="$SCRIPTS_DIR/shell/git-clean.sh"
 GET_CDN="$PYTHON_DIR/get_cdn.py"
 BUILD_CHUNKS="$PYTHON_DIR/build_chunks.py"
+GANZHI_TERMS="$PYTHON_DIR/ganzhi_terms.py"
 UNICODE_GAP="$PYTHON_DIR/unicode_gap.py"
 FONT_RANGE="$PYTHON_DIR/font_range.py"
 FONTS_TO_WOFF2="$PYTHON_DIR/fonts_to_woff2.py"
@@ -97,7 +98,7 @@ is_uv_venv() {
 
 pick_uv() {
     local venv="$1"
-    if [[ -x "$venv/bin/uv" ]]; then
+    if [[ -n "$venv" && -x "$venv/bin/uv" ]]; then
         echo "$venv/bin/uv"
         return 0
     fi
@@ -185,6 +186,17 @@ cmd_get_cdn() {
 cmd_build_chunks() {
     require_file "$BUILD_CHUNKS"
     confirm_run "构建 JSONLines 分片" python3 "$BUILD_CHUNKS" "$@"
+}
+
+cmd_ganzhi_terms() {
+    require_file "$GANZHI_TERMS"
+    local venv uv_bin
+    venv="$(find_python_venv)" || venv=""
+    if ! uv_bin="$(pick_uv "$venv")"; then
+        echo -e "${RED}找不到 uv，请先安装 uv 并确保它在 PATH 或虚拟环境的 bin 目录中${NC}" >&2
+        return 1
+    fi
+    confirm_run "生成干支转换器的交节时刻表" "$uv_bin" run "$GANZHI_TERMS"
 }
 
 cmd_unicode_gap() {
@@ -486,10 +498,15 @@ cmd_help() {
                                 例: ./blog.sh fonts-woff2
                                     ./blog.sh fonts-woff2 --check
 
-====================  Bangumi Takeout 子项目工具脚本  ====================
+====================  Takeout 子项目工具脚本  ====================
 
     build-chunks  [...args]     构建 subject/episode 分片
                                 例: ./blog.sh build-chunks --subject-chunk 1000
+
+====================  干支转换器子项目工具脚本  ====================
+
+    ganzhi-terms                使用 uv 生成 2000–2099 年交节时刻表（北京时间）
+                                输出到 docs/apps/ganzhi/data/solarTerms.js
 EOF
 }
 
@@ -508,6 +525,7 @@ case "${1:-help}" in
     clean-branches|clean-branches:real) cmd_clean_branches "$@" ;;
     get-cdn)            shift; cmd_get_cdn "$@" ;;
     build-chunks)       shift; cmd_build_chunks "$@" ;;
+    ganzhi-terms)       cmd_ganzhi_terms ;;
     unicode-gap)        shift; cmd_unicode_gap "$@" ;;
     font-range)         shift; cmd_font_range "$@" ;;
     fonts-woff2)        shift; cmd_fonts_woff2 "$@" ;;

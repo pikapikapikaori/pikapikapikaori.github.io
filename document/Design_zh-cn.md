@@ -78,16 +78,14 @@
 | **滑条输入框** | 输入 | 色相、视频进度和音量滑条 | `slider (background-color)`、`slider-border (border)`、`slider-scale (transform)`、`input-opacity (opacity)` | `active` | `pointer` | `data-progress` 决定轨道的填充位置。 |
 | **幽灵图标** | 按钮 | 小组件、侧栏开关、回顶部、阅读进度环、评论点赞、编辑和回复、封面箭头 | `button-scale (transform)`、`button-opacity (opacity)` | `active` | `pointer` | 仅缩放图标。 |
 | **选择类色卡** | 按钮 | 主题预设、颜色预设 | `swatch-border (border)`、`button-scale (transform)`、`button-opacity (opacity)` | — | `pointer` | — |
-| **表面（空心）按钮** | 按钮 | 分页箭头、清空搜索、大图切换、Gitalk 预览、字号预设、Mermaid 复位、视频控件 | `surface-hollow (background-color)`、`surface-hollow-border (border)`、`surface-hollow-text (color)`、`button-opacity (opacity)` | — | `pointer` | 静止时底色透明，文字与描边同档。播放器的独立按钮沿用组件浮窗的底色和背景模糊。 |
+| **表面（空心）按钮** | 按钮 | 分页箭头、清空搜索、大图切换、Gitalk 预览、字号预设、Mermaid 复位、视频播放器按钮 | `surface-hollow (background-color)`、`surface-hollow-border (border)`、`surface-hollow-text (color)`、`button-opacity (opacity)` | — | `pointer` | 静止时底色透明，文字与描边同档。播放器的独立按钮沿用组件浮窗的底色和背景模糊。 |
 | **表面（实心）按钮** | 按钮 | Gitalk 登录与发布、封面主按钮、复制代码 | `surface-solid (background-color)`、`surface-solid-border (border)`、`surface-solid-inset-ring (box-shadow)`、`button-opacity (opacity)` | — | `pointer` | 选中时用内圈强调。 |
 | **状态指示器** | 指示器 | 小组件分页圆点 | `indicator-border (border)`、`indicator-background (background-color)`、`indicator-opacity (opacity)` | `hover`、`press` | — | 不可交互。 |
 | **浮窗可交互元素（链接、按钮）** | 下拉浮窗 | 顶栏菜单链接、Gitalk 菜单操作和项目链接、选择框选项 | `popup-item (background-color)`、`popup-item-text (color)`、`popup-item-font-weight (font-weight)` | — | `pointer`，当前项不可操作时用 `default` | 键盘聚焦只加焦点环，保留静止或选中底色。 |
 
+点击后图标或文字发生变化的按钮不设激活态（`active`）。
+
 ### 其他组件
-
-#### 视频播放器
-
-播放、全屏、画中画和静音按钮按实际状态显示 `active`。更多按钮在菜单展开时显示 `active`。画中画提示常驻画面中下方，临时错误提示优先显示。
 
 #### 引导线
 
@@ -130,6 +128,8 @@ Swiss 沿用默认主题的控件分组和状态变量，以纸色、墨色和�
 
 | 类型 | 分组 | 覆盖元素 | 变量名称 | 缺失等级 | 鼠标指针样式 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **不带激活态按钮** | 按钮 | 回顶部、分页箭头、清空搜索、大图切换、Mermaid 复位、评论点赞、编辑和回复 | `surface-hollow (background-color)`、`surface-hollow-border (border)`、`surface-hollow-text (color)`、`button-opacity (opacity)` | `active` | `pointer` | 静止时纸底墨色字，悬停或按下时纸墨反转 |
-| **带激活态按钮** | 按钮 | 侧栏和浮窗开关、分栏切换、字号预设、Gitalk 预览、视频倍速 | `surface-hollow (background-color)`、`surface-hollow-border (border)`、`surface-hollow-text (color)`、`button-opacity (opacity)` | — | `pointer` | 选中时墨底纸色字，悬停时恢复纸底墨色字 |
+| **不带激活态按钮** | 按钮 | 回顶部、分页箭头、清空搜索、大图切换、Mermaid 复位、评论点赞、编辑和回复、视频快退、快进和 AirPlay | `surface-hollow (background-color)`、`surface-hollow-border (border)`、`surface-hollow-text (color)`、`button-opacity (opacity)` | `active` | `pointer` | 静止时纸底墨色字，悬停或按下时纸墨反转 |
+| **带激活态按钮** | 按钮 | 侧栏和浮窗开关、分栏切换、字号预设、Gitalk 预览、视频播放、全屏、静音、画中画、更多菜单和倍速 | `surface-hollow (background-color)`、`surface-hollow-border (border)`、`surface-hollow-text (color)`、`button-opacity (opacity)` | — | `pointer` | 选中时墨底纸色字，悬停时恢复纸底墨色字 |
 | **常驻激活按钮** | 按钮 | Gitalk 登录与发布、复制代码 | `surface-hollow (background-color)`、`surface-solid-border (border)`、`surface-hollow-text (color)`、`button-opacity (opacity)` | — | `pointer` | 静止时墨底纸色字，悬停或按下时纸底墨色字 |
+
+点击后图标或文字发生变化的按钮也有激活态（`active`）。

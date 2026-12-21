@@ -78,16 +78,14 @@ State variables follow `--global-<name>-<suffix>`. The table lists `name (proper
 | **Range input** | Input | Hue, video seek and volume sliders | `slider (background-color)`, `slider-border (border)`, `slider-scale (transform)`, `input-opacity (opacity)` | `active` | `pointer` | `data-progress` sets the fill position on the track. |
 | **Ghost icon** | Button | Widgets, sidebar toggle, back to top, reading progress, comment likes, edits and replies, cover chevron | `button-scale (transform)`, `button-opacity (opacity)` | `active` | `pointer` | Only the icon scales. |
 | **Selection swatch** | Button | Theme and colour presets | `swatch-border (border)`, `button-scale (transform)`, `button-opacity (opacity)` | — | `pointer` | — |
-| **Hollow surface button** | Button | Pagination and image arrows, clear search, Gitalk preview, font presets, Mermaid reset and video controls | `surface-hollow (background-color)`, `surface-hollow-border (border)`, `surface-hollow-text (color)`, `button-opacity (opacity)` | — | `pointer` | The fill is transparent at rest. Text and border use the same level. Standalone video controls use the widget popup fill and backdrop blur. |
+| **Hollow surface button** | Button | Pagination and image arrows, clear search, Gitalk preview, font presets, Mermaid reset and video player buttons | `surface-hollow (background-color)`, `surface-hollow-border (border)`, `surface-hollow-text (color)`, `button-opacity (opacity)` | — | `pointer` | The fill is transparent at rest. Text and border use the same level. Standalone video controls use the widget popup fill and backdrop blur. |
 | **Solid surface button** | Button | Gitalk login and publish, primary cover button, copy code | `surface-solid (background-color)`, `surface-solid-border (border)`, `surface-solid-inset-ring (box-shadow)`, `button-opacity (opacity)` | — | `pointer` | An inset ring marks the selection. |
 | **Status indicator** | Indicator | Widget pagination dots | `indicator-border (border)`, `indicator-background (background-color)`, `indicator-opacity (opacity)` | `hover`, `press` | — | Non-interactive. |
 | **Interactive popup items (links and buttons)** | Dropdown | Navbar menu links, Gitalk menu actions and project link, select options | `popup-item (background-color)`, `popup-item-text (color)`, `popup-item-font-weight (font-weight)` | — | `pointer`, or `default` for a non-interactive current item | Keyboard focus adds a ring and preserves the resting or selected background. |
 
+Buttons that change their icon or text when clicked have no `active` state.
+
 ### Other Components
-
-#### Video player
-
-Play, fullscreen, picture-in-picture and mute buttons use `active` to reflect their current state. The More button stays `active` while the menu is open. The picture-in-picture notice stays below the centre of the video. Temporary errors take precedence.
 
 #### Guide Line
 
@@ -130,6 +128,8 @@ Swiss shares the default control groups and state variables. The palette uses pa
 
 | Type | Group | Covered elements | Variable names | Missing levels | Cursor | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Unlatched button** | Button | Back to top, pagination arrows, clear search, image navigation, Mermaid reset and comment actions | `surface-hollow (background-color)`, `surface-hollow-border (border)`, `surface-hollow-text (color)`, `button-opacity (opacity)` | `active` | `pointer` | Ink text on paper at rest. Hover and press reverse the colours. |
-| **Latched button** | Button | Sidebar and popup toggles, column layout, font presets, Gitalk preview and playback speed | `surface-hollow (background-color)`, `surface-hollow-border (border)`, `surface-hollow-text (color)`, `button-opacity (opacity)` | — | `pointer` | Selected buttons show paper text on ink. Hovering over a selected button restores ink text on paper. |
+| **Unlatched button** | Button | Back to top, pagination arrows, clear search, image navigation, Mermaid reset, comment actions, skip back, skip forward and AirPlay | `surface-hollow (background-color)`, `surface-hollow-border (border)`, `surface-hollow-text (color)`, `button-opacity (opacity)` | `active` | `pointer` | Ink text on paper at rest. Hover and press reverse the colours. |
+| **Latched button** | Button | Sidebar and popup toggles, column layout, font presets, Gitalk preview, play, fullscreen, mute, picture-in-picture, More and playback speed | `surface-hollow (background-color)`, `surface-hollow-border (border)`, `surface-hollow-text (color)`, `button-opacity (opacity)` | — | `pointer` | Selected buttons show paper text on ink. Hovering over a selected button restores ink text on paper. |
 | **Permanently latched button** | Button | Gitalk login and publish, copy code | `surface-hollow (background-color)`, `surface-solid-border (border)`, `surface-hollow-text (color)`, `button-opacity (opacity)` | — | `pointer` | Paper text on ink at rest. Hover and press restore ink text on paper. |
+
+Buttons that change their icon or text when clicked also have an `active` state.

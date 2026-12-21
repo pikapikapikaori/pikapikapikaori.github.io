@@ -107,7 +107,7 @@ button {
 
 
 .page-head {
-    padding-top: 30px;
+    padding-block: 30px 5px;
     background: var(--paper);
 }
 
@@ -115,7 +115,7 @@ button {
     position: sticky;
     top: 0;
     z-index: 30;
-    padding-top: 12px;
+    padding-top: 7px;
     background: var(--paper);
 }
 

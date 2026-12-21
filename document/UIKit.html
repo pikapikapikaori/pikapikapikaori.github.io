@@ -972,7 +972,7 @@
     </main>
     <script>
         const firstFrameRootMargin = '100% 0px'
-        const touchControlsHideDelayMs = 2500
+        const autoHideDelayMs = 2500
         const canHover = matchMedia('(hover: hover)')
 
         const byId = id => document.getElementById(id)
@@ -985,6 +985,8 @@
         const menu = byId('menu')
         const more = byId('more')
         const center = byId('centerPlay')
+        const notice = byId('notice')
+        const pictureNotice = ['正以画中画模式播放', 'Playing in picture-in-picture']
         const rates = menu.querySelectorAll('button')
         const sliderPointers = new Set()
         const firstFrameObserver = 'loading' in video ? null : new IntersectionObserver(entries => {
@@ -1003,19 +1005,22 @@
             setLabel(button, label)
         }
 
-        function updateNotice() {
-            byId('notice').textContent = noticeMessage ? localize(...noticeMessage)
-                : !center.disabled && inPicture() ? localize('正以画中画模式播放', 'Playing in picture-in-picture') : ''
+        async function hideNotice() {
+            clearTimeout(noticeTimer)
+            notice.inert = true
+            await Promise.allSettled(notice.getAnimations().map(animation => animation.finished))
+            if (notice.inert) {
+                noticeMessage = null
+                notice.textContent = ''
+            }
         }
 
         function notify(...message) {
             clearTimeout(noticeTimer)
             noticeMessage = message
-            updateNotice()
-            noticeTimer = setTimeout(() => {
-                noticeMessage = null
-                updateNotice()
-            }, 3200)
+            notice.inert = false
+            notice.textContent = localize(...message)
+            noticeTimer = setTimeout(hideNotice, autoHideDelayMs)
         }
 
         function syncControls() {
@@ -1034,7 +1039,7 @@
             if (canHover.matches) return syncControls()
             clearTimeout(idleTimer)
             player.classList.remove('is-idle')
-            if (!center.disabled && menu.inert && !sliderPointers.size) idleTimer = setTimeout(syncControls, touchControlsHideDelayMs)
+            if (!center.disabled && menu.inert && !sliderPointers.size) idleTimer = setTimeout(syncControls, autoHideDelayMs)
         }
 
         function endSliderDrag(event) {
@@ -1080,6 +1085,7 @@
         }
 
         function updateSource(disabled) {
+            const wasDisabled = center.disabled
             setControlsDisabled(player, disabled)
             byId('preview').disabled = disabled
             if (disabled) {
@@ -1089,9 +1095,7 @@
                 notify('无法读取视频，请确认 UIKit 和视频文件都在此项目内。', 'Unable to load the video. Check that the project includes the video files.')
             } else {
                 video.tabIndex = -1
-                clearTimeout(noticeTimer)
-                noticeMessage = null
-                updateNotice()
+                if (wasDisabled) hideNotice()
             }
             updateTime()
             updatePlay()
@@ -1205,8 +1209,11 @@
             const pip = byId('pip')
             const active = inPicture()
             setLabel(pip, active ? localize('退出画中画', 'Exit picture-in-picture') : localize('进入画中画', 'Enter picture-in-picture'))
+            if (pip.getAttribute('aria-pressed') === String(active)) return
             pip.setAttribute('aria-pressed', String(active))
-            updateNotice()
+            if (center.disabled) return
+            if (active) notify(...pictureNotice)
+            else if (notice.textContent === localize(...pictureNotice)) hideNotice()
         }
 
         async function picture() {
@@ -1619,6 +1626,7 @@
             updateVolume()
             updateFull()
             updatePicture()
+            if (noticeMessage) notice.textContent = localize(...noticeMessage)
         }
         language.onclick = () => {
             root.lang = root.lang === 'en' ? 'zh-Hans' : 'en'

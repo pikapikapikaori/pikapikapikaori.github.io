@@ -31,28 +31,24 @@ export default {
         const App = window.App
         const cards = [].slice.call(root.querySelectorAll('[data-m-flip]'))
         const slogan = root.querySelector('[data-slogan]')
-        let unsubscribeSlogan = null
-
         applyGrid(root)
 
-        function flipLabel(card) {
-            return App.i18n.t(card.classList.contains('flipped')
-                ? 'common.flip.close'
-                : 'common.flip.open')
+        function syncFlip(card) {
+            const flipped = card.classList.contains('flipped')
+            card.setAttribute('aria-pressed', flipped)
+            card.setAttribute('aria-description', App.i18n.t(flipped ? 'common.flip.close' : 'common.flip.open'))
+            card.querySelector('.m-front').setAttribute('aria-hidden', flipped)
+            card.querySelector('.m-back').setAttribute('aria-hidden', !flipped)
         }
 
         function toggleFlip(card) {
             card.classList.toggle('flipped')
-            const flipped = card.classList.contains('flipped')
-
-            card.setAttribute('aria-pressed', flipped ? 'true' : 'false')
-            card.setAttribute('aria-label', flipLabel(card))
+            syncFlip(card)
         }
 
         function closeFlip(card) {
             card.classList.remove('flipped')
-            card.setAttribute('aria-pressed', 'false')
-            card.setAttribute('aria-label', flipLabel(card))
+            syncFlip(card)
         }
 
         function onCardClick(card) {
@@ -106,24 +102,17 @@ export default {
             slogan.innerHTML = list[Math.floor(Math.random() * list.length)]
         }
 
-        const unsubscribe = App.i18n.onChange(function () {
-            cards.forEach(function (card) {
-                if (card.classList.contains('flipped')) {
-                    card.setAttribute('aria-label', flipLabel(card))
-                }
-            })
-        })
+        function syncLabels() {
+            pickSlogan()
+            cards.forEach(syncFlip)
+        }
 
-        pickSlogan()
-        unsubscribeSlogan = App.i18n.onChange(pickSlogan)
+        syncLabels()
+        const unsubscribe = App.i18n.onChange(syncLabels)
 
         root.addEventListener('click', onClick)
         root.addEventListener('keydown', onKey)
         root.addEventListener('touchstart', onTouchStart, { passive: false })
-        cards.forEach(function (card) {
-            card.setAttribute('aria-pressed', 'false')
-            card.setAttribute('aria-label', flipLabel(card))
-        })
 
         return {
             unmount() {
@@ -131,7 +120,6 @@ export default {
                 root.removeEventListener('keydown', onKey)
                 root.removeEventListener('touchstart', onTouchStart)
                 unsubscribe()
-                if (unsubscribeSlogan) unsubscribeSlogan()
             }
         }
     }

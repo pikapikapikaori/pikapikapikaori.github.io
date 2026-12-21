@@ -1,4 +1,4 @@
-import { h, qs } from '../utils/dom.js'
+import { h, qs, labelAttrs } from '../utils/dom.js'
 import { annotateBdi, bdiFragment } from '../utils/bdi.js'
 
 let activeModal = null
@@ -29,7 +29,7 @@ export function openModal({
         h('button', {
             class: 'btn btn--ghost btn--icon',
             type: 'button',
-            'aria-label': '关闭',
+            ...labelAttrs('关闭'),
             onclick: () => close()
         }, '✕')
     )

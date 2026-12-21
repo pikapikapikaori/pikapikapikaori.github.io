@@ -52,6 +52,12 @@
         ...Object.fromEntries(Array.from(groupKeys, key => [key, cali18nGroup(text => text[key])]))
     }
 
+    window.$i18n.replace = function (template, params = {}) {
+        return template.replace(/\{(\w+)\}/g, (match, key) =>
+            Object.hasOwn(params, key) ? params[key] : match
+        )
+    }
+
     const locale = location.hash.slice(1).split('?')[0].split('/').find(Boolean)
     const text = i18nTexts[i18nLocales.includes(locale) ? locale : i18nDefault].markdownHelper
     const app = document.getElementById('app')

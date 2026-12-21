@@ -4,7 +4,7 @@ import { calLocalized } from '../utils/localization.js'
 import { toDate, formatDate } from '../utils/common.js'
 import { docsifyIds } from '../utils/constants.js'
 import { bindPaginationKeys, isSingleKey, pageActions, paginationTarget } from '../utils/keyboard.js'
-import { createEl, getElById, getAllEls, addClass, setAttrs, setData, getData, setCssVar, getPixel, onListen } from '../utils/dom.js'
+import { createEl, getElById, getAllEls, addClass, setAttrs, setImageLabels, setData, getData, setCssVar, getPixel, onListen } from '../utils/dom.js'
 import { ignoreViewFullImageClass, setExternalImageFilter } from './viewFullImage.js'
 
 let commentWithFooterOptions = {
@@ -20,6 +20,8 @@ let commentWithFooterOptions = {
         contentPreviewLines: 6,
         dateFormat: 'YYYY.MM.DD',
         localization: {
+            avatar: '{name} avatar',
+            commentImage: 'Comment image',
             commentPages: 'Comment pagination',
             prevComments: 'Previous page of comments',
             nextComments: 'Next page of comments',
@@ -220,7 +222,9 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
     const markdownCache = new Map()
     function renderMarkdown(source) {
         // Fresh standard options keep Docsify's TOC renderer out of comments.
-        return createEl('template', {html: marked.parse(source, {...marked.getDefaults(), headerIds: false, breaks: true})}).content
+        const dom = createEl('template', {html: marked.parse(source, {...marked.getDefaults(), headerIds: false, breaks: true})}).content
+        for (const image of getAllEls('img', dom)) setImageLabels(image, localized.commentImage)
+        return dom
     }
 
     function visibleText(node) {
@@ -363,8 +367,7 @@ function mountBuiltinComments(host, comments, config, routePath, isStale, marked
         const avatar = createEl('span', {className: commentClasses.avatar, text: [...data.author.name][0]})
         if (data.author.avatar) {
             const image = createEl('img', {className: ignoreViewFullImageClass})
-            const avatarText = data.author.name + ' avatar'
-            setAttrs(image, {alt: avatarText, title: avatarText, 'aria-label': avatarText})
+            setImageLabels(image, window.$i18n.replace(localized.avatar, { name: data.author.name }))
             setAttrs(image, {src: data.author.avatar})
             onListen(image, 'error', () => image.remove(), {once: true})
             avatar.append(image)

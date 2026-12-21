@@ -105,8 +105,8 @@ export async function renderBackup({ isCurrent }) {
         <div class="backup-head"><h1>备份</h1></div><div class="backup-grid">
             <div class="backup-col" id="backup-account">${session.account.render()}</div>
             <section class="panel"><h2 class="panel-title">请求设置</h2>
-                <div class="settings-row"><span>请求间隔</span><span id="interval-slot"></span></div>
-                <div class="settings-row"><span>失败后额外重试</span><span id="retry-slot"></span></div>
+                <div class="settings-row"><span id="interval-label">请求间隔</span><span id="interval-slot"></span></div>
+                <div class="settings-row"><span id="retry-label">失败后额外重试</span><span id="retry-slot"></span></div>
             </section>
             <section class="panel"><h2 class="panel-title">任务记录</h2><div id="task-record"></div></section>
             <section class="panel"><h2 class="panel-title">执行</h2>
@@ -187,8 +187,7 @@ export async function renderBackup({ isCurrent }) {
         const button = makeMenuButton(label())
         settingButtons.push(button)
         byId(slot).append(button)
-        const settingName = byId(slot).previousElementSibling.textContent
-        button.setAttribute('aria-label', settingName + ' ' + label())
+        button.setAttribute('aria-describedby', byId(slot).previousElementSibling.id)
         button.addEventListener('click', () => {
             if (!viewCurrent() || busy(session)) return
             openMenu({ anchor: button, items: choices.map(item => ({ ...item, value: String(item.value) })), current: String(session.settings[name]),
@@ -197,7 +196,6 @@ export async function renderBackup({ isCurrent }) {
                     session.settings[name] = Number(value)
                     try { localStorage.setItem(session.external.backupUi.settingKey(key), value) } catch {}
                     paintMenuButton(button, label())
-                    button.setAttribute('aria-label', settingName + ' ' + label())
                 },
             })
         })

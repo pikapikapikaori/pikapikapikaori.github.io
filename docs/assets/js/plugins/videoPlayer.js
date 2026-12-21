@@ -109,7 +109,7 @@ function setupPlayer(video, text) {
 
     const speeds = [0.5, 0.75, 1, 1.5, 2].map(rate => {
         const el = createEl('button', { text: rate + '×', attrs: { type: 'button', value: rate } })
-        labelControl(el, text.speedLabel.replace('{rate}', rate))
+        labelControl(el, window.$i18n.replace(text.speedLabel, { rate }))
         return el
     })
     const speedGroup = group('speeds', ...speeds)

@@ -1152,7 +1152,7 @@ function plugin(hook, vm) {
         for (const btn of getAllEls('.theme-picker-preset-color-btn-div', widgetsContainer)) {
             const name = getData(btn, 'theme')
             const themeName = text.themeNames[name]?.trim() || widgetsOptions.localization.themeNames[name] || name
-            const label = text.themeName.replace('{name}', themeName)
+            const label = window.$i18n.replace(text.themeName, { name: themeName })
             setAttrs(btn, { title: label, 'aria-label': label })
         }
         for (const btn of getAllEls('.color-picker-preset-color-btn-div', widgetsContainer)) {
@@ -1163,7 +1163,7 @@ function plugin(hook, vm) {
 
         for (const btn of getAllEls('.font-picker-preset-size-btn-div', widgetsContainer)) {
             const size = fontSizeLevels[getData(btn, 'sizeIndex')]
-            const label = text.fontSize.replace('{size}', size)
+            const label = window.$i18n.replace(text.fontSize, { size })
             setAttrs(btn, { title: label, 'aria-label': label })
         }
     }

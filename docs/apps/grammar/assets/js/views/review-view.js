@@ -120,13 +120,13 @@ export default {
                 h('button', {
                     class: 'btn',
                     type: 'button',
-                    title: '记错（← 或 1）',
+                    'aria-keyshortcuts': 'ArrowLeft 1',
                     onclick: () => doAnswer(false)
                 }, '← 记错'),
                 h('button', {
                     class: 'btn btn--primary',
                     type: 'button',
-                    title: '记对（→ 或 2）',
+                    'aria-keyshortcuts': 'ArrowRight 2',
                     onclick: () => doAnswer(true)
                 }, '记对 →')
             )

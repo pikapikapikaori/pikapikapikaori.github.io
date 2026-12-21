@@ -54,6 +54,8 @@
                 divider: ' · '
             },
             commentConfig: {
+                avatar: '{name} 的头像',
+                commentImage: '评论配图',
                 commentPages: '评论分页',
                 prevComments: '上一页评论',
                 nextComments: '下一页评论',

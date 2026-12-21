@@ -10,6 +10,7 @@ let term = new Terminal({
 })
 
 term.open(document.getElementById('terminal'))
+term.textarea.title = term.textarea.getAttribute('aria-label')
 let terminalTitleTemplate = 'Hello from \x1B[1;3;35mPikapikapi Blog\x1B[0m $ '
 const welcomeProgram = 'brainfuck +[--->++<]>+.++[->++++<]>+.+++++++.---------.++++++++++++.--.--------.--[--->+<]>-.---[->++++<]>.-----.[--->+<]>-----.[-->+++++<]>.--[--->++++<]>+.++.----------.-[++>-----<]>.-------.++.----------.-[++>-----<]>.-------.[--->+<]>---.+[->++<]>.-[--->+<]>+.+++.--------.-[--->+<]>-.'
 term.prompt = () => {

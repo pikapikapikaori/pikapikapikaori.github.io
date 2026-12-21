@@ -4,6 +4,21 @@ export function escapeHtml(value) {
     }[c]))
 }
 
+export function labelAttrs(value) {
+    const label = escapeHtml(value)
+    return `title="${label}" aria-label="${label}"`
+}
+
+export function setLabel(element, label) {
+    if (!label) {
+        element.removeAttribute('title')
+        element.removeAttribute('aria-label')
+        return
+    }
+    element.title = label
+    element.setAttribute('aria-label', label)
+}
+
 export function unique(list) {
     return Array.from(new Set(list.filter(Boolean)))
 }

@@ -327,9 +327,9 @@
                 })
 
                 def.label.textContent = ''
-                def.trigger.setAttribute('aria-label',
-                    App.i18n.t('control.theme.current') + ': ' + currentName + ', ' +
-                    App.i18n.t('control.theme.next') + ' ' + nextName)
+                def.trigger.title = App.i18n.t('control.theme.current') + ': ' + currentName + ', ' +
+                    App.i18n.t('control.theme.next') + ' ' + nextName
+                def.trigger.setAttribute('aria-label', def.trigger.title)
                 return
             }
 
@@ -338,7 +338,6 @@
 
             def.icon.textContent = ''
             def.label.textContent = name
-            def.trigger.setAttribute('aria-label', App.i18n.t(def.labelKey) + ': ' + name)
 
             const options = def.menu.querySelectorAll('.app-control-option')
 

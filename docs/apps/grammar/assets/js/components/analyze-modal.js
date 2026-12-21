@@ -15,6 +15,7 @@ export async function openAnalyzeModal({ langCode, langName = '' } = {}) {
 
     const field = createGhostInput({
         value: '',
+        label: '词形',
         lang: langCode,
         placeholder: '要分析的词形，如 λόγῳ / amāverant'
     })

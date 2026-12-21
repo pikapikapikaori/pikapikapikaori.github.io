@@ -1,4 +1,4 @@
-import { h, replace } from '../utils/dom.js'
+import { h, replace, labelAttrs } from '../utils/dom.js'
 import { appStore } from '../app-state.js'
 import { getLanguage } from '../data/languages.js'
 import { submitWord, editWord, fetchWord, queryWords } from '../services/word-service.js'
@@ -15,7 +15,7 @@ import { openCardOverlay } from '../components/card-overlay.js'
 import { createGhostInput } from '../components/ghost-input.js'
 import { createSelect } from '../components/select-field.js'
 import { meaningsOfSource, meaningRefLabel } from '../components/entry-lists.js'
-import { fieldRow } from '../components/form-field.js'
+import { fieldRow, syncFieldLabel } from '../components/form-field.js'
 import { bdiFragment, bdiNode, stripBdi } from '../utils/bdi.js'
 import { createTabBar, createTabGroup } from '../components/tabs.js'
 import { generateParadigm, previewStem } from '../models/paradigm-generate.js'
@@ -100,6 +100,7 @@ export default {
         function applyTerms() {
             const t = currentTerms()
             inflectionTypeLabelEl.textContent = t.inflectionType
+            syncFieldLabel(inflectionTypeLabelEl)
             inflectionLabel.placeholder = t.inflectionTypePlaceholder
             refreshStemsText()
             const extra = form.querySelector('.js-extra-forms-title')
@@ -107,6 +108,7 @@ export default {
 
             for (const el of form.querySelectorAll('[data-term]')) {
                 el.textContent = termText(el.dataset.term, el.dataset.termSuffix)
+                if (el.classList.contains('field__label')) syncFieldLabel(el)
             }
             renderMeanings()
             renderInflections()
@@ -224,6 +226,10 @@ export default {
             }).el
         }
 
+        function inputAttrs(placeholder) {
+            return { placeholder, ...labelAttrs(placeholder) }
+        }
+
         function indexCell() {
             return h('span', { class: 'word-form__index' })
         }
@@ -280,9 +286,7 @@ export default {
         function refreshLookupBtn() {
             const has = Boolean(lemmaInput.value.trim()) && loadedSources.length > 0
             lookupBtn.disabled = !has
-            lookupBtn.title = has
-                ? '从外部来源查询'
-                : '请先填写基本形态'
+            lookupBtn.setAttribute('aria-description', has ? '从外部来源查询' : '请先填写基本形态')
         }
 
         const posSelect = h('select', {
@@ -658,6 +662,7 @@ export default {
             const base = currentBasePart()
             lemmaInput.placeholder = t.lemma.placeholder
             stemsLabelEl.textContent = base?.label || t.stems.label
+            syncFieldLabel(stemsLabelEl)
             stemsHintEl.replaceChildren(hintText(base?.hint || t.stems.hint))
             principalInput.placeholder = base?.placeholder || t.stems.placeholder
         }
@@ -828,11 +833,11 @@ export default {
             const hasStem = !!normalizeStem(principalInput.value) || !!derivedBase()
             const missing = missingRequiredParts(spec)
             generateBtn.disabled = !canGenerate || !hasStem || missing.length > 0
-            if (!canGenerate) generateBtn.title = '该变格、变位类型还没有自动生成规则'
-            else if (!hasStem) generateBtn.title = '请先填写：词干'
-            else if (missing.length) generateBtn.title = `请先填写：${missing.join('、')}`
-            else generateBtn.title = '按词干和词尾规则自动填表（会覆盖已填内容）'
-            generateHint.textContent = generateBtn.disabled ? generateBtn.title : ''
+            if (!canGenerate) generateHint.textContent = '该变格、变位类型还没有自动生成规则'
+            else if (!hasStem) generateHint.textContent = '请先填写：词干'
+            else if (missing.length) generateHint.textContent = `请先填写：${missing.join('、')}`
+            else generateHint.textContent = ''
+            generateBtn.setAttribute('aria-description', generateHint.textContent || '按词干和词尾规则自动填表（会覆盖已填内容）')
             return missing
         }
 
@@ -1274,6 +1279,7 @@ export default {
                         }).el,
                         h('select', {
                             class: 'select',
+                            ...labelAttrs('含义语言'),
                             onchange: (e) => { m.lang = e.target.value }
                         },
                         h('option', { value: 'zh', selected: m.lang === 'zh' }, '中文'),
@@ -1281,7 +1287,7 @@ export default {
                         ),
                         h('button', {
                             class: 'btn btn--sm word-form__cell--remove', type: 'button',
-                            title: '删除该含义',
+                            ...labelAttrs('删除该含义'),
                             onclick: () => {
                                 data.meanings.splice(idx, 1)
                                 if (!data.meanings.length) {
@@ -1322,12 +1328,12 @@ export default {
                     list.appendChild(h('div', { class: 'word-form__item word-form__item--inflection' },
                         indexCell(),
                         h('input', {
-                            class: 'input', placeholder: currentTerms().inflectionGroupPlaceholder, value: it.group || '',
+                            class: 'input', ...inputAttrs(currentTerms().inflectionGroupPlaceholder), value: it.group || '',
                             dataset: { space: edgeSpace },
                             oninput: (e) => { it.group = e.target.value }
                         }),
                         h('input', {
-                            class: 'input', placeholder: currentTerms().inflectionLabelPlaceholder, value: it.label,
+                            class: 'input', ...inputAttrs(currentTerms().inflectionLabelPlaceholder), value: it.label,
                             dataset: { space: edgeSpace },
                             oninput: (e) => { it.label = e.target.value }
                         }),
@@ -1344,7 +1350,7 @@ export default {
                         })),
                         h('button', {
                             class: 'btn btn--sm word-form__cell--remove', type: 'button',
-                            title: '删除该形式',
+                            ...labelAttrs('删除该形式'),
                             onclick: () => {
                                 data.inflections.splice(idx, 1)
                                 renderInflections()
@@ -1407,13 +1413,13 @@ export default {
                             }
                         })),
                         h('input', {
-                            class: 'input', placeholder: currentTerms().collocationGlossPlaceholder, value: it.gloss,
+                            class: 'input', ...inputAttrs(currentTerms().collocationGlossPlaceholder), value: it.gloss,
                             dataset: { space: edgeSpace },
                             oninput: (e) => { it.gloss = e.target.value }
                         }),
                         h('button', {
                             class: 'btn btn--sm word-form__cell--remove', type: 'button',
-                            title: '删除该搭配',
+                            ...labelAttrs('删除该搭配'),
                             onclick: () => { data.collocations.splice(idx, 1); render() }
                         }, '✕')
                     ))
@@ -1530,12 +1536,12 @@ export default {
                             }
                         })),
                         h('input', {
-                            class: 'input', placeholder: currentTerms().exampleCitationPlaceholder, value: it.citation,
+                            class: 'input', ...inputAttrs(currentTerms().exampleCitationPlaceholder), value: it.citation,
                             dataset: { space: edgeSpace },
                             oninput: (e) => { it.citation = e.target.value }
                         }),
                         h('input', {
-                            class: 'input word-form__cell--translation', placeholder: currentTerms().exampleTranslationPlaceholder, value: it.translation,
+                            class: 'input word-form__cell--translation', ...inputAttrs(currentTerms().exampleTranslationPlaceholder), value: it.translation,
                             dataset: { space: edgeSpace },
                             oninput: (e) => { it.translation = e.target.value }
                         }),
@@ -1549,7 +1555,7 @@ export default {
                         }),
                         h('button', {
                             class: 'btn btn--sm word-form__cell--remove', type: 'button',
-                            title: '删除该例句',
+                            ...labelAttrs('删除该例句'),
                             onclick: () => { data.examples.splice(idx, 1); renderExamples() }
                         }, '✕')
                     ))
@@ -1638,7 +1644,7 @@ export default {
                         h('button', {
                             class: 'chip__remove',
                             type: 'button',
-                            'aria-label': `移除 ${lemma}`,
+                            ...labelAttrs(`移除 ${lemma}`),
                             onclick: () => {
                                 data.derivatives = data.derivatives.filter((x) => x !== lemma)
                                 renderSelected()

@@ -1,4 +1,4 @@
-import { h, replace } from '../utils/dom.js'
+import { h, replace, labelAttrs } from '../utils/dom.js'
 import { appStore } from '../app-state.js'
 import { getLanguage } from '../data/languages.js'
 import {
@@ -167,7 +167,7 @@ export default {
                             class: 'btn btn--primary split-btn__caret', type: 'button',
                             'aria-haspopup': 'menu',
                             'aria-expanded': 'false',
-                            'aria-label': '更多添加方式',
+                            ...labelAttrs('更多添加方式'),
                             onclick: (e) => openSelectMenu({
                                 anchor: e.currentTarget,
                                 owner: e.currentTarget,
@@ -204,6 +204,7 @@ export default {
         function renderToolbar() {
             searchField = createGhostInput({
                 value: state.q,
+                label: '搜索生词',
                 lang,
                 dataset: { space: edgeSpace },
                 placeholder: '在本语言内搜索…',
@@ -215,6 +216,7 @@ export default {
             })
 
             const scopeSelect = h('select', {
+                ...labelAttrs('搜索范围'),
                 class: 'select',
                 style: { width: '120px' },
                 onchange: (e) => {
@@ -228,6 +230,7 @@ export default {
             }, s.label)))
 
             const posSelect = h('select', {
+                ...labelAttrs('词性筛选'),
                 class: 'select',
                 style: { width: '140px' },
                 onchange: (e) => {
@@ -244,6 +247,7 @@ export default {
             )
 
             const sortSelect = h('select', {
+                ...labelAttrs('排序方式'),
                 class: 'select',
                 style: { width: '140px' },
                 onchange: (e) => {
@@ -261,7 +265,6 @@ export default {
             const orderBtn = h('button', {
                 class: 'btn',
                 type: 'button',
-                title: '切换排序方向',
                 onclick: () => {
                     state.sortOrder = state.sortOrder === 'asc' ? 'desc' : 'asc'
                     state.page = 1
@@ -270,6 +273,7 @@ export default {
             }, state.sortOrder === 'asc' ? '↑ 升序' : '↓ 降序')
 
             const sizeSelect = h('select', {
+                ...labelAttrs('每页卡片数'),
                 class: 'select',
                 style: { width: '110px' },
                 onchange: (e) => {

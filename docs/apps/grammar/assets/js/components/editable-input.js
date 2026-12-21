@@ -1,4 +1,4 @@
-import { h } from '../utils/dom.js'
+import { h, labelAttrs } from '../utils/dom.js'
 import { bdiNode, hasScript } from '../utils/bdi.js'
 import { applyRange, caretOffsetIn, moveCaretTo } from '../utils/caret.js'
 import { cleanSpace, filterTyping } from '../utils/space-filter.js'
@@ -10,6 +10,7 @@ export function createEditableInput({
     dir = null,
     className = 'input',
     placeholder = '',
+    label = null,
     dataset = null,
     disabled = false,
     onInput = null,
@@ -25,6 +26,7 @@ export function createEditableInput({
         class: classes.join(' '),
         contenteditable: 'true',
         role: 'textbox',
+        ...labelAttrs(label),
         'aria-multiline': 'false',
         tabindex: '0',
         spellcheck: 'false',

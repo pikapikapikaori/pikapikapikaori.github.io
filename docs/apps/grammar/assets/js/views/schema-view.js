@@ -1,4 +1,4 @@
-import { h, replace } from '../utils/dom.js'
+import { h, replace, labelAttrs } from '../utils/dom.js'
 import { appStore, setNavContext } from '../app-state.js'
 import { setBreadcrumbs } from '../utils/breadcrumbs.js'
 import { renderMarkdown, scanHeadings } from '../utils/markdown.js'
@@ -83,7 +83,7 @@ function render(main, { title, docs, index, doc, anchor }) {
         type: 'button',
         'aria-haspopup': 'menu',
         'aria-expanded': 'false',
-        'aria-label': '更多导出方式',
+        ...labelAttrs('更多导出方式'),
         onclick: (e) => openSelectMenu({
             anchor: e.currentTarget,
             owner: e.currentTarget,

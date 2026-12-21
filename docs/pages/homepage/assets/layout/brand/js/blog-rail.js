@@ -15,18 +15,19 @@ function followFor(p) {
 
 function renderPost(p) {
     const esc = utils.escapeHtml
+    const title = esc(p.title)
+    const label = p.cover ? ' title="' + title + '" aria-label="' + title + '"' : ''
     const img = p.cover
-        ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy" ' +
-        'decoding="async" referrerpolicy="no-referrer" ' +
-        'onerror="this.remove()">'
+        ? '<img src="' + esc(p.cover) + '" alt="' + title + '" loading="lazy" ' +
+        'decoding="async" referrerpolicy="no-referrer">'
         : ''
 
     return '<article class="post-card">' +
-        '<a href="' + esc(p.link) + '">' +
+        '<a href="' + esc(p.link) + '"' + label + '>' +
         '<div class="post-cover">' + img + '</div>' +
         '<div class="post-body">' +
         (p.date ? '<time>' + esc(p.date) + '</time>' : '') +
-        '<h3>' + esc(p.title) + '</h3>' +
+        '<h3>' + title + '</h3>' +
         '<p>' + esc(p.excerpt) + (p.excerpt ? '…' : '') + '</p>' +
         '</div>' +
         '</a>' +
@@ -48,6 +49,14 @@ export function createBlogRail(options) {
     let resizeObserver = null
     let loadSeq = 0
     let disposed = false
+
+    function onCoverError(event) {
+        const link = event.target.closest('.post-card a')
+        if (!link) return
+        link.removeAttribute('title')
+        link.removeAttribute('aria-label')
+        event.target.remove()
+    }
 
     function sizeFn() {
         const last = rail.lastElementChild
@@ -152,6 +161,7 @@ export function createBlogRail(options) {
         })
     }
 
+    rail.addEventListener('error', onCoverError, true)
     doLoad(app.i18n.get())
 
     return {
@@ -161,6 +171,7 @@ export function createBlogRail(options) {
         destroy: function () {
             disposed = true
             loadSeq++
+            rail.removeEventListener('error', onCoverError, true)
             if (resizeObserver) resizeObserver.disconnect()
             if (pin) pin.destroy()
             rail.innerHTML = ''

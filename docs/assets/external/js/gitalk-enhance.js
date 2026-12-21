@@ -1,5 +1,5 @@
 import { isSingleKey, makeButtonLike } from '../../js/utils/keyboard.js'
-import { setAttrs } from '../../js/utils/dom.js'
+import { setAttrs, setImageLabels } from '../../js/utils/dom.js'
 import { calLocalized } from '../../js/utils/localization.js'
 import { getMediaSrc } from '../../js/plugins/markdownHelper.js'
 
@@ -130,7 +130,7 @@ function proxyGitalkReads(component, signal) {
     }
 }
 
-function attachGitalkInteraction(container, language, component) {
+function attachGitalkInteraction(container, language, component, text) {
     if (!container) return function () {}
 
     const controller = new AbortController()
@@ -303,10 +303,14 @@ function attachGitalkInteraction(container, language, component) {
         const login = container.querySelector('.gt-btn-login')
         enhanceAction(container.querySelector('.gt-avatar-github'), login?.textContent.trim())
 
-        for (const image of container.querySelectorAll('.gt-avatar img')) {
-            const label = image.alt.replace(/^@/, '').replace(/ avatar$/, '') + ' avatar'
-            const parent = image.closest('a[title][aria-label], button[title][aria-label]')
-            setAttrs(image, { alt: label, title: parent ? null : label, 'aria-label': parent ? null : label })
+        for (const image of container.querySelectorAll('.gt-avatar img[alt^="@"]')) {
+            const name = image.alt.slice(1)
+            const label = window.$i18n.replace(text.avatar, { name })
+            setAttrs(image, { alt: label, title: label, 'aria-label': label })
+        }
+
+        for (const image of container.querySelectorAll('.markdown-body img')) {
+            setImageLabels(image, text.commentImage)
         }
 
         const userName = container.querySelector('.gt-user-inner .gt-user-name')
@@ -454,7 +458,8 @@ const gitalkProvider = {
                 id: ctx.vm.route.path,
             })
             const component = gitalk.render(container.id)
-            detachInteraction = attachGitalkInteraction(container, language, component)
+            const text = calLocalized(ctx.config.commentConfig.localization, ctx.vm.route.path)
+            detachInteraction = attachGitalkInteraction(container, language, component, text)
         })
     },
 

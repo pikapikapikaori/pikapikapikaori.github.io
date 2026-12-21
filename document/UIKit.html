@@ -743,11 +743,12 @@
                         <th scope="row" data-en="Dropdown · Single select">下拉选择框 · 单选</th>
                         <td>
                             <div class="choice">
-                                <button type="button" role="combobox" aria-expanded="false" aria-label="排序" data-label-en="Sort order">
+                                <span id="sort-label" data-en="Sort order" hidden>排序</span>
+                                <button type="button" role="combobox" aria-expanded="false" aria-labelledby="sort-label">
                                     <span data-en="New">最新</span>
                                     <span class="choice-icon" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
                                 </button>
-                                <ul class="choice-list" id="sort" role="listbox" aria-label="排序" data-label-en="Sort order" inert>
+                                <ul class="choice-list" id="sort" role="listbox" aria-labelledby="sort-label" inert>
                                     <li role="option" aria-selected="true"><span data-en="New">最新</span></li>
                                     <li role="option" aria-selected="false"><span data-en="Old">最早</span></li>
                                     <li role="option" aria-selected="false"><span data-en="Top">热门</span></li>
@@ -759,7 +760,7 @@
                         <th scope="row" data-en="Dropdown · Multi-select">下拉选择框 · 多选</th>
                         <td>
                             <div class="choice">
-                                <button type="button" aria-expanded="false" aria-label="分类" data-label-en="Categories">
+                                <button type="button" aria-expanded="false" aria-describedby="categories">
                                     <span>1/3</span>
                                     <span class="choice-icon" aria-hidden="true"><svg><use href="#i-down"/></svg></span>
                                 </button>
@@ -1275,6 +1276,7 @@
                 copy.dataset.state = state
                 copy.inert = true
                 copy.querySelector('.choice-list')?.remove()
+                copy.querySelector('#sort-label')?.remove()
                 const details = copy.querySelector('details')
                 if (details) details.open = state === 'active'
                 for (const control of copy.querySelectorAll('a, summary, button, input, .dot')) {
@@ -1522,7 +1524,6 @@
                 all.checked = count === options.length
                 all.indeterminate = count > 0 && !all.checked
                 button.firstElementChild.textContent = count + '/' + options.length
-                setLabel(button, localize('分类，已选 ' + count + ' 项', 'Categories, ' + count + ' selected'))
             }
             setupPopup(choice, list, open => {
                 if (open) all.focus({ preventScroll: true })
@@ -1593,7 +1594,7 @@
             const english = root.lang === 'en'
             language.textContent = english ? 'EN' : '中文'
             language.lang = root.lang
-            setLabel(language, localize('中文，切换至英文', 'English, switch to Chinese'))
+            language.setAttribute('aria-description', localize('切换至英文', 'Switch to Chinese'))
             for (const element of document.querySelectorAll('[data-en]')) {
                 if (!element.dataset.zh) element.dataset.zh = element.textContent
                 element.textContent = localize(element.dataset.zh, element.dataset.en)
@@ -1604,6 +1605,7 @@
                 if (control.matches('button, input, select, a')) setLabel(control, label)
                 else control.setAttribute('aria-label', label)
             }
+            for (const box of byId('categories').querySelectorAll('input')) setLabel(box, box.parentElement.textContent.trim())
             syncCategories()
             const sort = byId('sort')
             sort.previousElementSibling.firstElementChild.textContent = sort.querySelector('[aria-selected="true"]').textContent

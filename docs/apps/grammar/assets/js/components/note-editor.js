@@ -1,4 +1,4 @@
-import { h, replace } from '../utils/dom.js'
+import { h, replace, labelAttrs } from '../utils/dom.js'
 import { uid } from '../utils/id.js'
 import { gripIcon } from './icons.js'
 import {
@@ -187,6 +187,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
     function inputFor(block, { table = false } = {}) {
         const level = table ? 0 : indentLevel(block.source)
         return h('textarea', {
+            ...labelAttrs(table ? '笔记表格' : '笔记正文'),
             class: 'note-row__input' + (table ? ' note-row__input--table' : ''),
             rows: table ? String(Math.max(3, block.source.split('\n').length)) : '1',
             style: level ? { paddingLeft: `calc(var(--sp-2) + ${level} * 1.1em)` } : null,
@@ -207,7 +208,7 @@ export function createNoteEditor({ lines, lang, onSave = null, onStateChange = n
             type: 'button',
             tabindex: '-1',
             'aria-hidden': 'true',
-            title: '拖动换行（也可以按 Shift + 上下方向键）'
+            ...labelAttrs('拖动换行（也可以按 Shift + 上下方向键）')
         }, gripIcon())
         handle.addEventListener('pointerdown', (e) => startDrag(e, ids))
         return handle

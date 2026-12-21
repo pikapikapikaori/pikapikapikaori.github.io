@@ -9,8 +9,8 @@ import {
     pageSizeOptions, defaultPageSize,
     stateKey, href,
 } from '../config.js'
-import { sortItems, filterByRate, filterByTag, countByCategory } from '../model.js'
-import { escapeHtml, makeMenuButton } from '../dom.js'
+import { sortItems, filterByRate, filterByTag, countByCategory, itemName } from '../model.js'
+import { escapeHtml, labelAttrs, setLabel, makeMenuButton } from '../dom.js'
 import { closeMenu, openMenu } from './menu.js'
 
 let currentCat = ''
@@ -156,6 +156,7 @@ export function renderOverview() {
                     id="tag-input"
                     type="search"
                     placeholder="输入完整标签"
+                    ${labelAttrs('标签筛选')}
                     value="${escapeHtml(currentTagFilter)}"
                 >
                 </label>
@@ -262,8 +263,7 @@ function paintOrderButton(button) {
     const next = currentOrder === 'desc' ? 'asc' : 'desc'
     const label = `排序方向：${sortDirectionLabels[currentOrder]}（点击切换为${sortDirectionLabels[next]}）`
     button.innerHTML = sortDirectionIcons[currentOrder]
-    button.setAttribute('aria-label', label)
-    button.title = label
+    setLabel(button, label)
 }
 
 function renderGrid() {
@@ -296,13 +296,15 @@ function renderGrid() {
     container.innerHTML = `<div class="grid">
         ${slice.map(it => {
             const cover = it.images?.common || it.images?.medium || it.images?.grid || ''
+            const name = itemName(it)
             return `
-                <a class="card" href="${href.detail}?id=${it.id}&amp;category=${encodeURIComponent(it.cat)}&amp;sourceId=${encodeURIComponent(getCurrentSourceId())}&amp;username=${encodeURIComponent(state.data?.user?.username || '')}">
+                <a class="card" ${cover ? labelAttrs(name) : ''}
+                    href="${href.detail}?id=${it.id}&amp;category=${encodeURIComponent(it.cat)}&amp;sourceId=${encodeURIComponent(getCurrentSourceId())}&amp;username=${encodeURIComponent(state.data?.user?.username || '')}">
                     <div class="card-cover">
-                        ${cover ? `<img loading="lazy" src="${cover}" alt="">` : ''}
+                        ${cover ? `<img loading="lazy" src="${escapeHtml(cover)}" alt="${escapeHtml(name)}">` : ''}
                     </div>
                     <div class="card-body">
-                        <div class="card-name">${escapeHtml(it.nameCn || it.name)}</div>
+                        <div class="card-name">${escapeHtml(name)}</div>
                         <div class="card-meta">
                         <span class="card-rate">${it.rate > 0 ? '我 ' + it.rate + (getExternal().config.ratingSuffix || '') : '—'}</span>
                         <span class="card-score">${it.publicScore != null ? '均 ' + it.publicScore.toFixed(1) : ''}</span>
@@ -376,7 +378,7 @@ function pagerHtml(current, totalPages, total) {
             <span class="pager-jump">
                 跳至
                 <input type="number" class="pager-input" min="1" max="${totalPages}"
-                    value="${current}" inputmode="numeric" aria-label="跳转到指定页">
+                    value="${current}" inputmode="numeric" ${labelAttrs('跳转到指定页')}>
                 页
             </span>
             <span class="pager-info">第 ${current} / ${totalPages} 页 · 共 ${total} 条</span>

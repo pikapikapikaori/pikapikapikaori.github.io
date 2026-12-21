@@ -67,6 +67,8 @@
                 divider: ' · '
             },
             commentConfig: {
+                avatar: '{name} avatar',
+                commentImage: 'Comment image',
                 commentPages: 'Comment pagination',
                 prevComments: 'Previous page of comments',
                 nextComments: 'Next page of comments',

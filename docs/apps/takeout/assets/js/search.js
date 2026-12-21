@@ -1,8 +1,8 @@
 import { getCurrentSourceId } from './source-context.js'
 import { state } from './app.js'
-import { matchQuery } from './model.js'
+import { itemName, matchQuery } from './model.js'
 import { href } from './config.js'
-import { escapeHtml } from './dom.js'
+import { escapeHtml, labelAttrs } from './dom.js'
 
 let _controller = null
 
@@ -38,15 +38,20 @@ export function initSearch() {
             return
         }
         panel.hidden = false
-        panel.innerHTML = hits.map(it => `
-            <a class="search-hit" href="${href.detail}?id=${it.id}&amp;category=${encodeURIComponent(it.cat)}&amp;sourceId=${encodeURIComponent(getCurrentSourceId())}&amp;username=${encodeURIComponent(state.data?.user?.username || '')}">
-                ${it.images?.grid || it.images?.small ? `<img src="${it.images.grid || it.images.small}" alt="">` : ''}
-                <div class="search-hit-body">
-                <div class="search-hit-name">${escapeHtml(it.nameCn || it.name)}</div>
-                <div class="search-hit-sub">${escapeHtml(it.name)}</div>
-                </div>
-            </a>
-        `).join('')
+        panel.innerHTML = hits.map(it => {
+            const cover = it.images?.grid || it.images?.small
+            const name = itemName(it)
+            return `
+                <a class="search-hit" ${cover ? labelAttrs(name) : ''}
+                    href="${href.detail}?id=${it.id}&amp;category=${encodeURIComponent(it.cat)}&amp;sourceId=${encodeURIComponent(getCurrentSourceId())}&amp;username=${encodeURIComponent(state.data?.user?.username || '')}">
+                    ${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(name)}">` : ''}
+                    <div class="search-hit-body">
+                        <div class="search-hit-name">${escapeHtml(name)}</div>
+                        <div class="search-hit-sub">${escapeHtml(it.name)}</div>
+                    </div>
+                </a>
+            `
+        }).join('')
     })
 
     input.addEventListener('keydown', (e) => {

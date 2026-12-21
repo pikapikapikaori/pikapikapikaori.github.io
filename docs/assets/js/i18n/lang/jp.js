@@ -54,6 +54,8 @@
                 divider: ' ・ '
             },
             commentConfig: {
+                avatar: '{name}のアバター',
+                commentImage: 'コメントの画像',
                 commentPages: 'コメントのページ送り',
                 prevComments: '前のコメントページ',
                 nextComments: '次のコメントページ',

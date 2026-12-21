@@ -1,4 +1,4 @@
-import { h } from '../utils/dom.js'
+import { h, setLabel } from '../utils/dom.js'
 import { breveLangs } from '../config/config.js'
 import { romanKey, breveKey, getBool, setBool } from '../store/local-storage.js'
 
@@ -47,7 +47,6 @@ export function createPageTools({ lang, toRoman = null, onChange = null, onBreve
     const romanBtn = h('button', {
         class: 'page-tools__btn',
         type: 'button',
-        title: toRoman ? '显示转写' : '这门语言没有转写',
         'aria-pressed': romanOn ? 'true' : 'false',
         disabled: !toRoman,
         onclick: () => {
@@ -63,7 +62,6 @@ export function createPageTools({ lang, toRoman = null, onChange = null, onBreve
         ? h('button', {
             class: 'page-tools__btn' + (breveOn ? ' page-tools__btn--on' : ''),
             type: 'button',
-            title: breveOn ? '隐藏短音符' : '显示短音符',
             'aria-pressed': breveOn ? 'true' : 'false',
             onclick: () => {
                 breveOn = !breveOn
@@ -78,15 +76,17 @@ export function createPageTools({ lang, toRoman = null, onChange = null, onBreve
         if (!breveBtn) return
         breveBtn.setAttribute('aria-pressed', breveOn ? 'true' : 'false')
         breveBtn.classList.toggle('page-tools__btn--on', breveOn)
-        breveBtn.title = breveOn ? '隐藏短音符' : '显示短音符'
+        setLabel(breveBtn, breveOn ? '隐藏短音符' : '显示短音符')
     }
 
     function sync() {
+        setLabel(romanBtn, romanOn ? '显示原文' : '显示转写')
         romanBtn.setAttribute('aria-pressed', romanOn ? 'true' : 'false')
         romanBtn.classList.toggle('page-tools__btn--on', romanOn)
         romanBtn.textContent = romanOn ? 'A' : '文'
     }
     sync()
+    syncBreve()
 
     function onScroll() {
         const limit = (scroller === window ? window.innerHeight : scroller.clientHeight) * 0.8

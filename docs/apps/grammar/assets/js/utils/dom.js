@@ -8,6 +8,14 @@ export function h(tag, props = null, ...children) {
     return el
 }
 
+export function labelAttrs(label) {
+    return { title: label, 'aria-label': label }
+}
+
+export function setLabel(el, label) {
+    applyProps(el, labelAttrs(label))
+}
+
 export function svg(tag, props = null, ...children) {
     const el = document.createElementNS(svgNs, tag)
     if (props) {

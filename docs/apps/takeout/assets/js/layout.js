@@ -6,9 +6,10 @@ import { beginLoading } from './ui/loading.js'
 import { navigate } from './router.js'
 import { getExternal, sourceOptions } from './external.js'
 import { getCurrentSourceId } from './source-context.js'
-import { escapeHtml } from './dom.js'
+import { escapeHtml, labelAttrs, setLabel } from './dom.js'
 
 const headerEvents = new AbortController()
+const narrow = matchMedia('(max-width: 768px)')
 let layoutReady = false
 let activeNav = 'collection'
 let closeDataSource = null
@@ -38,16 +39,16 @@ function buildHeader() {
                 <a class="nav-item" data-nav="about" href="${href.about}">关于</a>
             </nav>
             <div class="header-search">
-                <input type="search" id="global-search" placeholder="搜索收藏" autocomplete="off" aria-label="搜索收藏">
+                <input type="search" id="global-search" placeholder="搜索收藏" autocomplete="off" ${labelAttrs('搜索收藏')}>
                 <div id="global-search-panel" class="search-panel" hidden></div>
             </div>
             <div class="header-actions">
-                <button type="button" id="theme-btn" class="icon-btn" title="主题：自动" aria-label="主题：自动">${themeIcons.auto}</button>
+                <button type="button" id="theme-btn" class="icon-btn"></button>
                 <div class="user-menu" id="user-menu" hidden>
                     <button type="button" class="user-trigger" id="user-trigger" aria-haspopup="true" aria-expanded="false">
-                        <img id="user-avatar" alt="">
+                        <img id="user-avatar" alt="用户头像" hidden>
                         <span id="user-nickname"></span>
-                        <span class="caret">▾</span>
+                        <span class="caret" aria-hidden="true">▾</span>
                     </button>
                     <div class="user-panel" id="user-panel" hidden>
                         <button type="button" class="user-logout" id="user-logout">退出当前查看用户</button>
@@ -89,6 +90,7 @@ function buildHeader() {
     paintSourceMenus()
     sourceOptions().then(options => { availableSources = options; paintSourceMenus() }).catch(() => {})
     bindUserMenu()
+    narrow.addEventListener('change', updateUserLabel, { signal: headerEvents.signal })
 }
 
 function paintNav() {
@@ -97,24 +99,30 @@ function paintNav() {
     })
 }
 
+function updateUserLabel() {
+    const trigger = document.getElementById('user-trigger')
+    const hasAvatar = !document.getElementById('user-avatar').hidden
+    const nickname = document.getElementById('user-nickname').textContent
+    setLabel(trigger, nickname && (hasAvatar || narrow.matches) ? nickname + '的用户菜单' : null)
+}
+
 function paintUserMenu() {
     const menu = document.getElementById('user-menu')
     const user = state.data?.user
     menu.hidden = !user
     document.querySelector('.header-search').hidden = !user
-    if (!user) {
-        closeSearch()
-        return
-    }
+    if (!user) closeSearch()
     const avatar = document.getElementById('user-avatar')
     const nickname = document.getElementById('user-nickname')
-    const original = user.avatar?.small || user.avatar?.medium || ''
+    const name = String(user?.nickname || '').trim() || user?.username || '用户'
+    const original = user?.avatar?.small || user?.avatar?.medium || ''
     const src = getExternal().model.displayAvatarUrl?.(original) ?? original
     avatar.hidden = !src
     if (src) avatar.src = src
     else avatar.removeAttribute('src')
-    avatar.alt = user.nickname || user.username || ''
-    nickname.textContent = user.nickname || user.username || '用户'
+    avatar.alt = name + '的头像'
+    nickname.textContent = user ? name : ''
+    updateUserLabel()
 }
 
 function paintSourceMenus() {
@@ -123,8 +131,9 @@ function paintSourceMenus() {
     brand.textContent = external.config.brandName
     const sources = document.getElementById('source-picker-pop')
     sources.innerHTML = availableSources.map(item => `
-        <button type="button" class="datasrc-item" data-source-id="${escapeHtml(item.sourceId)}" ${item.sourceId === getCurrentSourceId() ? 'disabled' : ''}>
-            ${item.icon ? `<span class="datasrc-ico"><img src="${escapeHtml(item.icon)}" alt=""></span>` : ''}<strong>${escapeHtml(item.label)}</strong>
+        <button type="button" class="datasrc-item" data-source-id="${escapeHtml(item.sourceId)}" ${item.sourceId === getCurrentSourceId() ? 'disabled' : ''}
+            ${item.icon ? labelAttrs(item.label) : ''}>
+            ${item.icon ? `<span class="datasrc-ico"><img src="${escapeHtml(item.icon)}" alt="${escapeHtml(item.label)}"></span>` : ''}<strong>${escapeHtml(item.label)}</strong>
         </button>
     `).join('')
     const acquire = document.getElementById('datasrc-pop')
@@ -221,9 +230,7 @@ function bindThemeButton() {
     const button = document.getElementById('theme-btn')
     const update = () => {
         const mode = getTheme()
-        const label = '主题：' + themeLabels[mode]
-        button.title = label
-        button.setAttribute('aria-label', label)
+        setLabel(button, '主题：' + themeLabels[mode])
         button.innerHTML = mode === 'dark' ? themeIcons.dark : mode === 'light' ? themeIcons.light : themeIcons.auto
     }
     update()

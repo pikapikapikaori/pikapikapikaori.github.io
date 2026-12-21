@@ -121,13 +121,15 @@ Dates in project data files are stored as UTC+8.
 | Images | Add | Add | Add |
 | Videos and iframes | — | Add | Add |
 | Links without text | — | Add | Add |
-| Image links | — | Add | Add to the link |
+| Image links and image buttons | — | Add | Add |
 | Buttons without text | — | Add | Add |
 | Links and buttons with text | — | Omit | Omit |
 | Input fields | — | Add | Add |
 | Mermaid diagrams | — | Use SVG `<title>` | Use `aria-labelledby` |
 
-Use the same value for `alt`, `title`, and `aria-label` on the same element. When the enclosing link or button already has `title` and `aria-label`, add only `alt` to the image.
+Every `<img>` needs nonempty `alt` text. When the enclosing link or button already has `title` and `aria-label`, add only `alt` to the image. Keep these attributes identical on each element and update them together when the language, content, or action changes.
+
+Treat buttons that use letters or symbols as icons (such as `B`, `h1`, `文`, and `Ă`) as buttons without text. The same rule applies to buttons that contain only numbers, symbols, or a combination of the two.
 
 Define the diagram title and description with `accTitle` and `accDescr` so Mermaid can generate the SVG `<title>` and `<desc>` elements and the `aria-labelledby` and `aria-describedby` attributes.
 

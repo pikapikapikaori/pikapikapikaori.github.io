@@ -409,6 +409,7 @@ function plugin(hook, vm) {
 
         function resetViewer(restoreScroll, restoreFocus) {
             closing = false
+            if (zoom) zoom.onfinish = null
             zoom = null
             backdrop.cancel()
             backdrop = null
@@ -531,7 +532,7 @@ function plugin(hook, vm) {
             if (isIgnoredExternalImage?.(img)) addClass(img, ignoreViewFullImageClass)
             if (isIgnoredImage(img)) continue
 
-            const label = text.viewImage.replace('{name}', () => img.alt)
+            const label = window.$i18n.replace(text.viewImage, { name: img.alt })
             const button = createEl('button', {
                 className: imageButtonClass,
                 attrs: { type: 'button', title: label, 'aria-label': label }

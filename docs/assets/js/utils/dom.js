@@ -162,6 +162,17 @@ export function setAttrs(el, attrs) {
     })
 }
 
+export function setImageLabels(image, fallback) {
+    const parent = image.closest('a, button, [role="link"], [role="button"]')
+    const alt = image.alt.trim() || image.title.trim() || image.getAttribute('aria-label')?.trim() ||
+        image.closest('figure')?.querySelector('figcaption')?.textContent.trim() || fallback
+    if (parent) {
+        const label = parent.getAttribute('aria-label')?.trim() || parent.title.trim() || parent.textContent.trim() || alt
+        setAttrs(parent, { title: label, 'aria-label': label })
+    }
+    setAttrs(image, { alt, title: parent ? null : alt, 'aria-label': parent ? null : alt })
+}
+
 export function getData(el, key, fallback = null) {
     const value = el?.dataset?.[key]
 

@@ -44,6 +44,7 @@ function createShot(App, spec, photo) {
     link.draggable = false
     link.dataset.photoId = photo.id
     link.dataset.realHref = photo.link || ''
+    link.title = caption
     link.setAttribute('aria-label', caption)
 
     if (photo.link) {
@@ -203,7 +204,6 @@ function buildLightbox() {
 
     const img = document.createElement('img')
     img.className = 'pg-lb-img'
-    img.alt = ''
 
     const caption = document.createElement('figcaption')
     caption.className = 'pg-lb-caption'
@@ -224,13 +224,12 @@ function buildLightbox() {
 
     caption.appendChild(text)
     caption.appendChild(source)
-    frame.appendChild(img)
     frame.appendChild(caption)
     el.appendChild(scrim)
     el.appendChild(frame)
     el.appendChild(close)
 
-    return { el: el, close: close, img: img, text: text, source: source }
+    return { el: el, close: close, frame: frame, img: img, text: text, source: source }
 }
 
 export default {
@@ -384,8 +383,8 @@ export default {
             const dialogText = App.i18n.t('common.lightbox.aria') || ''
 
             lightbox.close.textContent = closeText
-            lightbox.close.setAttribute('aria-label', closeText)
             lightbox.el.setAttribute('aria-label', dialogText)
+            if (currentPhotoId) syncPhoto(findShot(track, currentPhotoId))
         }
 
         function syncSource(href) {
@@ -401,36 +400,26 @@ export default {
             }
         }
 
-        function syncOpenLightbox() {
-            if (lightbox.el.hidden || !currentPhotoId) return
+        function syncPhoto(trigger) {
+            const img = trigger?.querySelector('img')
+            if (!img) return false
 
-            const trigger = findShot(track, currentPhotoId)
-            if (!trigger) return
-
-            const img = trigger.querySelector('img')
-            if (img) {
-                lightbox.img.src = img.currentSrc || img.src
-                lightbox.img.alt = img.alt
-            }
-
-            lightbox.text.textContent = captionOf(App, currentPhotoId)
+            lightbox.img.src = img.currentSrc || img.src
+            lightbox.img.alt = img.alt
+            lightbox.img.title = img.alt
+            lightbox.img.setAttribute('aria-label', img.alt)
+            lightbox.text.textContent = img.alt
             syncSource(trigger.dataset.realHref || '')
+            return true
         }
 
         function openLightbox(trigger) {
-            if (!lightbox.el.hidden) return
-
-            const img = trigger.querySelector('img')
-            if (!img) return
+            if (!lightbox.el.hidden || !syncPhoto(trigger)) return
 
             currentPhotoId = trigger.dataset.photoId || ''
             lastTrigger = trigger
 
-            lightbox.img.src = img.currentSrc || img.src
-            lightbox.img.alt = img.alt
-            lightbox.text.textContent = captionOf(App, currentPhotoId)
-            syncSource(trigger.dataset.realHref || '')
-
+            lightbox.frame.prepend(lightbox.img)
             lightbox.el.hidden = false
             document.documentElement.classList.add('pg-lightbox-open')
             lightbox.close.focus()
@@ -443,8 +432,8 @@ export default {
             const id = currentPhotoId
 
             lightbox.el.hidden = true
+            lightbox.img.remove()
             lightbox.img.removeAttribute('src')
-            lightbox.img.alt = ''
             document.documentElement.classList.remove('pg-lightbox-open')
             lastTrigger = null
             currentPhotoId = ''
@@ -641,7 +630,6 @@ export default {
             track.scrollLeft = left
             updateProgress()
             syncLabels()
-            syncOpenLightbox()
         }
 
         function onNarrowChange() {
@@ -659,7 +647,6 @@ export default {
             fitUnit()
             updateProgress()
             syncLabels()
-            syncOpenLightbox()
         }
 
         const unsubscribeLang = App.i18n.onChange(rebuild)

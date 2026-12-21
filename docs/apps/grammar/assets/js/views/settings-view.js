@@ -1,4 +1,4 @@
-import { h, replace } from '../utils/dom.js'
+import { h, replace, labelAttrs, setLabel } from '../utils/dom.js'
 import { appStore, setSettings, setUser } from '../app-state.js'
 import { getSettings, saveSettings } from '../store/settings-store.js'
 import { exportUser, importUser } from '../services/import-export-service.js'
@@ -145,6 +145,7 @@ export default {
                     '选择文件',
                     h('input', {
                         type: 'file',
+                        ...labelAttrs('导入 JSON'),
                         accept: '.json,application/json',
                         hidden: true,
                         onchange: doImportFile
@@ -183,6 +184,8 @@ export default {
         }
 
         function row(label, desc, control) {
+            const input = control?.matches('input, select') ? control : control?.querySelector('select')
+            if (input) setLabel(input, label)
             return h('div', { class: 'settings-row' },
                 h('div', { style: { minWidth: 0, flex: '1 1 240px' } },
                     h('div', { class: 'settings-row__label' }, label),
@@ -239,6 +242,7 @@ export default {
 
             const fileInput = h('input', {
                 type: 'file',
+                ...labelAttrs('选择本地字体'),
                 accept: '.woff2,.woff,.ttf,.otf,font/*',
                 hidden: true,
                 onchange: async (e) => {

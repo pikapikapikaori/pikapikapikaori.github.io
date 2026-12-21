@@ -116,7 +116,7 @@ export function openCardOverlay(word, opts = {}) {
             h(canPosRef ? 'button' : 'span', {
                 class: 'badge' + (canPosRef ? ' badge--accent badge--clickable' : ''),
                 type: canPosRef ? 'button' : null,
-                title: canPosRef ? '查看该词性的语法' : null,
+                'aria-description': canPosRef ? '查看该词性的语法' : null,
                 onclick: canPosRef
                     ? (e) => { e.stopPropagation(); wrappedGrammarRef(posGrammarRef) }
                     : null

@@ -143,7 +143,6 @@ const welcomeView = {
             const schemaBtn = h('button', {
                 class: 'btn btn--sm',
                 type: 'button',
-                title: '查看 JSON 的数据格式',
                 onclick: () => {
                     close()
                     location.hash = '#/schema/user'

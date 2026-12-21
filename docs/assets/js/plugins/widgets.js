@@ -121,6 +121,7 @@ export const widgetItemClass = 'page-right-tools-widgets-span'
 export const widgetPopupClass = 'page-right-popups'
 export const widgetHiddenClass = 'page-right-tools-widgets-span-disappear'
 export const progressWidgetId = 'progress-span'
+export let themeLayoutReady = Promise.resolve()
 
 class Widget {
     constructor(options = {}) {
@@ -1220,7 +1221,8 @@ function plugin(hook, vm) {
         themeRendered = true
         themeRenderQueued = false
 
-        return renderTheme()
+        themeLayoutReady = renderTheme()
+        return themeLayoutReady
     }
 
     let syncFontPickerActiveBtn = function (px) {
@@ -1746,7 +1748,7 @@ function plugin(hook, vm) {
         syncLabels(localized)
 
         if (themeRendered) {
-            renderTheme()
+            themeLayoutReady = renderTheme()
             return
         }
 
@@ -1756,7 +1758,7 @@ function plugin(hook, vm) {
 
         const generation = themeRenderGeneration
 
-        Promise.resolve(restorePromise)
+        const firstRender = Promise.resolve(restorePromise)
             .catch(function () {
             })
             .then(function () {
@@ -1766,6 +1768,7 @@ function plugin(hook, vm) {
                 themeRenderQueued = false
                 return renderTheme()
             })
+        if (getThemeGroup()?.js) themeLayoutReady = firstRender
     })
 }
 

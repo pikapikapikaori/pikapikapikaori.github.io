@@ -121,15 +121,22 @@
             color: var(--global-surface-hollow-text-rest);
             transition: var(--global-transition-color);
         }
-        .icon:enabled:hover {
+        .icon:hover {
             background-color: var(--global-surface-hollow-hover);
             color: var(--global-surface-hollow-text-hover);
             border: var(--global-surface-hollow-border-hover);
         }
-        .icon:enabled:active {
+        .icon:active {
             background-color: var(--global-surface-hollow-press);
             color: var(--global-surface-hollow-text-press);
             border: var(--global-surface-hollow-border-press);
+        }
+        .icon:disabled {
+            border: var(--global-surface-hollow-border-disabled);
+            background-color: var(--global-surface-hollow-disabled);
+            color: var(--global-surface-hollow-text-disabled);
+            cursor: not-allowed;
+            opacity: var(--global-button-opacity-disabled);
         }
         footer { margin-top: 21px; color: var(--sub); font-size: 13px }
         .shortcuts { gap: 20px; flex-wrap: wrap; row-gap: 8px }
@@ -145,6 +152,11 @@
         [data-theme="swiss"] #preview { color: var(--sw-ink-strong) }
         #preview svg { width: 18px; height: 18px }
         #preview:hover { text-decoration: underline; text-underline-offset: 4px }
+        #preview:disabled {
+            text-decoration: none;
+            cursor: not-allowed;
+            opacity: var(--global-button-opacity-disabled);
+        }
 
         /* 表中固定展示的状态。可操作的复选框使用主站样式。 */
         .check input.hover:not(:checked, :indeterminate) {
@@ -199,7 +211,6 @@
         .search-sample input::-webkit-search-cancel-button { appearance: none }
         .search .input-wrap:has(.hover) { border-block: var(--global-input-border-hover) }
         .search .input-wrap:has(.active) { border-block: var(--global-input-border-active) }
-        .search-sample:has(input:disabled), .page-number:disabled { opacity: var(--global-input-opacity-disabled) }
         .search .clear.hover svg {
             border: var(--global-surface-hollow-border-hover);
             color: var(--global-surface-hollow-text-hover);
@@ -403,10 +414,6 @@
         .comparison .guide { font: 0.8125rem/1.65 var(--content-font); color: var(--sub); margin: 0.875rem 0 0 }
         .comparison :is(a, input, button, summary) { scroll-margin-block: 12rem 2rem }
         .symbol-link { color: inherit }
-        .comparison :is(:disabled, [aria-disabled="true"]) { cursor: default }
-        .comparison :is(a, summary)[aria-disabled="true"],
-        .nav-item:disabled { opacity: var(--global-link-opacity-disabled) }
-        :is(.tool, .swatch, .hollow, .solid):disabled { opacity: var(--global-button-opacity-disabled) }
         .comparison .nav-item {
             display: inline-flex;
             align-items: center;
@@ -417,11 +424,16 @@
             transition: var(--global-transition-color), var(--global-transition-font);
         }
         .nav-item svg { width: 0.75rem; height: 0.75rem }
-        .nav-item:is(.hover, [href]:hover, :enabled:hover) { border-bottom-color: var(--global-nav-bar-hover) }
+        .nav-item:is(.hover, :hover) { border-bottom-color: var(--global-nav-bar-hover) }
         .comparison .nav-item:is(.active, [aria-expanded="true"]) {
             border-bottom-color: var(--global-nav-bar-active);
             color: var(--global-nav-text-active);
             font-weight: var(--global-nav-font-weight-active);
+        }
+        .comparison .nav-item:is(:disabled, [aria-disabled="true"]) {
+            border-bottom-color: var(--global-nav-bar-rest);
+            color: var(--global-sidebar-text-color);
+            font-weight: inherit;
         }
         [data-theme="swiss"] .nav-item {
             padding-bottom: 0.2rem;
@@ -468,6 +480,7 @@
         .comparison .markdown-section :is(p, details) { margin: 0; font-size: var(--example-font, 1em) }
         .comparison details { display: inline-block; text-align: left }
         .comparison .markdown-section .text-link.hover { text-decoration-color: var(--global-link-decoration-hover) }
+        .comparison .markdown-section a[aria-disabled="true"] { text-decoration-color: var(--global-inline-link-decoration-rest) }
         .symbol-link, .tool {
             display: inline-grid;
             place-items: center;
@@ -480,8 +493,8 @@
         [data-theme="default"] :is(.tool, .symbol-link) { color: var(--global-theme-color-normal) }
         [data-theme="default"] .symbol-link:is(.hover, [href]:hover) { transform: var(--global-icon-link-scale-hover) }
         [data-theme="default"] .symbol-link:is(.press, [href]:active) { transform: var(--global-icon-link-scale-press) }
-        .tool.hover { transform: var(--global-button-scale-hover) }
-        .tool.press { transform: var(--global-button-scale-press) }
+        .tool.hover > svg { transform: var(--global-button-scale-hover) }
+        .tool.press > svg { transform: var(--global-button-scale-press) }
         [data-theme="swiss"] .symbol-link:is(.hover, [href]:hover) { color: var(--sw-ink-strong) }
         .comparison .toc-page-div { display: block; width: 100% }
         .picture-link {
@@ -495,12 +508,23 @@
         .picture-link .toc-page-display-title-img { display: block }
         .picture-link.hover img { transform: var(--global-image-link-scale-hover); filter: var(--global-image-link-filter-hover) }
         [data-theme="swiss"] .picture-link.hover .toc-page-display-title-img::after { box-shadow: var(--sw-image-link-inset-hover) }
+        .comparison .picture-link[aria-disabled="true"] img { transform: none; filter: none }
+        .comparison .picture-link[aria-disabled="true"] .toc-page-display-title-img::after { box-shadow: none }
+        .comparison :is(a, summary)[aria-disabled="true"],
+        .comparison .nav-item:disabled {
+            cursor: not-allowed;
+            opacity: var(--global-link-opacity-disabled);
+        }
+        .comparison details:has(> summary[inert]) { cursor: not-allowed }
         .toc-paginator-input .page-number { margin: 0 }
         .toc-paginator-input input.hover { border: var(--global-input-border-hover) }
         .toc-paginator-input input.active { border: var(--global-input-border-active) }
         [data-theme="swiss"] .toc-paginator-input .page-number { border-top: 0; border-inline: 0 }
         .comparison .check { display: inline-flex; vertical-align: middle }
         .comparison .page-right-popups, .widget .page-right-popups { position: static; z-index: auto }
+        @media print {
+            .comparison .page-right-widgets-container { display: block }
+        }
         .comparison .swatch { --widgets-hsl-h: 180; width: 1.5rem; vertical-align: middle }
         .swatch.hover {
             border: var(--global-swatch-border-hover);
@@ -532,21 +556,16 @@
             color: var(--global-surface-hollow-text-press);
             background-color: var(--global-surface-hollow-press);
         }
-        .hollow:disabled {
-            color: var(--global-surface-hollow-text-disabled);
-            border: var(--global-surface-hollow-border-disabled);
-            background-color: var(--global-surface-hollow-disabled);
-        }
         [data-theme="swiss"] .tool.hover {
             background-color: var(--global-surface-hollow-hover);
             border: var(--global-surface-hollow-border-hover);
+            color: var(--global-surface-hollow-text-hover);
         }
         [data-theme="swiss"] .tool.press {
             background-color: var(--global-surface-hollow-press);
             border: var(--global-surface-hollow-border-press);
+            color: var(--global-surface-hollow-text-press);
         }
-        [data-theme="swiss"] .tool.hover svg { color: var(--global-surface-hollow-text-hover) }
-        [data-theme="swiss"] .tool.press svg { color: var(--global-surface-hollow-text-press) }
         .comparison pre { margin: 0; font: inherit }
         .comparison .solid { position: static; padding: 0.375rem 1rem; font: 500 0.875rem/1.5 var(--content-font) }
         .solid.hover {
@@ -1281,7 +1300,8 @@
             for (const state of samples) {
                 const copy = cell.cloneNode(true)
                 copy.dataset.state = state
-                copy.inert = true
+                if (state === 'disabled') copy.setAttribute('aria-hidden', 'true')
+                else copy.inert = true
                 copy.querySelector('.choice-list')?.remove()
                 copy.querySelector('#sort-label')?.remove()
                 const details = copy.querySelector('details')
@@ -1300,7 +1320,7 @@
                         if (control.matches('a')) {
                             control.removeAttribute('href')
                             control.setAttribute('role', 'link')
-                        }
+                        } else if (control.matches('summary')) control.inert = true
                         control.setAttribute('aria-disabled', 'true')
                     }
                 }

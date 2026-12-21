@@ -23,12 +23,17 @@ input[type="range"]::-webkit-slider-thumb {
     transition: var(--global-transition-transform), var(--global-transition-color);
 }
 
-input[type="range"]:enabled::-webkit-slider-thumb:hover {
+input[type="range"]::-webkit-slider-thumb:hover {
     border: var(--global-slider-border-hover);
     transform: var(--global-slider-scale-hover);
 }
 
-input[type="range"]:enabled::-webkit-slider-thumb:active {
+input[type="range"]::-webkit-slider-thumb:active {
     border: var(--global-slider-border-press);
     transform: var(--global-slider-scale-press);
+}
+
+input[type="range"]:disabled::-webkit-slider-thumb {
+    border: var(--global-slider-border-rest);
+    transform: none;
 }

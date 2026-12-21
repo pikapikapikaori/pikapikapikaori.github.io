@@ -76,12 +76,25 @@
     top: calc(var(--widgets-top) + (100vh - var(--widgets-gap) * var(--widgets-cnt)) / 2 + var(--widgets-gap) * var(--widgets-index));
 }
 
-.page-right-tools-widgets-span:hover {
+.page-right-tools-widgets-span>:is(svg, .num),
+.read-progress::before {
+    pointer-events: none;
+    transition: var(--global-transition-transform);
+}
+
+.page-right-tools-widgets-span:hover>:is(svg, .num),
+.read-progress:hover::before {
     transform: var(--global-button-scale-hover);
 }
 
-.page-right-tools-widgets-span:active {
+.page-right-tools-widgets-span:active>:is(svg, .num),
+.read-progress:active::before {
     transform: var(--global-button-scale-press);
+}
+
+.page-right-tools-widgets-span:disabled>:is(svg, .num),
+.read-progress:disabled::before {
+    transform: none;
 }
 
 .page-right-tools-widgets-span>svg {
@@ -234,6 +247,12 @@
     transform: var(--global-button-scale-press);
 }
 
+.theme-picker-preset-color-btn-div:disabled,
+.color-picker-preset-color-btn-div:disabled {
+    border: var(--global-swatch-border-rest);
+    transform: none;
+}
+
 /* 主题切换 */
 .page-right-widgets-container .theme-picker-preset-color-btn-div {
     aspect-ratio: var(--global-aspect-ratio-square);
@@ -346,6 +365,18 @@ input.color-picker-slider {
     color: var(--global-surface-hollow-text-press);
 }
 
+.font-picker-preset-size-btn-div:disabled {
+    border: var(--global-surface-hollow-border-disabled);
+    background-color: var(--global-surface-hollow-disabled);
+    color: var(--global-surface-hollow-text-disabled);
+}
+
+.page-right-widgets-container button:disabled,
+.page-right-tools-widgets-span:disabled {
+    cursor: not-allowed;
+    opacity: var(--global-button-opacity-disabled);
+}
+
 /* Live 2d 小人 */
 .canvas-hide {
     transform: translate(var(--widgets-hide-transform-length), 0);
@@ -368,7 +399,6 @@ input.color-picker-slider {
 }
 
 .read-progress::before {
-    cursor: pointer;
     content: "";
     position: absolute;
     inset: 0;
@@ -398,7 +428,6 @@ input.color-picker-slider {
     line-height: 1;
     font-variant-numeric: tabular-nums;
     letter-spacing: -.02em;
-    cursor: pointer;
     color: var(--global-theme-color-normal);
 }
 

@@ -280,6 +280,15 @@ function buildSections(root) {
     }
 
     for (const el of content) {
+        // 移动 iframe 或其祖先会重载内嵌页面，在原位保留整个内容块。
+        if (el.matches('iframe, :has(iframe)')) {
+            root.insertBefore(fragment, el)
+            addClass(el, 'sw-plate')
+            if (isMediaBlock(el)) addClass(el, 'sw-media')
+            section = null
+            continue
+        }
+
         if (el.tagName === 'H2') {
             openSection(el)
             continue
@@ -305,13 +314,13 @@ function buildSections(root) {
         run.appendChild(el)
     }
 
-    for (const group of getAllEls('.sw-run', fragment)) {
+    root.appendChild(fragment)
+
+    for (const group of getAllEls('.sw-run', root)) {
         if (!group.children.length) continue
         const onlyHeads = Array.from(group.children).every(el => /^H[3-6]$/.test(el.tagName))
         if (onlyHeads) addClass(group, 'sw-run--head')
     }
-
-    root.appendChild(fragment)
 }
 
 function setupMotion(root) {
@@ -322,12 +331,12 @@ function setupMotion(root) {
     const title = getEl('.sw-mast > h1', root)
     if (title) targets.push(title)
 
-    for (const section of getAllEls('.sw-sec', root)) {
-        for (const [index, el] of Array.from(section.children).entries()) {
-            if (!el.matches('.sw-sec-head, .sw-run, .sw-plate')) continue
-            setCssVar('--sw-delay', Math.min(index, 3) * 70 + 'ms', el)
-            targets.push(el)
-        }
+    let index = 0
+    for (const el of getAllEls(':scope > .sw-plate:not(.sw-cover), :scope > .sw-sec > *', root)) {
+        if (hasClass(el, 'sw-sec-head')) index = 0
+        setCssVar('--sw-delay', Math.min(index, 3) * 70 + 'ms', el)
+        targets.push(el)
+        index++
     }
 
     const cover = getEl('.sw-cover', root)

@@ -31,6 +31,13 @@
     box-shadow: var(--global-surface-solid-inset-ring-press);
 }
 
+.copy-code-button:disabled {
+    cursor: not-allowed;
+    opacity: var(--global-button-opacity-disabled);
+    background-color: var(--global-surface-solid-rest);
+    box-shadow: none;
+}
+
 .copy-code-button>span {
     pointer-events: none;
 }

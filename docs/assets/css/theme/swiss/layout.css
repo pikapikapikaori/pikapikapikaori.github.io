@@ -420,6 +420,14 @@ html .sw-plate {
     margin: var(--sw-gap-plate) 0;
 }
 
+html .sw-sec:has(+ .sw-plate) {
+    margin-bottom: 0;
+}
+
+html .sw-plate+.sw-sec:has(>.sw-sec-head) {
+    margin-top: var(--sw-gap-sec);
+}
+
 html .sw-plate:first-child {
     margin-top: 0;
 }
@@ -467,12 +475,14 @@ html .sw-cover>img {
     object-position: center 35%;
 }
 
+html iframe.sw-media,
 html .sw-media iframe,
 html .sw-media video {
     display: block;
     width: 100%;
 }
 
+html iframe.sw-media,
 html .sw-media iframe {
     border: 0;
 }

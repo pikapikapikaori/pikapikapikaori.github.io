@@ -159,13 +159,14 @@
     transition: var(--global-transition-color);
 }
 
-#comment-container .cwf-text-control:not(:disabled):is(:hover,:active) {
+#comment-container .cwf-text-control:is(:hover, :active) {
     text-decoration-color: var(--global-link-decoration-hover);
 }
 
 #comment-container .cwf-text-control:disabled {
     cursor: not-allowed;
     opacity: var(--global-link-opacity-disabled);
+    text-decoration-color: var(--global-link-decoration-rest);
 }
 
 #comment-container .cwf-sort {

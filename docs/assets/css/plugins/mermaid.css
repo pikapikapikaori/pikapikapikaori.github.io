@@ -66,3 +66,11 @@
     border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
 }
+
+.mermaid-reset-button:disabled {
+    cursor: not-allowed;
+    opacity: var(--global-button-opacity-disabled);
+    background-color: var(--global-surface-hollow-disabled);
+    border: var(--global-surface-hollow-border-disabled);
+    color: var(--global-surface-hollow-text-disabled);
+}

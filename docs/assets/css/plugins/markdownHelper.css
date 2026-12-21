@@ -250,6 +250,15 @@ button.sidebar-toggle {
     border-block: var(--global-input-border-active);
 }
 
+.search .input-wrap:has(input[type=search]:disabled) {
+    border-block: var(--global-input-border-rest);
+    opacity: var(--global-input-opacity-disabled);
+}
+
+.search .input-wrap>input[type=search]:disabled {
+    cursor: not-allowed;
+}
+
 .search .input-wrap input:focus,
 .search .input-wrap input:hover {
     box-shadow: none;
@@ -291,6 +300,21 @@ button.sidebar-toggle {
     background-color: var(--global-surface-hollow-press);
     border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
+}
+
+.search button.clear-button:disabled {
+    cursor: not-allowed;
+    opacity: var(--global-button-opacity-disabled);
+}
+
+.search input:disabled~button.clear-button:disabled {
+    opacity: var(--global-opacity-full);
+}
+
+.search button.clear-button:disabled>svg {
+    background-color: var(--global-surface-hollow-disabled);
+    border: var(--global-surface-hollow-border-disabled);
+    color: var(--global-surface-hollow-text-disabled);
 }
 
 .search h2 {
@@ -561,6 +585,7 @@ body.no-transition *::after {
 
 .choice>button {
     appearance: none;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
@@ -591,16 +616,12 @@ body.no-transition *::after {
     height: 100%;
 }
 
-.choice>button:enabled {
-    cursor: pointer;
-}
-
-.choice>button:enabled:hover {
+.choice>button:hover {
     border: var(--global-input-border-hover);
     background-color: var(--global-select-hover);
 }
 
-.choice>button:enabled[aria-expanded="true"] {
+.choice>button[aria-expanded="true"] {
     border: var(--global-input-border-active);
     background-color: var(--global-select-active);
 }
@@ -609,12 +630,15 @@ body.no-transition *::after {
     transform: rotate(180deg);
 }
 
-.choice>button:enabled:active {
+.choice>button:active {
     border: var(--global-input-border-press);
     background-color: var(--global-select-press);
 }
 
 .choice>button:disabled {
+    cursor: not-allowed;
+    border: var(--global-input-border-rest);
+    background-color: var(--global-input-rest);
     opacity: var(--global-input-opacity-disabled);
 }
 

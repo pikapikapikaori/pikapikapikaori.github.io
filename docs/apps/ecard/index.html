@@ -4,21 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A birthday card for A.Z.'s 23rd birthday.">
-    <link rel="icon" href="favicon.ico">
+    <link rel="icon" href="assets/resources/logo/favicon.ico">
     <title>E-CARD</title>
-    <link rel="stylesheet" type="text/css" href="style.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/ecard.css">
 </head>
 <body>
     <div class="card">
-        <div class="imgBox">
-            <img src="cover.png" alt="Kirby and Waddle Dee ask “Will you be my Player 2?”"
-                title="Kirby and Waddle Dee ask “Will you be my Player 2?”"
-                aria-label="Kirby and Waddle Dee ask “Will you be my Player 2?”">
-            <img src="in-cover.png" alt="Kirby shoots a star and says “You make me see stars”"
-                title="Kirby shoots a star and says “You make me see stars”"
-                aria-label="Kirby shoots a star and says “You make me see stars”">
-        </div>
-        <div class="details">
+        <button type="button" aria-expanded="false" aria-controls="message" aria-describedby="cover"
+            title="Open birthday card" aria-label="Open birthday card">
+            <span class="imgBox">
+                <img id="cover" src="assets/resources/img/cover.png" alt="Kirby and Waddle Dee ask “Will you be my Player 2?”">
+                <img id="inside" src="assets/resources/img/in-cover.png" alt="Kirby shoots a star and says “You make me see stars”">
+            </span>
+        </button>
+        <div id="message" class="details" aria-hidden="true">
             <div class="title">
                 <h5>To Anita:</h5>
             </div>
@@ -30,5 +29,6 @@
             </div>
         </div>
     </div>
+    <script src="assets/js/ecard.js"></script>
 </body>
 </html>

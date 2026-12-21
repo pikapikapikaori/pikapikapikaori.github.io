@@ -169,33 +169,33 @@ input[type="checkbox"] {
     color: var(--global-checkbox-mark);
 }
 
-input[type="checkbox"]:enabled,
-input[type="range"]:enabled,
-label:has(>input[type="checkbox"]:enabled) {
+input[type="checkbox"],
+input[type="range"],
+label:has(>input[type="checkbox"]) {
     cursor: pointer;
 }
 
-input[type="checkbox"]:enabled:not(:checked, :indeterminate):hover {
+input[type="checkbox"]:hover {
     border: var(--global-checkbox-border-hover);
     background-color: var(--global-checkbox-hover);
 }
 
-input[type="checkbox"]:enabled:not(:checked, :indeterminate):active {
+input[type="checkbox"]:active {
     border: var(--global-checkbox-border-press);
     background-color: var(--global-checkbox-press);
 }
 
-input[type="checkbox"]:enabled:is(:checked, :indeterminate) {
+input[type="checkbox"]:is(:checked, :indeterminate) {
     border: var(--global-checkbox-border-active);
     background-color: var(--global-checkbox-active);
 }
 
-input[type="checkbox"]:enabled:is(:checked, :indeterminate):hover {
+input[type="checkbox"]:where(:checked, :indeterminate):hover {
     background-color: var(--global-checkbox-selected-hover);
     color: var(--global-checkbox-mark-selected-hover);
 }
 
-input[type="checkbox"]:enabled:is(:checked, :indeterminate):active {
+input[type="checkbox"]:where(:checked, :indeterminate):active {
     border: var(--global-checkbox-border-selected-press);
     background-color: var(--global-checkbox-selected-press);
     color: var(--global-checkbox-mark-selected-press);
@@ -221,6 +221,12 @@ input[type="checkbox"]:disabled {
     border: var(--global-checkbox-border-disabled);
     background-color: var(--global-checkbox-disabled);
     color: var(--global-checkbox-mark-disabled);
+}
+
+input[type="checkbox"]:disabled,
+input[type="range"]:disabled,
+label:has(>input[type="checkbox"]:disabled) {
+    cursor: not-allowed;
 }
 
 input[type="range"] {

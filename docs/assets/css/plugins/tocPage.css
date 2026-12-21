@@ -182,6 +182,12 @@
     border: var(--global-input-border-active);
 }
 
+.toc-paginator-input input:disabled {
+    cursor: not-allowed;
+    opacity: var(--global-input-opacity-disabled);
+    border: var(--global-input-border-rest);
+}
+
 .toc-paginator-input-box {
     font-family: inherit;
 }
@@ -216,24 +222,16 @@
     height: 100%;
 }
 
-.toc-paginator-button-div:not(:disabled):hover .toc-paginator-button-span {
+.toc-paginator-button-div:hover .toc-paginator-button-span {
     background-color: var(--global-surface-hollow-hover);
     border: var(--global-surface-hollow-border-hover);
     color: var(--global-surface-hollow-text-hover);
 }
 
-.toc-paginator-button-div:not(:disabled):active .toc-paginator-button-span {
+.toc-paginator-button-div:active .toc-paginator-button-span {
     background-color: var(--global-surface-hollow-press);
     border: var(--global-surface-hollow-border-press);
     color: var(--global-surface-hollow-text-press);
-}
-
-body.has-toc .sidebar-toggle {
-    transform: translateX(-7rem);
-}
-
-.sidebar-toggle {
-    transition: var(--global-transition-filter), var(--global-transition-transform);
 }
 
 .toc-paginator-button-div:disabled {
@@ -245,4 +243,12 @@ body.has-toc .sidebar-toggle {
     background: var(--global-surface-hollow-disabled);
     border: var(--global-surface-hollow-border-disabled);
     color: var(--global-surface-hollow-text-disabled);
+}
+
+body.has-toc .sidebar-toggle {
+    transform: translateX(-7rem);
+}
+
+.sidebar-toggle {
+    transition: var(--global-transition-filter), var(--global-transition-transform);
 }

@@ -18,6 +18,7 @@ import {
 } from '../utils/dom.js'
 import { hasTocClass, setCardHtmlProcessor, tocPageDivClass } from './tocPage.js'
 import { imageViewerOpenClass, viewImageEvent } from './viewFullImage.js'
+import { themeLayoutReady } from './widgets.js'
 
 let markdownHelperOptions = {
     enable: false,
@@ -87,12 +88,19 @@ export function loadMedia(el) {
 }
 
 function setupLazyMedia(hook) {
-    function observeMedia() {
+    async function observeMedia() {
         mediaObserver?.disconnect()
         const section = getElByClass(docsifyClasses.markdownSection)
         const pending = 'img[data-lazy-src], img[data-lazy-srcset], picture > source[data-lazy-srcset] ~ img, ' +
-            'iframe[data-lazy-src], video[preload="none"], audio[preload="none"]'
+            'video[preload="none"], audio[preload="none"]'
         for (const el of getAllEls(pending, section)) mediaObserver.observe(el)
+
+        const frames = getAllEls('iframe[data-lazy-src]', section)
+        if (!frames.length) return
+        await themeLayoutReady
+        for (const frame of frames) {
+            if (frame.isConnected && frame.hasAttribute('data-lazy-src')) mediaObserver.observe(frame)
+        }
     }
 
     function updateMargin(margin) {

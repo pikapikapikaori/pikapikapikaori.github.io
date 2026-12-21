@@ -78,7 +78,7 @@ html .page-right-tools-widgets-span {
 }
 
 html .page-right-tools-widgets-span>svg {
-    color: var(--global-surface-hollow-text-rest);
+    color: inherit;
 }
 
 html .page-right-tools-widgets-span:hover {
@@ -87,24 +87,19 @@ html .page-right-tools-widgets-span:hover {
     color: var(--global-surface-hollow-text-hover);
 }
 
-html .page-right-tools-widgets-span:active {
-    background: var(--global-surface-hollow-press);
-    border: var(--global-surface-hollow-border-press);
-    color: var(--global-surface-hollow-text-press);
-}
-
 html .page-right-tools-widgets-span.is-active {
     background: var(--global-surface-hollow-active);
     border: var(--global-surface-hollow-border-active);
     color: var(--global-surface-hollow-text-active);
 }
 
-html .page-right-tools-widgets-span:hover>svg,
-html .page-right-tools-widgets-span.is-active>svg {
-    color: inherit;
+html .page-right-tools-widgets-span:active {
+    background: var(--global-surface-hollow-press);
+    border: var(--global-surface-hollow-border-press);
+    color: var(--global-surface-hollow-text-press);
 }
 
-html .page-right-tools-widgets-span.is-active:hover {
+html .page-right-tools-widgets-span.is-active:where(:hover) {
     background: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
 }
@@ -125,14 +120,24 @@ html .page-right-popups :is(.theme-picker-preset-color-btn-div, .color-picker-pr
     transition: var(--global-transition-color);
 }
 
-html .page-right-popups :is(.theme-picker-preset-color-btn-div, .color-picker-preset-color-btn-div):enabled:is(:hover, .is-active, :active)::after {
+html .page-right-popups :is(.theme-picker-preset-color-btn-div, .color-picker-preset-color-btn-div):is(:hover, .is-active, :active)::after {
     box-shadow: var(--sw-swatch-inset);
 }
 
-html .page-right-popups .font-picker-preset-size-btn-div.is-active:hover,
-html .page-right-popups .font-picker-preset-size-btn-div.is-active:active {
+html .page-right-popups :is(.theme-picker-preset-color-btn-div, .color-picker-preset-color-btn-div):disabled::after {
+    box-shadow: none;
+}
+
+html .page-right-popups .font-picker-preset-size-btn-div.is-active:where(:hover, :active) {
     background-color: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
+}
+
+html .page-right-tools-widgets-span:disabled,
+html .page-right-popups .font-picker-preset-size-btn-div:disabled {
+    background-color: var(--global-surface-hollow-disabled);
+    border: var(--global-surface-hollow-border-disabled);
+    color: var(--global-surface-hollow-text-disabled);
 }
 
 html .read-progress::before {
@@ -157,7 +162,6 @@ html .read-progress>svg {
     position: relative;
     z-index: 1;
     mix-blend-mode: difference;
-    pointer-events: none;
 }
 
 html #scroll-to-top-span.page-right-tools-widgets-span {
@@ -675,6 +679,12 @@ html .docsify-example-panels {
     margin: 0 0 var(--sw-gap-block);
 }
 
+html .markdown-section>.docsify-example-panels.sw-plate {
+    display: flex;
+    margin-block: var(--sw-gap-plate);
+    padding-bottom: var(--sw-gap-block);
+}
+
 /* Skip to content */
 html #skip-to-content {
     padding: 0.5rem 1rem;
@@ -692,16 +702,20 @@ html #skip-to-content:active {
 }
 
 /* Dropdown Select */
-html .choice>button:enabled:hover {
+html .choice>button:hover {
     color: var(--global-select-text-hover);
 }
 
-html .choice>button:enabled[aria-expanded="true"] {
+html .choice>button[aria-expanded="true"] {
     color: var(--global-select-text-active);
 }
 
-html .choice>button:enabled:active {
+html .choice>button:active {
     color: var(--global-select-text-press);
+}
+
+html .choice>button:disabled {
+    color: var(--global-text-color);
 }
 
 html .choice>.choice-list {
@@ -742,15 +756,23 @@ html .video-player-preview {
     border: var(--global-surface-hollow-border-rest);
 }
 
-html .video-player :is(.video-player-center, .video-player-fullscreen, .video-player-sound):enabled[aria-pressed="true"] {
-    color: var(--global-surface-hollow-text-active);
-    border: var(--global-surface-hollow-border-active);
-    background-color: var(--global-surface-hollow-active);
-}
+html .video-player button:is([aria-expanded="true"], [aria-pressed="true"]) {
+    &:is(.video-player-center, .video-player-fullscreen, .video-player-sound) {
+        color: var(--global-surface-hollow-text-active);
+        border: var(--global-surface-hollow-border-active);
+        background-color: var(--global-surface-hollow-active);
+    }
 
-html .video-player button:enabled:not([aria-disabled="true"]):is([aria-expanded="true"], [aria-pressed="true"]):is(:hover, :active) {
-    color: var(--global-surface-hollow-text-rest);
-    background-color: var(--global-surface-hollow-rest);
+    &:not([aria-disabled="true"]):where(:hover, :active) {
+        color: var(--global-surface-hollow-text-rest);
+        background-color: var(--global-surface-hollow-rest);
+    }
+
+    &:disabled {
+        color: var(--global-surface-hollow-text-disabled);
+        border: var(--global-surface-hollow-border-disabled);
+        background-color: var(--global-surface-hollow-disabled);
+    }
 }
 
 
@@ -762,11 +784,15 @@ html pre .copy-code-button {
     border: var(--global-surface-solid-border-rest);
 }
 
-html pre .copy-code-button:hover,
-html pre .copy-code-button:active {
+html pre .copy-code-button:is(:hover, :active) {
     background: var(--global-surface-hollow-rest);
     color: var(--global-surface-hollow-text-rest);
     box-shadow: none;
+}
+
+html pre .copy-code-button:disabled {
+    background: var(--sw-fill-inverse);
+    color: var(--sw-paper);
 }
 
 

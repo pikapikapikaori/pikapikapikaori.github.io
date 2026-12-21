@@ -35,7 +35,8 @@ jobs:
 
       - name: Install rclone
         if: steps.changes.outputs.r2 == 'true'
-        run: sudo apt-get update && sudo apt-get install -y rclone
+        shell: bash
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
       - name: Sync docs/ to R2
         if: steps.changes.outputs.r2 == 'true'

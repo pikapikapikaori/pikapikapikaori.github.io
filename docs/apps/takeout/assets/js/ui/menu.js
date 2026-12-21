@@ -1,4 +1,4 @@
-import { escapeHtml } from '../dom.js'
+import { escapeHtml, labelAttrs, symbolLabel } from '../dom.js'
 
 let activeMenu = null
 
@@ -18,9 +18,10 @@ export function openMenu({ anchor, items, current, onPick }) {
     pop.setAttribute('role', 'listbox')
     pop.innerHTML = items.map(item => {
         const selected = String(item.value) === String(current)
+        const title = symbolLabel(item.label + (item.tag || ''), item.title)
         return `
                 <button type="button" class="menu-option ${selected ? 'is-cur' : ''}" role="option"
-                    data-value="${escapeHtml(item.value)}" aria-selected="${selected}">
+                    data-value="${escapeHtml(item.value)}" aria-selected="${selected}" ${title ? labelAttrs(title) : ''}>
                     <span class="menu-label">
                         <span>${escapeHtml(item.label)}</span>
                     </span>
@@ -49,7 +50,8 @@ export function openMenu({ anchor, items, current, onPick }) {
         if (pop.isConnected) pop.remove()
         anchor.setAttribute('aria-expanded', 'false')
         document.removeEventListener('click', outside, true)
-        document.removeEventListener('keydown', keyclose, true)
+        document.removeEventListener('focusin', outside, true)
+        anchor.removeEventListener('keydown', keyclose)
         if (activeMenu && activeMenu.pop === pop) activeMenu = null
     }
     const restoreFocus = () => {
@@ -86,11 +88,10 @@ export function openMenu({ anchor, items, current, onPick }) {
         else focusOption(currentIndex - 1)
     }
 
-    setTimeout(() => {
-        if (closed) return
-        document.addEventListener('click', outside, true)
-        document.addEventListener('keydown', keyclose, true)
-    }, 0)
+    document.addEventListener('click', outside, true)
+    document.addEventListener('focusin', outside, true)
+    anchor.addEventListener('keydown', keyclose)
+    pop.addEventListener('keydown', keyclose)
 
     options().forEach(option => {
         option.addEventListener('click', () => {

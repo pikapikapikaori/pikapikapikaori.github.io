@@ -122,6 +122,7 @@ export default {
         const hasScript = typeof scriptProfile?.toScript === 'function'
 
         const data = isEdit ? await loadForEdit(editId) : emptyData()
+        if (!ctx.isCurrent()) return
         if (isEdit && !data) {
             replace(main, h('div', { class: 'empty' },
                 h('div', { class: 'empty__title' }, '生词不存在'),

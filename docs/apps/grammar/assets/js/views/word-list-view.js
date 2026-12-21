@@ -80,6 +80,7 @@ export default {
         await refreshCache()
 
         const scriptProfile = await loadScriptProfile(lang, await loadGrammarMeta(lang))
+        if (!ctx.isCurrent()) return
         const toRoman = typeof scriptProfile?.toRoman === 'function'
             ? (text) => scriptProfile.toRoman(text)
             : null
@@ -334,6 +335,7 @@ export default {
                 ...state,
                 filter: { ...filterEmpty, pos: '' }
             })
+            if (!ctx.isCurrent()) return
             const index = result.allIds.indexOf(target.id)
             if (index < 0) {
                 closeCardOverlay()
@@ -520,6 +522,7 @@ export default {
                 ...state,
                 filter: { ...filterEmpty, pos: state.pos }
             })
+            if (!ctx.isCurrent()) return
             renderList(result)
             renderPagination(result)
             syncUrl()

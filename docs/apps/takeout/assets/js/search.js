@@ -17,6 +17,7 @@ export function initSearch() {
     const input = document.getElementById('global-search')
     const panel = document.getElementById('global-search-panel')
     if (!input || !panel) return
+    const search = input.closest('.header-search')
     _controller?.abort()
     _controller = new AbortController()
     const { signal } = _controller
@@ -52,17 +53,22 @@ export function initSearch() {
                 </a>
             `
         }).join('')
-    })
+    }, { signal })
 
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeSearch(); input.blur(); return }
-        if (e.key === 'Enter') {
+    search.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !panel.hidden) {
+            e.preventDefault()
+            closeSearch()
+            input.focus()
+        } else if (e.key === 'Enter' && e.target === input) {
             const first = panel.querySelector('a.search-hit')
             if (first) { e.preventDefault(); first.click() }
         }
-    })
-
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.header-search')) closeSearch()
     }, { signal })
+
+    const outside = event => {
+        if (!panel.hidden && !search.contains(event.target)) closeSearch()
+    }
+    document.addEventListener('click', outside, { signal, capture: true })
+    document.addEventListener('focusin', outside, { signal, capture: true })
 }

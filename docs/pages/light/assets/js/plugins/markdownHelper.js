@@ -14,6 +14,9 @@ const markdownHelperOptions = {
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
 
+    const localePaths = Object.keys(markdownHelperOptions.localization.lang || {}).filter(path => path.startsWith('/'))
+    const homePaths = ['/', ...localePaths]
+
     function observeProgress() {
         let progress
         let path
@@ -42,12 +45,18 @@ function plugin(hook, vm) {
     }
 
     hook.init(function () {
-        // 轻量版仅为 About 提供了独立的介绍页。精确匹配目录，保留目录下的文章。
+        function notFound(path) {
+            const prefix = localePaths.find(locale => path.startsWith(locale)) || '/'
+            return prefix + '404/_404.md'
+        }
+
+        // 目录规则优先于语言首页别名，避免以语言名结尾的子目录被当作首页。
+        const readmePattern = `(?!(?:${homePaths.join('|')})$|/pages/light/helpers/)/(?:.*/)?(?:README(?:\\.md)?)?`
+        vm.config.alias = { [readmePattern]: notFound, ...vm.config.alias }
+
         for (const page of pagesData) {
             if (page.type !== 'intro' || page.href.endsWith('/About')) continue
-            const locale = vm.config.tocPage.localPath.find(lang => page.href.startsWith('/' + lang + '/'))
-            const pattern = page.href + '(?:/|/README(?:\\.md)?|\\.md)?'
-            vm.config.alias[pattern] = (locale ? '/' + locale : '') + '/404/_404.md'
+            vm.config.alias[page.href + '(?:\\.md)?'] = notFound(page.href)
         }
     })
 
@@ -68,7 +77,7 @@ function plugin(hook, vm) {
     })
 
     hook.doneEach(function () {
-        if (vm.config.tocPage.coverPath.includes(vm.route.path)) {
+        if (homePaths.includes(vm.route.path)) {
             document.title = vm.config.name
         }
         else if (vm.route.file.endsWith('404/_404.md')) {

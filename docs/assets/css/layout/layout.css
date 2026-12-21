@@ -109,26 +109,6 @@ span.emoji {
     z-index: 999999
 }
 
-.search .results-panel a {
-    text-decoration: underline;
-    text-decoration-color: var(--global-link-decoration-rest);
-    text-decoration-thickness: var(--global-link-decoration-width);
-    transition: var(--global-transition-color)
-}
-
-.search .results-panel a:hover {
-    text-decoration-color: var(--global-link-decoration-hover);
-}
-
-.search .search-keyword {
-    color: var(--global-theme-color-normal)
-}
-
-.search .search-keyword {
-    font-style: normal;
-    font-weight: var(--global-font-weight-extra-bold)
-}
-
 body,
 html {
     height: 100%
@@ -951,6 +931,7 @@ body {
 .markdown-section a {
     color: var(--global-theme-color-normal);
     text-decoration-thickness: var(--global-link-decoration-width);
+    overflow-wrap: anywhere;
     font-weight: var(--global-font-weight-very-bold)
 }
 
@@ -1080,6 +1061,10 @@ body {
     margin: 0 0.125rem;
     padding: 0.1875rem 0.3125rem;
     white-space: pre-wrap
+}
+
+.markdown-section code:not(pre code) {
+    overflow-wrap: anywhere;
 }
 
 .markdown-section>:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) code {

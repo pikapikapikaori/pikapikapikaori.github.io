@@ -3,6 +3,39 @@ import { annotateBdi, bdiFragment } from '../utils/bdi.js'
 
 let activeModal = null
 
+export function bindDialogFocus(dialog, close) {
+    const previous = document.activeElement
+    const app = qs('#app')
+    const wasInert = app.inert
+    app.inert = true
+
+    function onKey(e) {
+        if (e.defaultPrevented || e.isComposing) return
+        if (e.key === 'Escape') {
+            e.preventDefault()
+            close()
+        } else if (e.key === 'Tab') {
+            const items = Array.from(dialog.querySelectorAll('a[href], button, input, textarea, select, [tabindex], [contenteditable]'))
+                .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length)
+            const index = items.indexOf(document.activeElement)
+            const next = e.shiftKey ? (index <= 0 ? items.length - 1 : index - 1) : (index + 1) % items.length
+            e.preventDefault()
+            items[next]?.focus()
+        }
+    }
+
+    document.addEventListener('keydown', onKey)
+    window.addEventListener('hashchange', close)
+    dialog.querySelector('button').focus({ preventScroll: true })
+
+    return () => {
+        document.removeEventListener('keydown', onKey)
+        window.removeEventListener('hashchange', close)
+        app.inert = wasInert
+        if (previous?.isConnected) previous.focus({ preventScroll: true })
+    }
+}
+
 export function openModal({
     title = '',
     body = null,
@@ -42,18 +75,23 @@ export function openModal({
     annotateBdi(bodyEl)
 
     if (actions.length) {
+        let pending = false
         const foot = h('div', { class: 'modal__foot' })
         for (const a of actions) {
             foot.appendChild(h('button', {
                 class: 'btn ' + (a.className || ''),
                 type: 'button',
-                onclick: () => {
+                onclick: async () => {
                     if (typeof a.onClick === 'function') {
+                        if (pending) return
+                        pending = true
                         try {
-                            const r = a.onClick()
-                            if (r === false) return
+                            if (await a.onClick() === false) return
+                        } catch {
+                            return
+                        } finally {
+                            pending = false
                         }
-                        catch { return }
                     }
                     close()
                 }
@@ -66,31 +104,15 @@ export function openModal({
     root.appendChild(modal)
     root.setAttribute('aria-hidden', 'false')
 
-    const onKey = (e) => {
-        if (e.key === 'Escape') close()
-    }
-    document.addEventListener('keydown', onKey)
-
+    const releaseFocus = bindDialogFocus(modal, close)
     if (closeOnBackdrop) backdrop.addEventListener('click', close)
-
-    const prevFocus = document.activeElement
-
-    setTimeout(() => {
-        const focusable = modal.querySelector(
-            'input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])'
-        )
-        if (focusable) focusable.focus()
-    }, 0)
 
     function close() {
         if (!activeModal || activeModal.modal !== modal) return
-        document.removeEventListener('keydown', onKey)
         root.replaceChildren()
         root.setAttribute('aria-hidden', 'true')
         activeModal = null
-        if (prevFocus && typeof prevFocus.focus === 'function') {
-            try { prevFocus.focus() } catch {   }
-        }
+        releaseFocus()
         if (typeof onClose === 'function') onClose()
     }
 

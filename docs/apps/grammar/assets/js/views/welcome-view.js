@@ -49,8 +49,9 @@ const welcomeView = {
     needsUser: false,
     layout: 'full',
 
-    async mount(root) {
+    async mount(root, ctx) {
         const users = await listUsers()
+        if (!ctx.isCurrent()) return
 
         const panel = h('div', { class: 'welcome__panel' },
             h('h1', { class: 'welcome__title' }, '语言生词本'),
@@ -240,7 +241,7 @@ const welcomeView = {
                 if (getString(lsUserKey, null) === user.id) remove(lsUserKey)
                 if (readDefaultSourceUser() === user.id) remove(lsDefaultSourceKey)
                 toast.success('已删除')
-                await welcomeView.mount(root)
+                await welcomeView.mount(root, ctx)
             } catch (err) {
                 toast.error(`删除失败：${err.message}`)
             }

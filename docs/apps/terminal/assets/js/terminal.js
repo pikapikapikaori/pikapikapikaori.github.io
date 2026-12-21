@@ -86,6 +86,22 @@ let judgeInput = function (input) {
     }
 }
 
+let allowTabExit = false
+term.textarea.addEventListener('blur', () => {
+    allowTabExit = false
+})
+term.attachCustomKeyEventHandler(event => {
+    if (event.type !== 'keydown' || event.key === 'Shift' || event.key === 'Alt') return true
+    if (event.key === 'Escape') {
+        event.preventDefault()
+        allowTabExit = true
+        return false
+    }
+    const exit = allowTabExit && event.key === 'Tab'
+    allowTabExit = false
+    return !exit
+})
+
 term.onKey((key) => {
     const ev = key.domEvent
     switch (ev.keyCode) {

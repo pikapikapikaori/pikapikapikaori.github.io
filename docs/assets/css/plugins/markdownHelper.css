@@ -1,14 +1,6 @@
 @import url("../nonstandard/plugins/markdownHelper.css");
 
 /* --- Docsify --- */
-.markdown-section[tabindex="-1"]:focus {
-    outline: none;
-}
-
-.markdown-section a {
-    overflow-wrap: anywhere;
-}
-
 /* Cover */
 section.cover h1 {
     font-family: var(--global-cover-font);
@@ -137,6 +129,7 @@ button.sidebar-toggle {
     display: inherit;
 }
 
+/* --- Navbar --- */
 .app-nav-toggle {
     appearance: none;
     border: 0;
@@ -144,7 +137,6 @@ button.sidebar-toggle {
     background: transparent;
 }
 
-/* --- Navbar --- */
 .app-nav > ul > li > ul {
     margin-top: 0.5rem;
     display: block;
@@ -332,6 +324,23 @@ button.sidebar-toggle {
 
 .search .results-panel .matching-post:not(:last-child) {
     border-bottom: var(--global-border-normal) var(--global-border-color);
+}
+
+.search .results-panel a {
+    text-decoration: underline;
+    text-decoration-color: var(--global-link-decoration-rest);
+    text-decoration-thickness: var(--global-link-decoration-width);
+    transition: var(--global-transition-color);
+}
+
+.search .results-panel a:hover {
+    text-decoration-color: var(--global-link-decoration-hover);
+}
+
+.search .search-keyword {
+    color: var(--global-theme-color-normal);
+    font-style: normal;
+    font-weight: var(--global-font-weight-extra-bold);
 }
 
 /* --- Docsify Tabs --- */
@@ -544,6 +553,10 @@ body.no-transition *::after {
     background-color: var(--global-surface-solid-press);
     border: var(--global-surface-solid-border-press);
     box-shadow: var(--global-surface-solid-inset-ring-press);
+}
+
+.markdown-section[tabindex="-1"]:focus {
+    outline: none;
 }
 
 /* --- Space Key --- */

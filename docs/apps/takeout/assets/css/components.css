@@ -32,8 +32,14 @@
 }
 
 .btn:disabled {
+    background: var(--color-surface);
     opacity: .5;
     cursor: not-allowed;
+}
+
+.btn-primary:disabled {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
 }
 
 .tabs {

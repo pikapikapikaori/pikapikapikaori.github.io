@@ -59,6 +59,7 @@ export default {
         }
 
         const meta = await loadGrammarMeta(lang)
+        if (!ctx.isCurrent()) return
         if (!meta) { renderNoData(main, lang, language); return }
 
         const chapters = meta.grammarFiles?.chapters || []
@@ -82,6 +83,7 @@ export default {
         if (!doc) { renderNoData(main, lang, language); return }
 
         const scriptProfile = await loadScriptProfile(lang, meta)
+        if (!ctx.isCurrent()) return
         return renderGrammar(main, lang, language, doc, anchor, group, scriptProfile)
     }
 }

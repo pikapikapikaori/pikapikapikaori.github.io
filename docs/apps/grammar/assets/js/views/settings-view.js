@@ -92,17 +92,20 @@ export default {
             }
         }
 
+        const themeSelect = selectControl(
+            themes.map((t) => ({ value: t.value, label: t.label })),
+            currentTheme(),
+            async (v) => {
+                applyTheme(v)
+                await patchSettings({ theme: v })
+            }
+        )
+        const unsubscribe = appStore.subscribe((state, patch) => {
+            if (patch.settings && state.userId === userId) themeSelect.value = currentTheme()
+        })
+
         container.appendChild(buildSection('外观',
-            row('主题', 'auto / light / dark',
-                selectControl(
-                    themes.map((t) => ({ value: t.value, label: t.label })),
-                    currentTheme(),
-                    async (v) => {
-                        applyTheme(v)
-                        await patchSettings({ theme: v })
-                    }
-                )
-            ),
+            row('主题', 'auto / light / dark', themeSelect),
             row('界面字体', '内置 / 系统 / 本地',
                 fontControl()
             ),
@@ -344,6 +347,9 @@ export default {
             }
         }
 
-        return () => { commitUserName() }
+        return () => {
+            unsubscribe()
+            commitUserName()
+        }
     }
 }

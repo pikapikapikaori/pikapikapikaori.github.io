@@ -31,65 +31,61 @@ export default {
         const App = window.App
         const cards = [].slice.call(root.querySelectorAll('[data-m-flip]'))
         const slogan = root.querySelector('[data-slogan]')
+        let preview = null
         applyGrid(root)
 
         function syncFlip(card) {
-            const flipped = card.classList.contains('flipped')
+            const pinned = card.classList.contains('flipped')
+            const flipped = card === preview || pinned
+            const action = pinned ? 'close' : flipped ? 'pin' : 'open'
             card.setAttribute('aria-pressed', flipped)
-            card.setAttribute('aria-description', App.i18n.t(flipped ? 'common.flip.close' : 'common.flip.open'))
+            card.setAttribute('aria-description', App.i18n.t('common.flip.' + action))
             card.querySelector('.m-front').setAttribute('aria-hidden', flipped)
             card.querySelector('.m-back').setAttribute('aria-hidden', !flipped)
         }
 
         function toggleFlip(card) {
+            preview = null
             card.classList.toggle('flipped')
             syncFlip(card)
         }
 
         function closeFlip(card) {
+            if (preview === card) preview = null
             card.classList.remove('flipped')
             syncFlip(card)
         }
 
-        function onCardClick(card) {
-            toggleFlip(card)
+        function onPointerEnter(event) {
+            if (event.pointerType !== 'mouse') return
+            preview = event.currentTarget
+            syncFlip(preview)
         }
 
-        function onCardKey(card, event) {
-            if (!App.utils.isSingleKey(event)) return
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault()
-                if (!event.repeat) toggleFlip(card)
-            } else if (event.key === 'Escape' && card.classList.contains('flipped')) {
-                closeFlip(card)
-            }
+        function onPointerLeave(event) {
+            if (event.pointerType !== 'mouse' || event.currentTarget !== preview) return
+            preview = null
+            syncFlip(event.currentTarget)
         }
 
         function onClick(event) {
             const card = event.target.closest('[data-m-flip]')
 
             if (card && root.contains(card)) {
-                onCardClick(card)
+                toggleFlip(card)
             } else {
                 cards.forEach(closeFlip)
             }
         }
 
         function onKey(event) {
+            if (!App.utils.isSingleKey(event)) return
+            if (event.key === 'Escape') return cards.forEach(closeFlip)
+            if (event.key !== 'Enter' && event.key !== ' ') return
             const card = event.target.closest('[data-m-flip]')
-
             if (!card || !root.contains(card)) return
-
-            onCardKey(card, event)
-        }
-
-        let lastTap = 0
-
-        function onTouchStart(event) {
-            const now = Date.now()
-
-            if (now - lastTap < 300) event.preventDefault()
-            lastTap = now
+            event.preventDefault()
+            if (!event.repeat) toggleFlip(card)
         }
 
         function pickSlogan() {
@@ -110,15 +106,21 @@ export default {
         syncLabels()
         const unsubscribe = App.i18n.onChange(syncLabels)
 
+        cards.forEach(function (card) {
+            card.addEventListener('pointerenter', onPointerEnter)
+            card.addEventListener('pointerleave', onPointerLeave)
+        })
         root.addEventListener('click', onClick)
-        root.addEventListener('keydown', onKey)
-        root.addEventListener('touchstart', onTouchStart, { passive: false })
+        document.addEventListener('keydown', onKey)
 
         return {
             unmount() {
+                cards.forEach(function (card) {
+                    card.removeEventListener('pointerenter', onPointerEnter)
+                    card.removeEventListener('pointerleave', onPointerLeave)
+                })
                 root.removeEventListener('click', onClick)
-                root.removeEventListener('keydown', onKey)
-                root.removeEventListener('touchstart', onTouchStart)
+                document.removeEventListener('keydown', onKey)
                 unsubscribe()
             }
         }

@@ -108,7 +108,6 @@ const colorPresetPageSize = 10
 const fontPresetPageSize = 5
 const hslFixed = { s: 66, l: 78 }
 const storageKey = storagePrefix + 'widgets'
-const popupNames = ['theme', 'color', 'font']
 const themeSheetWaitMs = 3000
 const themeSheetPollMs = 16
 const themeModuleTimeoutMs = 5000
@@ -356,32 +355,15 @@ class PopupManager {
         })
     }
 
-    bindFocusLeave(trigger, popup) {
-        if (!trigger || !trigger.element || !popup || !popup.element) return
-
-        const onFocusOut = event => {
-            if (!event.relatedTarget) return
-            if (trigger.element.contains(event.relatedTarget)) return
-            if (popup.element.contains(event.relatedTarget)) return
-
+    bindOutsideDismiss() {
+        const closeOutside = event => {
+            const popup = this.current()
+            if (!popup || popup.owner.element.contains(event.target) || popup.element.contains(event.target)) return
             popup.close()
         }
 
-        this.listeners.push(onListen(trigger.element, 'focusout', onFocusOut))
-        this.listeners.push(onListen(popup.element, 'focusout', onFocusOut))
-    }
-
-    bindOutsideClick() {
-        const onClick = event => {
-            if (!this.current()) return
-            if (!event.target || !event.target.closest) return
-            if (event.target.closest('.' + widgetItemClass)) return
-            if (event.target.closest('.' + widgetPopupClass)) return
-
-            this.closeAll()
-        }
-
-        this.listeners.push(onListen(document, 'click', onClick))
+        this.listeners.push(onListen(document, 'click', closeOutside))
+        this.listeners.push(onListen(document, 'focusin', closeOutside))
     }
 
     bindEscape() {
@@ -1723,12 +1705,7 @@ function plugin(hook, vm) {
             }
         })
 
-        popupNames.forEach(function (name) {
-            const popup = popupManager.get(name)
-
-            if (popup) popupManager.bindFocusLeave(popup.owner, popup)
-        })
-        popupManager.bindOutsideClick()
+        popupManager.bindOutsideDismiss()
         popupManager.bindEscape()
 
         onListen(window.matchMedia(mediaQueries.dark), 'change', function () {

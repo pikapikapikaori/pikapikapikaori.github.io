@@ -81,6 +81,10 @@
     outline: none;
 }
 
+.control input:focus {
+    border-color: var(--color-primary);
+}
+
 .overview-stats {
     display: flex;
     gap: var(--space-3);

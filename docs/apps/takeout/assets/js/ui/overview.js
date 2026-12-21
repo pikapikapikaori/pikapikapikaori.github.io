@@ -171,12 +171,13 @@ export function renderOverview() {
     main.querySelector('#sort-slot').appendChild(sortButton)
 
     const rateButton = makeMenuButton(
-        rateFilterOptions.find(o => o.key === currentRateFilter)?.label || ''
+        rateFilterOptions.find(o => o.key === currentRateFilter)?.label || '',
+        { title: `评分为 ${currentRateFilter} 分` }
     )
     rateButton.id = 'rate-select-btn'
     main.querySelector('#rate-slot').appendChild(rateButton)
 
-    const pageSizeButton = makeMenuButton(String(pageSize))
+    const pageSizeButton = makeMenuButton(String(pageSize), { title: `每页 ${pageSize} 条` })
     pageSizeButton.id = 'page-size-select-btn'
     main.querySelector('#page-size-slot').appendChild(pageSizeButton)
 
@@ -233,7 +234,7 @@ export function renderOverview() {
     rateButton.addEventListener('click', () => {
         openMenu({
             anchor: rateButton,
-            items: rateFilterOptions.map(o => ({ value: o.key, label: o.label })),
+            items: rateFilterOptions.map(o => ({ value: o.key, label: o.label, title: `评分为 ${o.key} 分` })),
             current: currentRateFilter,
             onPick: value => {
                 currentRateFilter = value
@@ -251,7 +252,7 @@ export function renderOverview() {
     pageSizeButton.addEventListener('click', () => {
         openMenu({
             anchor: pageSizeButton,
-            items: pageSizeOptions.map(n => ({ value: String(n), label: String(n) })),
+            items: pageSizeOptions.map(n => ({ value: String(n), label: String(n), title: `每页 ${n} 条` })),
             current: String(pageSize),
             onPick: value => {
                 pageSize = Number(value)
@@ -378,7 +379,8 @@ function pagerHtml(current, totalPages, total) {
             <button type="button" class="pager-btn" data-page="${current - 1}" ${current === 1 ? 'disabled' : ''}>‹ 上一页</button>
             ${pages.map(p => p === '...'
                 ? '<span class="pager-ellipsis">…</span>'
-                : `<button type="button" class="pager-btn ${p === current ? 'is-active' : ''}" data-page="${p}">${p}</button>`
+                : `<button type="button" class="pager-btn ${p === current ? 'is-active' : ''}"
+                    data-page="${p}" ${labelAttrs(`第 ${p} 页`)}>${p}</button>`
             ).join('')}
             <button type="button" class="pager-btn" data-page="${current + 1}" ${current === totalPages ? 'disabled' : ''}>下一页 ›</button>
             <span class="pager-jump">

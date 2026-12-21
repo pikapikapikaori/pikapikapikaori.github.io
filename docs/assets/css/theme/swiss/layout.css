@@ -749,7 +749,7 @@ html body:not(.close) .sidebar-toggle span {
     background-color: var(--global-surface-hollow-text-active);
 }
 
-@media screen and (max-width: 768px), print {
+@media screen and (max-width: 768px) {
     html body:not(.close) .sidebar-toggle {
         background: var(--global-surface-hollow-rest);
         border: var(--global-surface-hollow-border-rest);
@@ -758,9 +758,7 @@ html body:not(.close) .sidebar-toggle span {
     html body:not(.close) .sidebar-toggle span {
         background-color: var(--sw-fill-inverse);
     }
-}
 
-@media screen and (max-width: 768px) {
     html main {
         z-index: auto;
     }
@@ -847,6 +845,18 @@ html .app-nav li ul {
 
 html .app-nav li ul a:focus-visible {
     outline-color: currentColor;
+}
+
+@media print {
+    html .app-nav,
+    html .sidebar-toggle,
+    html body.close .sidebar-toggle {
+        display: none;
+    }
+
+    html .content {
+        padding-top: 0;
+    }
 }
 
 html section.cover.show {

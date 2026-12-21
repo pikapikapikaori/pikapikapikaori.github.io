@@ -185,12 +185,13 @@ Mermaid 图表使用 `accTitle` 和 `accDescr` 定义标题及描述，由 Merma
 
 | 项目 | 文件 | 内容 | 条数 |
 | --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | 订阅源、摄影图、文章封面、博客根链接 | 34 |
+| homepage | `assets/js/config.js` | 摄影图、文章链接和封面 | 33 |
 | homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接 | 4 |
-| indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 1 |
-| light | `index.html` | 根项目的样式、脚本与订阅源 | 10 |
+| indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 2 |
+| light | `index.html` | 根项目的样式、脚本与订阅源 | 18 |
 | light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
 | light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
+| light | `assets/js/plugins/markdownHelper.js` | 根项目的目录数据、常量、DOM 工具和本地化工具 | 4 |
 | takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |
 
 这些地址按页面相对写法保存，替换方式见[部署说明](Deploy_zh-cn.md#中间件职责)。

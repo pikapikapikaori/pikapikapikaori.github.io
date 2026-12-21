@@ -703,7 +703,7 @@
                         <th scope="row" data-en="Body text link 1">正文文字链接 1</th>
                         <td><div class="markdown-section"><p><a href="#video" class="text-link" data-en="Clips">片段</a></p></div></td>
                     </tr>
-                    <tr data-kind="text2" data-missing="press" data-swiss-missing="active press">
+                    <tr data-kind="text2" data-missing="press">
                         <th scope="row" data-en="Body text link 2">正文文字链接 2</th>
                         <td>
                             <div class="markdown-section">
@@ -1011,8 +1011,13 @@
         const firstFrameObserver = 'loading' in video ? null : new IntersectionObserver(entries => {
             if (entries.some(entry => entry.isIntersecting)) loadFirstFrame()
         }, { rootMargin: firstFrameRootMargin })
+        const playbackObserver = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) entry.target.pause()
+            }
+        })
         let idleTimer, noticeTimer, noticeMessage, demo
-        let lastVolume = volume.valueAsNumber / 100
+        let lastVolume = volume.valueAsNumber
 
         function setLabel(element, label) {
             element.title = label
@@ -1149,23 +1154,29 @@
             updateTime()
         }
 
+        function volumePercent() {
+            return Math.round(video.volume * 100)
+        }
+
         function updateVolume() {
-            const muted = video.muted || !video.volume
-            const value = muted ? 0 : Math.round(video.volume * 100)
-            if (video.volume) lastVolume = video.volume
+            const percent = volumePercent()
+            const muted = video.muted || percent === 0
+            const value = muted ? 0 : percent
+            if (percent) lastVolume = percent
             paint(volume, value, value + '%')
             byId('sound').setAttribute('aria-pressed', String(muted))
             icon(byId('sound'), muted ? 'off' : 'on', muted ? localize('取消静音', 'Unmute') : localize('静音', 'Mute'))
         }
 
-        function setVolume(value) {
-            video.volume = Math.max(0, Math.min(1, value))
-            video.muted = !value
+        function setVolume(percent) {
+            if (percent <= 0) lastVolume = volumePercent() || lastVolume
+            video.volume = Math.max(0, Math.min(100, percent)) / 100
+            video.muted = video.volume === 0
             updateVolume()
         }
 
         function mute() {
-            if (video.volume === 0) setVolume(lastVolume)
+            if (volumePercent() === 0) setVolume(lastVolume)
             else video.muted = !video.muted
             updateVolume()
         }
@@ -1528,19 +1539,20 @@
             document.addEventListener('click', event => {
                 if (!body.inert && (!popup.contains(event.target) || event.target.closest('a:not([aria-current])'))) setOpen(false)
             })
-            popup.addEventListener('focusout', event => {
-                if (event.relatedTarget && !popup.contains(event.relatedTarget)) setOpen(false)
+            document.addEventListener('focusin', event => {
+                if (!body.inert && !popup.contains(event.target)) setOpen(false)
             })
-            popup.onkeydown = event => {
+            document.addEventListener('keydown', event => {
                 if (event.key === 'Escape' && !body.inert) {
                     setOpen(false)
                     toggle.focus()
                 }
-            }
+            })
         }
         function setupMultiChoice(list) {
             const choice = list.parentElement
             const button = list.previousElementSibling
+            const buttons = choice.closest('tr').querySelectorAll('.choice > button')
             const boxes = Array.from(list.querySelectorAll('input'))
             const [all, ...options] = boxes
             button.setAttribute('aria-controls', list.id)
@@ -1550,7 +1562,11 @@
                 const count = options.filter(box => box.checked).length
                 all.checked = count === options.length
                 all.indeterminate = count > 0 && !all.checked
-                button.firstElementChild.textContent = count + '/' + options.length
+                const label = localize(`已选择 ${count} 项，共 ${options.length} 项`, `${count} of ${options.length} selected`)
+                for (const item of buttons) {
+                    item.firstElementChild.textContent = count + '/' + options.length
+                    setLabel(item, label)
+                }
             }
             setupPopup(choice, list, open => {
                 if (open) all.focus({ preventScroll: true })
@@ -1769,7 +1785,7 @@
             if (!menu.inert) return toggleMenu(false)
             togglePlay()
         }
-        volume.oninput = () => setVolume(volume.valueAsNumber / 100)
+        volume.oninput = () => setVolume(volume.valueAsNumber)
         seek.oninput = () => {
             video.currentTime = seek.valueAsNumber
             updateTime()
@@ -1802,8 +1818,8 @@
                 case 'enter': togglePlay(); break
                 case 'arrowleft': skip(-15); break
                 case 'arrowright': skip(15); break
-                case 'arrowup': setVolume(video.volume + 0.05); break
-                case 'arrowdown': setVolume(video.volume - 0.05); break
+                case 'arrowup': setVolume(volumePercent() + 5); break
+                case 'arrowdown': setVolume(volumePercent() - 5); break
                 case 'f': fullScreen(); break
                 case 'm': mute(); break
                 default: return
@@ -1831,6 +1847,7 @@
             if (canHover.matches || event.relatedTarget) syncControls()
         })
         for (const name of ['play', 'pause', 'ended']) video.addEventListener(name, updatePlay)
+        video.addEventListener('seeked', () => updatePlayButton(center))
         for (const name of ['timeupdate', 'durationchange', 'loadedmetadata']) video.addEventListener(name, updateTime)
         for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, updateFull)
         for (const name of ['webkitbeginfullscreen', 'webkitendfullscreen']) video.addEventListener(name, updateFull)
@@ -1841,6 +1858,7 @@
         video.onerror = () => updateSource(true)
         if (firstFrameObserver) firstFrameObserver.observe(video)
         else video.preload = 'metadata'
+        playbackObserver.observe(video)
         for (const name of ['pointerdown', 'focusin']) player.addEventListener(name, loadFirstFrame, { once: true })
         for (const control of document.querySelectorAll('button[aria-label], input[aria-label], select[aria-label]')) {
             control.title = control.getAttribute('aria-label')

@@ -37,6 +37,7 @@ export default {
             return
         }
 
+        if (!ctx.isCurrent()) return
         const { title, docs } = schema
         if (!docs.length) {
             replace(main,

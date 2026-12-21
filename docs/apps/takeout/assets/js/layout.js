@@ -6,7 +6,7 @@ import { beginLoading } from './ui/loading.js'
 import { navigate } from './router.js'
 import { getExternal, sourceOptions } from './external.js'
 import { getCurrentSourceId } from './source-context.js'
-import { escapeHtml, labelAttrs, setLabel } from './dom.js'
+import { escapeHtml, labelAttrs, setLabel, symbolLabel } from './dom.js'
 
 const headerEvents = new AbortController()
 const narrow = matchMedia('(max-width: 768px)')
@@ -38,11 +38,11 @@ function buildHeader() {
                 <a class="nav-item" data-nav="data" href="${href.data}">数据管理</a>
                 <a class="nav-item" data-nav="about" href="${href.about}">关于</a>
             </nav>
-            <div class="header-search">
-                <input type="search" id="global-search" placeholder="搜索收藏" autocomplete="off" ${labelAttrs('搜索收藏')}>
-                <div id="global-search-panel" class="search-panel" hidden></div>
-            </div>
             <div class="header-actions">
+                <div class="header-search">
+                    <input type="search" id="global-search" placeholder="搜索收藏" autocomplete="off" ${labelAttrs('搜索收藏')}>
+                    <div id="global-search-panel" class="search-panel" hidden></div>
+                </div>
                 <button type="button" id="theme-btn" class="icon-btn"></button>
                 <div class="user-menu" id="user-menu" hidden>
                     <button type="button" class="user-trigger" id="user-trigger" aria-haspopup="true" aria-expanded="false">
@@ -103,7 +103,8 @@ function updateUserLabel() {
     const trigger = document.getElementById('user-trigger')
     const hasAvatar = !document.getElementById('user-avatar').hidden
     const nickname = document.getElementById('user-nickname').textContent
-    setLabel(trigger, nickname && (hasAvatar || narrow.matches) ? nickname + '的用户菜单' : null)
+    const title = nickname + '的用户菜单'
+    setLabel(trigger, nickname && (hasAvatar || narrow.matches) ? title : symbolLabel(nickname, title))
 }
 
 function paintUserMenu() {

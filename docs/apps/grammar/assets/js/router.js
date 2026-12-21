@@ -45,22 +45,28 @@ export function createRouter(routes) {
 
     async function resolve() {
         if (stopped) return
-        const { path, query } = parseHash()
-        const hit = match(path)
+        let parsed
+        let hit
+        try {
+            parsed = parseHash()
+            hit = match(parsed.path)
+        } catch (err) {
+            if (!(err instanceof URIError)) throw err
+        }
         if (!hit) {
             current = null
-            bus.emit('notfound', { path, query })
+            bus.emit('notfound', parsed || { path: location.hash.slice(1), query: {} })
             return
         }
-        const ctx = { path, query, params: hit.params || {} }
+        const ctx = { ...parsed, params: hit.params, isCurrent: () => !stopped && current === ctx }
         current = ctx
         bus.emit('before', ctx)
         try {
             await hit.route.view(ctx)
         } catch (err) {
-            bus.emit('error', { error: err, ctx })
+            if (ctx.isCurrent()) bus.emit('error', { error: err, ctx })
         }
-        bus.emit('after', ctx)
+        if (ctx.isCurrent()) bus.emit('after', ctx)
     }
 
     function onHashChange() { resolve() }

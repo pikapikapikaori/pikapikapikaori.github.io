@@ -1,19 +1,44 @@
-name: Deploy to Cloudflare R2
+name: Deploy to Cloudflare
 
 on:
   push:
     branches: [master]
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: deploy/cloudflare
+
+      - name: Detect changes across the entire push
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$BEFORE" =~ ^0+$ ]]; then
+            BEFORE=$(git hash-object -w -t tree /dev/null)
+          else
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BEFORE"
+          fi
+          if ! git diff --quiet --no-renames "$BEFORE" HEAD -- docs/; then
+            git sparse-checkout add docs
+            echo "r2=true" >> "$GITHUB_OUTPUT"
+          fi
+          if ! git diff --quiet --no-renames "$BEFORE" HEAD -- deploy/cloudflare/; then
+            echo "worker=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install rclone
-        run: curl https://rclone.org/install.sh | sudo bash
+        if: steps.changes.outputs.r2 == 'true'
+        run: sudo apt-get update && sudo apt-get install -y rclone
 
       - name: Sync docs/ to R2
+        if: steps.changes.outputs.r2 == 'true'
         env:
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
@@ -28,3 +53,21 @@ jobs:
             --exclude "**/node_modules/**" \
             --checksum \
             -v
+
+      - name: Set up Node.js
+        if: steps.changes.outputs.worker == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Deploy Cloudflare Worker
+        if: steps.changes.outputs.worker == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CF_WORKERS_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          workingDirectory: deploy/cloudflare
+          wranglerVersion: "4.176.0"
+          command: |
+            versions upload --no-bundle --tag gh-${{ github.run_id }}-${{ github.run_attempt }}
+            versions deploy --version-tag gh-${{ github.run_id }}-${{ github.run_attempt }}@100% --yes

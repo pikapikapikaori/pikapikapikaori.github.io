@@ -91,6 +91,7 @@
             'common.blog.href': '../../#/',
             'photography.links.aria': '站点链接',
             'common.flip.open': '点击翻转查看详情',
+            'common.flip.pin': '点击保持详情展开',
             'common.flip.close': '点击收起详情',
             'common.footer.copyright': '&copy; {years} 李亦杨 - 版权所有',
             'common.slogans': [
@@ -143,6 +144,7 @@
             'common.blog.href': '../../#/en-us/',
             'photography.links.aria': 'Site links',
             'common.flip.open': 'Click to flip for details',
+            'common.flip.pin': 'Click to keep details open',
             'common.flip.close': 'Click to collapse details',
             'common.footer.copyright': '&copy; {years} Yi-Yang Li - All Rights Reserved.',
             'common.slogans': [
@@ -189,6 +191,7 @@
             'common.blog.href': '../../#/jp/',
             'photography.links.aria': 'サイトリンク',
             'common.flip.open': 'クリックして詳細を表示',
+            'common.flip.pin': 'クリックして詳細の表示を固定',
             'common.flip.close': 'クリックして閉じる',
             'common.footer.copyright': '&copy; {years} <ruby>李亦楊<rt>リエキヨウ</rt></ruby> - 無断転載を禁じます',
             'common.slogans': [

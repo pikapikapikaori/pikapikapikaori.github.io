@@ -1,4 +1,4 @@
-import { h } from '../utils/dom.js'
+import { h, setLabel } from '../utils/dom.js'
 import { bdiFragment } from '../utils/bdi.js'
 
 let labelSeq = 0
@@ -10,6 +10,12 @@ export function focusTargetOf(control) {
         return control.querySelector('.input--editable') || control
     }
     return control
+}
+
+export function syncFieldLabel(labelEl, target = focusTargetOf(labelEl.nextElementSibling)) {
+    if (target?.matches('input, select, textarea, [role="textbox"]')) {
+        setLabel(target, labelEl.textContent.trim())
+    }
 }
 
 export function fieldRow(label, control, {
@@ -24,6 +30,7 @@ export function fieldRow(label, control, {
     const focusable = target || focusTargetOf(control)
     if (focusable && typeof focusable.focus === 'function') {
         focusable.setAttribute('aria-labelledby', labelEl.id)
+        syncFieldLabel(labelEl, focusable)
         labelEl.addEventListener('click', () => focusable.focus())
     }
 

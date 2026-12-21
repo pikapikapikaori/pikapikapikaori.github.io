@@ -101,13 +101,13 @@ button {
     width: 100%;
     max-width: 1120px;
     margin: 0 auto;
-    padding-right: 40px;
-    padding-left: 40px;
+    padding-right: 26px;
+    padding-left: 26px;
 }
 
 
 .page-head {
-    padding-top: 30px;
+    padding-block: 30px 5px;
     background: var(--paper);
 }
 
@@ -115,7 +115,7 @@ button {
     position: sticky;
     top: 0;
     z-index: 30;
-    padding-top: 12px;
+    padding-top: 7px;
     background: var(--paper);
 }
 
@@ -163,7 +163,7 @@ body.is-searching .head-under .rail-count {
 }
 
 .site-title {
-    font-size: 64px;
+    font-size: 56px;
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -631,7 +631,7 @@ body.is-searching .page-foot {
 }
 
 .group-title {
-    font-size: 54px;
+    font-size: 46px;
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -643,8 +643,8 @@ body.is-searching .page-foot {
 
 .site-entry {
     display: grid;
-    grid-template-columns: 36px minmax(140px, 1fr) minmax(0, 1.5fr) auto;
-    gap: 16px;
+    grid-template-columns: 30px minmax(130px, 1fr) minmax(0, 1.3fr) auto;
+    gap: 12px;
     align-items: baseline;
     min-height: 64px;
     padding: 12px 0;
@@ -763,23 +763,23 @@ a.site-entry:hover .site-desc {
     line-height: 1.7;
 }
 
-@media screen and (max-width: 1000px) {
+@media screen and (min-width: 1001px) {
     .wrap {
-        padding-right: 26px;
-        padding-left: 26px;
+        padding-right: 40px;
+        padding-left: 40px;
     }
 
     .site-title {
-        font-size: 56px;
+        font-size: 64px;
     }
 
     .group-title {
-        font-size: 46px;
+        font-size: 54px;
     }
 
     .site-entry {
-        grid-template-columns: 30px minmax(130px, 1fr) minmax(0, 1.3fr) auto;
-        gap: 12px;
+        grid-template-columns: 36px minmax(140px, 1fr) minmax(0, 1.5fr) auto;
+        gap: 16px;
     }
 }
 

@@ -114,6 +114,25 @@ bash script/blog.sh help
 
 Dates in project data files are stored as UTC+8.
 
+## Accessibility Standards
+
+| Element | alt | title | aria-label |
+| --- | --- | --- | --- |
+| Images | Add | Add | Add |
+| Videos and iframes | — | Add | Add |
+| Links without text | — | Add | Add |
+| Image links and image buttons | — | Add | Add |
+| Buttons without text | — | Add | Add |
+| Links and buttons with text | — | Omit | Omit |
+| Input fields | — | Add | Add |
+| Mermaid diagrams | — | Use SVG `<title>` | Use `aria-labelledby` |
+
+Every `<img>` needs nonempty `alt` text. When the enclosing link or button already has `title` and `aria-label`, add only `alt` to the image. Keep these attributes identical on each element and update them together when the language, content, or action changes.
+
+Treat buttons that use letters or symbols as icons (such as `B`, `h1`, `文`, and `Ă`) as buttons without text. The same rule applies to buttons that contain only numbers, symbols, or a combination of the two.
+
+Define the diagram title and description with `accTitle` and `accDescr` so Mermaid can generate the SVG `<title>` and `<desc>` elements and the `aria-labelledby` and `aria-describedby` attributes.
+
 ## Article-Related
 
 ### Links in Articles
@@ -166,12 +185,13 @@ Dates in project data files are stored as UTC+8.
 
 | Project | File | Content | Count |
 | --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | Feed, photographs, article covers, blog root link | 34 |
+| homepage | `assets/js/config.js` | Photographs, article links and covers | 33 |
 | homepage | `assets/js/i18n.js` | Feed link, blog root link for each language | 4 |
-| indexpage | `data/apps.json` | Blog root link, homepage address | 1 |
-| light | `index.html` | Styles, scripts, and feed from the root project | 10 |
+| indexpage | `data/apps.json` | Blog root link, homepage address | 2 |
+| light | `index.html` | Styles, scripts, and feed from the root project | 18 |
 | light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
 | light | `assets/js/plugins/fixUrl.js` | Shared DOM utilities from the root project | 1 |
+| light | `assets/js/plugins/markdownHelper.js` | Table of contents data, constants, DOM and localization utilities from the root project | 4 |
 | takeout | `assets/resources/meta/default-source.json` | Default archives in the root project | 2 |
 
 These addresses are stored as page-relative paths; see [Deployment](Deploy.md#middleware-duties) for how they are replaced.

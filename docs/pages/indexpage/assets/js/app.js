@@ -62,7 +62,11 @@ function fillTexts () {
         button.textContent = texts.themeLabels[button.getAttribute('data-theme-mode')] || ''
     })
     if (elements.searchLabel) elements.searchLabel.textContent = texts.searchLabel
-    if (elements.searchInput) elements.searchInput.setAttribute('placeholder', texts.searchPlaceholder)
+    if (elements.searchInput) {
+        elements.searchInput.placeholder = texts.searchPlaceholder
+        elements.searchInput.title = texts.searchLabel
+        elements.searchInput.setAttribute('aria-label', texts.searchLabel)
+    }
     if (elements.searchList) elements.searchList.setAttribute('aria-label', texts.searchResultsLabel)
     if (elements.appsTitle) elements.appsTitle.textContent = texts.personalTitle
     if (elements.railRolePrimary) elements.railRolePrimary.textContent = texts.railRolePrimary

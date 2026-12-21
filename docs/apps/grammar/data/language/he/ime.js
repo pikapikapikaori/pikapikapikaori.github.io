@@ -13,8 +13,8 @@ export default {
                 { c: '\u05B9', label: 'holam' }, { c: '\u05BB', label: 'qubbuts' }
             ]
         },
-        { key: 'dagesh', label: 'dagesh', row: 0, items: [{ c: '\u05BC', label: 'ּ' }] },
-        { key: 'shin', label: 'shin/sin', row: 0, items: [{ c: '\u05C1', label: 'ׁ' }, { c: '\u05C2', label: 'ׂ' }] }
+        { key: 'dagesh', label: 'dagesh', row: 0, items: [{ c: '\u05BC', label: 'dagesh' }] },
+        { key: 'shin', label: 'shin/sin', row: 0, items: [{ c: '\u05C1', label: 'shin' }, { c: '\u05C2', label: 'sin' }] }
     ],
     samples: { '\u05BC': 'ב', '\u05C1': 'ש', '\u05C2': 'ש' },
     applies(base, group) {

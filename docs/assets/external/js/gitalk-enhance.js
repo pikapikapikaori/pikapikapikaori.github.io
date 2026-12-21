@@ -1,12 +1,25 @@
-import { makeButtonLike } from '../../js/utils/common.js'
+import { isSingleKey, makeButtonLike } from '../../js/utils/keyboard.js'
+import { setAttrs, setImageLabels } from '../../js/utils/dom.js'
+import { calLocalized } from '../../js/utils/localization.js'
+import { getMediaSrc } from '../../js/plugins/markdownHelper.js'
 
 const gitalkBaseUrl = new URL('../../sources/npm/gitalk/dist/', import.meta.url).href
 const gitalkCssUrl = new URL('gitalk.css', gitalkBaseUrl).href
 const gitalkEnhanceCssUrl = new URL('../css/gitalk-enhance.css', import.meta.url).href
 const gitalkJsUrl = new URL('gitalk.min.js', gitalkBaseUrl).href
 
+const actionLabels = {
+    'zh-CN': { like: '点赞', reply: '回复', edit: '编辑' },
+    ja: { like: 'いいね', reply: '返信', edit: '編集' },
+    en: { like: 'Like', reply: 'Reply', edit: 'Edit' }
+}
+
 let gitalkLoadPromise = null
 let detachInteraction = null
+
+export function isIgnoredImg(img) {
+    return getMediaSrc(img).includes('avatars.githubusercontent')
+}
 
 function loadCss(href) {
     const loaded = document.querySelector('link[data-comment-stylesheet="' + href + '"]')
@@ -69,20 +82,72 @@ function loadGitalk() {
     return gitalkLoadPromise
 }
 
-function attachGitalkInteraction(container) {
+// Gitalk 在 getUserInfo 的 Promise 完成后才读取 Issue。只接管当前实例的公开 REST 请求。
+function proxyGitalkReads(component, signal) {
+    const { owner, repo, proxy, labels, id, number, perPage, createIssueManually } = component.options
+    const { clientID = '', clientSecret = '' } = component.options
+    const issues = `https://api.github.com/repos/${owner}/${repo}/issues`
+    const headers = { Authorization: 'Basic ' + btoa(clientID + ':' + clientSecret) }
+
+    async function read(target, allowMissing = false) {
+        const url = new URL(proxy, location.href)
+        url.searchParams.set('url', target)
+        const response = await fetch(url, { signal, headers, credentials: 'omit' })
+        if (allowMissing && response.status === 404) return null
+        if (!response.ok) throw new Error('GitHub HTTP ' + response.status)
+        return response.json()
+    }
+
+    component.getIssueById = async function () {
+        const issue = await read(issues + '/' + number, true)
+        if (issue?.number !== number) return null
+        component.setState({ issue, isNoInit: false })
+        return issue
+    }
+
+    component.getIssueByLabels = async function () {
+        const query = new URLSearchParams({ labels: labels.concat(id).join(',') })
+        const [issue = null] = await read(issues + '?' + query)
+        if (!issue && !createIssueManually && component.isAdmin) return component.createIssue()
+        component.setState({ issue, isNoInit: !issue })
+        return issue
+    }
+
+    component.getCommentsV3 = async function (issue) {
+        const { page } = component.state
+        const query = new URLSearchParams({ page, per_page: perPage })
+        let data
+        try {
+            data = await read(`${issues}/${issue.number}/comments?${query}`)
+        } catch (error) {
+            if (!signal.aborted) component.setState({ isOccurError: true, errorMsg: error.message })
+            return
+        }
+        const comments = component.state.comments.concat(data)
+        const isLoadOver = comments.length >= issue.comments || data.length < perPage
+        component.setState({ comments, isLoadOver, page: page + 1, isOccurError: false, errorMsg: '' })
+        return comments
+    }
+}
+
+function attachGitalkInteraction(container, language, component, text) {
     if (!container) return function () {}
 
     const controller = new AbortController()
     const signal = controller.signal
+    if (component.options.proxy) proxyGitalkReads(component, signal)
 
     const popupTimers = new Set()
+    const labels = actionLabels[language]
 
     let observer = null
     let scheduled = false
     let lastInputWasKeyboard = false
     let lastPopupOpen = false
+    let pendingPopupOpen = null
     let lastPopupSnapshot = null
     let pointerOverTrigger = false
+    let ringFrame = 0
 
     document.addEventListener('keydown', function () {
         lastInputWasKeyboard = true
@@ -91,6 +156,7 @@ function attachGitalkInteraction(container) {
 
     document.addEventListener('pointerdown', function (e) {
         lastInputWasKeyboard = false
+        pendingPopupOpen = null
         pointerOverTrigger = !!(e.target && e.target.closest && e.target.closest('.gt-user-inner'))
         syncHover()
 
@@ -183,9 +249,17 @@ function attachGitalkInteraction(container) {
         const meta = container.querySelector('.gt-meta')
         if (!inner) return
 
+        const name = inner.querySelector('.gt-user-name')
         const popupOpen = !!container.querySelector('.gt-popup:not(.is-leaving)')
+        setAttrs(name, { 'aria-expanded': popupOpen })
         if (popupOpen) dropPopupGhosts()
         if (meta) meta.classList.toggle('is-popup-open', popupOpen)
+
+        // Gitalk 切换菜单时会替换用户名节点，等新节点就绪后再恢复键盘焦点。
+        if (pendingPopupOpen === popupOpen && name) {
+            pendingPopupOpen = null
+            if (document.activeElement === document.body) name.focus({ preventScroll: true })
+        }
 
         if (inner.dataset.popupSynced === '1') return
         inner.dataset.popupSynced = '1'
@@ -213,16 +287,43 @@ function attachGitalkInteraction(container) {
         capturePopupSnapshot()
     }
 
-    function enhanceGitalk() {
-        const userName = container.querySelector('.gt-user-inner .gt-user-name')
-        if (userName) makeButtonLike(userName)
+    function enhanceAction(el, label) {
+        if (!el) return
+        if (!el.hasAttribute('href')) {
+            makeButtonLike(el)
+            el.setAttribute('role', 'button')
+        }
+        if (label) setAttrs(el, { title: label, 'aria-label': label })
+    }
 
-        for (const action of container.querySelectorAll('.gt-popup:not(.is-leaving) .gt-action')) {
-            makeButtonLike(action)
+    function enhanceGitalk() {
+        const input = container.querySelector('.gt-header-textarea')
+        if (input) setAttrs(input, { title: input.placeholder, 'aria-label': input.placeholder })
+
+        const login = container.querySelector('.gt-btn-login')
+        enhanceAction(container.querySelector('.gt-avatar-github'), login?.textContent.trim())
+
+        for (const image of container.querySelectorAll('.gt-avatar img[alt^="@"]')) {
+            const name = image.alt.slice(1)
+            const label = window.$i18n.replace(text.avatar, { name })
+            setAttrs(image, { alt: label, title: label, 'aria-label': label })
         }
 
-        for (const icon of container.querySelectorAll('.gt-comment-like, .gt-comment-reply, .gt-comment-edit')) {
-            makeButtonLike(icon)
+        for (const image of container.querySelectorAll('.markdown-body img')) {
+            setImageLabels(image, text.commentImage)
+        }
+
+        const userName = container.querySelector('.gt-user-inner .gt-user-name')
+        enhanceAction(userName)
+
+        for (const action of container.querySelectorAll('.gt-popup:not(.is-leaving) .gt-action')) {
+            enhanceAction(action)
+        }
+
+        for (const [action, label] of Object.entries(labels)) {
+            for (const icon of container.querySelectorAll('.gt-comment-' + action)) {
+                enhanceAction(icon, label)
+            }
         }
 
         for (const copyright of container.querySelectorAll('.gt-popup:not(.is-leaving) .gt-copyright')) {
@@ -273,6 +374,7 @@ function attachGitalkInteraction(container) {
     }, { signal })
 
     container.addEventListener('focusout', function (e) {
+        if (e.relatedTarget) pendingPopupOpen = null
         syncRing()
         if (!container.querySelector('.gt-popup:not(.is-leaving)')) return
         if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.gt-meta')) return
@@ -281,24 +383,36 @@ function attachGitalkInteraction(container) {
     }, { signal })
 
     container.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return
-        if (!e.target.closest || !e.target.closest('.gt-user-name')) return
-        setTimeout(function () {
-            const fresh = container.querySelector('.gt-user-name')
-            if (!fresh) return
-            if (document.activeElement !== fresh) fresh.focus()
-            syncRing()
-        }, 0)
-    }, { signal })
+        if (!isSingleKey(e) || e.repeat) return
+        if (e.key === 'Escape') {
+            if (!e.target.closest('.gt-user-name, .gt-popup:not(.is-leaving)')) return
+            if (!container.querySelector('.gt-popup:not(.is-leaving)')) return
+            e.preventDefault()
+            // 先移回触发器，避免弹层移除时 focusout 再次切换菜单。
+            container.querySelector('.gt-user-name').focus({ preventScroll: true })
+            pendingPopupOpen = false
+            container.querySelector('.gt-user-inner').click()
+        } else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.gt-user-name')) {
+            pendingPopupOpen = !container.querySelector('.gt-popup:not(.is-leaving)')
+        }
+    }, { capture: true, signal })
 
-    window.addEventListener('resize', function () {
-        syncRing()
-    }, { signal })
+    // 切换布局时评论区宽度也会变化，窗口尺寸可能保持不变。
+    const ringObserver = new ResizeObserver(function () {
+        if (ringFrame) return
+        ringFrame = requestAnimationFrame(function () {
+            ringFrame = 0
+            syncRing()
+        })
+    })
+    ringObserver.observe(container)
 
     updateGitalk()
 
     return function detach() {
         controller.abort()
+        ringObserver.disconnect()
+        cancelAnimationFrame(ringFrame)
         if (observer) observer.disconnect()
         for (const timer of popupTimers) clearTimeout(timer)
         popupTimers.clear()
@@ -330,6 +444,8 @@ const gitalkProvider = {
             container.innerHTML = ''
 
             const gitalkConfig = ctx.config.gitalkConfig || {}
+            const { lang } = calLocalized(ctx.vm.config.htmlLang.localization, ctx.vm.route.path)
+            const language = lang === 'zh-Hans' ? 'zh-CN' : lang
             const gitalk = new api.Gitalk({
                 clientID: gitalkConfig.clientID,
                 clientSecret: gitalkConfig.clientSecret,
@@ -338,11 +454,12 @@ const gitalkProvider = {
                 owner: gitalkConfig.owner,
                 admin: gitalkConfig.admin,
                 distractionFreeMode: gitalkConfig.distractionFreeMode,
+                language,
                 id: ctx.vm.route.path,
             })
-            gitalk.render(container.id)
-
-            detachInteraction = attachGitalkInteraction(container)
+            const component = gitalk.render(container.id)
+            const text = calLocalized(ctx.config.commentConfig.localization, ctx.vm.route.path)
+            detachInteraction = attachGitalkInteraction(container, language, component, text)
         })
     },
 

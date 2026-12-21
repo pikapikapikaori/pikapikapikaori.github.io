@@ -23,6 +23,10 @@ export function isProgressObject(progress, sourceId = getCurrentSourceId()) {
 
 export function isValidOwner(owner) { return typeof owner === 'string' && owner.length > 0 }
 
+export function itemName(item) {
+    return String(item.nameCn || '').trim() || String(item.name || '').trim() || '未命名条目'
+}
+
 function cmpStr(a, b) { return (a || '').localeCompare(b || '') }
 
 export function sortItems(items, sortKey, direction = 'desc') {

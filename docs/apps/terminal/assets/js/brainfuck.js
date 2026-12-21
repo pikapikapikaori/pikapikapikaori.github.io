@@ -1,7 +1,18 @@
 function brainfuck(code, input) {
-    const inputChars = input.split('')
+    const stack = []
+    const jumps = []
+    for (let i = 0; i < code.length; i++) {
+        if (code[i] === '[') stack.push(i)
+        if (code[i] === ']') {
+            if (!stack.length) return ''
+            const start = stack.pop()
+            jumps[start] = i
+            jumps[i] = start
+        }
+    }
+    if (stack.length) return ''
 
-    const codes = code.split('')
+    const inputChars = input.split('')
     let codeIdx = 0
 
     const arr = []
@@ -9,41 +20,7 @@ function brainfuck(code, input) {
     let outputStr = ''
 
     while (codeIdx < code.length) {
-        const ops = codes[codeIdx]
-
-        const handleLeftBracket = () => {
-            if (~~arr[arrIdx] === 0) {
-                let cnt = 1
-
-                while (cnt) {
-                    codeIdx++
-                    if (codes[codeIdx] === '[') {
-                        cnt += 1
-                    }
-                    if (codes[codeIdx] === ']') {
-                        cnt -= 1
-                    }
-                }
-            }
-        }
-
-        const handleRightBracket = () => {
-            if (~~arr[arrIdx] !== 0) {
-                let cnt = 1
-
-                while (cnt) {
-                    codeIdx--
-                    if (codes[codeIdx] === ']') {
-                        cnt += 1
-                    }
-                    if (codes[codeIdx] === '[') {
-                        cnt -= 1
-                    }
-                }
-            }
-        }
-
-        switch (ops) {
+        switch (code[codeIdx]) {
             case '>':
                 arrIdx += 1
                 break
@@ -64,10 +41,10 @@ function brainfuck(code, input) {
                 outputStr += String.fromCharCode(arr[arrIdx])
                 break
             case '[':
-                handleLeftBracket()
+                if (!arr[arrIdx]) codeIdx = jumps[codeIdx]
                 break
             case ']':
-                handleRightBracket()
+                if (arr[arrIdx]) codeIdx = jumps[codeIdx]
                 break
         }
 

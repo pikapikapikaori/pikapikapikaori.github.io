@@ -81,6 +81,10 @@
     outline: none;
 }
 
+.control input:focus {
+    border-color: var(--color-primary);
+}
+
 .overview-stats {
     display: flex;
     gap: var(--space-3);
@@ -96,13 +100,13 @@
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-4);
 }
 
-@media screen and (max-width: 1000px) {
+@media screen and (min-width: 1001px) {
     .grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }
 

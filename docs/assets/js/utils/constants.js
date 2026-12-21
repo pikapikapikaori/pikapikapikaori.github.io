@@ -26,9 +26,16 @@ export const docsifyClasses = {
     content: 'content',
     appNav: 'app-nav',
     appName: 'app-name',
+    progress: 'progress',
     search: 'search',
     cover: 'cover',
     clearButton: 'clear-button'
+}
+
+export const docsifyPluginClasses = {
+    tabs: 'docsify-tabs',
+    paginationContainer: 'docsify-pagination-container',
+    examplePanels: 'docsify-example-panels'
 }
 
 export const docsifyIds = {

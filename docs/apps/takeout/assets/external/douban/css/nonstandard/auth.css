@@ -1,0 +1,8 @@
+.phone-plus {
+    -webkit-user-select: none;
+}
+
+.phone-area,
+.phone-number {
+    -webkit-appearance: none;
+}

@@ -1,7 +1,6 @@
 /* global Terminal, brainfuck */
 
 let term = new Terminal({
-    rendererType: 'canvas',
     cursorBlink: true,
     theme: {
         foreground: '#c6a2eb',
@@ -11,6 +10,7 @@ let term = new Terminal({
 })
 
 term.open(document.getElementById('terminal'))
+term.textarea.title = term.textarea.getAttribute('aria-label')
 let terminalTitleTemplate = 'Hello from \x1B[1;3;35mPikapikapi Blog\x1B[0m $ '
 const welcomeProgram = 'brainfuck +[--->++<]>+.++[->++++<]>+.+++++++.---------.++++++++++++.--.--------.--[--->+<]>-.---[->++++<]>.-----.[--->+<]>-----.[-->+++++<]>.--[--->++++<]>+.++.----------.-[++>-----<]>.-------.++.----------.-[++>-----<]>.-------.[--->+<]>---.+[->++<]>.-[--->+<]>+.+++.--------.-[--->+<]>-.'
 term.prompt = () => {
@@ -85,6 +85,22 @@ let judgeInput = function (input) {
             term.write('\x1B[1;3;35mPikapikapi Blog\x1B[0m: Command not found: ' + input)
     }
 }
+
+let allowTabExit = false
+term.textarea.addEventListener('blur', () => {
+    allowTabExit = false
+})
+term.attachCustomKeyEventHandler(event => {
+    if (event.type !== 'keydown' || event.key === 'Shift' || event.key === 'Alt') return true
+    if (event.key === 'Escape') {
+        event.preventDefault()
+        allowTabExit = true
+        return false
+    }
+    const exit = allowTabExit && event.key === 'Tab'
+    allowTabExit = false
+    return !exit
+})
 
 term.onKey((key) => {
     const ev = key.domEvent

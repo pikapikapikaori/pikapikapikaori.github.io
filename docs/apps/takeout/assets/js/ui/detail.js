@@ -5,7 +5,7 @@ import { sourceContext, isCurrentContext } from '../source-context.js'
 import {
     href,
 } from '../config.js'
-import { escapeHtml } from '../dom.js'
+import { escapeHtml, setLabel } from '../dom.js'
 import { renderDetailContent } from './detail-view.js'
 
 export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
@@ -51,7 +51,7 @@ export async function renderDetail(id, { category, goBack, isCurrent } = {}) {
     main.innerHTML = renderDetailContent(view)
     external.detail.bind?.(main)
 
-    paintCover(main, coverUrl)
+    paintCover(main, coverUrl, displayName)
     bindBack(main, goBack)
     return displayName
 }
@@ -73,12 +73,13 @@ function bindBack(main, goBack) {
     })
 }
 
-function paintCover(main, url) {
+function paintCover(main, url, displayName) {
     if (!url) return
     const host = main.querySelector('.detail-cover')
     if (!host) return
     const img = document.createElement('img')
-    img.alt = ''
+    img.alt = displayName + '的封面'
+    setLabel(img, img.alt)
     img.src = String(url)
     host.appendChild(img)
 }

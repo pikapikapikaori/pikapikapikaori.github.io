@@ -27,6 +27,7 @@ PYTHON_DIR="$SCRIPTS_DIR/python"
 GIT_CLEAN="$SCRIPTS_DIR/shell/git-clean.sh"
 GET_CDN="$PYTHON_DIR/get_cdn.py"
 BUILD_CHUNKS="$PYTHON_DIR/build_chunks.py"
+GANZHI_TERMS="$PYTHON_DIR/ganzhi_terms.py"
 UNICODE_GAP="$PYTHON_DIR/unicode_gap.py"
 FONT_RANGE="$PYTHON_DIR/font_range.py"
 FONTS_TO_WOFF2="$PYTHON_DIR/fonts_to_woff2.py"
@@ -97,7 +98,7 @@ is_uv_venv() {
 
 pick_uv() {
     local venv="$1"
-    if [[ -x "$venv/bin/uv" ]]; then
+    if [[ -n "$venv" && -x "$venv/bin/uv" ]]; then
         echo "$venv/bin/uv"
         return 0
     fi
@@ -123,21 +124,14 @@ _uv_freeze_to_file() {
 
 # ---------- 各命令实现 ----------
 cmd_serve() {
-    confirm_run "启动 docsify 本地服务" npm start
+    confirm_run "启动开发环境" npm start
 }
 
 cmd_middleware() {
     require_file "$MIDDLEWARE_SCRIPT"
-    confirm_run "启动本地中间件（模拟线上中间件）" \
+    confirm_run "启动开发环境" \
         node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
         "$MIDDLEWARE_SCRIPT" "$@"
-}
-
-cmd_middleware_allow() {
-    require_file "$MIDDLEWARE_SCRIPT"
-    confirm_run "启动本地中间件（允许本机来源）" \
-        node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
-        "$MIDDLEWARE_SCRIPT" --allow-local-origin "$@"
 }
 
 cmd_lint() {
@@ -192,6 +186,17 @@ cmd_get_cdn() {
 cmd_build_chunks() {
     require_file "$BUILD_CHUNKS"
     confirm_run "构建 JSONLines 分片" python3 "$BUILD_CHUNKS" "$@"
+}
+
+cmd_ganzhi_terms() {
+    require_file "$GANZHI_TERMS"
+    local venv uv_bin
+    venv="$(find_python_venv)" || venv=""
+    if ! uv_bin="$(pick_uv "$venv")"; then
+        echo -e "${RED}找不到 uv，请先安装 uv 并确保它在 PATH 或虚拟环境的 bin 目录中${NC}" >&2
+        return 1
+    fi
+    confirm_run "生成干支转换器的交节时刻表" "$uv_bin" run "$GANZHI_TERMS"
 }
 
 cmd_unicode_gap() {
@@ -427,12 +432,13 @@ cmd_help() {
 
 ====================  开发、构建、部署相关  ====================
 
-    serve                       启动 docsify 本地服务 (npm start)
+    serve                       启动开发环境（npm start，使用 rewrite 模式）
 
-    middleware[:allow] [--port <port>] [--host <host>]
-                                于默认的 4001 端口运行本地中间件脚本（导入 deploy/cloudflare/worker.js）
-                                例: ./blog.sh middleware:allow --port 4001 --host pikapikapi.com
-                                可以使用 :allow 来改写本机 Origin 为线上来源
+    middleware[:<mode>] [--port <port>] [--host <host>] [--watch <dir>] [--reject-local]
+                                启动开发环境，默认端口 4000
+                                mode 可选 dev（默认，热加载）、rewrite（热加载并替换内容）、sw（SW 缓存）、prod（SW 缓存并替换内容）
+                                --host 指定模拟域名，--watch 指定热加载监听目录（默认 docs/）
+                                --reject-local 保留本机 Origin，按线上白名单校验
 
     lint[:fix]                  运行 ESLint 检查
                                 可以使用 :fix 来运行 ESLint 自动修复
@@ -492,10 +498,15 @@ cmd_help() {
                                 例: ./blog.sh fonts-woff2
                                     ./blog.sh fonts-woff2 --check
 
-====================  Bangumi Takeout 子项目工具脚本  ====================
+====================  Takeout 子项目工具脚本  ====================
 
     build-chunks  [...args]     构建 subject/episode 分片
                                 例: ./blog.sh build-chunks --subject-chunk 1000
+
+====================  干支转换器子项目工具脚本  ====================
+
+    ganzhi-terms                使用 uv 生成 2000–2099 年交节时刻表（北京时间）
+                                输出到 docs/apps/ganzhi/data/solarTerms.js
 EOF
 }
 
@@ -503,7 +514,10 @@ EOF
 case "${1:-help}" in
     serve)              shift; cmd_serve "$@" ;;
     middleware)         shift; cmd_middleware "$@" ;;
-    middleware:allow)   shift; cmd_middleware_allow "$@" ;;
+    middleware:dev)     shift; cmd_middleware --mode dev "$@" ;;
+    middleware:rewrite) shift; cmd_middleware --mode rewrite "$@" ;;
+    middleware:sw)      shift; cmd_middleware --mode sw "$@" ;;
+    middleware:prod)    shift; cmd_middleware --mode prod "$@" ;;
     lint)               shift; cmd_lint "$@" ;;
     lint:fix)           shift; cmd_lint_fix "$@" ;;
     sync)               shift; cmd_sync "$@" ;;
@@ -511,6 +525,7 @@ case "${1:-help}" in
     clean-branches|clean-branches:real) cmd_clean_branches "$@" ;;
     get-cdn)            shift; cmd_get_cdn "$@" ;;
     build-chunks)       shift; cmd_build_chunks "$@" ;;
+    ganzhi-terms)       cmd_ganzhi_terms ;;
     unicode-gap)        shift; cmd_unicode_gap "$@" ;;
     font-range)         shift; cmd_font_range "$@" ;;
     fonts-woff2)        shift; cmd_fonts_woff2 "$@" ;;

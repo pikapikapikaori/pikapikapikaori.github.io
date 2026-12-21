@@ -44,8 +44,8 @@ export function createSelect({
         const hit = items.find((item) => item.value === current)
         const label = hit ? (hit.display || hit.label) : ''
         valueEl.replaceChildren(bdiFragment(label, lang))
-        if (nowrap && label) el.title = stripBdi(label)
-        else el.removeAttribute('title')
+        if (nowrap && label) valueEl.title = stripBdi(label)
+        else valueEl.removeAttribute('title')
     }
 
     function open(step = 0) {

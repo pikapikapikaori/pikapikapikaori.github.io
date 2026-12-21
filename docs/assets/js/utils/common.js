@@ -1,4 +1,4 @@
-import { addClass, onListen, removeClass } from './dom.js'
+import { addClass, removeClass } from './dom.js'
 
 export function isEnabled(value) {
     return Boolean(value)
@@ -170,21 +170,6 @@ export function hslToHex(h, s, l) {
     }
 
     return `#${f(0)}${f(8)}${f(4)}`
-}
-
-const buttonLikeElements = new WeakSet()
-
-export function makeButtonLike(el) {
-    if (buttonLikeElements.has(el)) return
-    buttonLikeElements.add(el)
-
-    el.tabIndex = 0
-    onListen(el, 'keydown', event => {
-        if (event.key !== 'Enter' && event.key !== ' ') return
-        if (event.key === ' ') event.preventDefault()
-        if (event.repeat) return
-        el.click()
-    })
 }
 
 export function clamp(value, min, max) {

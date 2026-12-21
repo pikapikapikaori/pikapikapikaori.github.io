@@ -1,5 +1,5 @@
 import { categories, statusLabels, commonStatusLabels } from './config.js'
-import { escapeHtml } from '../../../js/dom.js'
+import { escapeHtml, setLabel } from '../../../js/dom.js'
 
 export function describe(item) {
     const displayName = item.nameCn || item.name || '未命名条目'
@@ -101,7 +101,7 @@ function renderEpisodes(eps, progressFetched) {
                     <div class="ep-date">${escapeHtml(ep.airdate || '')}${ep.duration ? ' · ' + escapeHtml(ep.duration) : ''}</div>
                     ${ep.desc ? `<div class="ep-desc">${escapeHtml(ep.desc)}</div>` : ''}
                     </div>
-                    <div>${ep.desc ? '<button type="button" class="ep-toggle icon-btn" title="展开/收起">▾</button>' : ''}</div>
+                    <div>${ep.desc ? '<button type="button" class="ep-toggle icon-btn"></button>' : ''}</div>
                 </li>
                 `
                 }).join('')}
@@ -114,10 +114,14 @@ export function bind(root) {
     root.querySelectorAll('.ep-item').forEach(li => {
         const btn = li.querySelector('.ep-toggle')
         if (!btn) return
-        btn.addEventListener('click', () => {
-            const on = li.classList.toggle('is-expanded')
-            btn.textContent = on ? '▴' : '▾'
-        })
+        const number = li.querySelector('.ep-no').textContent
+        function update(expanded) {
+            btn.textContent = expanded ? '▴' : '▾'
+            btn.setAttribute('aria-expanded', String(expanded))
+            setLabel(btn, `${expanded ? '收起' : '展开'}第 ${number} 集简介`)
+        }
+        update(false)
+        btn.addEventListener('click', () => update(li.classList.toggle('is-expanded')))
     })
 }
 

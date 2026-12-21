@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../js/dom.js'
+import { escapeHtml, labelAttrs } from '../../../js/dom.js'
 import { isAbortError, abortError } from '../../../js/abort.js'
 import { listCredentials, prepareLogin, submit, logout, cancelPending } from './auth.js'
 import { displayAvatarUrl } from './media.js'
@@ -84,16 +84,18 @@ export function createAccount({ isBusy, isCurrent, refresh, paint }) {
         },
         render() {
             const avatar = displayAvatarUrl(this.user?.avatar?.small)
+            const name = this.user?.nickname || this.username
+            const avatarLabel = name + '的头像'
             return `<section class="panel douban-account"><h2 class="panel-title">备份目标与授权账号</h2>
                 ${this.username ? `<div class="account-line">
-                    ${avatar ? `<img class="avatar" src="${escapeHtml(avatar)}" alt="">` : ''}
-                    <span class="d-account-text"><span class="account-name">${escapeHtml(this.user.nickname || this.username)}</span>${this.user.nickname ? `<span class="account-sub">${escapeHtml(this.username)}</span>` : ''}</span>
+                    ${avatar ? `<img class="avatar" src="${escapeHtml(avatar)}" alt="${escapeHtml(avatarLabel)}" ${labelAttrs(avatarLabel)}>` : ''}
+                    <span class="d-account-text"><span class="account-name">${escapeHtml(name)}</span>${this.user.nickname ? `<span class="account-sub">${escapeHtml(this.username)}</span>` : ''}</span>
                     <button class="btn" id="d-logout">退出</button></div>` : `
                     <div class="field-row"><div class="phone-field" role="group" aria-label="手机号">
-                        <span class="phone-plus" aria-hidden="true">+</span><input class="phone-area" id="d-area" value="86" inputmode="numeric" autocomplete="tel-country-code" aria-label="国家代码">
-                        <span class="phone-sep" aria-hidden="true"></span><input class="phone-number" id="d-phone" inputmode="tel" autocomplete="tel-national" placeholder="手机号" aria-label="手机号">
+                        <span class="phone-plus" aria-hidden="true">+</span><input class="phone-area" id="d-area" value="86" inputmode="numeric" autocomplete="tel-country-code" ${labelAttrs('国家代码')}>
+                        <span class="phone-sep" aria-hidden="true"></span><input class="phone-number" id="d-phone" inputmode="tel" autocomplete="tel-national" placeholder="手机号" ${labelAttrs('手机号')}>
                     </div><button class="btn" id="d-send">发送短信</button></div>
-                    <div class="field-row"><input id="d-code" inputmode="numeric" autocomplete="one-time-code" placeholder="短信验证码" aria-label="短信验证码">
+                    <div class="field-row"><input id="d-code" inputmode="numeric" autocomplete="one-time-code" placeholder="短信验证码" ${labelAttrs('短信验证码')}>
                         <button class="btn" id="d-verify" disabled>验证登录</button><button class="btn" id="d-cancel">取消</button></div>`}
                 <div id="auth-status" class="form-status" role="status" aria-live="polite"></div></section>`
         },

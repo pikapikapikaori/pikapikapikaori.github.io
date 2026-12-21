@@ -15,18 +15,19 @@ function followFor(p) {
 
 function renderPost(p) {
     const esc = utils.escapeHtml
+    const title = esc(p.title)
+    const label = p.cover ? ' title="' + title + '" aria-label="' + title + '"' : ''
     const img = p.cover
-        ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy" ' +
-        'decoding="async" referrerpolicy="no-referrer" ' +
-        'onerror="this.remove()">'
+        ? '<img src="' + esc(p.cover) + '" alt="' + title + '" loading="lazy" ' +
+        'decoding="async" referrerpolicy="no-referrer">'
         : ''
 
     return '<article class="post-card">' +
-        '<a href="' + esc(p.link) + '">' +
+        '<a href="' + esc(p.link) + '"' + label + '>' +
         '<div class="post-cover">' + img + '</div>' +
         '<div class="post-body">' +
         (p.date ? '<time>' + esc(p.date) + '</time>' : '') +
-        '<h3>' + esc(p.title) + '</h3>' +
+        '<h3>' + title + '</h3>' +
         '<p>' + esc(p.excerpt) + (p.excerpt ? '…' : '') + '</p>' +
         '</div>' +
         '</a>' +
@@ -42,12 +43,21 @@ export function createBlogRail(options) {
     const wrap = section.querySelector('.rail-wrap')
     const sticky = section.querySelector('.shelf-sticky')
     const bar = section.querySelector('.rail-progress > span')
+    const controls = new AbortController()
 
     let maxX = 0
     let pin = null
     let resizeObserver = null
     let loadSeq = 0
     let disposed = false
+
+    function onCoverError(event) {
+        const link = event.target.closest('.post-card a')
+        if (!link) return
+        link.removeAttribute('title')
+        link.removeAttribute('aria-label')
+        event.target.remove()
+    }
 
     function sizeFn() {
         const last = rail.lastElementChild
@@ -81,7 +91,6 @@ export function createBlogRail(options) {
         if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')'
         section.classList.toggle('at-start', p <= 0.002)
         section.classList.toggle('at-end', p >= 0.998)
-        section.dataset.p = p
     }
 
     function cardStep() {
@@ -92,16 +101,25 @@ export function createBlogRail(options) {
     }
 
     function attachControls() {
-        [].slice.call(railBtns).forEach(function (b) {
+        const { signal } = controls
+        for (const b of railBtns) {
             b.addEventListener('click', function () {
-                window.scrollBy({
-                    top: Number(b.dataset.dir) * cardStep(),
-                    behavior: 'smooth'
-                })
-            })
-        })
+                pin.scrollTo(pin.destination + Number(b.dataset.dir) * cardStep())
+            }, { signal })
+        }
 
-        rail.addEventListener('focusin', onFocusin)
+        rail.addEventListener('focusin', onFocusin, { signal })
+        section.addEventListener('focusout', event => {
+            if (!section.contains(event.relatedTarget)) pin.cancelScroll()
+        }, { signal })
+        window.addEventListener('wheel', pin.cancelScroll, { passive: true, signal })
+        window.addEventListener('pointerdown', event => {
+            if (!event.target.closest?.('.rail-btn')) pin.cancelScroll()
+        }, { signal })
+        window.addEventListener('keydown', event => {
+            if (event.key === ' ' && event.target.closest?.('.rail-btn')) return
+            if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) pin.cancelScroll()
+        }, { signal })
 
         if (window.ResizeObserver) {
             resizeObserver = new ResizeObserver(function () {
@@ -112,26 +130,16 @@ export function createBlogRail(options) {
     }
 
     function onFocusin(e) {
-        if (maxX <= 1) return
+        if (maxX <= 1 || !e.target.matches(':focus-visible')) return
         const card = e.target.closest('.post-card')
         if (!card) return
 
-        const pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0
-        const left = card.offsetLeft - pad
-        const right = left + card.offsetWidth
-        const viewR = wrap.clientWidth
-
-        let np = null
-        if (left < 24) np = Math.max(0, (left - 24) / maxX)
-        else if (right > viewR - 24) np = Math.min(1, (right + 24 - viewR) / maxX)
-
-        if (np !== null &&
-            Math.abs(np - (parseFloat(section.dataset.p) || 0)) > 0.01) {
-            window.scrollTo({
-                top: section.offsetTop + np * maxX,
-                behavior: 'smooth'
-            })
-        }
+        pin.scrollTo(() => {
+            const pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0
+            const min = card.offsetLeft + card.offsetWidth + pad - wrap.clientWidth
+            const max = card.offsetLeft - pad
+            return Math.min(max, Math.max(min, pin.destination))
+        })
     }
 
     function doLoad(lang) {
@@ -143,6 +151,7 @@ export function createBlogRail(options) {
             rail.innerHTML = posts.map(renderPost).join('')
 
             if (pin) {
+                pin.cancelScroll()
                 pin.scheduleMeasure()
             } else {
                 pin = createPin(section, apply, sizeFn, followFor)
@@ -152,6 +161,7 @@ export function createBlogRail(options) {
         })
     }
 
+    rail.addEventListener('error', onCoverError, true)
     doLoad(app.i18n.get())
 
     return {
@@ -161,6 +171,8 @@ export function createBlogRail(options) {
         destroy: function () {
             disposed = true
             loadSeq++
+            controls.abort()
+            rail.removeEventListener('error', onCoverError, true)
             if (resizeObserver) resizeObserver.disconnect()
             if (pin) pin.destroy()
             rail.innerHTML = ''

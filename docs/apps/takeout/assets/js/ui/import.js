@@ -2,6 +2,7 @@ import { sourceContext, isCurrentContext } from '../source-context.js'
 import { importExport, viewSelection, isCurrentSelection } from '../app.js'
 import { loadFromFile, loadFromUrl } from '../source.js'
 import { href } from '../config.js'
+import { labelAttrs } from '../dom.js'
 import { beginLoading } from './loading.js'
 
 let phase = 'idle'
@@ -24,17 +25,16 @@ export function renderImport() {
 
     main.innerHTML = `
         <div class="import-wrap">
-            <div class="import-drop" id="import-drop" tabindex="0" role="button"
-                aria-label="拖入或点击选择备份文件">
+            <div class="import-drop" id="import-drop" tabindex="0" role="button">
                 <h1>导入备份文件</h1>
                 <p>拖入或点击选择 JSON / ZIP</p>
-                <input type="file" id="import-file" accept=".json,.zip,application/json,application/zip" hidden>
+                <input type="file" id="import-file" accept=".json,.zip,application/json,application/zip" ${labelAttrs('选择备份文件')} hidden>
             </div>
             <div class="import-url">
                 <div class="import-url-row">
                     <input class="input-search" type="url" id="import-url"
                         placeholder="https://example.com/takeout.json" autocomplete="off"
-                        aria-label="JSON 或 ZIP 地址">
+                        ${labelAttrs('JSON 或 ZIP 地址')}>
                     <button type="button" class="btn btn-primary" id="import-url-btn">加载</button>
                 </div>
                 <div class="import-url-row">

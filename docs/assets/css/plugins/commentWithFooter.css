@@ -100,13 +100,14 @@
     min-width: 0;
     margin-left: 1.25rem;
     padding: 1.25rem;
-    border: var(--global-border-normal) var(--global-border-color-strong);
+    border: var(--global-popup-regular-border);
     border-radius: var(--global-el-border-radius);
-    background: var(--global-zebra-bg);
+    background: var(--global-popup-regular-bg);
 }
 
 #comment-container .cwf-comment.is-owner .cwf-content {
-    background: var(--global-theme-color-blur-ultra-weak);
+    border: var(--global-popup-highlight-border);
+    background: var(--global-popup-highlight-bg);
 }
 
 #comment-container .cwf-meta {
@@ -152,19 +153,20 @@
     line-height: 1.5;
     padding: 0.625rem 0;
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--global-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     text-underline-offset: .2em;
     transition: var(--global-transition-color);
 }
 
-#comment-container .cwf-text-control:not(:disabled):is(:hover,:active) {
+#comment-container .cwf-text-control:is(:hover, :active) {
     text-decoration-color: var(--global-link-decoration-hover);
 }
 
 #comment-container .cwf-text-control:disabled {
     cursor: not-allowed;
-    opacity: var(--global-surface-hollow-opacity-disabled);
+    opacity: var(--global-link-opacity-disabled);
+    text-decoration-color: var(--global-link-decoration-rest);
 }
 
 #comment-container .cwf-sort {
@@ -209,14 +211,14 @@
     margin: 0;
     white-space: pre-line;
     text-decoration: underline;
-    text-decoration-color: var(--global-link-decoration-rest);
+    text-decoration-color: var(--global-inline-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     text-underline-offset: .2em;
     transition: var(--global-transition-color);
 }
 
 #comment-container .cwf-quote-link:hover .cwf-quote-excerpt {
-    text-decoration-color: var(--global-link-decoration-hover);
+    text-decoration-color: var(--global-inline-link-decoration-hover);
 }
 
 #comment-container .cwf-quote-missing {
@@ -330,12 +332,13 @@
 #comment-container .cwf-body a {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: var(--global-link-decoration-rest);
+    text-decoration-thickness: var(--global-link-decoration-width);
+    text-decoration-color: var(--global-inline-link-decoration-rest);
     text-underline-offset: .2em;
 }
 
 #comment-container .cwf-body a:hover {
-    text-decoration-color: var(--global-link-decoration-hover);
+    text-decoration-color: var(--global-inline-link-decoration-hover);
 }
 
 #comment-container .cwf-limited {

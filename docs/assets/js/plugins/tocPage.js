@@ -10,15 +10,21 @@ import {
     formatDate
 } from '../utils/common.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
-import { getEl, getAllEls, getElByClass, onListen, toggleClass, hasClass, setCssVar } from '../utils/dom.js'
+import { getEl, getAllEls, getElByClass, onListen, toggleClass, hasClass, setCssVar, setAttrs } from '../utils/dom.js'
 import { arrow } from '../utils/icons.js'
-import { bindShortcuts } from '../utils/shortcut.js'
+import { bindPaginationKeys, isSingleKey, paginationTarget } from '../utils/keyboard.js'
 import { matchesLocalePath, calLocalized } from '../utils/localization.js'
-import { ignoreViewFullImageClass } from './viewFullImage.js'
+import { ignoreViewFullImageClass, imageViewerOpenClass } from './viewFullImage.js'
 
 let tocPageOptions = {
     enable: false,
     recentAmount: 8,
+    localization: {
+        articlePages: 'Article pagination',
+        prevArticles: 'Previous page of articles',
+        nextArticles: 'Next page of articles',
+        articlePage: 'Article page number'
+    },
     renderStyle: 'card',
     dateFormat: 'YYYY.MM.DD',
     columns: 2,
@@ -38,7 +44,6 @@ const tocClasses = {
     postItem: 'toc-post-item',
     postDate: 'toc-post-date',
     postLink: 'toc-post-link',
-    paginatorDiv: 'toc-paginator-div',
     tocPaginatorLeftButtonDiv: 'tocPaginatorLeftButtonDiv',
     paginatorButtonDiv: 'toc-paginator-button-div',
     paginatorButtonSpan: 'toc-paginator-button-span',
@@ -51,6 +56,13 @@ const tocClasses = {
 
 export const hasTocClass = 'has-toc'
 export const tocPageDivClass = 'toc-page-div'
+export const tocPaginatorDivClass = 'toc-paginator-div'
+
+let prepareCardHtml
+
+export function setCardHtmlProcessor(processor) {
+    prepareCardHtml = processor
+}
 
 const tocRenderStyles = {
     card: { name: 'card', render: renderCardPage },
@@ -112,11 +124,13 @@ function renderCardPage(tocPageDiv, pages, context) {
 
     pages.forEach(page => {
         const { pageHref, pagePictureHref, formattedDate } = buildPageContext(page, context)
+        const title = page.title.replace(/'/g, '&#39;')
+        const label = `${title} ${formattedDate}`
 
-        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${page.title.replace(/'/g, '&#39;')}' loading='lazy' onerror='this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
+        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}' title='${label}' aria-label='${label}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
     })
 
-    tocPageDiv.innerHTML = html
+    tocPageDiv.innerHTML = prepareCardHtml?.(html) ?? html
 }
 
 function renderListPage(tocPageDiv, pages, context) {
@@ -156,10 +170,6 @@ function paginate(totalCount, pageSize, pageIndex) {
     }
 }
 
-function getPaginatorInput() {
-    return getEl('input', getElByClass(tocClasses.paginatorInput))
-}
-
 function plugin(hook, vm) {
     if (!tocPageOptions.enable) return
 
@@ -171,7 +181,7 @@ function plugin(hook, vm) {
     const localPath = tocPageOptions.localPath
     const languagePrefixes = localPath.map(locale => '/' + locale + '/')
 
-    const tocPaginatorDiv = `<div class='${tocClasses.paginatorDiv}'><button type='button' class='${tocClasses.tocPaginatorLeftButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.prev}</span></button><div class='${tocClasses.paginatorInput}'></div><button type='button' class='${tocClasses.tocPaginatorRightButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.next}</span></button></div>`
+    const tocPaginatorDiv = `<nav class='${tocPaginatorDivClass}'><button type='button' class='${tocClasses.tocPaginatorLeftButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.prev}</span></button><div class='${tocClasses.paginatorInput}'></div><button type='button' class='${tocClasses.tocPaginatorRightButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.next}</span></button></nav>`
 
     const tocDiv = renderStyle.name === tocRenderStyles.list.name
         ? `<div class='${tocPageDivClass} ${tocClasses.pageList}'><ul></ul></div>${tocPaginatorDiv}`
@@ -234,6 +244,7 @@ function plugin(hook, vm) {
         if (toggle) {
             const toggleHidden = hasClass(body, hasTocClass)
             if (toggle.inert !== toggleHidden) toggle.inert = toggleHidden
+            if (sidebar) setAttrs(toggle, { 'aria-expanded': !sidebar.inert })
         }
     }
 
@@ -332,12 +343,11 @@ function plugin(hook, vm) {
             createRenderContext()
         )
 
-        const tocPaginatorInput = getPaginatorInput()
+        const tocPaginatorInput = getEl('input', getElByClass(tocClasses.paginatorInput))
         if (tocPaginatorInput) {
             tocPaginatorInput.value = curPageIndex
         }
         updatePaginatorButtons()
-        document.scrollingElement.scrollTop = 0
     }
 
     function updatePaginatorButtons() {
@@ -347,7 +357,7 @@ function plugin(hook, vm) {
         if (right) right.disabled = curPageIndex >= maxPageIndex
     }
 
-    function gotoPage(index) {
+    function gotoPage(index, scrollTarget) {
         const target = paginate(filteredPages.length, recentAmount, index).pageIndex
 
         if (target === Number(curPageIndex)) return
@@ -355,6 +365,12 @@ function plugin(hook, vm) {
         curPageIndex = target
 
         renderTocPageUnderPaginator()
+        if (!scrollTarget) {
+            document.scrollingElement.scrollTop = 0
+        } else {
+            const { top } = scrollTarget.getBoundingClientRect()
+            if (top < 0 || top >= window.innerHeight) scrollTarget.scrollIntoView({ block: 'start', behavior: 'instant' })
+        }
     }
 
     function renderTocPaginator() {
@@ -368,6 +384,11 @@ function plugin(hook, vm) {
             return
         }
 
+        const paginator = tocPaginatorInputDiv.closest('nav')
+        const text = calLocalized(tocPageOptions.localization, vm.route.path)
+        setAttrs(paginator, { 'aria-label': text.articlePages })
+        setAttrs(tocPaginatorLeftButtonDiv, { title: text.prevArticles, 'aria-label': text.prevArticles })
+        setAttrs(tocPaginatorRightButtonDiv, { title: text.nextArticles, 'aria-label': text.nextArticles })
         updatePaginatorButtons()
 
         paginatorDisposers.push(onListen(tocPaginatorLeftButtonDiv, 'click', () => {
@@ -380,6 +401,7 @@ function plugin(hook, vm) {
         tocPaginatorInputDiv.innerHTML = `<input class='${tocClasses.paginatorInputBox}' type='text' inputmode='numeric' pattern='[0-9]*' value='${curPageIndex}'><span>/</span><span>${maxPageIndex}</span>`
 
         const tocPaginatorInput = getEl('input', tocPaginatorInputDiv)
+        setAttrs(tocPaginatorInput, { title: text.articlePage, 'aria-label': text.articlePage })
 
         let committed = false
         function commitInput() {
@@ -394,9 +416,25 @@ function plugin(hook, vm) {
         paginatorDisposers.push(onListen(tocPaginatorInput, 'focus', () => { committed = false }))
         paginatorDisposers.push(onListen(tocPaginatorInput, 'blur', commitInput))
         paginatorDisposers.push(onListen(tocPaginatorInput, 'keydown', event => {
-            if (event.key !== 'Enter') return
+            if (event.key !== 'Enter' || !isSingleKey(event)) return
             event.preventDefault()
             commitInput()
+        }))
+
+        const toc = getElByClass(tocPageDivClass)
+        if (maxPageIndex <= 1 || !toc) return
+
+        const main = toc.closest('.' + docsifyClasses.markdownSection)
+        paginatorDisposers.push(bindPaginationKeys(document, action => {
+            gotoPage(paginationTarget(action, curPageIndex, maxPageIndex), toc)
+        }, ({ target }) => {
+            if (hasClass(document.body, imageViewerOpenClass) || getEl('dialog[open], button[aria-controls][aria-expanded="true"]')) return false
+            if (toc.contains(target) || paginator.contains(target)) return true
+
+            // Docsify 切换路由时会聚焦正文标题。仅在目录可见时接管页面方向键。
+            if (target !== document.body && target !== document.documentElement && target !== main && target !== getEl('h1', main)) return false
+            const { top, bottom } = toc.getBoundingClientRect()
+            return top < window.innerHeight && bottom > 0
         }))
     }
 
@@ -422,27 +460,6 @@ function plugin(hook, vm) {
         onListen(narrowMql, 'change', onScreenWidthChange)
 
         bindSidebarA11y()
-
-        bindShortcuts({
-            ArrowLeft: { handler: () => gotoPage(curPageIndex - 1), repeat: true },
-            ArrowRight: { handler: () => gotoPage(curPageIndex + 1), repeat: true },
-            KeyP: function () {
-                const input = getPaginatorInput()
-                if (!input) return
-
-                input.focus()
-                input.select()
-            },
-            Escape: {
-                allowInInput: true,
-                handler: function () {
-                    const input = getPaginatorInput()
-                    if (!input || document.activeElement !== input) return
-
-                    input.blur()
-                }
-            }
-        }, { when: () => hasTocs })
 
         function onScreenWidthChange(e) {
             if (!hasTocs) return

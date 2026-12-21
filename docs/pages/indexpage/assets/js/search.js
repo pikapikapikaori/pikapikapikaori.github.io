@@ -1,5 +1,5 @@
 import { config } from './config.js'
-import { announce, escapeHtml, hostName, isEditable, openUrl, pad } from './dom.js'
+import { announce, escapeHtml, hostName, isEditable, isSingleKey, openUrl, pad } from './dom.js'
 import { invalidateStatusIndex, statusForSite, statusInner } from './status.js'
 
 const texts = config.texts[config.currentLocale]
@@ -466,7 +466,7 @@ export function setupSearch (state, elements, selectGroup) {
     }
 
     function keydown (event) {
-        if (event.isComposing || event.keyCode === 229) return
+        if (!isSingleKey(event)) return
 
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             if (!isOpen()) {
@@ -482,7 +482,7 @@ export function setupSearch (state, elements, selectGroup) {
             return
         }
 
-        if (event.key === 'Tab' && !event.shiftKey && isOpen()) {
+        if (event.key === 'Tab' && isOpen()) {
             const row = selected >= 0 ? rows[selected] : null
             if (row && selectionSource === 'keyboard') {
                 event.preventDefault()
@@ -597,11 +597,23 @@ export function setupSearch (state, elements, selectGroup) {
         closePanel()
     })
 
+    let heldShortcut = null
+    document.addEventListener('keyup', function (event) {
+        if (event.code === heldShortcut) heldShortcut = null
+    })
+    window.addEventListener('blur', function () {
+        heldShortcut = null
+    })
     document.addEventListener('keydown', function (event) {
-        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
-        if (event.key !== '/') return
+        if (!isSingleKey(event)) return
+        if (event.code !== 'Slash' && event.code !== 'NumpadDivide') return
+        if (event.repeat) {
+            if (event.target === input && event.code === heldShortcut) event.preventDefault()
+            return
+        }
         if (isEditable(event.target)) return
         event.preventDefault()
+        heldShortcut = event.code
         input.focus()
         if (input.value === '') input.value = '/'
         else if (input.value.charAt(0) !== '/') input.value = '/' + input.value

@@ -29,8 +29,10 @@
     --dot-color: rgba(124, 71, 201, .13);
 }
 
-html {
-    background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .10), transparent 70%), radial-gradient(circle, var(--dot-color) 1px, transparent 1.5px);
+body,
+section.cover::before,
+section.cover::after {
+    background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .10), transparent 70%), radial-gradient(circle, var(--dot-color) 0.0625rem, transparent 0.09375rem);
 }
 
 .sidebar {
@@ -46,19 +48,19 @@ body::after {
 
 html::before {
     left: 8%;
-    filter: brightness(.78) saturate(1.5) drop-shadow(0 8px 14px rgba(90, 105, 150, .26));
+    filter: brightness(.78) saturate(1.5) drop-shadow(0 0.5rem 0.875rem rgba(90, 105, 150, .26));
     animation: ghost-appear 31s linear -5s infinite;
 }
 
 html::after {
     left: 68%;
-    filter: brightness(.80) saturate(1.5) drop-shadow(0 10px 16px rgba(90, 105, 150, .22));
+    filter: brightness(.80) saturate(1.5) drop-shadow(0 0.625rem 1rem rgba(90, 105, 150, .22));
     animation: ghost-appear 47s linear -23s infinite;
 }
 
 body::after {
     left: 34%;
-    filter: brightness(.76) saturate(1.5) drop-shadow(0 6px 12px rgba(90, 105, 150, .30));
+    filter: brightness(.76) saturate(1.5) drop-shadow(0 0.375rem 0.75rem rgba(90, 105, 150, .30));
     animation: ghost-appear 41s linear -34s infinite;
 }
 
@@ -164,10 +166,5 @@ body::after {
 body::before {
     transform: scale(var(--jack-scale));
     opacity: .96;
-    filter: sepia(1) saturate(6) hue-rotate(-38deg) brightness(1.05) drop-shadow(0 6px 14px rgba(214, 90, 12, .30));
-}
-
-section.cover::before,
-section.cover::after {
-    background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124, 71, 201, .10), transparent 70%), radial-gradient(circle, var(--dot-color) 1px, transparent 1.5px);
+    filter: sepia(1) saturate(6) hue-rotate(-38deg) brightness(1.05) drop-shadow(0 0.375rem 0.875rem rgba(214, 90, 12, .30));
 }

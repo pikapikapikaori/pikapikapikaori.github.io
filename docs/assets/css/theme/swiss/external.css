@@ -1,0 +1,199 @@
+/* --- Gitalk --- */
+html #comment-container .gt-container {
+    font-size: var(--sw-fs-small);
+    line-height: 1.7;
+}
+
+html #comment-container .gt-header {
+    margin-top: 2rem;
+    padding-top: 0.75rem;
+}
+
+html #comment-container .gt-header p {
+    padding: 0.5rem 0 0;
+}
+
+html #comment-container .gt-header-controls-tip {
+    font-size: var(--sw-fs-small);
+}
+
+html #comment-container .gt-container .gt-link {
+    color: var(--sw-on-rest);
+}
+
+html #comment-container .gt-user-inner.is-popup-open .gt-user-name {
+    color: inherit;
+}
+
+html #comment-container .gt-container .gt-svg svg,
+html #comment-container .gt-container .gt-ico {
+    fill: currentColor;
+    color: var(--sw-on-rest);
+}
+
+html #comment-container .gt-container .gt-ico-github .gt-svg svg {
+    fill: var(--sw-on-rest);
+}
+
+html #comment-container .gt-container .gt-avatar-github .gt-svg {
+    position: relative;
+}
+
+html #comment-container .gt-container .gt-avatar-github svg>path {
+    transform: none;
+}
+
+html #comment-container .gt-container .gt-avatar-github .gt-svg::after {
+    content: "";
+    position: absolute;
+    inset: var(--global-image-circle-inset);
+    border-radius: var(--global-border-radius-round);
+    pointer-events: none;
+    transition: var(--global-transition-color);
+}
+
+html #comment-container .gt-container .gt-avatar-github:hover .gt-svg::after {
+    box-shadow: var(--sw-image-link-inset-hover);
+}
+
+html #comment-container .gt-container .gt-btn {
+    padding: 0.5rem 1rem;
+    font-size: var(--sw-fs-small);
+    font-weight: var(--global-font-weight-extra-bold);
+}
+
+html #comment-container .gt-container .gt-btn-loadmore {
+    border-width: var(--sw-rule-mid);
+}
+
+html #comment-container .gt-btn-preview {
+    color: var(--sw-on-rest);
+}
+
+html #comment-container .gt-header:has(.gt-header-textarea.hide) .gt-btn-preview {
+    background: var(--global-surface-hollow-active);
+    color: var(--global-surface-hollow-text-active);
+    border: var(--global-surface-hollow-border-active);
+}
+
+html #comment-container .gt-header:has(.gt-header-textarea.hide) .gt-btn-preview:is(:hover, :active) {
+    background: var(--global-surface-hollow-rest);
+    color: var(--global-surface-hollow-text-rest);
+}
+
+html #comment-container .gt-container :is(.gt-btn-login, .gt-btn-public) {
+    background: var(--sw-fill-inverse);
+    color: var(--sw-paper);
+}
+
+html #comment-container .gt-container :is(.gt-btn-login, .gt-btn-public):is(:hover, :active) {
+    background: var(--global-surface-hollow-rest);
+    color: var(--global-surface-hollow-text-rest);
+    box-shadow: none;
+}
+
+@keyframes sw-gt-popup-in {
+    from {
+        clip-path: var(--global-clip-path-vertical-full);
+        transform: translateY(-0.4375rem);
+    }
+
+    to {
+        clip-path: var(--global-clip-path-vertical-none);
+        transform: translateY(0);
+    }
+}
+
+@keyframes sw-gt-popup-out {
+    from {
+        clip-path: var(--global-clip-path-vertical-none);
+        transform: translateY(0);
+    }
+
+    to {
+        clip-path: var(--global-clip-path-vertical-full);
+        transform: translateY(-0.4375rem);
+    }
+}
+
+html #comment-container .gt-container .gt-popup {
+    animation-name: sw-gt-popup-in;
+}
+
+html #comment-container .gt-container .gt-popup.is-leaving {
+    animation-name: sw-gt-popup-out;
+}
+
+html #comment-container .gt-popup .gt-action:focus-visible,
+html #comment-container .gt-popup .gt-copyright:has(:focus-visible) {
+    outline-color: currentColor;
+}
+
+html #comment-container .gt-container .gt-meta {
+    border-bottom: var(--sw-border-mid);
+}
+
+html #comment-container .gt-container .gt-header-textarea,
+html #comment-container .gt-container .gt-comment-content {
+    padding: 0.75rem;
+}
+
+html #comment-container .gt-container .gt-header-preview {
+    border: var(--sw-border-soft);
+}
+
+html #comment-container .gt-container .gt-comment-header {
+    padding-right: 4.25rem;
+}
+
+html #comment-container .gt-comment-body,
+html #comment-container .gt-comment-text,
+html #comment-container .gt-comment-body *,
+html #comment-container .gt-container .gt-comment-body .email-hidden-toggle a {
+    font-size: var(--sw-fs-body);
+    line-height: var(--sw-lh-body);
+}
+
+html #comment-container .markdown-body kbd {
+    background: transparent;
+    border: var(--sw-border-mid);
+    color: var(--sw-ink-strong);
+    font-size: 0.8em;
+    line-height: 1.25;
+    padding: 0.1em 0.42em;
+}
+
+html #comment-container .gt-comment-date,
+html #comment-container .gt-ico-text {
+    font-size: var(--sw-fs-small);
+}
+
+html #comment-container .gt-counts,
+html #comment-container .gt-ico-text {
+    color: var(--sw-ink-muted);
+}
+
+html #comment-container .gt-container a:is(.gt-comment-like, .gt-comment-reply, .gt-comment-edit) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: var(--global-surface-hollow-border-rest);
+    background: var(--global-surface-hollow-rest);
+    color: var(--global-surface-hollow-text-rest);
+}
+
+html #comment-container .gt-container a:is(.gt-comment-like, .gt-comment-reply, .gt-comment-edit):is(:hover, :active) {
+    background: var(--global-surface-hollow-hover);
+    border: var(--global-surface-hollow-border-hover);
+    color: var(--global-surface-hollow-text-hover);
+}
+
+html #comment-container .gt-container a:is(.gt-comment-like, .gt-comment-reply, .gt-comment-edit) :is(.gt-ico, svg, .gt-ico-text) {
+    color: inherit;
+}
+
+html #comment-container .gt-container a.gt-comment-like {
+    right: 2rem;
+}

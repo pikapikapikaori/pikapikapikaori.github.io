@@ -4,6 +4,36 @@
     const App = window.App = window.App || {}
     const utils = App.utils = {}
 
+    const pressedKeys = new Set()
+    let singleKey = null
+
+    function resetKeys() {
+        pressedKeys.clear()
+        singleKey = null
+    }
+
+    window.addEventListener('keydown', event => {
+        if (event.repeat) return
+        const key = event.code || event.key
+        pressedKeys.add(key)
+        singleKey = pressedKeys.size === 1 ? key : null
+    }, true)
+
+    window.addEventListener('keyup', event => {
+        // macOS may omit keyup for keys pressed with Command.
+        if (event.key === 'Meta') return resetKeys()
+        pressedKeys.delete(event.code || event.key)
+        singleKey = null
+    }, true)
+    window.addEventListener('blur', resetKeys)
+    document.addEventListener('visibilitychange', resetKeys)
+
+    utils.isSingleKey = function (event) {
+        return singleKey === (event.code || event.key) && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229 &&
+            !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+            !event.getModifierState('AltGraph') && !event.getModifierState('CapsLock')
+    }
+
     utils.escapeHtml = function (s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return {

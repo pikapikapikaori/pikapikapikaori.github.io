@@ -1,3 +1,33 @@
+const pressedKeys = new Set()
+let singleKey = null
+
+function resetKeys () {
+    pressedKeys.clear()
+    singleKey = null
+}
+
+window.addEventListener('keydown', event => {
+    if (event.repeat) return
+    const key = event.code || event.key
+    pressedKeys.add(key)
+    singleKey = pressedKeys.size === 1 ? key : null
+}, true)
+
+window.addEventListener('keyup', event => {
+    // macOS may omit keyup for keys pressed with Command.
+    if (event.key === 'Meta') return resetKeys()
+    pressedKeys.delete(event.code || event.key)
+    singleKey = null
+}, true)
+window.addEventListener('blur', resetKeys)
+document.addEventListener('visibilitychange', resetKeys)
+
+export function isSingleKey (event) {
+    return singleKey === (event.code || event.key) && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229 &&
+        !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+        !event.getModifierState('AltGraph') && !event.getModifierState('CapsLock')
+}
+
 export function escapeHtml (value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[char]

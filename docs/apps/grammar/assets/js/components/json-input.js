@@ -1,4 +1,4 @@
-import { h, svg } from '../utils/dom.js'
+import { h, svg, labelAttrs } from '../utils/dom.js'
 import { toast } from './toast.js'
 
 export function createJsonInput({
@@ -10,6 +10,7 @@ export function createJsonInput({
 } = {}) {
     const textarea = h('textarea', {
         class: 'textarea',
+        ...labelAttrs(label),
         placeholder,
         style: { minHeight: '220px', fontSize: 'var(--fs-sm)' }
     })
@@ -28,6 +29,7 @@ export function createJsonInput({
 
     const fileInput = h('input', {
         type: 'file',
+        ...labelAttrs('选择 JSON 文件'),
         accept: '.json,application/json',
         hidden: true,
         onchange: async (e) => {
@@ -41,7 +43,6 @@ export function createJsonInput({
         class: 'dropzone',
         role: 'button',
         tabindex: '0',
-        title: '点击选择文件，或把 JSON 文件拖到这里',
         onclick: () => fileInput.click(),
         onkeydown: (e) => {
             if (e.key === 'Enter' || e.key === ' ') {

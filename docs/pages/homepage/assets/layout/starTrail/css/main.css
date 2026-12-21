@@ -43,6 +43,7 @@ html[data-layout="starTrail"][data-theme="light"] {
     opacity: .78;
 }
 
+.star-controls .app-control-trigger:focus-visible,
 .star-controls .app-control-trigger:hover,
 .star-controls .app-control-trigger[aria-expanded="true"] {
     background: var(--control-hover);
@@ -382,8 +383,8 @@ html[lang="ja"] .star-slogan {
         overscroll-behavior: contain;
     }
 
-    .star-content:focus-visible {
-        outline: 2px solid var(--star-ink);
+    .star-content:focus-visible,
+    .star-controls .app-control-trigger:focus-visible {
         outline-offset: -2px;
     }
 

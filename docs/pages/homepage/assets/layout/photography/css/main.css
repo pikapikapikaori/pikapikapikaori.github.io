@@ -148,11 +148,6 @@ html[data-layout="photography"] .pg-track.is-dragging {
     user-select: none;
 }
 
-html[data-layout="photography"] .pg-track:focus-visible {
-    outline: 2px solid var(--pg-accent);
-    outline-offset: -2px;
-}
-
 html[data-layout="photography"] .pg-col {
     flex: 0 0 auto;
     display: flex;
@@ -288,7 +283,16 @@ html[data-layout="photography"].pg-lightbox-open .pg-track.is-aged .pg-shot::aft
 
 html[data-layout="photography"] .pg-shot:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--pg-accent);
+}
+
+html[data-layout="photography"] .pg-shot:focus-visible::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 2px solid var(--control-accent);
+    box-shadow: inset 0 0 0 1px var(--page-bg);
+    pointer-events: none;
 }
 
 html[data-layout="photography"] .pg-foot {
@@ -486,10 +490,8 @@ html[data-layout="photography"] .pg-lb-close:focus-visible {
     box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 1);
 }
 
-html[data-layout="photography"] .pg-lb-close:focus-visible,
-html[data-layout="photography"] .pg-lb-source:focus-visible {
-    outline: 2px solid #F6F1E7;
-    outline-offset: 3px;
+html[data-layout="photography"] .pg-lightbox :focus-visible {
+    box-shadow: 0 0 0 2px var(--page-bg);
 }
 
 @media screen and (max-width: 768px) {

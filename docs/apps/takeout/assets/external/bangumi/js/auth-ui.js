@@ -1,6 +1,6 @@
 import { sourceContext, isCurrentContext } from '../../../js/source-context.js'
 import * as auth from './auth.js'
-import { makeMenuButton, escapeHtml } from '../../../js/dom.js'
+import { makeMenuButton, escapeHtml, labelAttrs } from '../../../js/dom.js'
 import { openMenu } from '../../../js/ui/menu.js'
 import { isAbortError } from '../../../js/abort.js'
 
@@ -28,7 +28,7 @@ export function renderPanel({ authUsername, credentials, running }) {
                         <div class="paste-form" id="paste-form" hidden>
                             <a class="btn" href="https://next.bgm.tv/demo/access-token" target="_blank" rel="noopener noreferrer">获取令牌</a>
                             <input type="password" id="paste-input" autocomplete="off"
-                                placeholder="访问令牌" aria-label="访问令牌" ${running ? 'disabled' : ''}>
+                                placeholder="访问令牌" ${labelAttrs('访问令牌')} ${running ? 'disabled' : ''}>
                             <button type="button" class="btn btn-primary" id="paste-save" ${running ? 'disabled' : ''}>保存</button>
                             <button type="button" class="btn" id="paste-cancel" ${running ? 'disabled' : ''}>取消</button>
                         </div>

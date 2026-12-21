@@ -1,4 +1,4 @@
-import { h } from '../utils/dom.js'
+import { h, labelAttrs } from '../utils/dom.js'
 
 export function createPagination({ page, totalPages, total, pageSize, onChange }) {
     const wrap = h('nav', { class: 'pagination', 'aria-label': '分页' })
@@ -23,6 +23,7 @@ export function createPagination({ page, totalPages, total, pageSize, onChange }
             wrap.appendChild(h('button', {
                 class: 'btn btn--sm' + (p === page ? ' btn--primary' : ''),
                 type: 'button',
+                ...labelAttrs(`第 ${p} 页`),
                 'aria-current': p === page ? 'page' : null,
                 onclick: () => go(p)
             }, String(p)))

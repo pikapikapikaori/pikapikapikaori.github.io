@@ -5,13 +5,22 @@
   <link href="https://pikapikapi.com"/>
   <link href="https://pikapikapi.com/assets/resources/meta/feed.atom" rel="self"/>
   <id>https://pikapikapi.com</id>
-  <updated>2026-12-13T14:45:35+08:00</updated>
+  <updated>2026-12-18T16:18:27+08:00</updated>
   <author><name>李亦楊</name></author>
+  <entry>
+    <title>Birthday E-card for GF</title>
+    <link href="https://pikapikapi.com/#/en-us/writings/PrivateEcard-20220517"/>
+    <id>https://pikapikapi.com/#/en-us/writings/PrivateEcard-20220517</id>
+    <updated>2026-12-18T16:18:27+08:00</updated>
+    <content type="html"><![CDATA[<p>You can visit <a href="https://pikapikapi.com/apps/ecard/index.html">here</a> to view the whole page.</p>
+<!-- iframe-local-link:height="900px" src="https://pikapikapi.com/apps/ecard/index.html" title="Birthday E-card" aria-label="Birthday E-card" -->
+]]></content>
+  </entry>
   <entry>
     <title>季度印象最深刻单集 2025.10</title>
     <link href="https://pikapikapi.com/#/writings/SeasonBest-202510-20251203"/>
     <id>https://pikapikapi.com/#/writings/SeasonBest-202510-20251203</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/writings/_media/SeasonBest-202510-20251203/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -19,7 +28,7 @@
 <h2 id="印象深刻-op-ed-选">印象深刻 OP / ED 选</h2>
 <h3 id="spyfamily-season-3-ed">「SPY×FAMILY Season 3」 ED</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202510-20251203/spyfamily-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202510-20251203/spyfamily-1.mp4" title="「SPY×FAMILY Season 3」 ED" aria-label="「SPY×FAMILY Season 3」 ED" -->
 <!-- figure:end -->
 <h2 id="spyfamily-season-3-40-の記憶ⅱ">「SPY×FAMILY Season 3」 #40 「■■■■の記憶Ⅱ」</h2>
 <blockquote>
@@ -32,7 +41,7 @@
     <title>季度印象最深刻单集 2025.07</title>
     <link href="https://pikapikapi.com/#/writings/SeasonBest-202507-20250826"/>
     <id>https://pikapikapi.com/#/writings/SeasonBest-202507-20250826</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/writings/_media/SeasonBest-202507-20250826/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -40,7 +49,7 @@
 <h2 id="印象深刻-op-ed-选">印象深刻 OP / ED 选</h2>
 <h3 id="水属性の魔法使い-op">「水属性の魔法使い」 OP</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202507-20250826/watermagician-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202507-20250826/watermagician-1.mp4" title="「水属性の魔法使い」 OP" aria-label="「水属性の魔法使い」 OP" -->
 <!-- figure:end -->
 <h2 id="瑠璃の宝石-7-渚のリサイクル工房">「瑠璃の宝石」 #7 「渚のリサイクル工房」</h2>
 <blockquote>
@@ -53,7 +62,7 @@
     <title>季度印象最深刻单集 2025.04</title>
     <link href="https://pikapikapi.com/#/writings/SeasonBest-202504-20250430"/>
     <id>https://pikapikapi.com/#/writings/SeasonBest-202504-20250430</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/writings/_media/SeasonBest-202504-20250430/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -61,12 +70,12 @@
 <h2 id="印象深刻-op-ed-选">印象深刻 OP / ED 选</h2>
 <h3 id="真侍伝-yaiba-op">「真･侍伝 YAIBA」 OP</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202504-20250430/yaiba-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202504-20250430/yaiba-1.mp4" title="「真･侍伝 YAIBA」 OP" aria-label="「真･侍伝 YAIBA」 OP" -->
 <!-- figure:end -->
 <p>极震撼的超高作画力从头到尾，从 OP、ED 到本篇动画，包含演出和摄影在内都十分令人震撼。</p>
 <h3 id="ボールパークでつかまえて-ed">「ボールパークでつかまえて！」 ED</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202504-20250430/ballpark-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202504-20250430/ballpark-1.mp4" title="「ボールパークでつかまえて！」 ED" aria-label="「ボールパークでつかまえて！」 ED" -->
 <!-- figure:end -->
 <h2 id="忍者と殺し屋のふたりぐらし-1-忍者と殺し屋のふたりぐらし">「忍者と殺し屋のふたりぐらし」 #1 「忍者と殺し屋のふたりぐらし」</h2>
 <blockquote>
@@ -123,7 +132,7 @@
     <title>季度印象最深刻单集 2025.01</title>
     <link href="https://pikapikapi.com/#/writings/SeasonBest-202501-20250112"/>
     <id>https://pikapikapi.com/#/writings/SeasonBest-202501-20250112</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/writings/_media/SeasonBest-202501-20250112/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -131,7 +140,7 @@
 <h2 id="印象深刻-op-ed-选">印象深刻 OP / ED 选</h2>
 <h3 id="ギルドの受付嬢ですが残業は嫌なのでボスをソロ討伐しようと思います-op">「ギルドの受付嬢ですが、残業は嫌なのでボスをソロ討伐しようと思います」 OP</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202501-20250112/guild-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202501-20250112/guild-1.mp4" title="「ギルドの受付嬢ですが、残業は嫌なのでボスをソロ討伐しようと思います」 OP" aria-label="「ギルドの受付嬢ですが、残業は嫌なのでボスをソロ討伐しようと思います」 OP" -->
 <!-- figure:end -->
 <h2 id="魔法つかいプリキュアmirai-days-1-再会はミラクルでマジカル">「魔法つかいプリキュア！！～MIRAI DAYS～」 #1 「再会はミラクルでマジカル！」</h2>
 <blockquote>
@@ -154,7 +163,7 @@
     <title>季度印象最深刻单集 2024.10</title>
     <link href="https://pikapikapi.com/#/writings/SeasonBest-202410-20241007"/>
     <id>https://pikapikapi.com/#/writings/SeasonBest-202410-20241007</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/writings/_media/SeasonBest-202410-20241007/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -163,23 +172,23 @@
 <p>感觉最近几篇都要专门讲讲 OP / ED 的太频繁了，干脆从本篇开始专门列一栏吧。想了想现在动画片着重这方面也确实是适应短视频时代潮流，用一分半的短动画吸引观众。</p>
 <h3 id="魔王様リトライｒ-ed">「魔王様、リトライ！Ｒ」 ED</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202410-20241007/maouretry-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202410-20241007/maouretry-1.mp4" title="「魔王様、リトライ！Ｒ」 ED" aria-label="「魔王様、リトライ！Ｒ」 ED" -->
 <!-- figure:end -->
 <h3 id="チ-地球の運動について-ed">「チ。 ―地球の運動について―」 ED</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202410-20241007/chi-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202410-20241007/chi-1.mp4" title="「チ。 ―地球の運動について―」 ED" aria-label="「チ。 ―地球の運動について―」 ED" -->
 <!-- figure:end -->
 <h3 id="チ-地球の運動について-op">「チ。 ―地球の運動について―」 OP</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202410-20241007/chi-2.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202410-20241007/chi-2.mp4" title="「チ。 ―地球の運動について―」 OP" aria-label="「チ。 ―地球の運動について―」 OP" -->
 <!-- figure:end -->
 <h3 id="アオのハコ-ed">「アオのハコ」 ED</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202410-20241007/aonohako-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202410-20241007/aonohako-1.mp4" title="「アオのハコ」 ED" aria-label="「アオのハコ」 ED" -->
 <!-- figure:end -->
 <h3 id="らんま12-ed">「らんま1/2」 ED</h3>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202410-20241007/ranma-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202410-20241007/ranma-1.mp4" title="「らんま1/2」 ED" aria-label="「らんま1/2」 ED" -->
 <!-- figure:end -->
 <h2 id="ダンダダン-5-タマはどこじゃんよ">「ダンダダン」 #5 「タマはどこじゃんよ」</h2>
 <blockquote>
@@ -197,7 +206,7 @@
     <title>季度印象最深刻单集 2024.07</title>
     <link href="https://pikapikapi.com/#/writings/SeasonBest-202407-20240721"/>
     <id>https://pikapikapi.com/#/writings/SeasonBest-202407-20240721</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/writings/_media/SeasonBest-202407-20240721/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -235,11 +244,11 @@
 </blockquote>
 <p>出色的 OP，出色的 ED，以及最重要的，作为恋爱喜剧的纯粹的趣味性吧。不在 #1 写是因为本集首次出现 OP。OP 的高饱和色块带来的强烈冲击，以及人物场景与职员表的交互，单独来看都不少见，但两者都在进一步加强交互与冲击的同时的互相结合带来的是更加欢快的、契合恋爱喜剧名头的氛围。</p>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202407-20240721/makeine-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202407-20240721/makeine-1.mp4" title="「負けヒロインが多すぎる！」 OP" aria-label="「負けヒロインが多すぎる！」 OP" -->
 <!-- figure:end -->
 <p>ED 也同样有设计感。实拍与动画、少量空镜头与大量主观镜头，结合在模拟定格的抽格镜头与模拟赛璐璐的边缘 RGB 分离的颜色设计之中，极细甚至细到没有了的任务的线条与角色自身的颜色一同跃动着，呼喊着少年少女们的青春。</p>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202407-20240721/makeine-2.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202407-20240721/makeine-2.mp4" title="「負けヒロインが多すぎる！」 ED" aria-label="「負けヒロインが多すぎる！」 ED" -->
 <!-- figure:end -->
 <p>只能说恋爱喜剧很多，有着不错制作的恋爱喜剧动画片也不少，但在此之上还能有不低的趣味性的、回归趣味本身的就难得一见了吧。</p>
 <h2 id="義妹生活-5-レイトショーとガチなやつ">「義妹生活」 #5 「レイトショーとガチなやつ」</h2>
@@ -253,7 +262,7 @@
 </blockquote>
 <p>只看动画未看原作的我看完才惊叹：原来竟然是这样的故事吗？作为全部物语的终结，重新开始的物语故事的抚物语，原来与「恋爱サーキュレーション」有着相似节奏与乐句的最终章 OP「caramel ribbon cursetard」就已经在暗示本篇内容了。抚子最后和解的片段实在是做得太好了。</p>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202407-20240721/monogatari-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202407-20240721/monogatari-1.mp4" title="「〈物語〉シリーズ オフ&amp;モンスターシーズン」撫子和解片段" aria-label="「〈物語〉シリーズ オフ&amp;モンスターシーズン」撫子和解片段" -->
 <!-- figure:end -->
 <h2 id="義妹生活-9-義妹と日記">「義妹生活」 #9 「義妹と日記」</h2>
 <blockquote>
@@ -266,7 +275,7 @@
     <title>季度印象最深刻单集 2024.04</title>
     <link href="https://pikapikapi.com/#/writings/SeasonBest-202404-20240415"/>
     <id>https://pikapikapi.com/#/writings/SeasonBest-202404-20240415</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/writings/_media/SeasonBest-202404-20240415/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -287,7 +296,7 @@
 </blockquote>
 <p>正片有多难看 ed 做的就有多好看。第二集放在这里并不是第二集有多好看反而是好看的 ed 首次出现在第二集。如上所述全力表现生活感的 ed 在这里的各种演出是非常到位且恰当的。摇晃倾斜失焦的镜头、对肢体的特写、模拟长曝光的特殊处理、跳切与对移动端照片视频的模拟都展现着不经意间对女孩们生活片段的捕捉。每一个观众都能从中感受到女孩子们的青春美好。</p>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202404-20240415/bluearchive-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202404-20240415/bluearchive-1.mp4" title="「ブルーアーカイブ The Animation」 ED" aria-label="「ブルーアーカイブ The Animation」 ED" -->
 <!-- figure:end -->
 <h2 id="無職転生ⅱ-異世界行ったら本気だす-第-2-クール-14-披露宴">「無職転生Ⅱ ～異世界行ったら本気だす～ 第 2 クール」 #14 「披露宴」</h2>
 <blockquote>
@@ -296,10 +305,10 @@
 <p>本质上是二期分割放送，前两集的质量也确实一如二期上半一样糟糕。制作上错误的思路还是未能改变：资源完全向动作倾倒而忽视了演技乃至于柄的稳定性，同时似乎上来说之后的迷宫篇会获得之前保留的大部分资源。</p>
 <p>本集记在这里也是因为初次出现的 op 和 ed，尤其是前者。很容易发现设计上的思路已经由之前注重鲁迪与他人建立的联系转向了时间的流逝与家庭本身，这倒也与之后的情节即新婚篇尤其是其后的迷宫篇日记篇相契合。波动的线条就仿佛不断流淌的时间河流，转场所借助的遮挡物与匹配物则连接起了本不可能相连的时间片段。最大的惊喜果然还是在对新生儿手脚的特写上，这是鲁迪与保罗，同时也是鲁迪与自己子嗣的联系。相比于之前“认真活下去”的表现是踏出那一步去与他人建立起联系，从这里开始鲁迪的“本気”转向了对他人的尤其是对家庭的重视，不再以转生游戏般的态度而是以真正的与他人建立起了联系的鲁迪的身份去活下去。而这我想也是无职转生最最打动人的，也是迷宫篇与日记人神篇如此好看的最大原因。</p>
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202404-20240415/mushoku-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202404-20240415/mushoku-1.mp4" title="「無職転生Ⅱ ～異世界行ったら本気だす～ 第 2 クール」 OP" aria-label="「無職転生Ⅱ ～異世界行ったら本気だす～ 第 2 クール」 OP" -->
 <!-- figure:end -->
 <!-- figure:start -->
-<!-- video-link:writings/_media/SeasonBest-202404-20240415/mushoku-2.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/writings/_media/SeasonBest-202404-20240415/mushoku-2.mp4" title="「無職転生Ⅱ ～異世界行ったら本気だす～ 第 2 クール」 ED" aria-label="「無職転生Ⅱ ～異世界行ったら本気だす～ 第 2 クール」 ED" -->
 <!-- figure:end -->
 <h2 id="無職転生ⅱ-異世界行ったら本気だす-第-2-クール-17-兄貴の気持ち">「無職転生Ⅱ ～異世界行ったら本気だす～ 第 2 クール」 #17 「兄貴の気持ち」</h2>
 <blockquote>
@@ -334,10 +343,60 @@
 ]]></content>
   </entry>
   <entry>
+    <title>个人博客搭建心得（壹）：以 CSS 3 为代表的一些前端开发感悟</title>
+    <link href="https://pikapikapi.com/#/archive/ITtech/BlogBuildingNotesOne-20230508"/>
+    <id>https://pikapikapi.com/#/archive/ITtech/BlogBuildingNotesOne-20230508</id>
+    <updated>2026-12-16T16:43:41+08:00</updated>
+    <content type="html"><![CDATA[<h2 id="前期考虑">前期考虑</h2>
+<p>最近搭个人博客，最终选择了利用 Docsify 这个框架，主要原因有这么几点；</p>
+<h3 id="经济成本">经济成本</h3>
+<p>尽管家里有两台有公网的服务器，但考虑到备案的时间长短、以及一些其他的隐性成本，因而使用家里服务器甚至于国内可购买的服务器都不是一个很好的选择。相应的，如果在国外购买服务器一是支付方式不便捷，二来需要较高的成本。</p>
+<p>相较之下由于我的个人博客不会有超大量的文章以及评论等，因而可以直接部署的静态网页成了一个相当好的选择。以 GitHub Pages 和 Vercel 为代表的一众平台都给个人用户提供了较多的资源用于前端搭建，使得搭建博客的成本可以大大降低。同时，这些平台都支持 https 协议，并且生成的域名也不是很难看。即使实在不喜欢也可以很容易的自己购买域名进行配置，非常简便。</p>
+<h3 id="开发成本">开发成本</h3>
+<p>由于我更希望我的博客注重于转写文章本身而非锻炼开发能力之类的，因而使用现成的博客框架是第一考虑。</p>
+<p>看了很久博客框架发现 Docsify 算是一个比较轻量级的框架。首先 Docsify 本身的快速搭建是极方便的，宣扬的十分钟还是半小时搭一个简单网页确实不是吹的。更重要的是，动态渲染这一特性不像 Hexo 为代表的其他框架一样需要编译甚至部署后才能查看，相反本地起个 server 就能即使看到效果，这对博客定制化开发与博客内容的撰写都是相当方便的一大特性。由动态渲染这一特性延伸出来的便是二次开发的高度灵活性。借用 Docsify 自身提供的几个钩子，甚至不用也行，可以直接以UMD方式挂在其他前端轮子，或者自己写好 css 和 js 后直接挂载进来，而无需其他的一系列操作。相较之下 Hexo、Vuepress 为代表的其他框架可能开发上就相对死板一些，不是很符合我个人喜好。</p>
+<h3 id="docsify-总结">Docsify 总结</h3>
+<p>总体来看 Docsify 现成轮子会相对少一点，不过这些东西可以自己随便写写玩反倒更灵活自由，不过动态渲染这一点使得撰写与开发都相当便捷这是我很喜欢的一点。当然 SEO 可能会相对差一点，不过这一点一来可以考虑利用 v4 提供的 SSR 来解决，相反即使不解决我都部署在 GitHub Pages 上了我显然是不需要也不想要做这个的。</p>
+<p>总之再用上这么个框架后，为了满足自己喜好加点自己想要的花里胡哨的界面啊功能啊之类的东西，最近写了不少原生的 html 5 + css 3 + js 代码，确实是有不少感悟。</p>
+<h2 id="css">CSS</h2>
+<!-- panels:start -->
+<!-- div:left-panel -->
+<p>感悟最深的大概就是 css 的使用了。说实话一直以来我其实在服务端做的东西比较多，前端基本上就是用用组件库应付应付课设，也不会特别关注美观度啊动画啊之类的东西。写博客为了想要点好看的东西不得不好好看看 css 写法，发现原来 css 还能玩的这么花里胡哨。比如在我博客的<a href="https://pikapikapi.com/#/writings/BriefComments">随笔下的短评部分</a>，我想要以年为单位记录短评，每个年份类似一个 details 标签的行为，但是默认的 details 标签样式实在太丑了，我也不想为了这么个简单的小功能写一大段js挂在到 <code>index.html</code> ，看了看 stackoverflow 上发现可以用伪元素来写：</p>
+<p>当然这里用了 <code>@media</code> 来做响应式，这也是以前很少考虑的一点。一方面基本上不会怎么去做不同分辨率屏幕的适配，一方面就算做基本上也就是用个 ElementUI 的布局就算完事了。现在想想感觉其实是有点太依赖组件库了，不是一个很好的事。最近想试试用 Swift 写 Web 后端的时候第一反应也是看看 Vapor 怎么用，感觉确实是有点太思维定势了：后端用框架、前端用框架加组件库。工程上说挺合理的，节约成本。不过自己开发的时候一来是高度定制化的需求很难满足，二来确实会少很多乐趣。</p>
+<!-- div:right-panel -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/b9Lu37v6/embedded/css,result/" title="短评按年份折叠的 CSS 示例" aria-label="短评按年份折叠的 CSS 示例" -->
+<!-- div:left-panel -->
+<p>说回 css，这个伪元素确实是个很好用的东西。同样是这个界面，我想在标题之间加个分割线，希望这个分割线是中间有个小星星，然后左右有两条短线；而在短评内部最下方日期上希望有个动态的吃豆人分割线。同样是利用了伪元素就可以很简单的实现：</p>
+<p>这里 <code>animation</code> 和 <code>@keyframe</code> 也是 css 3 新特性，可以很方便的去做动画效果。</p>
+<!-- div:right-panel -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/pyb42tus/10/embedded/css,result/" title="星形分隔线与吃豆人动画示例" aria-label="星形分隔线与吃豆人动画示例" -->
+<!-- div:left-panel -->
+<p>当然也可以利用 <code>transform</code> 这个新特性来做动画效果。这个博客上右侧的小组件显示隐藏逻辑就是这么做的：</p>
+<!-- div:right-panel -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/ft3kares/28/embedded/js,css,result/" title="侧边工具栏展开与收起示例" aria-label="侧边工具栏展开与收起示例" -->
+<!-- panels:end -->
+<h2 id="js">js</h2>
+<!-- panels:start -->
+<!-- div:left-panel -->
+<p>另外 js 上碰到的最大的麻烦是想做个查看大图的功能，看了看 stackoverflow 上比较高的做法是做一个宽 <code>100vw</code> 高 <code>100vh</code> 的整体 span，点击图片把 span 的 <code>display</code> 设成 <code>block</code>，再点 span 设成 <code>none</code>，不过那个版本太粗糙还有很多问题，比如我要放按钮的话子元素点击也会触发父元素的。今天重构了一下大概变成现在的样子：</p>
+<p>思路还是用 span 遮盖，同时设置 <code>z-index</code> 防其他事件的影响，在 span 里面放 div 来包裹组件，同时 span 的点击事件先去根据事件的 <code>target.id</code> 来判断触发者，从而来确保子元素点击事件不会总是触发父元素的点击事件。</p>
+<p>js 逻辑里拿元素根据类名做 filter 的步骤感觉可以用 <code>querySelectorAll</code> 来简化一下。</p>
+<p>另外也用 <code>backdrop-filter</code> 和 <code>-webkit-backdrop-filter</code> 做了个毛玻璃的背景效果，更好看些。</p>
+<!-- div:right-panel -->
+<!-- iframe-link:height="300px" src="https://jsfiddle.net/pikapikapi/fkt849L2/15/embedded/js,css,result/" title="点击图片查看大图示例" aria-label="点击图片查看大图示例" -->
+<!-- panels:end -->
+<h2 id="参考资料">参考资料</h2>
+<ol type="1">
+<li>How to position marker to come after. (2019, June 25). Stack Overflow. https://stackoverflow.com/questions/56758098/how-to-position-detail-marker-to-come-after-summary</li>
+<li>How do I make an image full screen on click? (2021, June 3). Stack Overflow. https://stackoverflow.com/questions/67815853/how-do-i-make-an-image-full-screen-on-click</li>
+</ol>
+]]></content>
+  </entry>
+  <entry>
     <title>记第 25 届上海国际电影节</title>
     <link href="https://pikapikapi.com/#/archive/Film/Siff25-20230604"/>
     <id>https://pikapikapi.com/#/archive/Film/Siff25-20230604</id>
-    <updated>2026-12-13T14:45:35+08:00</updated>
+    <updated>2026-12-16T16:43:41+08:00</updated>
     <content type="html"><![CDATA[<figure>
 <img src="https://pikapikapi.com/archive/Film/_media/Siff25-20230604/cover-picture.jpg" alt="封面图" />
 <figcaption aria-hidden="true">封面图</figcaption>
@@ -422,7 +481,7 @@
 宣布 20 年上映的初期海报、0706 特别活动海报、宣布延期至 21 年上映的海报、正式海波、正式上映时的追加海报、最终版本海报</p>
 </blockquote>
 <!-- figure:start -->
-<!-- video-link:archive/Film/_media/Siff25-20230604/pv-1.mp4 -->
+<!-- video-link:src="https://pikapikapi.com/archive/Film/_media/Siff25-20230604/pv-1.mp4" title="「シン・エヴァンゲリオン劇場版」公映中角色 PV" aria-label="「シン・エヴァンゲリオン劇場版」公映中角色 PV" -->
 <!-- figcaption:公映中角色 PV -->
 <!-- figure:end -->
 <p>21 年 3 月终于上映时，却由于各种原因无法前往日本观看，一直等到后来 Amazon Prime 配信后才得以见证这个系列的最终章。当然，日本上映特典的小册子也无从获取，后来还是认识的人多次观看领取后从日本寄来的。</p>
@@ -470,114 +529,6 @@
 <p>另一方面，片中又大胆使用了大量的念白、歌唱与凝滞的画面。其内涵的明晃晃的暗喻与上述所提及的宛如平铺直叙一般的固定机位长镜头也从文学意义上赋予了本片小说的特性，一如开场文字就已提及，本片是一部“film novel”。很喜欢片末摄影机朝向精神病院的那一段空镜头。在角色多次歌唱的音乐与悠闲的风景画面之中突然的一声枪击，昭示着这部史诗中旧时代统治者的彻底退位。</p>
 <h2 id="结语">结语</h2>
 <p>回看本届 siff 期间最终看了 14 部电影，外加三部院线上映的电影。也是第一次能拥有在影院观看超长时间电影的体验。不过这些日子在影院坐的时间实在有些太久了，弄的笔者腰酸背痛。以后还是尽量少排时长太长的电影吧。</p>
-]]></content>
-  </entry>
-  <entry>
-    <title>记第 27 届上海国际电影节</title>
-    <link href="https://pikapikapi.com/#/writings/Siff27-20250708"/>
-    <id>https://pikapikapi.com/#/writings/Siff27-20250708</id>
-    <updated>2026-12-13T00:07:18+08:00</updated>
-    <content type="html"><![CDATA[<figure>
-<img src="https://pikapikapi.com/writings/_media/Siff27-20250708/cover-picture.jpg" alt="封面图" />
-<figcaption aria-hidden="true">封面图</figcaption>
-</figure>
-<p>第 27 届 siff（上海国际电影节，后文均简称为 siff），简单记录一下吧。完整排片表可以参照可以从<a href="https://pikapikapi.com/writings/_media/Siff27-20250708/siff-27.xlsx">这里下载</a>。</p>
-<p>这次片单里有意思的片比往年少了不少。大热门 EVA 和大卫林奇前者 siff 往届都看过了，后者实话说兴趣不大，因而看的想比往年也少了不少。siff 抢票人数和年度也是一年更比一年，而且观众一多观影素质也很难说，另一方面抢票的位置也往往差强人意。正巧下一届开始家里影视厅也差不多能装修好了，大概除了 4K 修复和新片以外，尽量就在家里看了吧。</p>
-<p><img src="https://pikapikapi.com/writings/_media/Siff27-20250708/schedule-1.png" alt="排片场次计划" /><img src="https://pikapikapi.com/writings/_media/Siff27-20250708/schedule-2.png" alt="排片场次计划" /></p>
-<p>大部分片也不是那么值得说的，比如周星驰就看个乐，「无皇刃谭」除了打打打作画真没啥好看的，可能最有品的也就打打打中间风吹过无名剑出鞘斩断了系绳那一卡。「罗马，不设防的城市」实话说感觉影史意义大于影片本身。「细雪」和「小城之春」是非常典型的日中片，对这种氛围本身的感受远大于其他。挑几个简单说说吧。</p>
-<h2 id="琳达琳达琳达">「琳达！琳达！琳达！」</h2>
-<p>山田敦宏确实是太会拍青春了，作为本届看的第一场电影也的确有点太幸福了。青春当然不是在某一处高潮结束，也并不是非要喊出什么激励人心的口号。作为全片结尾高潮处的演出也只不过是迫于结构形式，或者也可以说是为了设置这个高潮而设置的，从这个角度看似乎就有了一些解构的意味了。更重要的是难以分清时间的其余时光，在无数的练习与失败、规划与错过、误会与和解之间共同构筑的才恰恰是最具真实感的青春，而这些本片都做到了，不是流水账式的，而是仿佛冻结了时间一般的窥探。我想开篇和结尾的映像本身也多少带点这种性质。</p>
-<h2 id="毕业生">「毕业生」</h2>
-<p>再看发现对调度和镜头剪辑的把握实在太出色了。中间段主角从宾馆的房间辗转在宾馆、自己的房间和泳池之间，剪辑和调度共同塑造的不同场景之间的一体感和连续感不仅仅是完成了叙事上的精简，更参与了叙事本身，三个场景也正是主角全部的生活重心和关注点。随着这种日常的被打破，一体感也被完全舍弃，调度和剪辑方法也有了根本上的变化。</p>
-<h2 id="行规">「行规」</h2>
-<p>故事说实话没啥好说的，不过这种纪录片式的摄影本身和融于市井和城市之间的角色们完成了观众视点的最大转变，作为香港新浪潮最具代表性的作品之一而言足以表现出这一运动在香港最大的问题意识了。</p>
-<h2 id="火鼠">「火鼠」</h2>
-<p>说实话很意外这部剧本是如此简单直白，不像前作那部剧场那样上来花了四五十分钟充分交代背景设定搞的观众很容易失去注意力，不过这种太过简化的故事说实话反而也就没啥意思了。</p>
-<h2 id="昨日青春">「昨日青春」</h2>
-<p>确实是很有想法的作品，很容易看得出杨德昌的影响，当然难免的也有着最典型的后疫情时代作品的样子。很有意思的处理在于对这种大环境下迷茫在青春中的少年少女们的关注，以及开头和结尾停滞在少年少女们动的那几格。</p>
-<h2 id="五至七时的克莱奥">「五至七时的克莱奥」</h2>
-<p>前段完全同步的现实-非现实时间，主观长镜头和远景客观镜头的大量运用在当时看来也确实很激进，文本上确实能够对叙事有不少渲染作用。而影片后段则是在旅途中现实-非现实时间逐渐分离，克莱奥的心境转变也由此得到彻底的展现，美好的结局在这里已经成了自然而然的既定现实。不得不说这种做法确实很有效的让观众体会到了紧张-舒缓的心境变化。</p>
-]]></content>
-  </entry>
-  <entry>
-    <title>记第 26 届上海国际电影节</title>
-    <link href="https://pikapikapi.com/#/writings/Siff26-20240611"/>
-    <id>https://pikapikapi.com/#/writings/Siff26-20240611</id>
-    <updated>2026-12-13T00:07:18+08:00</updated>
-    <content type="html"><![CDATA[<figure>
-<img src="https://pikapikapi.com/writings/_media/Siff26-20240611/cover-picture.jpg" alt="封面图" />
-<figcaption aria-hidden="true">封面图</figcaption>
-</figure>
-<p>第 26 届 siff（上海国际电影节，后文均简称为 siff），也是笔者本人参加的第六届 siff，同样在此以观影后记为主简单记录一下。本届 siff 完整的排片表可以参照<a href="https://www.siff.com">上海电影节官网</a>，笔者也从官网下载了一份作为备份，可以从<a href="https://pikapikapi.com/writings/_media/Siff26-20240611/siff-26.xlsx">这里下载</a>。</p>
-<p>这次日程排的比较满，十天 siff 一共排了 31 场。比较遗憾的大抵是今敏两场「红辣椒」和「Perfect Blue」，还有「攻壳机动队」都没抢到，好在「无罪」在加场的时候抢到了。最后一天更是疯狂五场的奔波，一路看到次日 12:40 做了最后一场的观众。</p>
-<h2 id="壹-六月十四日-首日">壹 六月十四日 首日</h2>
-<h3 id="蓦然回首">「蓦然回首」</h3>
-<p>上影节全球首映之押山改变藤本树短篇的「蓦然回首」。不得不说这场位置真有点差，前排边缘导致的是全程不仅要仰头同时还要忍受视角导致的画面变形。全片倒是相当地忠于原作，甚至有些太过了。人设全还原漫画人设导致的是大脸特写在巨大的屏幕上实在很难说的上美观，另外四格漫画的表现也还用多种漫画还原方法展现。整体效果确实是有些超乎预想的好，可能是「电锯人」造成了太多的负面影响，不过漫画原作克制的展现在动画中还是有些过度了，配乐演出都稍显过满，缺失了那份寂静的沉重。</p>
-<h3 id="恶魔的破坏-上-下">「恶魔的破坏 上 &amp; 下」</h3>
-<p>上影节动画片最惊喜，浅野 120 的原作带来的是极有趣的剧本构成。前篇是彻底的后疫情时代动画，非日常下的日常的展现有趣而又危机四伏，表面的平静与暗中流动呈现出一种诡异的氛围，伴以回忆将这份诡异推向高潮，推向前篇的收束与后篇的继起。然而这份诡异的非日常下的日常在后篇最终还是化为了男孩女孩谈恋爱未免有些土了，也破坏了前篇花大笔力所写的两位女主的感情。后篇最可取的大概是对杀戮的直白 还原与大爆炸的欢快反衬，有趣又彻底完成了非日常的日常到日常的非日常的转变。</p>
-<h3 id="花与爱丽丝杀人事件">「花与爱丽丝杀人事件」</h3>
-<p>岩井大师监督转描作，不得不说实在是糟心的转描。彼时的岩井大师还有着不错的幽默感，至少他还能安份的去描写有趣的男人、有趣的女人，特别是有趣的女子高中生。而在这份有趣的串联之下是他们所真正经历着的青春，也正是在这份青春中才有这些啼笑皆非的趣味性。</p>
-<h2 id="贰-六月十五日">贰 六月十五日</h2>
-<h3 id="kyrie-之歌">「Kyrie 之歌」</h3>
-<p>岩井最新力作，同期的还有现在未能看到的对自己从前的「夏至物语」的翻拍作，两者都找了歌手 Aina the End 做了主演。时至今日的岩井已经丢失了从前他最擅长的那份青春感：「四月物语」开头的雪与片尾的雨、「花与爱丽丝」&amp;「花与爱丽丝杀人事件」青春才有的啼笑皆非的趣味性。而本片则彻底散成了 311 伤痛 mv 合集，画面成了纯粹意象的序列排布，在这层意义上意象也就失去了所指。然而实在是太散了，散成了三个小时的时长实在有些过久了。岩井少数留存的幽默感可能就是让 Aina 热唱米津玄师等一众 jpop 吧。</p>
-<h3 id="沙漠大冒险">「沙漠大冒险」</h3>
-<p>实在是没啥值得说的动画片。经典的鸟山明和经典的文本结构在三渲二下展开，但是可能已经不再适合这个时代了吧。</p>
-<h3 id="清作之妻">「清作之妻」</h3>
-<p>增村保造周年纪念单元，全 4K 修复。日本新浪潮的经典主题就是对军国主义的无限批判，也因此本片的这份批判也不是很新鲜的东西。村民男女主傻子亲戚的对比算是不错的玩法，然而也不能说的上是最值得一说的要素。不过隐含的主题在最后被直白地点出，真正令我惊到的是这份对生活这的土地的深情。大抵也应了《飘》的那句话“唯有土地与明日同在”。</p>
-<h2 id="叁-六月十六日">叁 六月十六日</h2>
-<h3 id="你的颜色">「你的颜色」</h3>
-<p>山田新片也几乎在上影节是全球首映了，仅晚于安纳西。作为山田的可以说是自我总结作本片从某些意义上来说到确实汇集了他多年来的拿手把戏，但并不高明。几段 live 的音乐放到动画片中大抵还是有点创意在其中的，包括赞美诗式的旋律走向配上现代风格的和声甚至于是噪音和声，尽管其并不很能匹配全片的格调，然而另一方面理应作为最大特征的颜色却彻底沦为了过曝的生产者，随之而来的是土中土的元素堆叠与无思考的时尚单品演出的填充。人设差距太大甚至不像是一部动画片的，太多转描线条动的实在有些微妙，而这种不好写的矛盾从未解决的剧本结构也并没有在本片中发挥出该有的力度。「琳达琳达琳达」里那份青春的歌能多么有力地触动观众，本片的 live 就有多么无力。我想样板戏式的做法实在有些太无趣了。</p>
-<h3 id="宝可梦-就决定是你了">「宝可梦 就决定是你了」</h3>
-<p>并不能说是多好看的动画片，不过作为 20 周年的纪念剧场版放在如今看到确实有份触动。开启了宝可梦剧场版于 TV 分流的本作，完全从小智的起步做起，颇有些重启的意味在其中，而一年半前自小智成为世界冠军而朱紫动画开始转向新世界观以后，我想看着一路的奋斗并知道了结局的观众在此重看旅途的启程必定会有不少地触动。片尾一路走来的伙伴的画面更不用说了。</p>
-<h2 id="肆-六月十七日">肆 六月十七日</h2>
-<h3 id="所有谎言之母">「所有谎言之母」</h3>
-<p>摩洛哥 23 年新片，似乎在戛纳获奖了。应该说是相当有意思的设计，以微缩模型在与口述回忆的互文之中完成了如此私人化的构建，而这份私人性哪怕是以再轻声细语的呢喃呈现都挡不住存在于双重场景中太过尖锐的“隔墙的耳朵”。可惜的是从来没有了解过那份历史的我实在难以感受到这份沉静中的力度。</p>
-<h3 id="青空娘">「青空娘」</h3>
-<p>早期增村保造，比起日后的各种严肃批判多了不少的趣味性，看起来十分轻松。比起青春感倒不如说更多的是独属于那个时代的，朴素的趣味性，或者也可以说是那个年代的样板戏吧。若尾文子是有些太可爱美丽了。</p>
-<h3 id="大路">「大路」</h3>
-<p>提到费德里科·费里尼就是新浪潮、新现实主义，和伯格曼齐名的极具影响力的导演。早期的费里尼作品倒没有《八部半》之流看得那么痛苦。通往罗马的大路同样通向既定的死亡，也可以说永远通往不到一个特定的终点。淡化的冲突和冷静的客观视角带来的是无比有力的叙事。</p>
-<h2 id="伍-六月十八日">伍 六月十八日</h2>
-<h3 id="恒河女">「恒河女」</h3>
-<p>玛格丽特杜拉斯，即是作家又拍电影。本片开头就已指出本片对声画分离的尝试，然而这种尝试却与戈达尔的尝试恰恰相反。一面是对《劳儿之劫》的重述，一面是对恒河的重演，双重再演绎中似乎形成了一种互动。撇去影像的运动与时间的运动，甚至撇去人物本身大部分的运动与声音的运动之后，映像终于被还原成了记忆般的幻影，影像也于此成为了真正的记忆影像。</p>
-<h3 id="搬家">「搬家」</h3>
-<p>相米慎二最具盛名的作品之一。片尾女孩立于大海不断重述着“ありがとう”有着和 EVA 中一样的意味，只有在这份些许异常之中才能完成自身的成长。我最喜欢的场景却是片尾字幕表滚动时左侧的小场景布景，其中甚至还玩了一个快速变装。将女孩的成长置于这微缩场景之中实在太有趣了。</p>
-<h2 id="陆-六月十九日">陆 六月十九日</h2>
-<h3 id="当解放来临">「当解放来临」</h3>
-<p>以解放来临为题却拍的是被压迫的被动占领者倒是很出乎意料，这份意义上讲这层反战思想确实获得了不少的成功。角色身份的多次转变：母亲→父亲→子女，甚至于是向其他配角的分散是不错的做法。</p>
-<h2 id="柒-六月二十日">柒 六月二十日</h2>
-<h3 id="纯真年代">「纯真年代」</h3>
-<p>虽说是经典但感觉也只是独属于那个年代才能有的故事了。精心打造的上流社会还是要沦于谈情说爱，被压迫而终无所成的爱情也是自古以来太多故事的经典题材了。有种美国张爱玲的美。</p>
-<h3 id="花与爱丽丝">「花与爱丽丝」</h3>
-<p>早于「花与爱丽丝杀人事件」十年左右的后作，同样是岩井俊二，但是却是最会拍少女的岩井。为了体现青春感而让成片也如青春时光的少女一般散漫，但绝不会散成了流水账。其实是不能去言说而应该去体会的那种电影吧。时间性在这里成了重排的序列，这是独属于青春感受的时间性。</p>
-<h3 id="精疲力尽">「精疲力尽」</h3>
-<p>戈达尔出道作，最具代表性的新浪潮作品。手法上的大幅度转变已经初显戈达尔的破坏性倾向：最被历史所记住的大规模的跳切，以及太打破常规的结局。对 30 度原则的藐视和对越轴的使用同样是戈达尔对画面调度的破坏。</p>
-<h3 id="百元之恋">「百元之恋」</h3>
-<p>很有代表性的日式励志片吧可以说是，甚至连落于拳击手的主题也很映衬日式电影的经脉。不过说实话感觉有点普了。可能是那种应当早些看了的电影吧。</p>
-<h2 id="捌-六月二十一日">捌 六月二十一日</h2>
-<h3 id="猫妖小杏">「猫妖小杏」</h3>
-<p>似乎又是一部上影节全球首映的作品，日法合作的动画片。坦白说小女孩的人设相当不错，那份恰到好处的傲娇更是成了最精髓，然而拙劣的转描演技与动作实在将好看的人设破坏的不成样子，文本结构更是随心所欲得一塌糊涂。</p>
-<h3 id="邪恶不存在">「邪恶不存在」</h3>
-<p>宾扣龙介最新作，对人造物甚至人类本身的批判愈发突出。作为外来者的职员与村民，以及通过被猎的鹿所隐喻的作为外来者的村民与自然本身形成了全片的双线结构，从未出现的偷猎者与贯穿首尾的枪声最为点睛之笔。急转直下得令人困惑的突兀结尾从某种意味上激化了双线结构的矛盾，而这种矛盾被隐藏于职员不断融入村民的虚假表象中。</p>
-<h3 id="神女">「神女」</h3>
-<p>学术上说本片受极表现主义影响，作为一部中国早期的默片而言倒确实也很难去否定。字幕可能有些过长了。阮玲玉的演技即使在如今来看仍然是那么精彩。</p>
-<h2 id="玖-六月二十二日">玖 六月二十二日</h2>
-<h3 id="喋血双雄">「喋血双雄」</h3>
-<p>香港黑帮电影的黄金期，本片最被广为称道的是那场教堂中的枪战戏。不过观看体验实在有些微妙，我实在不能理解周润发和李修贤每次互相欣赏的时候全场笑出声来的观众。</p>
-<h3 id="远山的呼唤">「远山的呼唤」</h3>
-<p>山田洋次，同样是独属于那个时代才能有的电影，作为民子三部曲的收尾，也有不少地方与「幸福的黄手帕」有互文之处。恰到好处的多处留白与自然流露情感的克制直到片尾彻底爆发。简单的故事，朴素的手法，不过仅这些就已经很难得了。</p>
-<h3 id="双飞翼">「双飞翼」</h3>
-<p>似乎是首次有戏曲类作品放映，应该说体验十分难得吧。幕间的变幻带来的是场景变幻的便捷，剪辑取景的运用都一并改变着戏曲之为戏曲原生的受限之处。感觉应该多去看些戏曲。</p>
-<h2 id="拾-六月二十三日">拾 六月二十三日</h2>
-<h3 id="武状元苏乞儿">「武状元苏乞儿」</h3>
-<p>还是我们周星驰好看。</p>
-<h3 id="大红灯笼高高挂">「大红灯笼高高挂」</h3>
-<p>不得不说从前的张艺谋实在比如今高明太多。四季景衬上红到快要溢出屏幕的灯笼、黑红灯笼对比与传统器乐带来的是快要令人喘不过气的压抑。大量的空镜头、固定镜头、远景带来的冷静的客观镜头则在于加剧这一倾向。巩俐所饰角色的内心转变自然的有些恐怖。未出面的老爷则无不在隐喻的同时给予着角色甚至于观众压力。</p>
-<h3 id="金爵奖最佳影片-你的颜色">金爵奖最佳影片 「你的颜色」</h3>
-<p>可以说是不出意料的获奖，上影节确实偏爱日本的动画片。抱着山田会来的侥幸重看，但却未能如愿。再看意识到了不少新东西，产生了这样一种思考：成为如今动画片新潮流的跳切、偏移取景、虚焦、镜头轻微晃动、前后景虚化、边缘模糊等处理是有些太过了。双方对话场景的偏移取景是否已经成为了对传统正侧面正反打的替代品？客观镜头倒确实会带来不同于主观的正反打的不同感觉。另一方面明度与虚化处理的不匹配、大景深带虚化镜头在浅景深画面序列中的突兀出现，甚至是完全不合现实更不符合氛围的景别设计，客观镜头却要作模糊画面边缘的处理是否已经对映像形成了干扰呢？</p>
-<h3 id="克莱默夫妇">「克莱默夫妇」</h3>
-<p>各个方面都工整到无从评价的作品大抵如此吧。</p>
-<h3 id="攻壳机动队-2-无罪">「攻壳机动队 2 无罪」</h3>
-<p>没想到影厅看无罪竟然是这么的爽。二十多年前斥巨资制作的绚丽的 CG 场景，极真实的演技与动作作画都丝毫没有能挑剔的地方。更多的东西也不必要再说了。</p>
 ]]></content>
   </entry>
 </feed>

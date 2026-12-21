@@ -1,4 +1,4 @@
-import { h } from '../utils/dom.js'
+import { h, labelAttrs, setLabel } from '../utils/dom.js'
 import { adaptField } from '../adapters/text-field.js'
 import {
     applyMark, insertAt, deleteBefore, isMark, previewChar, splitTail, sanitizeOriginal, wordTail
@@ -225,7 +225,7 @@ function ensureDom() {
     const fab = h('button', {
         class: 'ime-fab',
         type: 'button',
-        'aria-label': '输入助手',
+        'aria-keyshortcuts': 'Control+Shift+`',
         onclick: () => {
             state.enabled = !state.enabled
             setBool(imeEnabledKey, state.enabled)
@@ -270,9 +270,9 @@ function refreshFab() {
     els.fab.hidden = !state.config
     document.documentElement.classList.toggle('has-ime-fab', !els.fab.hidden)
     els.fab.classList.toggle('ime-fab--on', state.enabled)
-    els.fab.title = state.enabled
+    setLabel(els.fab, state.enabled
         ? '输入助手：开（点击或 Ctrl+Shift+` 关闭）'
-        : '输入助手：关（点击或 Ctrl+Shift+` 开启）'
+        : '输入助手：关（点击或 Ctrl+Shift+` 开启）')
 }
 
 function openForFocused() {
@@ -374,7 +374,6 @@ function render() {
                 class: 'ime__tab',
                 'aria-pressed': String(m === mode),
                 'aria-keyshortcuts': `Control+Shift+${i + 1}`,
-                title: `${modeLabel[m]}（Ctrl+Shift+${i + 1}）`,
                 onclick: () => setMode(m)
             }, modeLabel[m]))
         ),
@@ -423,7 +422,7 @@ function renderRestore(before, groups) {
     return h('button', {
         type: 'button',
         class: 'ime__chip ime__chip--restore',
-        title: '还原：去掉所有附加符号',
+        ...labelAttrs('还原：去掉所有附加符号'),
         disabled: !hasMark,
         onclick: () => {
             if (!state.target) return
@@ -477,7 +476,7 @@ function renderMarkItems(group, base) {
             items.append(h('button', {
                 type: 'button',
                 class: 'ime__chip',
-                title: item.label || '',
+                ...labelAttrs(item.label || group.label),
                 onclick: () => {
                     if (!state.target) return
                     applyResult(insertAt(state.target.getValue(), state.target.getCaret(), item.c))
@@ -492,7 +491,7 @@ function renderMarkItems(group, base) {
         items.append(h('button', {
             type: 'button',
             class: 'ime__chip',
-            title: item.label || '',
+            ...labelAttrs(item.label || group.label),
             disabled,
             onclick: () => {
                 if (!state.target) return
@@ -548,7 +547,7 @@ function placeholderButton(slot) {
     const btn = h('button', {
         type: 'button',
         class: 'ime__key ime__key--action ime__key--empty',
-        title: 'Tab（用物理键盘切换焦点）',
+        'aria-description': '用物理键盘切换焦点',
         disabled: true
     }, slot.label)
     btn.style.gridColumn = `span ${slot.span || 4}`
@@ -559,7 +558,7 @@ function actionButton(slot, pressed, onclick) {
     const btn = h('button', {
         type: 'button',
         class: 'ime__key ime__key--action' + (pressed ? ' is-on' : ''),
-        'aria-pressed': String(pressed),
+        ...(slot.action === 'back' ? labelAttrs('退格') : { 'aria-pressed': String(pressed) }),
         onclick
     }, slot.label)
     btn.style.gridColumn = `span ${slot.span || 4}`
@@ -571,7 +570,7 @@ function followButton(slot) {
         type: 'button',
         class: 'ime__key ime__key--follow' + (state.follow ? ' is-on' : ''),
         'aria-pressed': String(state.follow),
-        title: state.follow ? '跟随物理键盘：开（点一下只响应屏幕点击）' : '跟随物理键盘：关（点一下恢复）',
+        'aria-description': state.follow ? '跟随物理键盘：开（点一下只响应屏幕点击）' : '跟随物理键盘：关（点一下恢复）',
         onclick: () => {
             state.follow = !state.follow
             setBool(imeFollowKey, state.follow)
@@ -601,8 +600,12 @@ function keyButton(slot) {
         }
     }, scriptText(char || ''))
     btn.style.gridColumn = `span ${slot.span || 4}`
-    if (char && isMark(char)) {
-        btn.replaceChildren(scriptText((sampleForChar(char) + char).normalize('NFC')))
+    if (!char) setLabel(btn, '未分配按键')
+    else if (isMark(char)) {
+        const preview = (sampleForChar(char) + char).normalize('NFC')
+        const mark = state.config.marks.flatMap(group => group.items).find(item => item.c === char)
+        setLabel(btn, mark?.label || preview)
+        btn.replaceChildren(scriptText(preview))
     }
     const hint = latin.startsWith('aux') ? '' : latin
     if (char && hint && hint !== char) btn.append(h('small', {}, hint))

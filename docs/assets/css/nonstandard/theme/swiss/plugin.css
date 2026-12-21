@@ -1,11 +1,10 @@
-html .color-picker-slider::-webkit-slider-thumb {
-    border-radius: 0;
-    border-color: var(--sw-swatch-rest);
-    background-color: var(--sw-accent);
+/* --- widgets --- */
+html .color-picker-slider::-webkit-slider-runnable-track {
+    height: 0.5rem;
 }
 
-html .color-picker-slider::-webkit-slider-thumb:hover,
-html .color-picker-slider::-webkit-slider-thumb:active {
-    transform: none;
-    border-color: var(--sw-swatch-hover);
+
+/* --- videoPlayer --- */
+html .video-player input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.5rem;
 }

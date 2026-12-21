@@ -3,7 +3,7 @@ import { getUser } from './store/user-store.js'
 import { getSettings, saveSettings } from './store/settings-store.js'
 import { createRouter } from './router.js'
 import { appStore, setUser, setLanguage, setSettings, setRoute, setNavContext } from './app-state.js'
-import { h, replace, qs } from './utils/dom.js'
+import { h, replace, qs, labelAttrs } from './utils/dom.js'
 import { attachVerticalPopover, hideVerticalPopover } from './components/vertical-popover.js'
 import { enhanceSelects } from './components/select-menu.js'
 import { createThemeToggle, applyTheme } from './components/theme-toggle.js'
@@ -49,11 +49,11 @@ function renderHeader() {
         h('div', { class: 'app-header__actions' },
             themeToggle,
             h('button', {
-                class: 'btn btn--ghost btn--icon', title: '设置',
+                class: 'btn btn--ghost btn--icon', ...labelAttrs('设置'),
                 onclick: () => router.navigate(home() ? '/welcome' : '/settings')
             }, settingsIcon()),
             h('button', {
-                class: 'btn btn--ghost', title: '注销当前用户',
+                class: 'btn btn--ghost',
                 onclick: () => logout()
             }, '注销')
         )
@@ -143,6 +143,7 @@ let currentUnmount = null
 
 async function mountView(name, ctx) {
     const view = await loadView(name)
+    if (!ctx.isCurrent()) return
     const isFull = view.layout === 'full'
     || noShellRoutes.has(ctx.path)
 
@@ -151,7 +152,9 @@ async function mountView(name, ctx) {
         currentUnmount = null
     }
     import('./components/input-helper.js')
-        .then((mod) => mod.unmountInputHelper())
+        .then((mod) => {
+            if (ctx.isCurrent()) mod.unmountInputHelper()
+        })
         .catch(() => {   })
     
     clearBreadcrumbs()
@@ -176,12 +179,18 @@ async function mountView(name, ctx) {
 
     setRoute(name, ctx.params, ctx.query)
     const unmount = await view.mount(container || getShell(), ctx)
+    if (!ctx.isCurrent()) {
+        if (typeof unmount === 'function') unmount()
+        return
+    }
     if (typeof unmount === 'function') currentUnmount = unmount
 
     if (imeViews.has(name) && ctx.params && ctx.params.lang) {
         const lang = ctx.params.lang
         import('./components/input-helper.js')
-            .then((mod) => mod.mountInputHelper({ lang }))
+            .then((mod) => {
+                if (ctx.isCurrent()) mod.mountInputHelper({ lang })
+            })
             .catch(() => {})
     }
     applyBreadcrumbs()

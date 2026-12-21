@@ -11,9 +11,10 @@ import { annotateDualText } from '../utils/dual-text.js'
 import { annotateBreves } from '../utils/breve.js'
 import { isRomanOn, isBreveOn, onToggles } from '../utils/view-toggles.js'
 import { getScriptProfile } from '../services/grammar-service.js'
+import { bindDialogFocus } from './modal.js'
 
 let overlayEl = null
-let escHandler = null
+let releaseFocus = null
 let offToggles = null
 
 function detachOverlay() {
@@ -98,12 +99,8 @@ export function openCardOverlay(word, opts = {}) {
         if (typeof onDerivativeClick === 'function') onDerivativeClick(target)
     }
 
-    escHandler = (e) => {
-        if (e.key === 'Escape') close()
-    }
-    document.addEventListener('keydown', escHandler)
-
     renderBody()
+    releaseFocus = bindDialogFocus(panel, close)
 
     function renderBody() {
         body.replaceChildren()
@@ -116,7 +113,7 @@ export function openCardOverlay(word, opts = {}) {
             h(canPosRef ? 'button' : 'span', {
                 class: 'badge' + (canPosRef ? ' badge--accent badge--clickable' : ''),
                 type: canPosRef ? 'button' : null,
-                title: canPosRef ? '查看该词性的语法' : null,
+                'aria-description': canPosRef ? '查看该词性的语法' : null,
                 onclick: canPosRef
                     ? (e) => { e.stopPropagation(); wrappedGrammarRef(posGrammarRef) }
                     : null
@@ -341,15 +338,7 @@ export function openCardOverlay(word, opts = {}) {
     }
 
     function close() {
-        if (escHandler) {
-            document.removeEventListener('keydown', escHandler)
-            escHandler = null
-        }
-        if (overlayEl && overlayEl.parentNode) {
-            overlayEl.parentNode.removeChild(overlayEl)
-        }
-        overlayEl = null
-        detachOverlay()
+        closeCardOverlay()
         if (typeof onClose === 'function') onClose()
     }
 
@@ -357,14 +346,10 @@ export function openCardOverlay(word, opts = {}) {
 }
 
 export function closeCardOverlay() {
-    if (escHandler) {
-        document.removeEventListener('keydown', escHandler)
-        escHandler = null
-    }
-    if (overlayEl && overlayEl.parentNode) {
-        overlayEl.parentNode.removeChild(overlayEl)
-    }
+    overlayEl?.remove()
     overlayEl = null
+    releaseFocus?.()
+    releaseFocus = null
     detachOverlay()
 }
 

@@ -147,8 +147,7 @@ html[data-theme="dark"] .layout-fallback {
     border-color: var(--control-accent);
 }
 
-.app-control-trigger:focus-visible,
-.app-control-option:focus-visible {
+:focus-visible {
     outline: 2px solid var(--control-accent);
     outline-offset: 2px;
 }
@@ -276,7 +275,6 @@ html[data-theme="dark"] .layout-fallback {
 
 .app-control-option:focus-visible {
     background: var(--control-hover);
-    outline: 2px solid var(--control-accent);
     outline-offset: 1px;
 }
 

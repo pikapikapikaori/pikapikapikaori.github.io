@@ -57,6 +57,7 @@ html[data-layout="mondrian"][data-theme="dark"] {
     --m-black: #1A1A1A;
     --m-line: 4px;
     --m-size: min(calc(100svh - 220px), 700px, 86vw);
+    --m-frame-size: max(var(--m-size), clamp(18.75rem, 85vw, 32rem));
     --m-shadow-hover: 0 8px 24px rgba(0, 0, 0, .18);
     --m-shadow-flip: 0 12px 32px rgba(0, 0, 0, .22);
 
@@ -241,9 +242,8 @@ html[data-layout="mondrian"][data-theme="dark"] {
 
 .mondrian-frame {
     position: relative;
-    width: var(--m-size);
+    width: var(--m-frame-size);
     max-width: 100%;
-    aspect-ratio: 1 / 1;
     padding: 6px;
     border-radius: 2px;
     background: var(--m-frame);
@@ -290,9 +290,10 @@ html[data-layout="mondrian"][data-theme="dark"] {
     grid-template-columns: repeat(var(--m-grid-columns), 1fr);
     grid-template-rows: repeat(var(--m-grid-rows), 1fr);
     grid-template-areas: var(--m-grid-areas);
+    container-type: inline-size;
     gap: var(--m-line);
     width: 100%;
-    height: 100%;
+    aspect-ratio: 1 / 1;
 }
 
 .area-red {
@@ -303,8 +304,9 @@ html[data-layout="mondrian"][data-theme="dark"] {
     grid-area: blue;
 }
 
-.area-yellow {
+.m-cell.area-yellow {
     grid-area: yellow;
+    padding-inline: 2px;
 }
 
 .area-yellow .m-title {
@@ -430,6 +432,10 @@ html[data-layout="mondrian"][data-theme="dark"] {
     opacity: .82;
 }
 
+.area-white-main:has(.m-quote-text br ~ br) .m-quote-text {
+    line-height: min(1.7em, 2.45cqi);
+}
+
 .area-white-small .m-logo {
     display: block;
     width: 72%;
@@ -488,20 +494,22 @@ html[data-layout="mondrian"][data-theme="dark"] {
     background: transparent;
     perspective: 900px;
     cursor: pointer;
+    touch-action: manipulation;
     overflow: visible;
     transition:
         box-shadow .45s var(--app-ease),
         transform .45s var(--app-ease);
 }
 
-.m-flip:hover {
-    box-shadow: var(--m-shadow-flip);
-    transform: translateY(-3px);
-}
-
-.m-flip.flipped {
+.m-flip[aria-pressed="true"] {
     box-shadow: var(--m-shadow-flip);
     z-index: 3;
+}
+
+@property --m-flip-progress {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
 }
 
 .m-flip-inner {
@@ -509,12 +517,12 @@ html[data-layout="mondrian"][data-theme="dark"] {
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
-    transition: transform .55s cubic-bezier(.4, 0, .2, 1);
+    transform: rotateY(calc(var(--m-flip-progress) * 180deg));
+    transition: --m-flip-progress .55s cubic-bezier(.4, 0, .2, 1);
 }
 
-.m-flip.flipped .m-flip-inner,
-.m-flip:hover .m-flip-inner {
-    transform: rotateY(180deg);
+.m-flip[aria-pressed="true"] .m-flip-inner {
+    --m-flip-progress: 1;
 }
 
 .m-face {
@@ -529,6 +537,10 @@ html[data-layout="mondrian"][data-theme="dark"] {
     overflow: hidden;
     border-radius: 2px;
     backface-visibility: hidden;
+}
+
+.m-front {
+    z-index: calc(1 - var(--m-flip-progress));
 }
 
 .m-flip .m-front,
@@ -565,8 +577,14 @@ html[data-layout="mondrian"][data-theme="dark"] {
     content: "↻";
 }
 
-.m-flip:hover .m-hint {
-    opacity: .8;
+@media (hover: hover) {
+    .m-flip:hover {
+        transform: translateY(-3px);
+    }
+
+    .m-flip:hover .m-hint {
+        opacity: .8;
+    }
 }
 
 .m-hint-back {
@@ -576,11 +594,9 @@ html[data-layout="mondrian"][data-theme="dark"] {
     transform: rotateY(180deg);
 }
 
-.m-cell:focus-visible,
-.m-link:focus-visible,
-.m-flip:focus-visible {
-    outline: 3px solid #FF6B6B;
-    outline-offset: 2px;
+.m-cell:focus-visible {
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--page-bg);
     z-index: 10;
 }
 
@@ -602,8 +618,7 @@ html[data-layout="mondrian"][data-theme="dark"] {
 
 @media screen and (max-width: 768px) {
     .mondrian-layout {
-        --m-size: min(80vw, 64vh);;
-        --m-line: 3px;
+        --m-size: 85vw;
         padding: .55rem;
         padding-bottom: 3.2rem;
     }
@@ -656,8 +671,21 @@ html[data-layout="mondrian"][data-theme="dark"] {
         line-height: 1.15;
     }
 
+    .area-white-main:has(.m-quote-text br ~ br) {
+        gap: 0;
+    }
+
+    .area-white-main:has(.m-quote-text br ~ br) .m-quote-text {
+        line-height: min(1.15em, 2.8cqi);
+    }
+
+    .area-white-left .m-slogan-text {
+        line-height: 1.45;
+    }
+
     .area-yellow .m-title {
         font-size: clamp(.5rem, 2vw, .6rem);
+        line-height: 1.15;
     }
 
     .m-slogan-text {
@@ -681,14 +709,11 @@ html[data-layout="mondrian"][data-theme="dark"] {
     }
 }
 
-@media screen and (min-width: 401px) and (max-width: 768px) {
-    .mondrian-layout {
-        --m-line: 4px;
-        --m-size: 85vw;
-    }
-}
-
 @media screen and (max-width: 400px) {
+    .mondrian-layout {
+        --m-line: 3px;
+    }
+
     .mondrian-plate {
         margin-top: clamp(2.5rem, 6vh, 3.4rem);
     }
@@ -700,7 +725,7 @@ html[data-layout="mondrian"][data-theme="dark"] {
     }
 }
 
-@media screen and (min-width: 1000px) {
+@media screen and (min-width: 1001px) {
     .mondrian-layout {
         --m-size: min(84vh, 52vw, 860px);
 
@@ -727,7 +752,7 @@ html[data-layout="mondrian"][data-theme="dark"] {
         grid-area: plate;
         align-self: center;
         margin-top: 0;
-        transform: translateY(calc(var(--m-size) * .3 - 4.4px)) translateY(-50%);
+        transform: translateY(calc(var(--m-frame-size) * .3 - 4.4px)) translateY(-50%);
     }
 
     .mondrian-footer {

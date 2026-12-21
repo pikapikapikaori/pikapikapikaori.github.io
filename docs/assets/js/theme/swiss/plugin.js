@@ -6,17 +6,20 @@ import {
     widgetHiddenClass,
     progressWidgetId
 } from '../../plugins/widgets.js'
-import { tocPageDivClass } from '../../plugins/tocPage.js'
 import { breadcrumbClass } from '../../plugins/breadcrumb.js'
 import { countWordsBlockId } from '../../plugins/countWords.js'
+import { tocActiveOffsetRem } from '../../plugins/tocSwitcher.js'
 import { docsifyClasses, elementStatus } from '../../utils/constants.js'
 import { arrow } from '../../utils/icons.js'
 import {
     onListen,
+    observeRem,
+    getPixel,
     addClass,
     toggleClass,
     hasClass,
     createEl,
+    setAttrs,
     getEl,
     getAllEls,
     getElById,
@@ -24,12 +27,6 @@ import {
 } from '../../utils/dom.js'
 
 const doubleUpArrow = arrow.doubleUpArrow
-
-function eagerTocPageImages(root) {
-    getAllEls(`.${tocPageDivClass} img`, root).forEach((img, index) => {
-        if (index < 6) img.loading = 'eager'
-    })
-}
 
 function setupWidgetsRow() {
     const container = getElById(widgetsContainerId)
@@ -66,9 +63,10 @@ function setupWidgetsRow() {
     }
 }
 
-function setupReadProgress() {
+function setupReadProgress(text) {
     const el = getElById(progressWidgetId)
     if (!el) return null
+    setAttrs(el, { title: text.toTop, 'aria-label': text.toTop, 'aria-pressed': null })
 
     let icon = getEl('.sw-top-arrow', el)
     if (!icon) {
@@ -95,7 +93,10 @@ function setupTocSpy() {
     const nav = getElByClass(docsifyClasses.sidebarNav)
     if (!nav) return null
 
+    const bottomTolerance = getPixel() * 2
+    let threshold
     let items = []
+    let currentLink = null
     let ticking = false
     let frame = 0
 
@@ -116,7 +117,7 @@ function setupTocSpy() {
             const match = heads.find(item => item.text === title)
             const li = a.closest('li')
             if (!match || !li) continue
-            found.push({ li: li, heading: match.el })
+            found.push({ li, link: a, heading: match.el })
         }
 
         found.sort((a, b) =>
@@ -130,7 +131,6 @@ function setupTocSpy() {
         if (!items.length) return
 
         const doc = document.scrollingElement || document.documentElement
-        const threshold = 100
         let current = items[0]
 
         for (const item of items) {
@@ -138,8 +138,15 @@ function setupTocSpy() {
             current = item
         }
 
-        if (doc.scrollTop + window.innerHeight >= doc.scrollHeight - 2) {
+        if (doc.scrollTop + window.innerHeight >= doc.scrollHeight - bottomTolerance) {
             current = items[items.length - 1]
+        }
+
+        // Docsify 和 tocSwitcher 在滚动时会重写 li.active，目录高亮只跟随实际标题变化。
+        if (currentLink !== current.link) {
+            currentLink?.removeAttribute('aria-current')
+            currentLink = current.link
+            currentLink.setAttribute('aria-current', 'location')
         }
 
         const marked = items.filter(item => hasClass(item.li, elementStatus.active))
@@ -162,18 +169,18 @@ function setupTocSpy() {
 
     const stopScroll = onListen(document, 'scroll', onScroll, { capture: true, passive: true })
     const stopResize = onListen(window, 'resize', onScroll)
-
-    ticking = true
-    frame = requestAnimationFrame(() => {
-        apply()
-        ticking = false
+    const stopOffset = observeRem(tocActiveOffsetRem, pixels => {
+        threshold = pixels
+        onScroll()
     })
 
     return function cleanup() {
         window.cancelAnimationFrame(frame)
         fixer.disconnect()
+        currentLink?.removeAttribute('aria-current')
         stopScroll()
         stopResize()
+        stopOffset()
     }
 }
 
@@ -192,10 +199,8 @@ export function takeSlots(root) {
     ]
 }
 
-export function setupPlugin(root) {
-    if (root) eagerTocPageImages(root)
-
-    const stops = [setupWidgetsRow(), setupReadProgress(), setupTocSpy()].filter(Boolean)
+export function setupPlugin(text) {
+    const stops = [setupWidgetsRow(), setupReadProgress(text), setupTocSpy()].filter(Boolean)
 
     return function stopPlugin() {
         stops.forEach(function (stop) { stop() })

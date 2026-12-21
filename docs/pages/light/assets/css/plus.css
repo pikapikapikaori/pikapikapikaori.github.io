@@ -7,20 +7,26 @@
     --global-border-strong: 2px solid;
     --global-classic-font: var(--font-family);
     --global-content-width: min(var(--content-max-width), 100%);
-    --global-control-border-active: var(--theme-color);
-    --global-control-border-hover: var(--theme-color-3);
+    --global-input-rest: transparent;
+    --global-input-border-rest: var(--global-border-normal) var(--border-color);
+    --global-input-border-hover: var(--global-border-normal) var(--theme-color-3);
+    --global-input-border-active: var(--global-border-normal) var(--theme-color);
     --global-control-border-radius: var(--border-radius);
+    --global-link-decoration-width: 0.125em;
+    --global-link-decoration-rest: transparent;
+    --global-link-decoration-hover: var(--theme-color);
     --global-minority-lang-font: var(--font-family);
     --global-muted-color: var(--blockquote-color);
     --global-poem-font: var(--font-family);
     --global-sidenote-width: 25rem;
     --global-surface-hollow-disabled: transparent;
-    --global-surface-hollow-border-disabled: var(--border-color);
+    --global-surface-hollow-border-disabled: var(--global-border-normal) var(--border-color);
     --global-surface-hollow-text-disabled: var(--color-text);
-    --global-surface-hollow-opacity-disabled: 0.5;
-    --global-surface-hollow-border-hover: var(--theme-color-3);
-    --global-surface-hollow-border-press: var(--theme-color-4);
-    --global-surface-hollow-border-rest: var(--border-color);
+    --global-button-opacity-disabled: 0.5;
+    --global-surface-hollow-border-hover: var(--global-border-normal) var(--theme-color-3);
+    --global-surface-hollow-border-press: var(--global-border-normal) var(--theme-color-4);
+    --global-surface-hollow-border-rest: var(--global-border-normal) var(--border-color);
+    --global-surface-hollow-rest: transparent;
     --global-surface-hollow-hover: var(--theme-color-1);
     --global-surface-hollow-press: var(--theme-color-2);
     --global-surface-hollow-text-hover: var(--color-text);
@@ -28,11 +34,39 @@
     --global-surface-hollow-text-rest: var(--color-text);
     --global-theme-color-normal: var(--theme-color);
     --global-theme-color-very-weak: var(--theme-color-1);
-    --global-transition-color: color var(--duration-fast) ease, text-decoration-color var(--duration-fast) ease, border-color var(--duration-fast) ease, outline-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease;
     --global-widget-border-radius: var(--border-radius);
     --global-widget-size-very-small: var(--font-size-s);
     --global-writing-container-height: 18.75rem;
     --global-zebra-bg: var(--table-row-alt-bg);
+}
+
+.markdown-section a {
+    overflow-wrap: anywhere;
+}
+
+.markdown-section .katex-display>.katex {
+    white-space: normal;
+    overflow-x: auto;
+}
+
+.markdown-section .katex-display>.katex>.katex-html {
+    min-width: min-content;
+}
+
+.markdown-section :not(.katex-display)>.katex {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
+}
+
+.markdown-section .multi-images-container-section>p:has(>.blocked-media) {
+    line-height: inherit;
+    column-count: 1;
+}
+
+.multi-images-container-section>p>.blocked-media {
+    overflow-wrap: anywhere;
 }
 
 button.toc-paginator-button-div {
@@ -52,12 +86,12 @@ button.toc-paginator-button-div:is(:hover, :active) {
 }
 
 button.toc-paginator-button-div:focus-visible {
-    outline: 0.125rem solid var(--global-control-border-active);
+    outline: 0.125rem solid var(--theme-color);
     outline-offset: 0.125rem;
 }
 
 button.toc-paginator-button-div:disabled {
-    opacity: var(--global-surface-hollow-opacity-disabled);
+    opacity: var(--global-button-opacity-disabled);
     filter: none;
     pointer-events: auto;
     cursor: not-allowed;

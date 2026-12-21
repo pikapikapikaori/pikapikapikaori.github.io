@@ -1,53 +1,206 @@
-import { bindShortcuts } from '../utils/shortcut.js'
-import { makeButtonLike } from '../utils/common.js'
+import { isEditable, isSingleKey } from '../utils/keyboard.js'
+import { calLocalized, matchesLocalePath } from '../utils/localization.js'
+import { article } from '../utils/icons.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
+    observeRem,
     addClass,
     removeClass,
     toggleClass,
     hasClass,
     createEl,
+    setAttrs,
+    getData,
     getEl,
     getAllEls,
     getElByClass
 } from '../utils/dom.js'
-import { hasTocClass } from './tocPage.js'
+import { hasTocClass, setCardHtmlProcessor, tocPageDivClass } from './tocPage.js'
+import { imageViewerOpenClass, viewImageEvent } from './viewFullImage.js'
+import { themeLayoutReady } from './widgets.js'
 
 let markdownHelperOptions = {
     enable: false,
+    localization: {
+        lang: 'en',
+        loading: 'Loading...',
+        skipToContent: 'Skip to main content',
+        sidebar: 'Sidebar menu',
+        clearSearch: 'Clear search',
+        searchPlaceholder: 'Type to search'
+    },
     highlightNavMenuCurrent: false
 }
+
+const lazyLoadMarginRem = 18.75
+const adjacentImageCount = 2
 
 const appNavToggleClass = 'app-nav-toggle'
 const appNavToggleInnerClass = 'app-nav-toggle-inner'
 const appNavToggleGhostClass = 'app-nav-toggle-ghost'
 
+let mediaObserver
+
+export function getMediaSrc(el) {
+    return getData(el, 'lazySrc') ?? el.getAttribute('src') ?? ''
+}
+
+function setMediaDeferred(el, deferred) {
+    function move(target, attr) {
+        const dataAttr = 'data-lazy-' + attr
+        const from = deferred ? attr : dataAttr
+        if (!target.hasAttribute(from)) return
+        target.setAttribute(deferred ? dataAttr : attr, target.getAttribute(from))
+        target.removeAttribute(from)
+    }
+
+    if (el.matches('video, audio')) {
+        move(el, 'poster')
+        if (deferred) el.preload = 'none'
+        else if (el.preload === 'none') el.preload = 'metadata'
+        return
+    }
+
+    if (el.parentElement?.matches('picture')) {
+        for (const source of getAllEls('source', el.parentElement)) move(source, 'srcset')
+    }
+    move(el, 'srcset')
+    move(el, 'src')
+}
+
+function prepareLazyMedia(html) {
+    if (!/<(?:img|iframe|video|audio)\b/i.test(html)) return html
+
+    const template = createEl('template', { html })
+    for (const el of getAllEls('img, iframe, video, audio', template.content)) {
+        if (el.matches('[loading="eager"]')) continue
+        el.removeAttribute('loading')
+        if (!el.autoplay) setMediaDeferred(el, true)
+    }
+    return template.innerHTML
+}
+
+export function loadMedia(el) {
+    if (!el.isConnected) return
+    mediaObserver?.unobserve(el)
+    setMediaDeferred(el, false)
+}
+
+function setupLazyMedia(hook) {
+    async function observeMedia() {
+        mediaObserver?.disconnect()
+        const section = getElByClass(docsifyClasses.markdownSection)
+        const pending = 'img[data-lazy-src], img[data-lazy-srcset], picture > source[data-lazy-srcset] ~ img, ' +
+            'video[preload="none"], audio[preload="none"]'
+        for (const el of getAllEls(pending, section)) mediaObserver.observe(el)
+
+        const frames = getAllEls('iframe[data-lazy-src]', section)
+        if (!frames.length) return
+        await themeLayoutReady
+        for (const frame of frames) {
+            if (frame.isConnected && frame.hasAttribute('data-lazy-src')) mediaObserver.observe(frame)
+        }
+    }
+
+    function updateMargin(margin) {
+        mediaObserver?.disconnect()
+        mediaObserver = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) loadMedia(entry.target)
+            }
+        }, { rootMargin: margin + 'px 0px' })
+        observeMedia()
+    }
+
+    onListen(document, viewImageEvent, ({ detail: { images, index } }) => {
+        loadMedia(images[index])
+        for (let i = 1; i <= adjacentImageCount; i++) {
+            if (images[index - i]) loadMedia(images[index - i])
+            if (images[index + i]) loadMedia(images[index + i])
+        }
+    })
+
+    const cards = new MutationObserver(observeMedia)
+    hook.init(function () {
+        setCardHtmlProcessor(prepareLazyMedia)
+        observeRem(lazyLoadMarginRem, updateMargin)
+        // 在自定义标记转为媒体标签之后、正文插入文档之前暂存地址。
+        hook.afterEach(prepareLazyMedia)
+        hook.doneEach(function () {
+            cards.disconnect()
+            const toc = getElByClass(tocPageDivClass)
+            if (toc) cards.observe(toc, { childList: true })
+            observeMedia()
+        })
+    })
+}
+
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
+    setupLazyMedia(hook)
+
+    const narrow = window.matchMedia(mediaQueries.narrow)
+
+    // 避免 Docsify 4 的移动端自动收起事件在切换到宽屏后仍然生效。
+    if (window.Docsify.util.isMobile) {
+        vm.initEvent = function () {
+            onListen(getElByClass(docsifyClasses.sidebarToggle), 'click', event => {
+                event.stopPropagation()
+                toggleClass(document.body, elementStatus.close)
+            })
+            onListen(getElByClass(docsifyClasses.sidebar), 'click', event => {
+                const link = event.target
+                if (link.tagName === 'A' && hasClass(link.nextElementSibling, 'app-sub-sidebar')) {
+                    toggleClass(link.parentElement, 'collapse')
+                }
+            })
+        }
+    }
+
+    function observeProgress() {
+        let progress
+        let path
+        const observer = new MutationObserver(syncProgress)
+
+        function syncProgress() {
+            if (!progress) {
+                progress = getEl(`body > .${docsifyClasses.progress}`)
+                if (!progress) return
+                progress.setAttribute('role', 'progressbar')
+                observer.observe(document.body, { attributes: true, attributeFilter: ['data-page'] })
+                observer.observe(progress, { attributes: true, attributeFilter: ['style'] })
+            }
+
+            const hidden = progress.style.opacity === '0'
+            if (progress.hasAttribute('aria-hidden') !== hidden) {
+                setAttrs(progress, { 'aria-hidden': hidden ? true : null })
+            }
+            if (path === vm.route.path) return
+            path = vm.route.path
+            const text = calLocalized(markdownHelperOptions.localization, path)
+            setAttrs(progress, { lang: text.lang, 'aria-label': text.loading })
+        }
+
+        observer.observe(document.body, { childList: true })
+        syncProgress()
+    }
 
     function searchInput() {
         return getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.search} input[type="search"]`)
     }
 
     function openSidebar() {
-        const isNarrow = window.matchMedia(mediaQueries.narrow).matches
-
-        toggleClass(document.body, elementStatus.close, isNarrow)
+        toggleClass(document.body, elementStatus.close, narrow.matches)
     }
 
-    function focusSearch() {
-        const input = searchInput()
-        if (!input) return
-
-        openSidebar()
-        input.focus()
+    function dismissSidebar(event) {
+        if (!narrow.matches || !hasClass(document.body, elementStatus.close) || hasClass(document.body, hasTocClass)) return
+        if (event.target.closest(`.${docsifyClasses.sidebar}`) && !event.target.closest('a[href]')) return
+        removeClass(document.body, elementStatus.close)
     }
 
-    function leaveSearch() {
-        const input = searchInput()
-        if (!input || document.activeElement !== input) return
-
+    function leaveSearch(input) {
         const clearButton = getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.search} .${docsifyClasses.clearButton}`)
 
         if (clearButton && hasClass(clearButton, elementStatus.show)) {
@@ -59,6 +212,37 @@ function plugin(hook, vm) {
         }
 
         input.blur()
+    }
+
+    function bindSearchKeys() {
+        let heldKey = null
+        onListen(document, 'keydown', event => {
+            if (!isSingleKey(event)) return
+            if (hasClass(document.body, hasTocClass) || hasClass(document.body, imageViewerOpenClass)) return
+            if (event.key === 'Escape' && event.target === searchInput()) {
+                event.preventDefault()
+                leaveSearch(event.target)
+                return
+            }
+            if (event.code !== 'Slash' && event.code !== 'NumpadDivide') return
+            if (event.repeat) {
+                if (heldKey === event.code && event.target === searchInput()) event.preventDefault()
+                return
+            }
+            if (isEditable(event.target)) return
+            const input = searchInput()
+            if (!input) return
+
+            event.preventDefault()
+            heldKey = event.code
+            openSidebar()
+            // 侧栏的 MutationObserver 会先解除 inert。
+            queueMicrotask(() => input.focus())
+        })
+        onListen(document, 'keyup', event => {
+            if (event.code === heldKey) heldKey = null
+        })
+        onListen(window, 'blur', () => { heldKey = null })
     }
 
     function updateSticky() {
@@ -145,6 +329,19 @@ function plugin(hook, vm) {
         }
     }
 
+    function setMenuOpen(li, open) {
+        toggleClass(li, elementStatus.isOpen, open)
+        setAttrs(getEl(`:scope > .${appNavToggleClass}`, li), { 'aria-expanded': open })
+    }
+
+    function closeOutsideMenus(event) {
+        for (const li of getAllEls(`.${docsifyClasses.appNav} > ul > li.${elementStatus.isOpen}`)) {
+            if (!li.contains(event.target)) setMenuOpen(li, false)
+        }
+    }
+
+    const localePaths = Object.keys(markdownHelperOptions.localization.lang || {}).filter(path => path.startsWith('/'))
+    let currentLanguageLink = null
     let navObserver = null
     let navScheduled = false
 
@@ -166,6 +363,13 @@ function plugin(hook, vm) {
     function setupNavMenus() {
         const current = (location.hash || '#/').split('?')[0].replace(/\/+$/, '')
 
+        const nav = getElByClass(docsifyClasses.appNav)
+        if (!nav) return
+
+        cleanLinkTitles(nav)
+        currentLanguageLink?.removeAttribute('aria-current')
+        currentLanguageLink = null
+
         for (const list of getAllEls(`.${docsifyClasses.appNav} > ul`)) {
             for (const li of list.children) {
                 if (li.tagName !== 'LI') continue
@@ -176,7 +380,10 @@ function plugin(hook, vm) {
                 if (!getEl(`:scope > .${appNavToggleClass}`, li)) {
                     if (li.firstChild === menu || getEl(':scope > a', li)) continue
 
-                    const toggle = createEl('span', { className: appNavToggleClass })
+                    const toggle = createEl('button', {
+                        className: appNavToggleClass,
+                        attrs: { type: 'button', 'aria-expanded': false }
+                    })
                     while (li.firstChild && li.firstChild !== menu) toggle.appendChild(li.firstChild)
                     li.insertBefore(toggle, menu)
 
@@ -184,23 +391,37 @@ function plugin(hook, vm) {
                     while (toggle.firstChild) inner.appendChild(toggle.firstChild)
                     const ghost = inner.cloneNode(true)
                     ghost.className = `${appNavToggleInnerClass} ${appNavToggleGhostClass}`
+                    setAttrs(ghost, { 'aria-hidden': true })
                     toggle.appendChild(inner)
                     toggle.appendChild(ghost)
 
-                    makeButtonLike(toggle)
-
                     onListen(toggle, 'click', function () {
-                        toggleClass(li, elementStatus.isOpen)
+                        setMenuOpen(li, !hasClass(li, elementStatus.isOpen))
+                    })
+
+                    onListen(li, 'keydown', function (event) {
+                        if (event.key !== 'Escape' || !hasClass(li, elementStatus.isOpen)) return
+                        if (!isSingleKey(event)) return
+                        event.preventDefault()
+                        setMenuOpen(li, false)
+                        toggle.focus()
                     })
 
                     onListen(li, 'focusout', function (e) {
                         if (!e.relatedTarget || li.contains(e.relatedTarget)) return
-                        removeClass(li, elementStatus.isOpen)
+                        setMenuOpen(li, false)
                     })
                 }
 
+                const links = getAllEls('a', menu)
+                if (links.length === localePaths.length && localePaths.every(path => getEl(`a[href="#${path}"]`, menu))) {
+                    const locale = localePaths.find(path => matchesLocalePath(vm.route.path, path)) || '/'
+                    currentLanguageLink = getEl(`a[href="#${locale}"]`, menu)
+                    setAttrs(currentLanguageLink, { 'aria-current': true })
+                }
+
                 if (markdownHelperOptions.highlightNavMenuCurrent) {
-                    toggleClass(li, elementStatus.isCurrent, getAllEls('a', menu).some(function (a) {
+                    toggleClass(li, elementStatus.isCurrent, links.some(function (a) {
                         const href = (a.getAttribute('href') || '').split('?')[0].replace(/\/+$/, '')
                         return href === current
                     }))
@@ -212,11 +433,31 @@ function plugin(hook, vm) {
         }
     }
 
+    const skipToContent = createEl('button', {
+        attrs: { id: 'skip-to-content', type: 'button' },
+        text: calLocalized(markdownHelperOptions.localization).skipToContent
+    })
+
     hook.mounted(function () {
-        bindShortcuts({
-            Slash: focusSearch,
-            Escape: { allowInInput: true, handler: leaveSearch }
-        }, { when: () => !hasClass(document.body, hasTocClass) })
+        observeProgress()
+        document.body.prepend(skipToContent)
+        onListen(skipToContent, 'click', function () {
+            const main = getElByClass(docsifyClasses.markdownSection)
+            if (!main.hasAttribute('tabindex')) {
+                main.tabIndex = -1
+                onListen(main, 'blur', () => main.removeAttribute('tabindex'), { once: true })
+            }
+            main.focus({ preventScroll: true })
+            main.scrollIntoView({ block: 'start' })
+        })
+
+        // 键盘聚焦后直接点击同一个开关，浏览器可能保留原有焦点环。
+        const sidebarToggle = getElByClass(docsifyClasses.sidebarToggle)
+        onListen(sidebarToggle, 'pointerdown', function () {
+            if (sidebarToggle.matches(':focus-visible')) sidebarToggle.blur()
+        })
+
+        bindSearchKeys()
 
         onListen(window, 'scroll', updateSticky, { passive: true })
         onListen(window, 'resize', updateSticky, { passive: true })
@@ -231,15 +472,41 @@ function plugin(hook, vm) {
         })
 
         onListen(document, 'click', function (e) {
-            for (const li of getAllEls(`.${docsifyClasses.appNav} > ul > li.${elementStatus.isOpen}`)) {
-                if (!li.contains(e.target)) removeClass(li, elementStatus.isOpen)
-            }
+            if (currentLanguageLink?.contains(e.target)) e.preventDefault()
+            closeOutsideMenus(e)
+            dismissSidebar(e)
         })
+        // WebKit 点击菜单项后焦点可能留在 body，下一次 Tab 不会触发菜单的 focusout。
+        onListen(document, 'focusin', closeOutsideMenus)
 
         observeNav()
 
         updateSticky()
     })
+
+    function updatePluginLabels() {
+        const text = calLocalized(markdownHelperOptions.localization, vm.route.path)
+        skipToContent.textContent = text.skipToContent
+        cleanLinkTitles(getElByClass(docsifyClasses.sidebarNav))
+        setAttrs(getElByClass(docsifyClasses.sidebarToggle), { title: text.sidebar, 'aria-label': text.sidebar })
+
+        const search = getElByClass(docsifyClasses.search)
+        if (search) {
+            const input = getEl('input[type="search"]', search)
+            setAttrs(input, { title: text.searchPlaceholder, 'aria-label': text.searchPlaceholder, placeholder: text.searchPlaceholder })
+
+            let clear = getElByClass(docsifyClasses.clearButton, search)
+            if (clear && clear.tagName !== 'BUTTON') {
+                const button = createEl('button', { className: clear.className, attrs: { type: 'button' }, html: article.clearSearch })
+                clear.replaceWith(button)
+                onListen(button, 'click', () => input.focus())
+                clear = button
+            }
+            setAttrs(clear, { title: text.clearSearch, 'aria-label': text.clearSearch })
+        }
+    }
+
+    let labelFrame = 0
 
     hook.doneEach(function () {
         const sidebar = getElByClass(docsifyClasses.sidebar)
@@ -255,7 +522,22 @@ function plugin(hook, vm) {
         hoveredCell = null
         clearHover()
         updateSticky()
+
+        // 等搜索插件生成搜索框。
+        cancelAnimationFrame(labelFrame)
+        labelFrame = requestAnimationFrame(updatePluginLabels)
     })
+}
+
+function cleanLinkTitles(nav) {
+    if (!nav) return
+
+    for (const link of getAllEls('a[title]', nav)) {
+        const title = link.title.trim()
+        if (title ? title === link.textContent.trim() : !link.parentElement.closest('[title]')) {
+            link.removeAttribute('title')
+        }
+    }
 }
 
 window.$docsify['markdownHelper'] = Object.assign(

@@ -30,4 +30,4 @@
 
 ### Brainfuck のインタプリタインタプリタ
 
-<!-- iframe-link:height="400px" src="apps/terminal/index.html" -->
+<!-- iframe-local-link:height="400px" src="apps/terminal/index.html" title="Brainfuck インタプリタ" aria-label="Brainfuck インタプリタ" -->

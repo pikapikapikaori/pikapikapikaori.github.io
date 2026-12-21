@@ -43,9 +43,15 @@
             }
         },
 
+        skipLink: {
+            '/en-us/': 'Skip to main content',
+            '/jp/': '本文へ移動',
+            '/': '跳至正文'
+        },
+
         notFoundPage: {
-            '/jp': 'jp/404/_404.md',
-            '/en-us': 'en-us/404/_404.md',
+            '/(?:[^/]+/)*\\.\\./\\.\\./jp/': 'jp/404/_404.md',
+            '/(?:[^/]+/)*\\.\\./\\.\\./en-us/': 'en-us/404/_404.md',
             '/': '404/_404.md'
         },
 
@@ -59,12 +65,50 @@
         },
 
         // 自用插件
+        markdownHelper: {
+            enable: true,
+            localization: {
+                lang: {
+                    '/jp/': 'ja',
+                    '/en-us/': 'en',
+                    default: 'zh-Hans'
+                },
+                loading: {
+                    '/en-us/': 'Loading...',
+                    '/jp/': '読み込み中…',
+                    default: '正在加载…'
+                }
+            }
+        },
+
         tocPage: {
             enable: true,
             recentAmount: 16,
             renderStyle: 'list',
             localPath: lightLocales,
             coverPath: ['/', ...lightLocales.map(locale => '/' + locale + '/')],
+            localization: {
+                articlePages: {
+                    '/en-us/': 'Article pagination',
+                    '/jp/': '記事一覧のページ送り',
+                    default: '文章列表分页'
+                },
+                prevArticles: {
+                    '/en-us/': 'Previous page of articles',
+                    '/jp/': '前の記事一覧ページ',
+                    default: '上一页文章'
+                },
+                nextArticles: {
+                    '/en-us/': 'Next page of articles',
+                    '/jp/': '次の記事一覧ページ',
+                    default: '下一页文章'
+                },
+                articlePage: {
+                    '/en-us/': 'Article page number',
+                    '/jp/': '記事一覧のページ番号',
+                    default: '文章列表页码'
+                }
+            },
             dateFormat: {
                 default: (m, d) => `${m} 月 ${d} 日`,
                 '/jp/': (m, d) => `${m} 月 ${d} 日`,
@@ -173,18 +217,32 @@
                     endHtml: '</div>'
                 },
 
+                /* Video */
+                {
+                    type: 'inline',
+                    tag: 'video-link',
+                    startHtml: '<video class="article-video" controls preload="metadata" playsinline ',
+                    endHtml: '></video>'
+                },
+
                 /* Frame */
+                {
+                    type: 'inline',
+                    tag: 'iframe-local-link',
+                    startHtml: '<iframe width="100%" ',
+                    endHtml: ' frameborder="0" loading="lazy"></iframe>'
+                },
                 {
                     type: 'inline',
                     tag: 'iframe-link',
                     startHtml: '<iframe width="100%" ',
-                    endHtml: ' frameborder="0" loading="lazy" title="Embedded Website" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>'
+                    endHtml: ' frameborder="0" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>'
                 },
                 {
                     type: 'inline',
                     tag: 'iframe-video-link',
-                    startHtml: '<iframe src="',
-                    endHtml: '" title="Video Player" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
+                    startHtml: '<iframe style="aspect-ratio: var(--global-aspect-ratio-tv);" ',
+                    endHtml: ' frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe>'
                 }
             ]
         },

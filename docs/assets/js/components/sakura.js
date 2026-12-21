@@ -10,6 +10,10 @@ import {
 
 let controller = null
 
+function petalSize(value) {
+    return value / 16 + 'rem'
+}
+
 function petalSelector(className) {
     return String(className)
         .trim()
@@ -20,8 +24,6 @@ function petalSelector(className) {
 }
 
 export function Sakura(selector, options = {}) {
-    let _this = this
-
     if (typeof selector === 'undefined') {
         throw new Error('No selector present. Define an element.')
     }
@@ -77,10 +79,10 @@ export function Sakura(selector, options = {}) {
         return rect.top >= 0 && rect.left >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) && rect.right <= (window.innerWidth || document.documentElement.clientWidth)
     }
 
-    this.createPetal = function () {
-        _this.petalFrame = null
+    this.createPetal = () => {
+        this.petalFrame = null
 
-        if (!_this.running) return
+        if (!this.running) return
 
         let animationNames = {
             blowAnimations: ['blow-soft-left', 'blow-medium-left', 'blow-soft-right', 'blow-medium-right',],
@@ -90,26 +92,28 @@ export function Sakura(selector, options = {}) {
         let blowAnimation = randomArrayElem(animationNames.blowAnimations)
         let swayAnimation = randomArrayElem(animationNames.swayAnimations)
 
-        let fallTime = (document.documentElement.clientHeight * 0.007 + Math.round(Math.random() * 5)) * _this.settings.fallSpeed
+        let fallTime = (document.documentElement.clientHeight * 0.007 + Math.round(Math.random() * 5)) * this.settings.fallSpeed
 
         let animationsArr = ['fall '.concat(fallTime, 's linear 0s 1'), ''.concat(blowAnimation, ' ').concat((fallTime > 30 ? fallTime : 30) - 20 + randomInt(0, 20), 's linear 0s infinite'), ''.concat(swayAnimation, ' ').concat(randomInt(2, 4), 's linear 0s infinite'),]
         let animations = animationsArr.join(', ')
 
         let petal = createEl('div')
 
-        addClass(petal, _this.settings.className)
+        addClass(petal, this.settings.className)
 
-        let height = randomInt(_this.settings.minSize, _this.settings.maxSize)
-        let width = height - Math.floor(randomInt(0, _this.settings.minSize) / 3)
-        let color = randomArrayElem(_this.settings.colors)
+        let height = randomInt(this.settings.minSize, this.settings.maxSize)
+        let width = height - Math.floor(randomInt(0, this.settings.minSize) / 3)
+        let color = randomArrayElem(this.settings.colors)
 
         petal.style.background = 'linear-gradient('.concat(color.gradientColorDegree, 'deg, ').concat(color.gradientColorStart, ', ').concat(color.gradientColorEnd, ')')
         petal.style.animation = animations
-        petal.style.borderRadius = ''.concat(randomInt(_this.settings.maxSize, _this.settings.maxSize + Math.floor(Math.random() * 10)), 'px ').concat(randomInt(1, Math.floor(width / 4)), 'px')
-        petal.style.height = ''.concat(height, 'px')
-        petal.style.left = ''.concat(Math.random() * document.documentElement.clientWidth - 100, 'px')
-        petal.style.marginTop = ''.concat(-(Math.floor(Math.random() * 20) + 15), 'px')
-        petal.style.width = ''.concat(width, 'px')
+        const longRadius = randomInt(this.settings.maxSize, this.settings.maxSize + randomInt(0, 9))
+        const shortRadius = randomInt(1, Math.floor(width / 4))
+        petal.style.borderRadius = petalSize(longRadius) + ' ' + petalSize(shortRadius)
+        petal.style.height = petalSize(height)
+        petal.style.left = `calc(${Math.random() * 100}% - 6.25rem)`
+        petal.style.marginTop = petalSize(-randomInt(15, 34))
+        petal.style.width = petalSize(width)
 
         onListen(petal, 'animationend', function () {
             petal.remove()
@@ -121,18 +125,18 @@ export function Sakura(selector, options = {}) {
             }
         })
 
-        _this.el.appendChild(petal)
+        this.el.appendChild(petal)
 
-        if (!_this.running) return
+        if (!this.running) return
 
-        _this.petalTimeout = window.setTimeout(function () {
-            _this.petalTimeout = null
+        this.petalTimeout = window.setTimeout(() => {
+            this.petalTimeout = null
 
-            if (!_this.running) return
+            if (!this.running) return
 
-            _this.petalFrame = window.requestAnimationFrame(_this.createPetal)
-            setData(_this.el, 'sakuraAnimId', _this.petalFrame)
-        }, _this.settings.delay)
+            this.petalFrame = window.requestAnimationFrame(this.createPetal)
+            setData(this.el, 'sakuraAnimId', this.petalFrame)
+        }, this.settings.delay)
     }
 
     if (this.settings.autoStart) this.start()
@@ -152,8 +156,6 @@ Sakura.prototype.start = function () {
 }
 
 Sakura.prototype.stop = function () {
-    let _this2 = this
-
     let graceful = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false
 
     this.running = false
@@ -180,10 +182,10 @@ Sakura.prototype.stop = function () {
     }
 
     if (!graceful) {
-        this.cleanupTimeout = window.setTimeout(function () {
-            _this2.cleanupTimeout = null
+        this.cleanupTimeout = window.setTimeout(() => {
+            this.cleanupTimeout = null
 
-            getAllEls(petalSelector(_this2.settings.className)).forEach(petal => petal.remove())
+            getAllEls(petalSelector(this.settings.className)).forEach(petal => petal.remove())
         }, this.settings.delay + 50)
     }
 }

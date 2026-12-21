@@ -1,5 +1,5 @@
 import { h } from '../utils/dom.js'
-import { bdiFragment, bdiNode } from '../utils/bdi.js'
+import { bdiFragment, bdiNode, stripBdi } from '../utils/bdi.js'
 import { edgeSpace } from '../utils/space-filter.js'
 import { createEditableInput } from './editable-input.js'
 
@@ -83,6 +83,7 @@ export function createParadigmTable(tableTpl, tableData, options = {}) {
                 createEditableInput({
                     value,
                     lang,
+                    label: [tableTpl.title, row.label, col.label].filter(Boolean).map(stripBdi).join(' · '),
                     className: 'input input--cell',
                     dataset: { space: edgeSpace },
                     onInput: (e) => {

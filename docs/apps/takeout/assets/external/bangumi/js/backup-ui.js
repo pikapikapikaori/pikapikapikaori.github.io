@@ -2,7 +2,7 @@ import { state } from '../../../js/app.js'
 import { storageFor } from '../../../js/storage.js'
 import { getDefaultSource } from '../../../js/config.js'
 import { scopedKey } from '../../../js/source-context.js'
-import { escapeHtml, makeMenuButton, paintMenuButton, unique } from '../../../js/dom.js'
+import { escapeHtml, labelAttrs, makeMenuButton, paintMenuButton, unique } from '../../../js/dom.js'
 import { openMenu } from '../../../js/ui/menu.js'
 import { listCredentials, takeAuthorizationResult } from './auth.js'
 import { renderPanel, bindAuth, paintAuth } from './auth-ui.js'
@@ -61,7 +61,7 @@ export function createAccount({ isBusy, isCurrent, refresh, changed, paint }) {
         render() {
             return `<section class="panel"><h2 class="panel-title">备份目标</h2>
                 <div class="field field-target"><span class="field-label">username</span><div class="target-control">
-                    <span id="target-select-slot"></span><input id="target-input" value="${escapeHtml(this.username)}" placeholder="${escapeHtml(targetPlaceholder)}" autocomplete="off" aria-label="备份目标 username">
+                    <span id="target-select-slot"></span><input id="target-input" value="${escapeHtml(this.username)}" placeholder="${escapeHtml(targetPlaceholder)}" autocomplete="off" ${labelAttrs('备份目标 username')}>
                 </div></div></section>${renderPanel(this)}`
         },
         bind(root) {

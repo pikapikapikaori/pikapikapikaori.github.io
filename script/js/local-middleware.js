@@ -1,21 +1,29 @@
 import http from 'node:http'
 import path from 'node:path'
-import { createReadStream, promises as fsp, readFileSync } from 'node:fs'
+import { createReadStream, promises as fsp, readFileSync, watch } from 'node:fs'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
+import { styleText } from 'node:util'
 import worker from '../../deploy/cloudflare/worker.js'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const siteDir = path.join(rootDir, 'docs')
 const envFile = path.join(rootDir, '.env')
-const defaultPort = 4001
+const defaultPort = 4000
 const defaultSite = 'pikapikapi.com'
 const crossOriginPath = '/_cross_origin'
+const reloadPath = '/_live_reload'
+const modes = new Map([
+    ['dev', { rewrite: false, reload: true }],
+    ['rewrite', { rewrite: true, reload: true }],
+    ['sw', { rewrite: false, reload: false }],
+    ['prod', { rewrite: true, reload: false }],
+])
 
-// 本地授权回调地址须与 Bangumi 应用登记的回调一致；端口只在此定义，改端口仅改 defaultPort。
-function localCallbackUrl() {
-    return 'http://127.0.0.1:' + defaultPort + crossOriginPath + '?oauth=callback'
+// 本地授权回调地址须与 Bangumi 应用登记的回调一致。
+function localCallbackUrl(port) {
+    return 'http://127.0.0.1:' + port + crossOriginPath + '?oauth=callback'
 }
 
 // worker 只给线上页面白名单，这里补上当前端口的本地页面，去重由调用方处理。
@@ -29,7 +37,6 @@ function localReturnUrls(port) {
     return urls
 }
 
-// 本地中间件依赖这四个键，缺失即启动失败，避免带着残缺配置运行。
 const requiredEnvNames = ['BANGUMI_CLIENT_ID', 'BANGUMI_CLIENT_SECRET', 'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET']
 
 const localHosts = new Set(['localhost', '127.0.0.1', '[::1]', '0.0.0.0'])
@@ -80,8 +87,21 @@ const contentTypes = new Map([
     ['.zip', 'application/zip'],
 ])
 
-// 只给 worker 用到的字段：body text size writeHttpMetadata httpEtag。
-function createBucket(root) {
+// 本地播放器只请求单段。无法识别的范围、多段或已过期的 If-Range 走完整响应。
+function videoRange(request, size, etag) {
+    if (request.method !== 'GET') return null
+    const ifRange = request.headers.get('If-Range')
+    if (ifRange && ifRange !== etag) return null
+
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('Range') || '')
+    if (!match || (!match[1] && !match[2])) return null
+
+    const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]))
+    const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1
+    return { start, end }
+}
+
+function createBucket(root, request) {
     const rootPrefix = root + path.sep
 
     return {
@@ -99,20 +119,37 @@ function createBucket(root) {
             }
             if (!stat.isFile()) return null
 
+            const httpEtag = '"' + stat.size.toString(16) + '-' + Math.floor(stat.mtimeMs).toString(16) + '"'
+            const ext = path.extname(file).toLowerCase()
+            const video = ext === '.mp4' && (request.method === 'GET' || request.method === 'HEAD')
+            const range = video ? videoRange(request, stat.size, httpEtag) : null
+            const unsatisfied = range && range.start > range.end
             let cachedText
             return {
                 key,
                 size: stat.size,
-                httpEtag: '"' + stat.size.toString(16) + '-' + Math.floor(stat.mtimeMs).toString(16) + '"',
+                httpEtag,
                 get body() {
-                    return Readable.toWeb(createReadStream(file))
+                    if (unsatisfied || (video && request.method === 'HEAD')) return null
+                    return Readable.toWeb(createReadStream(file, range || undefined))
                 },
                 async text() {
                     if (cachedText === undefined) cachedText = await fsp.readFile(file, 'utf8')
                     return cachedText
                 },
                 writeHttpMetadata(headers) {
-                    headers.set('Content-Type', contentTypes.get(path.extname(file).toLowerCase()) || 'application/octet-stream')
+                    headers.set('Content-Type', contentTypes.get(ext) || 'application/octet-stream')
+                    if (!video) return
+                    headers.set('Accept-Ranges', 'bytes')
+                    if (unsatisfied) {
+                        headers.set('Content-Range', 'bytes */' + stat.size)
+                        headers.set('Content-Length', '0')
+                    } else if (range) {
+                        headers.set('Content-Range', 'bytes ' + range.start + '-' + range.end + '/' + stat.size)
+                        headers.set('Content-Length', String(range.end - range.start + 1))
+                    } else {
+                        headers.set('Content-Length', String(stat.size))
+                    }
                 },
             }
         },
@@ -160,27 +197,25 @@ function loadEnv() {
 }
 
 function parseArgs(argv) {
-    const options = { port: defaultPort, host: '', allowLocalOrigin: false, help: false }
+    const options = { mode: 'dev', port: defaultPort, host: '', watch: siteDir, allowLocalOrigin: true, help: false }
 
     for (let i = 0; i < argv.length; i += 1) {
         const arg = argv[i]
         if (arg === '--help' || arg === '-h') {
             options.help = true
-        } else if (arg === '--port' || arg === '-p') {
-            if (argv[i + 1] === undefined) throw new Error('missing value for ' + arg)
-            options.port = argv[i + 1]
-            i += 1
-        } else if (arg === '--host') {
-            if (argv[i + 1] === undefined) throw new Error('missing value for ' + arg)
-            options.host = argv[i + 1]
-            i += 1
-        } else if (arg === '--allow-local-origin') {
-            options.allowLocalOrigin = true
+        } else if (arg === '--reject-local') {
+            options.allowLocalOrigin = false
+        } else if (['--port', '-p', '--host', '--mode', '--watch'].includes(arg)) {
+            const value = argv[++i]
+            if (!value || value.startsWith('--')) throw new Error('missing value for ' + arg)
+            options[arg === '-p' ? 'port' : arg.slice(2)] = value
         } else {
             throw new Error('unknown argument: ' + arg)
         }
     }
 
+    if (!modes.has(options.mode)) throw new Error('invalid mode: ' + options.mode)
+    options.watch = path.resolve(rootDir, options.watch)
     const port = Number(options.port)
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
         throw new Error('invalid port: ' + options.port)
@@ -199,15 +234,14 @@ function parseArgs(argv) {
 
 function usage() {
     return [
-        '用法: node script/js/local-middleware.js [--port 4001] [--host pikapikapi.com] [--allow-local-origin]',
+        '用法: node script/js/local-middleware.js [--mode dev|rewrite|sw|prod] [--port 4000] [--host pikapikapi.com] [--watch docs/] [--reject-local]',
         '',
-        '默认端口 4001，默认把 localhost 当作 pikapikapi.com 处理。',
-        '密钥从项目根目录 .env 读取 BANGUMI_CLIENT_ID BANGUMI_CLIENT_SECRET GITHUB_CLIENT_ID GITHUB_CLIENT_SECRET；',
-        '缺文件或缺任一键即启动失败，可参照 .env.example 准备。',
-        '固定只监听 127.0.0.1 与 ::1，不暴露到局域网。',
-        '--allow-local-origin 把本机 Origin 改写为线上来源；默认保持原样，本机 Origin 会收到 403。',
-        'OAuth 回调由本地处理，回跳页面限本机当前端口，回调地址见 localCallbackUrl。',
-        '建议用 ./blog.sh middleware 启动，其 node 参数含 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON，可消除模块类型警告。',
+        'dev（默认）和 rewrite 启用热加载，sw 和 prod 启用 Service Worker 缓存。',
+        'rewrite 和 prod 使用线上内容替换规则，启动前请参照 .env.example 配置 .env。',
+        '--watch 指定热加载监听目录，相对路径从项目根目录算起。站点目录始终为 docs/。',
+        '--reject-local 保留本机 Origin，按线上白名单校验。默认改写为目标站点来源。',
+        '仅监听 127.0.0.1 和 ::1，默认将本机映射到 pikapikapi.com。',
+        'Bangumi 授权回调地址使用当前监听端口，须与应用登记的地址一致。',
     ].join('\n')
 }
 
@@ -220,8 +254,6 @@ function mapHost(hostname, override) {
     return host
 }
 
-// 本机 Origin 改写为线上来源 否则 worker 按 https 域名比对会拒绝。
-// 仅在 --allow-local-origin 时使用，默认保持线上口径，不改写。
 function rewriteLocalOrigin(origin, targetHost) {
     let parsed
     try {
@@ -291,7 +323,7 @@ async function rewriteOAuthMetadata(response, port) {
     for (const url of localReturnUrls(port)) {
         if (!returnUrls.includes(url)) returnUrls.push(url)
     }
-    data.callback = localCallbackUrl()
+    data.callback = localCallbackUrl(port)
     data.returnUrls = returnUrls
     const headers = new Headers(response.headers)
     headers.set('Content-Type', 'application/json; charset=utf-8')
@@ -366,18 +398,153 @@ async function writeResponse(res, response, method) {
     await pipeline(Readable.fromWeb(response.body), res)
 }
 
+const sites = new Map([
+    [defaultSite, { prefix: '', label: '主项目地址', color: 'yellow' }],
+    ['home.' + defaultSite, { prefix: 'pages/homepage/', label: '个人主页地址', color: '#bb88ff' }],
+    ['index.' + defaultSite, { prefix: 'pages/indexpage/', label: '导航页地址', color: 'blueBright' }],
+    ['bgmtv.' + defaultSite, { prefix: 'apps/takeout/', label: 'Takeout 地址', color: '#ff80b4' }],
+])
+
+async function readStatic(request, bucket) {
+    const url = new URL(request.url)
+    let key
+    try {
+        key = decodeURIComponent(url.pathname.slice(1))
+    } catch {
+        return plainTextResponse('404 - File Not Found', 404)
+    }
+    const object = await bucket.get((sites.get(url.hostname)?.prefix || '') + key)
+    if (!object) return plainTextResponse('404 - File Not Found', 404)
+    const headers = new Headers({
+        'Cache-Control': 'no-store',
+        'Access-Control-Allow-Origin': '*',
+        'ETag': object.httpEtag,
+    })
+    object.writeHttpMetadata(headers)
+    return new Response(object.body, { headers })
+}
+
+function startReload(directory) {
+    const clients = new Set()
+    let timer
+    const watcher = watch(directory, { recursive: true }, (event, name) => {
+        if (name && (path.basename(name).startsWith('.') || name.endsWith('~'))) return
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+            for (const client of clients) client.write('data: reload\n\n')
+        }, 250)
+    })
+    watcher.on('error', error => {
+        console.error('热加载监听失败: ' + error.message)
+        process.exit(1)
+    })
+    return res => {
+        res.writeHead(200, {
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-store',
+        })
+        res.write(': connected\n\n')
+        clients.add(res)
+        res.once('close', () => clients.delete(res))
+    }
+}
+
+const reloadScript = `<script>
+if (window === window.top) {
+    let stream
+    window.addEventListener('pageshow', () => {
+        stream = new EventSource('${reloadPath}')
+        stream.onmessage = () => location.reload()
+    })
+    window.addEventListener('pagehide', () => stream?.close())
+}
+</script>`
+
+// 旧 SW 可能仍在返回缓存页。接管后注销开发版，切回缓存模式时正式 SW 才能立即激活。
+const developmentWorker = `
+let replacing
+self.addEventListener('install', event => {
+    replacing = !!self.registration.active
+    event.waitUntil(self.skipWaiting())
+})
+self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+        await self.clients.claim()
+        await self.registration.unregister()
+        if (!replacing) return
+        const pages = await self.clients.matchAll({ type: 'window' })
+        await Promise.allSettled(pages.map(page => {
+            const url = new URL(page.url)
+            url.pathname = '${reloadPath}' + url.pathname
+            return page.navigate(url.href)
+        }))
+    })())
+})`
+
+async function developmentResponse(request, response) {
+    const headers = response.headers
+    headers.set('Cache-Control', 'no-store')
+    if (response.status !== 200) return response
+    let body
+    if (new URL(request.url).pathname.endsWith('/sw.js')) {
+        await response.body?.cancel()
+        body = developmentWorker
+    } else if (headers.get('Content-Type')?.startsWith('text/html')) {
+        const html = await response.text()
+        body = html.replace(/<\/body\s*>/i, reloadScript + '$&')
+    } else {
+        return response
+    }
+    headers.delete('Content-Length')
+    headers.delete('ETag')
+    return new Response(body, { headers })
+}
+
 async function handle(req, res, context) {
     const incomingUrl = new URL(req.url || '/', 'http://' + (req.headers.host || 'localhost'))
-    const oauth = incomingUrl.pathname === crossOriginPath ? incomingUrl.searchParams.get('oauth') : null
-
-    if (oauth === 'callback') {
-        await writeResponse(res, oauthCallbackResponse(req, incomingUrl, context.port), req.method)
-        return
+    if (incomingUrl.pathname === reloadPath) {
+        if (context.subscribe && req.method === 'GET') return context.subscribe(res)
+        return res.writeHead(204).end()
+    }
+    // WebKit 对同一带片段的地址可能只更新锚点。经本地路径跳转一次，重新请求页面。
+    if (incomingUrl.pathname.startsWith(reloadPath + '/')) {
+        const pathname = incomingUrl.pathname.slice(reloadPath.length).replace(/^\/+/, '/')
+        return res.writeHead(302, { Location: pathname + incomingUrl.search, 'Cache-Control': 'no-store' }).end()
     }
 
-    const targetHost = mapHost(incomingUrl.hostname, context.hostOverride)
-    let response = await worker.fetch(buildRequest(req, incomingUrl, targetHost, context.allowLocalOrigin), context.env)
-    if (oauth === 'metadata') response = await rewriteOAuthMetadata(response, context.port)
+    const targetHost = mapHost(incomingUrl.hostname, context.host)
+    const request = buildRequest(req, incomingUrl, targetHost, context.allowLocalOrigin)
+    if (incomingUrl.pathname === crossOriginPath) {
+        const oauth = incomingUrl.searchParams.get('oauth')
+        if (oauth === 'callback') return writeResponse(res, oauthCallbackResponse(req, incomingUrl, context.port), req.method)
+        if (!context.env && (oauth === 'metadata' || incomingUrl.searchParams.get('url')?.endsWith('/access_token'))) {
+            try {
+                context.env = loadEnv()
+            } catch {
+                return writeResponse(res, plainTextResponse('请先在 .env 配置授权凭据', 503), req.method)
+            }
+        }
+        let response = await worker.fetch(request, context.env || {})
+        if (oauth === 'metadata' && response.ok) response = await rewriteOAuthMetadata(response, context.port)
+        return writeResponse(res, response, req.method)
+    }
+
+    const bucket = createBucket(siteDir, request)
+    let response = context.rewrite
+        ? await worker.fetch(request, { ...context.env, R2_BUCKET: bucket })
+        : await readStatic(request, bucket)
+    if (context.subscribe) {
+        response = await developmentResponse(request, response)
+    } else if (response.headers.get('Cache-Control') !== 'no-store') {
+        // 同一端口切换模式时，浏览器可能在 SW 更新后仍复用数小时前的生产配置。
+        response.headers.set('Cache-Control', 'no-cache')
+    }
+    // Worker 的静态文件响应固定为 200，本地分段数据在这里补齐响应状态。
+    const range = response.headers.get('Content-Range')
+    if (response.status === 200 && range) {
+        const status = range.startsWith('bytes */') ? 416 : 206
+        response = new Response(response.body, { status, headers: response.headers })
+    }
     await writeResponse(res, response, req.method)
 }
 
@@ -406,19 +573,21 @@ if (options.help) {
     process.exit(0)
 }
 
-let env
+const { rewrite, reload } = modes.get(options.mode)
+const context = { ...options, rewrite }
 try {
-    env = loadEnv()
+    if (rewrite) context.env = loadEnv()
+    if (reload) {
+        if (!(await fsp.stat(options.watch)).isDirectory()) throw new Error('监听路径必须为目录: ' + options.watch)
+        context.subscribe = startReload(options.watch)
+    }
 } catch (error) {
     console.error(error.message)
-    console.error('请参照 .env.example 在项目根目录创建 .env')
     process.exit(1)
 }
-env.R2_BUCKET = createBucket(siteDir)
 
 // 固定只监听回环地址，不暴露到局域网。
 const binds = ['127.0.0.1', '::1']
-const context = { env, hostOverride: options.host, allowLocalOrigin: options.allowLocalOrigin, port: options.port }
 
 function listen(server, port, address) {
     return new Promise((resolve, reject) => {
@@ -453,11 +622,21 @@ if (servers.length === 0) {
     process.exit(1)
 }
 
-const mapped = options.host || defaultSite
-const listened = servers.map(server => server.address().address)
-console.log('本地中间件已启动: http://localhost:' + options.port)
-console.log('监听地址: ' + listened.join(' '))
-console.log('站点目录: ' + siteDir)
-console.log('请求主机映射: localhost 等本机地址 -> ' + mapped)
-console.log('本机 Origin 改写: ' + (options.allowLocalOrigin ? '开启' : '关闭'))
-console.log('环境变量文件: ' + envFile)
+function printSetting(label, value, style = 'green') {
+    const width = label.replace(/\p{Script=Han}/gu, '  ').length
+    console.log(label + ':' + ' '.repeat(Math.max(2, 18 - width)) + styleText(style, value))
+}
+
+printSetting('环境变量文件', rewrite ? envFile : '未启用')
+printSetting('运行模式', options.mode)
+printSetting('站点目录', siteDir)
+printSetting('监听地址', servers.map(server => server.address().address).join(' '))
+printSetting('监听目录', reload ? options.watch : '未启用')
+printSetting('请求主机映射', 'localhost -> ' + (options.host || defaultSite))
+printSetting('本机 Origin 改写', options.allowLocalOrigin ? '开启' : '关闭')
+console.log()
+for (const host of options.host ? [options.host] : sites.keys()) {
+    const { label, color } = sites.get(host) || sites.get(defaultSite)
+    const localHost = options.host ? 'localhost' : host.replace(defaultSite, 'localhost')
+    printSetting(label, 'http://' + localHost + ':' + options.port + '/', [color, 'underline'])
+}

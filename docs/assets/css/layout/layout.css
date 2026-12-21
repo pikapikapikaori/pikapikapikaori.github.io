@@ -1,3 +1,5 @@
+@import url('../nonstandard/layout/layout.css');
+
 * {
     text-size-adjust: none;
     box-sizing: border-box
@@ -76,20 +78,9 @@ div#app {
     padding: 40vh 0;
     height: 100vh;
     width: 100vw;
-    background-color: var(--global-default-bg-color-light);
-    color: var(--global-default-text-color-light);
+    background-color: var(--global-bg-color);
+    color: var(--global-text-color);
     text-align: center
-}
-
-@media (prefers-color-scheme: dark) {
-    div#app {
-        background-color: var(--global-default-bg-color-dark);
-        color: var(--global-default-text-color-dark);
-    }
-}
-
-div#app:empty:before {
-    content: "Loading..."
 }
 
 img.emoji {
@@ -118,26 +109,6 @@ span.emoji {
     z-index: 999999
 }
 
-.search .results-panel a {
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: var(--global-link-decoration-width);
-    transition: var(--global-transition-color)
-}
-
-.search .results-panel a:hover {
-    text-decoration-color: var(--global-link-decoration-hover);
-}
-
-.search .search-keyword {
-    color: var(--global-theme-color-normal)
-}
-
-.search .search-keyword {
-    font-style: normal;
-    font-weight: var(--global-font-weight-extra-bold)
-}
-
 body,
 html {
     height: 100%
@@ -161,9 +132,104 @@ img {
     max-width: 100%
 }
 
+input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    vertical-align: middle;
+    font-size: inherit;
+    width: 1.125em;
+    height: 1.125em;
+    margin: 0;
+    padding: 0;
+    border: var(--global-checkbox-border-rest);
+    border-radius: var(--global-border-radius-small);
+    background-color: var(--global-checkbox-rest);
+    color: var(--global-checkbox-mark);
+}
+
+input[type="checkbox"],
+input[type="range"],
+label:has(>input[type="checkbox"]) {
+    cursor: pointer;
+}
+
+input[type="checkbox"]:hover {
+    border: var(--global-checkbox-border-hover);
+    background-color: var(--global-checkbox-hover);
+}
+
+input[type="checkbox"]:active {
+    border: var(--global-checkbox-border-press);
+    background-color: var(--global-checkbox-press);
+}
+
+input[type="checkbox"]:is(:checked, :indeterminate) {
+    border: var(--global-checkbox-border-active);
+    background-color: var(--global-checkbox-active);
+}
+
+input[type="checkbox"]:where(:checked, :indeterminate):hover {
+    background-color: var(--global-checkbox-selected-hover);
+    color: var(--global-checkbox-mark-selected-hover);
+}
+
+input[type="checkbox"]:where(:checked, :indeterminate):active {
+    border: var(--global-checkbox-border-selected-press);
+    background-color: var(--global-checkbox-selected-press);
+    color: var(--global-checkbox-mark-selected-press);
+}
+
+input[type="checkbox"]:is(:checked, :indeterminate)::before {
+    content: "";
+    background-color: currentColor;
+}
+
+input[type="checkbox"]:checked:not(:indeterminate)::before {
+    width: 0.75em;
+    height: 0.625em;
+    clip-path: polygon(0 48%, 13% 32%, 38% 61%, 86% 3%, 100% 19%, 38% 95%);
+}
+
+input[type="checkbox"]:indeterminate::before {
+    width: 0.625em;
+    height: 0.125em;
+}
+
+input[type="checkbox"]:disabled {
+    border: var(--global-checkbox-border-disabled);
+    background-color: var(--global-checkbox-disabled);
+    color: var(--global-checkbox-mark-disabled);
+}
+
+input[type="checkbox"]:disabled,
+input[type="range"]:disabled,
+label:has(>input[type="checkbox"]:disabled) {
+    cursor: not-allowed;
+}
+
+input[type="range"] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--global-slider-rest);
+}
+
+input[type="range"][data-progress] {
+    --slider-progress: attr(data-progress %);
+}
+
+input[type="range"]:disabled {
+    opacity: var(--global-input-opacity-disabled);
+}
+
 a[disabled] {
     cursor: not-allowed;
-    opacity: var(--global-opacity-normal);
+    opacity: var(--global-link-opacity-disabled);
 }
 
 kbd {
@@ -181,9 +247,8 @@ kbd {
     vertical-align: 0.06em
 }
 
-li input[type=checkbox] {
+li input[type="checkbox"] {
     margin: 0 .2em .25em 0;
-    vertical-align: middle
 }
 
 .app-nav {
@@ -215,11 +280,12 @@ li input[type=checkbox] {
 }
 
 .app-nav a {
-    color: inherit;
+    color: var(--global-sidebar-text-color);
     font-size: 1rem;
+    font-weight: var(--global-font-weight-normal);
     text-decoration: none;
     transition: var(--global-transition-color), var(--global-transition-font);
-    border-bottom: var(--global-border-strong) var(--global-nav-bar-rest)
+    border-bottom: var(--global-navlink-decoration-width) solid var(--global-nav-bar-rest)
 }
 
 .app-nav a:hover {
@@ -227,8 +293,8 @@ li input[type=checkbox] {
 }
 
 .app-nav a.active {
-    color: var(--global-theme-color-normal);
-    font-weight: var(--global-font-weight-very-bold);
+    color: var(--global-nav-text-active);
+    font-weight: var(--global-nav-font-weight-active);
     border-bottom-color: var(--global-nav-bar-active)
 }
 
@@ -241,14 +307,14 @@ li input[type=checkbox] {
 }
 
 .app-nav li ul {
-    background-color: var(--global-zebra-bg);
-    border: var(--global-border-normal) var(--global-border-color-strong);
-    border-radius: 0.25rem;
+    background-color: var(--global-popup-regular-bg);
+    border: var(--global-popup-regular-border);
+    border-radius: var(--global-control-border-radius);
     box-sizing: border-box;
     display: none;
     max-height: calc(100vh - 3.8125rem);
     overflow-y: auto;
-    padding: 0.625rem 0;
+    padding: 0.25rem 0;
     position: absolute;
     right: -0.9375rem;
     text-align: left;
@@ -258,21 +324,39 @@ li input[type=checkbox] {
 
 .app-nav li ul li {
     display: block;
-    font-size: 0.875rem;
-    line-height: 1rem;
-    margin: 0.5rem 0.875rem;
-    white-space: nowrap
+    margin: 0;
+    padding: 0;
 }
 
 .app-nav li ul a {
     display: block;
-    font-size: inherit;
-    margin: 0;
-    padding: 0
+    padding: 0.5rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border: 0;
+    outline-offset: calc(-1 * var(--global-focus-outline-width));
+    background-color: var(--global-popup-item-rest);
+    color: var(--global-popup-item-text-rest);
 }
 
-.app-nav li ul a.active {
-    border-bottom-color: var(--global-nav-bar-active)
+.app-nav li ul a:hover {
+    background-color: var(--global-popup-item-hover);
+    color: var(--global-popup-item-text-hover);
+}
+
+.app-nav li ul a:is(.active, [aria-current="true"]) {
+    background-color: var(--global-popup-item-active);
+    color: var(--global-popup-item-text-active);
+    font-weight: var(--global-popup-item-font-weight-active);
+}
+
+.app-nav li ul a[aria-current="true"] {
+    cursor: default;
+}
+
+.app-nav li ul a:not([aria-current="true"]):active {
+    background-color: var(--global-popup-item-press);
+    color: var(--global-popup-item-text-press);
 }
 
 .app-nav li:hover ul {
@@ -314,7 +398,8 @@ main.hidden {
 .anchor {
     display: inline-block;
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-thickness: var(--global-link-decoration-width);
+    text-decoration-color: var(--global-link-decoration-rest);
     transition: var(--global-transition-color)
 }
 
@@ -467,8 +552,7 @@ body.sticky .sidebar-toggle {
 
 .markdown-section iframe {
     border: var(--global-border-normal) var(--global-border-color);
-    width: 1px;
-    min-width: 100%
+    width: 100%
 }
 
 .markdown-section table {
@@ -789,13 +873,13 @@ section.cover ul {
 
 section.cover :is(p, li, blockquote) a {
     text-decoration: underline;
-    text-decoration-color: var(--global-link-decoration-rest);
+    text-decoration-color: var(--global-inline-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     transition: var(--global-transition-color)
 }
 
 section.cover :is(p, li, blockquote) a:hover {
-    text-decoration-color: var(--global-link-decoration-hover)
+    text-decoration-color: var(--global-inline-link-decoration-hover)
 }
 
 .sidebar,
@@ -812,8 +896,8 @@ body {
     font-size: 0.875rem;
     font-weight: var(--global-font-weight-normal);
     overflow: hidden;
-    border-left: var(--global-border-strong) var(--global-nav-bar-rest);
-    margin-left: calc(-1 * var(--global-border-strong-width));
+    border-left: var(--global-navlink-decoration-width) solid var(--global-nav-bar-rest);
+    margin-left: calc(-1 * var(--global-navlink-decoration-width));
     text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -825,8 +909,8 @@ body {
 }
 
 .sidebar ul li.active>a {
-    color: var(--global-theme-color-normal);
-    font-weight: var(--global-font-weight-very-bold);
+    color: var(--global-nav-text-active);
+    font-weight: var(--global-nav-font-weight-active);
     border-left-color: var(--global-nav-bar-active);
 }
 
@@ -846,6 +930,8 @@ body {
 
 .markdown-section a {
     color: var(--global-theme-color-normal);
+    text-decoration-thickness: var(--global-link-decoration-width);
+    overflow-wrap: anywhere;
     font-weight: var(--global-font-weight-very-bold)
 }
 
@@ -977,6 +1063,10 @@ body {
     white-space: pre-wrap
 }
 
+.markdown-section code:not(pre code) {
+    overflow-wrap: anywhere;
+}
+
 .markdown-section>:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) code {
     font-size: .8rem
 }
@@ -1052,7 +1142,7 @@ body {
     position: relative;
     padding-left: 1.5em;
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--global-link-decoration-rest);
     text-decoration-thickness: var(--global-link-decoration-width);
     transition: var(--global-transition-color);
 }
@@ -1098,13 +1188,12 @@ body {
         a {
             color: inherit;
             font-weight: inherit;
-            text-decoration-color: var(--global-link-decoration-rest);
-            text-decoration-thickness: var(--global-link-decoration-width);
+            text-decoration-color: var(--global-inline-link-decoration-rest);
             transition: var(--global-transition-color)
         }
 
         a:hover {
-            text-decoration-color: var(--global-link-decoration-hover);
+            text-decoration-color: var(--global-inline-link-decoration-hover);
         }
 
         svg {

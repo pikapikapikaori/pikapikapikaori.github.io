@@ -1,5 +1,5 @@
 import { docsifyClasses, elementStatus } from '../utils/constants.js'
-import { onListen, toggleClass, hasClass, createEl, getEl, getElByClass } from '../utils/dom.js'
+import { onListen, toggleClass, hasClass, createEl, getEl, getElByClass, getPixel } from '../utils/dom.js'
 
 let fadeEdgeOptions = {
     enable: false
@@ -8,18 +8,20 @@ let fadeEdgeOptions = {
 function plugin(hook, vm) {
     if (!fadeEdgeOptions.enable) return
 
+    const pixel = getPixel()
+
     function isSelfScrollable(el) {
         const oy = getComputedStyle(el).overflowY
         if (oy !== 'auto' && oy !== 'scroll' && oy !== 'overlay') return false
-        return el.scrollHeight > el.clientHeight + 1
+        return el.scrollHeight > el.clientHeight + pixel
     }
 
     function containerEdgeState(container) {
         if (isSelfScrollable(container)) {
             const max = container.scrollHeight - container.clientHeight
             return {
-                atTop: container.scrollTop <= 1,
-                atBottom: container.scrollTop >= max - 1
+                atTop: container.scrollTop <= pixel,
+                atBottom: container.scrollTop >= max - pixel
             }
         }
 
@@ -33,8 +35,8 @@ function plugin(hook, vm) {
         }
 
         return {
-            atTop: cRect.top >= -1,
-            atBottom: contentBottom <= window.innerHeight + 1
+            atTop: cRect.top >= -pixel,
+            atBottom: contentBottom <= window.innerHeight + pixel
         }
     }
 
@@ -81,8 +83,8 @@ function plugin(hook, vm) {
             if (cover) {
                 const scrollTop = document.scrollingElement.scrollTop
                 const max = document.scrollingElement.scrollHeight - window.innerHeight
-                atTop = scrollTop <= 1
-                atBottom = scrollTop >= max - 1
+                atTop = scrollTop <= pixel
+                atBottom = scrollTop >= max - pixel
             } else {
                 const state = containerEdgeState(container)
                 atTop = state.atTop
@@ -96,7 +98,7 @@ function plugin(hook, vm) {
         onListen(container, 'scroll', update, { passive: true })
         onListen(window, 'scroll', update, { passive: true })
         onListen(window, 'resize', update, { passive: true })
-        new ResizeObserver(update).observe(container)
+        new ResizeObserver(() => requestAnimationFrame(update)).observe(container)
         update()
     }
 

@@ -186,6 +186,7 @@
         })
 
         trigger.addEventListener('keydown', function (e) {
+            if (!App.utils.isSingleKey(e)) return
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault()
                 openMenu(def)
@@ -195,6 +196,8 @@
         })
 
         menu.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') return closeMenu(def)
+            if (!App.utils.isSingleKey(e)) return
             const options = [].slice.call(menu.querySelectorAll('.app-control-option'))
             const i = options.indexOf(document.activeElement)
 
@@ -216,8 +219,6 @@
             } else if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
                 if (i !== -1) choose(def, options[i].dataset.value)
-            } else if (e.key === 'Tab') {
-                closeMenu(def)
             }
         })
 
@@ -326,9 +327,9 @@
                 })
 
                 def.label.textContent = ''
-                def.trigger.setAttribute('aria-label',
-                    App.i18n.t('control.theme.current') + ': ' + currentName + ', ' +
-                    App.i18n.t('control.theme.next') + ' ' + nextName)
+                def.trigger.title = App.i18n.t('control.theme.current') + ': ' + currentName + ', ' +
+                    App.i18n.t('control.theme.next') + ' ' + nextName
+                def.trigger.setAttribute('aria-label', def.trigger.title)
                 return
             }
 
@@ -337,7 +338,6 @@
 
             def.icon.textContent = ''
             def.label.textContent = name
-            def.trigger.setAttribute('aria-label', App.i18n.t(def.labelKey) + ': ' + name)
 
             const options = def.menu.querySelectorAll('.app-control-option')
 

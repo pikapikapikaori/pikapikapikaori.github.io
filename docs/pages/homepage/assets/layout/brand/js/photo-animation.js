@@ -42,15 +42,16 @@ const zoomEnd = photoConfig.phases.zoom
 function renderPhoto(ph, i) {
     const esc = utils.escapeHtml
     const ratio = ph.ratio || '16/9'
-    const caption = app.i18n.t('photo.caption.' + ph.id) || ''
+    const caption = esc(app.i18n.t('photo.caption.' + ph.id) || app.i18n.t('common.untitled'))
     const img = ph.src
-        ? '<img src="' + esc(ph.src) + '" alt="' + esc(caption) + '" ' +
+        ? '<img src="' + esc(ph.src) + '" alt="' + caption + '" ' +
+        'title="' + caption + '" aria-label="' + caption + '" ' +
         'loading="lazy" decoding="async" onerror="this.remove()">'
         : ''
     return '<figure class="photo-card" ' +
         'style="z-index:' + i + ';aspect-ratio:' + esc(ratio) + '">' +
         img +
-        '<figcaption>' + esc(caption) + '</figcaption>' +
+        '<figcaption>' + caption + '</figcaption>' +
         '</figure>'
 }
 

@@ -35,6 +35,7 @@ export default {
         const grammarDoc = await loadGrammar(lang)
         const order = (settings && settings.reviewOrder) || 'mastery-asc'
         const queue = await buildQueue(userId, lang, { order })
+        if (!ctx.isCurrent()) return
 
         const statEl = h('div', { class: 'review-counts' })
         const headEl = h('div', { class: 'page-head page-head--display' },
@@ -67,6 +68,7 @@ export default {
         const stats = createSessionStats(queue)
         const wrongWords = []
         let idx = 0
+        let answering = false
 
         const barEl = h('div', { class: 'review-sheet__fill', style: { width: '0%' } })
         const faceWrap = h('div', { class: 'review-face', onclick: () => toggleFace(), title: '点击翻面' })
@@ -84,6 +86,12 @@ export default {
         if (tools.isBreveOn()) setBreveVisible(true)
         let showBack = false
         const actionEl = h('div', { class: 'review-actions' })
+        actionEl.addEventListener('click', (e) => {
+            if (e.detail > 1) e.stopPropagation()
+        }, true)
+        actionEl.addEventListener('keydown', (e) => {
+            if (e.repeat && e.key === 'Enter') e.preventDefault()
+        })
         const hintEl = h('div', { class: 'review-hint' },
             h('kbd', {}, '空格'), '翻面',
             h('span', { class: 'review-hint__sep' }, '·'),
@@ -120,13 +128,13 @@ export default {
                 h('button', {
                     class: 'btn',
                     type: 'button',
-                    title: '记错（← 或 1）',
+                    'aria-keyshortcuts': 'ArrowLeft 1',
                     onclick: () => doAnswer(false)
                 }, '← 记错'),
                 h('button', {
                     class: 'btn btn--primary',
                     type: 'button',
-                    title: '记对（→ 或 2）',
+                    'aria-keyshortcuts': 'ArrowRight 2',
                     onclick: () => doAnswer(true)
                 }, '记对 →')
             )
@@ -202,12 +210,15 @@ export default {
 
         async function doAnswer(correct) {
             const word = queue[idx]
-            if (!word) return
+            if (!word || answering) return
+            answering = true
             try {
                 await answer(word.id, correct)
             } catch (err) {
                 toast.error(`保存失败：${err.message}`)
                 return
+            } finally {
+                answering = false
             }
             if (!correct) wrongWords.push(word)
             stats.record(correct)
@@ -257,9 +268,8 @@ export default {
         }
 
         function onKey(e) {
-            const t = e.target
-            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
-            if (e.isComposing) return
+            if (e.defaultPrevented || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+            if (e.target.isContentEditable || e.target.closest?.('a, button, input, textarea, select, [role="button"], [role="dialog"]')) return
 
             switch (e.key) {
                 case ' ':

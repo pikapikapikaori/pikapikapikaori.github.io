@@ -44,6 +44,7 @@ function createShot(App, spec, photo) {
     link.draggable = false
     link.dataset.photoId = photo.id
     link.dataset.realHref = photo.link || ''
+    link.title = caption
     link.setAttribute('aria-label', caption)
 
     if (photo.link) {
@@ -203,7 +204,6 @@ function buildLightbox() {
 
     const img = document.createElement('img')
     img.className = 'pg-lb-img'
-    img.alt = ''
 
     const caption = document.createElement('figcaption')
     caption.className = 'pg-lb-caption'
@@ -224,13 +224,12 @@ function buildLightbox() {
 
     caption.appendChild(text)
     caption.appendChild(source)
-    frame.appendChild(img)
     frame.appendChild(caption)
     el.appendChild(scrim)
     el.appendChild(frame)
     el.appendChild(close)
 
-    return { el: el, close: close, img: img, text: text, source: source }
+    return { el: el, close: close, frame: frame, img: img, text: text, source: source }
 }
 
 export default {
@@ -384,8 +383,8 @@ export default {
             const dialogText = App.i18n.t('common.lightbox.aria') || ''
 
             lightbox.close.textContent = closeText
-            lightbox.close.setAttribute('aria-label', closeText)
             lightbox.el.setAttribute('aria-label', dialogText)
+            if (currentPhotoId) syncPhoto(findShot(track, currentPhotoId))
         }
 
         function syncSource(href) {
@@ -401,36 +400,26 @@ export default {
             }
         }
 
-        function syncOpenLightbox() {
-            if (lightbox.el.hidden || !currentPhotoId) return
+        function syncPhoto(trigger) {
+            const img = trigger?.querySelector('img')
+            if (!img) return false
 
-            const trigger = findShot(track, currentPhotoId)
-            if (!trigger) return
-
-            const img = trigger.querySelector('img')
-            if (img) {
-                lightbox.img.src = img.currentSrc || img.src
-                lightbox.img.alt = img.alt
-            }
-
-            lightbox.text.textContent = captionOf(App, currentPhotoId)
+            lightbox.img.src = img.currentSrc || img.src
+            lightbox.img.alt = img.alt
+            lightbox.img.title = img.alt
+            lightbox.img.setAttribute('aria-label', img.alt)
+            lightbox.text.textContent = img.alt
             syncSource(trigger.dataset.realHref || '')
+            return true
         }
 
         function openLightbox(trigger) {
-            if (!lightbox.el.hidden) return
-
-            const img = trigger.querySelector('img')
-            if (!img) return
+            if (!lightbox.el.hidden || !syncPhoto(trigger)) return
 
             currentPhotoId = trigger.dataset.photoId || ''
             lastTrigger = trigger
 
-            lightbox.img.src = img.currentSrc || img.src
-            lightbox.img.alt = img.alt
-            lightbox.text.textContent = captionOf(App, currentPhotoId)
-            syncSource(trigger.dataset.realHref || '')
-
+            lightbox.frame.prepend(lightbox.img)
             lightbox.el.hidden = false
             document.documentElement.classList.add('pg-lightbox-open')
             lightbox.close.focus()
@@ -443,8 +432,8 @@ export default {
             const id = currentPhotoId
 
             lightbox.el.hidden = true
+            lightbox.img.remove()
             lightbox.img.removeAttribute('src')
-            lightbox.img.alt = ''
             document.documentElement.classList.remove('pg-lightbox-open')
             lastTrigger = null
             currentPhotoId = ''
@@ -469,7 +458,7 @@ export default {
         function onKeydown(event) {
             if (lightbox.el.hidden) return
 
-            if (event.key === 'Escape') {
+            if (event.key === 'Escape' && App.utils.isSingleKey(event)) {
                 event.preventDefault()
                 closeLightbox()
                 return
@@ -477,18 +466,12 @@ export default {
 
             if (event.key !== 'Tab') return
 
-            const items = [lightbox.close]
-            if (!lightbox.source.hidden) items.push(lightbox.source)
-
-            const first = items[0]
-            const last = items[items.length - 1]
-
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault()
-                last.focus()
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault()
-                first.focus()
+            // 只有关闭按钮和可选的来源链接，Tab 和 Shift+Tab 的下一个目标相同。
+            event.preventDefault()
+            if (!lightbox.source.hidden && document.activeElement === lightbox.close) {
+                lightbox.source.focus()
+            } else {
+                lightbox.close.focus()
             }
         }
 
@@ -507,6 +490,18 @@ export default {
             openLightbox(shot)
         }
 
+        function onTrackFocus(event) {
+            const shot = event.target
+            if (!shot.matches('.pg-shot:focus-visible')) return
+            cancelMomentum()
+            shot.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            if (narrow.matches) {
+                const top = shot.getBoundingClientRect().top
+                const header = root.querySelector('.pg-head').getBoundingClientRect()
+                if (top < header.bottom) window.scrollBy(0, top - header.bottom)
+            }
+        }
+
         function onWheel(event) {
             if (narrow.matches) return
             if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
@@ -518,6 +513,7 @@ export default {
         }
 
         function onTrackKey(event) {
+            if (!App.utils.isSingleKey(event)) return
             const step = Math.max(240, track.clientWidth * 0.8)
             const shot = event.target.closest('.pg-shot')
             const opens = shot && (event.key === 'Enter' || event.key === ' ')
@@ -646,7 +642,6 @@ export default {
             track.scrollLeft = left
             updateProgress()
             syncLabels()
-            syncOpenLightbox()
         }
 
         function onNarrowChange() {
@@ -664,7 +659,6 @@ export default {
             fitUnit()
             updateProgress()
             syncLabels()
-            syncOpenLightbox()
         }
 
         const unsubscribeLang = App.i18n.onChange(rebuild)
@@ -678,6 +672,7 @@ export default {
         document.addEventListener('keydown', onKeydown)
 
         track.addEventListener('click', onTrackClick)
+        track.addEventListener('focusin', onTrackFocus)
         track.addEventListener('dragstart', onDragStart)
         track.addEventListener('keydown', onTrackKey)
         track.addEventListener('scroll', scheduleProgress, { passive: true })
@@ -716,6 +711,7 @@ export default {
                 resetDrag()
 
                 track.removeEventListener('click', onTrackClick)
+                track.removeEventListener('focusin', onTrackFocus)
                 track.removeEventListener('dragstart', onDragStart)
                 track.removeEventListener('keydown', onTrackKey)
                 track.removeEventListener('scroll', scheduleProgress)

@@ -32,13 +32,18 @@
 }
 
 .btn:disabled {
+    background: var(--color-surface);
     opacity: .5;
     cursor: not-allowed;
 }
 
+.btn-primary:disabled {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
 .tabs {
     display: flex;
-    gap: var(--space-4);
     border-bottom: 1px solid var(--color-border);
     margin-bottom: var(--space-4);
     overflow-x: auto;
@@ -49,7 +54,7 @@
 .tab {
     position: relative;
     flex: none;
-    padding: var(--space-3) 0;
+    padding: var(--space-3) var(--space-2);
     background: none;
     border: none;
     color: var(--color-text-dim);
@@ -62,6 +67,11 @@
     color: var(--color-text);
 }
 
+.tab:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: calc(-1 * var(--space-1));
+}
+
 .tab.is-active {
     color: var(--color-primary);
     font-weight: 600;
@@ -70,8 +80,8 @@
 .tab.is-active::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
+    left: var(--space-2);
+    right: var(--space-2);
     bottom: -1px;
     height: 2px;
     background: var(--color-primary);

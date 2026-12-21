@@ -1,0 +1,76 @@
+:root {
+    --mermaid-button-size: var(--tocpage-button-size);
+}
+
+.mermaid-renderer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+    pointer-events: none;
+    border: 0;
+}
+
+.mermaid {
+    position: relative;
+    width: 100%;
+    padding-top: calc(var(--mermaid-button-size) + 1rem);
+    break-inside: avoid;
+}
+
+.mermaid-viewport {
+    width: 100%;
+    overflow: hidden;
+}
+
+.mermaid-viewport>svg {
+    display: block;
+    width: 100%;
+    margin-inline: auto;
+    overflow: visible;
+}
+
+.mermaid-reset-button {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+    appearance: none;
+    width: var(--mermaid-button-size);
+    height: var(--mermaid-button-size);
+    padding: 0.3125rem;
+    box-sizing: border-box;
+    border: var(--global-surface-hollow-border-rest);
+    border-radius: var(--global-control-border-radius);
+    background: var(--global-surface-hollow-rest);
+    color: var(--global-surface-hollow-text-rest);
+    cursor: pointer;
+    transition: var(--global-transition-color);
+}
+
+.mermaid-reset-button>svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.mermaid-reset-button:hover {
+    background-color: var(--global-surface-hollow-hover);
+    border: var(--global-surface-hollow-border-hover);
+    color: var(--global-surface-hollow-text-hover);
+}
+
+.mermaid-reset-button:active {
+    background-color: var(--global-surface-hollow-press);
+    border: var(--global-surface-hollow-border-press);
+    color: var(--global-surface-hollow-text-press);
+}
+
+.mermaid-reset-button:disabled {
+    cursor: not-allowed;
+    opacity: var(--global-button-opacity-disabled);
+    background-color: var(--global-surface-hollow-disabled);
+    border: var(--global-surface-hollow-border-disabled);
+    color: var(--global-surface-hollow-text-disabled);
+}

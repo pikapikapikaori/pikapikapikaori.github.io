@@ -1,4 +1,4 @@
-import { h, htmlFragment } from './dom.js'
+import { h, htmlFragment, labelAttrs } from './dom.js'
 import { annotateBdi } from './bdi.js'
 import { checkMarkIcon } from '../components/icons.js'
 import { splitRow } from './markdown.js'
@@ -138,7 +138,7 @@ function buildLine(text, level, marker) {
         const src = safeUrl(image[2])
         if (src) {
             return h('figure', { class: 'note-line note-figure' },
-                h('img', { src, alt: image[1], loading: 'lazy' }),
+                noteImage(src, image[1]),
                 image[1] ? h('figcaption', {}, ...inline(image[1])) : null
             )
         }
@@ -180,7 +180,7 @@ function itemNode(kind, level, label, content, { done = false } = {}) {
                 type: 'button',
                 role: 'checkbox',
                 'aria-checked': done ? 'true' : 'false',
-                'aria-label': content || '待办'
+                ...labelAttrs(content.trim() || '待办')
             }, done ? checkMarkIcon() : null),
             h('span', { class: 'note-item__text' }, ...inline(content))
         )
@@ -285,11 +285,16 @@ function bdiNode(token) {
     return h('bdi', { lang, dir }, m[2])
 }
 
+function noteImage(src, description, className) {
+    const alt = description.trim() || '笔记插图'
+    return h('img', { class: className, src, alt, ...labelAttrs(alt), loading: 'lazy' })
+}
+
 function imageNode(token) {
     const m = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(token)
     const src = m && safeUrl(m[2])
     if (!src) return document.createTextNode(token)
-    return h('img', { class: 'note-img', src, alt: m[1], loading: 'lazy' })
+    return noteImage(src, m[1], 'note-img')
 }
 
 function linkNode(token) {

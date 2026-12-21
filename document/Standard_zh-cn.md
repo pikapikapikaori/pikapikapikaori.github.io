@@ -114,6 +114,25 @@ bash script/blog.sh help
 
 项目内数据文件中的日期按 UTC+8 存储。
 
+## 无障碍规范
+
+| 元素 | alt | title | aria-label |
+| --- | --- | --- | --- |
+| 图片 | 加 | 加 | 加 |
+| 视频、iframe | — | 加 | 加 |
+| 无文字链接 | — | 加 | 加 |
+| 图片链接、图片按钮 | — | 加 | 加 |
+| 无文字按钮 | — | 加 | 加 |
+| 有文字链接、按钮 | — | 不加 | 不加 |
+| 输入框 | — | 加 | 加 |
+| Mermaid 图表 | — | 使用 SVG `<title>` | 使用 `aria-labelledby` |
+
+每个 `<img>` 都要有非空的 `alt`。图片所属的链接或按钮已有 `title` 和 `aria-label` 时，图片自身只添加 `alt`。同一元素的这些属性值应保持一致，并随语言、内容和操作状态同步更新。
+
+用字母或符号表示功能的按钮（如 `B`、`h1`、`文`、`Ă`）按无文字按钮处理。仅含数字、符号或两者组合的按钮也视作无文字按钮。
+
+Mermaid 图表使用 `accTitle` 和 `accDescr` 定义标题及描述，由 Mermaid 自动生成 SVG `<title>`、`<desc>`、`aria-labelledby` 和 `aria-describedby`。
+
 ## 文章相关
 
 ### 文章内链接
@@ -166,12 +185,13 @@ bash script/blog.sh help
 
 | 项目 | 文件 | 内容 | 条数 |
 | --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | 订阅源、摄影图、文章封面、博客根链接 | 34 |
+| homepage | `assets/js/config.js` | 摄影图、文章链接和封面 | 33 |
 | homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接 | 4 |
-| indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 1 |
-| light | `index.html` | 根项目的样式、脚本与订阅源 | 10 |
+| indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 2 |
+| light | `index.html` | 根项目的样式、脚本与订阅源 | 18 |
 | light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
 | light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
+| light | `assets/js/plugins/markdownHelper.js` | 根项目的目录数据、常量、DOM 工具和本地化工具 | 4 |
 | takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |
 
 这些地址按页面相对写法保存，替换方式见[部署说明](Deploy_zh-cn.md#中间件职责)。

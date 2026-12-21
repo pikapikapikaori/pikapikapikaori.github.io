@@ -1,7 +1,10 @@
 import { takeSlots, setupPlugin } from './plugin.js'
-import { tocPageDivClass } from '../../plugins/tocPage.js'
+import { multiImagesContainerSectionClass, briefCommentsContainerClass } from '../../plugins/replaceHtmlAnnotation.js'
+import { imageButtonClass, imageCaptionClass } from '../../plugins/viewFullImage.js'
+import { videoPlayerClass } from '../../plugins/videoPlayer.js'
+import { tocPageDivClass, tocPaginatorDivClass } from '../../plugins/tocPage.js'
 import { createStorage } from '../../utils/storage.js'
-import { docsifyClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
+import { docsifyClasses, docsifyPluginClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
 import { article } from '../../utils/icons.js'
 import {
     onListen,
@@ -14,6 +17,7 @@ import {
     getAllEls,
     getElByClass,
     setCssVar,
+    setAttrs,
     getData,
     setData
 } from '../../utils/dom.js'
@@ -30,13 +34,13 @@ const plateSelector = [
     'figure',
     'hr',
     'footer',
-    '.docsify-tabs',
+    `.${docsifyPluginClasses.tabs}`,
     `.${tocPageDivClass}`,
-    '.toc-paginator-div',
-    '.docsify-pagination-container',
-    '.docsify-example-panels',
-    '.multi-images-container-section',
-    '.brief-comments-container'
+    `.${tocPaginatorDivClass}`,
+    `.${docsifyPluginClasses.paginationContainer}`,
+    `.${docsifyPluginClasses.examplePanels}`,
+    `.${multiImagesContainerSectionClass}`,
+    `.${briefCommentsContainerClass}`
 ].join(',')
 
 const colsIcons = {
@@ -51,7 +55,7 @@ function isBlankText(node) {
 function imgIn(el) {
     if (!el || el.nodeType !== 1) return null
     if (el.tagName === 'IMG') return el
-    if (el.tagName === 'CENTER' || el.tagName === 'A' || el.tagName === 'PICTURE') {
+    if (el.matches(`center, a, picture, .${imageButtonClass}`)) {
         return getEl('img', el)
     }
     return null
@@ -69,8 +73,8 @@ function isImageParagraph(el) {
 function isMediaContent(node) {
     if (node.nodeType === 3) return !node.textContent.trim()
     if (node.nodeType !== 1) return false
-    if (node.matches('img, video, iframe, source, br, .img-caption, figcaption')) return true
-    if (!node.matches('p, div, center, a, picture, figure')) return false
+    if (node.matches(`img, video, iframe, source, br, .${imageCaptionClass}, figcaption, .${videoPlayerClass}`)) return true
+    if (!node.matches(`p, div, center, a, picture, figure, .${imageButtonClass}`)) return false
     return Array.from(node.childNodes).every(isMediaContent)
 }
 
@@ -132,12 +136,14 @@ function readCols() {
     return colsStorage.getItem(colsKey) === '1' ? 1 : 2
 }
 
-function applyCols(root, cols) {
+function applyCols(root, cols, text) {
     if (!root) return
     setData(root, 'swCols', cols)
+    const label = cols === 2 ? text.singleColumn : text.twoColumns
     for (const btn of getAllEls('.sw-cols button', root)) {
         toggleClass(btn, elementStatus.isActive, cols === 2)
         btn.innerHTML = colsIcons[cols]
+        setAttrs(btn, { title: label, 'aria-label': label })
     }
 }
 
@@ -145,16 +151,13 @@ function persistCols(cols) {
     colsStorage.setItem(colsKey, String(cols))
 }
 
-function setCols(root, cols) {
-    applyCols(root, cols)
-    persistCols(cols)
-}
-
-function buildColsControl(root) {
+function buildColsControl(root, text) {
     const wrap = createEl('div', { className: 'sw-cols' })
     const btn = createEl('button', { attrs: { type: 'button' } })
     onListen(btn, 'click', () => {
-        setCols(root, Number(getData(root, 'swCols')) === 1 ? 2 : 1)
+        const cols = Number(getData(root, 'swCols')) === 1 ? 2 : 1
+        applyCols(root, cols, text)
+        persistCols(cols)
     })
     wrap.appendChild(btn)
 
@@ -180,12 +183,12 @@ function buildNavWordmark() {
     if (!name) return
 
     const link = createEl('a', { className: 'sw-wordmark' })
-    link.href = '#/'
+    link.href = side?.getAttribute('href') || '#/'
     link.textContent = name
     nav.insertBefore(link, nav.firstChild)
 }
 
-function buildMast(root, slots) {
+function buildMast(root, slots, text) {
     const h1 = getEl(':scope > h1', root)
 
     const slotsAt = at => (slots || []).reduce((out, slot) => {
@@ -223,7 +226,7 @@ function buildMast(root, slots) {
     const meta = createEl('div', { className: 'sw-meta' })
     slotsAt('meta').forEach(el => meta.appendChild(el))
 
-    meta.appendChild(buildColsControl(root))
+    meta.appendChild(buildColsControl(root, text))
     line.appendChild(meta)
 
     if (bylineQuote) {
@@ -277,6 +280,15 @@ function buildSections(root) {
     }
 
     for (const el of content) {
+        // 移动 iframe 或其祖先会重载内嵌页面，在原位保留整个内容块。
+        if (el.matches('iframe, :has(iframe)')) {
+            root.insertBefore(fragment, el)
+            addClass(el, 'sw-plate')
+            if (isMediaBlock(el)) addClass(el, 'sw-media')
+            section = null
+            continue
+        }
+
         if (el.tagName === 'H2') {
             openSection(el)
             continue
@@ -302,13 +314,13 @@ function buildSections(root) {
         run.appendChild(el)
     }
 
-    for (const group of getAllEls('.sw-run', fragment)) {
+    root.appendChild(fragment)
+
+    for (const group of getAllEls('.sw-run', root)) {
         if (!group.children.length) continue
         const onlyHeads = Array.from(group.children).every(el => /^H[3-6]$/.test(el.tagName))
         if (onlyHeads) addClass(group, 'sw-run--head')
     }
-
-    root.appendChild(fragment)
 }
 
 function setupMotion(root) {
@@ -319,15 +331,16 @@ function setupMotion(root) {
     const title = getEl('.sw-mast > h1', root)
     if (title) targets.push(title)
 
-    for (const section of getAllEls('.sw-sec', root)) {
-        for (const [index, el] of Array.from(section.children).entries()) {
-            if (!el.matches('.sw-sec-head, .sw-run, .sw-plate')) continue
-            setCssVar('--sw-delay', Math.min(index, 3) * 70 + 'ms', el)
-            targets.push(el)
-        }
+    let index = 0
+    for (const el of getAllEls(':scope > .sw-plate:not(.sw-cover), :scope > .sw-sec > *', root)) {
+        if (hasClass(el, 'sw-sec-head')) index = 0
+        setCssVar('--sw-delay', Math.min(index, 3) * 70 + 'ms', el)
+        targets.push(el)
+        index++
     }
 
-    if (!targets.length) return
+    const cover = getEl('.sw-cover', root)
+    if (!targets.length && !cover) return
 
     const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -337,12 +350,13 @@ function setupMotion(root) {
             })
             observer.unobserve(entry.target)
         }
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 })
+    }, { rootMargin: '0% 0% -6%', threshold: 0.04 })
 
     for (const el of targets) {
         setData(el, 'swIn', '')
         observer.observe(el)
     }
+    if (cover) observer.observe(cover)
 
     return observer
 }
@@ -357,9 +371,9 @@ export function renderTheme(options) {
         setData(root, 'swOn', '1')
         demoteSidebarTitle()
         buildNavWordmark()
-        buildMast(root, takeSlots(root))
+        buildMast(root, takeSlots(root), options.text.themeLocal)
         buildSections(root)
-        applyCols(root, readCols())
+        applyCols(root, readCols(), options.text.themeLocal)
         addClass(document.documentElement, 'sw-active')
         observer = setupMotion(root)
 
@@ -367,7 +381,7 @@ export function renderTheme(options) {
         if (title) titleTimer = window.setTimeout(() => addClass(title, 'sw-in'), 60)
     }
 
-    const stopPlugin = setupPlugin(root)
+    const stopPlugin = setupPlugin(options.text)
 
     onCleanup(() => {
         window.clearTimeout(titleTimer)

@@ -119,6 +119,7 @@
             return Promise.resolve({ id: L.currentId(), ok: false })
         }
 
+        const request = ++requestSeq
         if (current && current.id === id) {
             return Promise.resolve({ id: id, ok: true, same: true })
         }
@@ -129,7 +130,6 @@
             return Promise.resolve({ id: L.currentId(), ok: false })
         }
 
-        const request = ++requestSeq
         let cancelled = false
         let newLink = null
         let jsUrl = layoutUrl(id, FILES.js)

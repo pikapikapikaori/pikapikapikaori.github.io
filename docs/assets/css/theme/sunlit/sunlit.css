@@ -1,14 +1,14 @@
 :root {
-    --rule-size: 48px;
+    --rule-size: 3rem;
 }
 
 body {
     background-color: var(--global-bg-color);
-    background-image: repeating-linear-gradient( to bottom, transparent 0 calc(var(--rule-size) - 1px), var(--rule-color) calc(var(--rule-size) - 1px) var(--rule-size) );
+    background-image: repeating-linear-gradient( to bottom, transparent 0 calc(var(--rule-size) - 0.0625rem), var(--rule-color) calc(var(--rule-size) - 0.0625rem) var(--rule-size) );
 }
 
 .sidebar {
     background-color: var(--global-bg-color);
     background-image: none;
-    border-right: 1px solid var(--global-sidebar-border-color);
+    border-right: var(--global-border-normal) var(--global-sidebar-border-color);
 }

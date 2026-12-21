@@ -3,6 +3,7 @@ import { docsifyClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
     offListen,
+    observeRem,
     addClass,
     removeClass,
     createEl,
@@ -19,11 +20,19 @@ let tocSwitcherOptions = {
     },
 }
 
+export const tocActiveOffsetRem = 6.25
+
 function plugin(hook, vm) {
     if (!tocSwitcherOptions.enable) return
 
     let tocSwitcherOnScroll = null
     let ticking = false
+    let offset
+
+    observeRem(tocActiveOffsetRem, pixels => {
+        offset = pixels
+        tocSwitcherOnScroll?.()
+    })
 
     hook.doneEach(function () {
         let tempLocalization = calLocalized(tocSwitcherOptions.localization, undefined)
@@ -84,21 +93,14 @@ function plugin(hook, vm) {
 
         if (items.length === 0) return
 
-        items.sort((a, b) => a.heading.offsetTop - b.heading.offsetTop)
-
-        const offset = 100
+        items.sort((a, b) =>
+            a.heading.compareDocumentPosition(b.heading) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
 
         const updateActive = () => {
-            const scrollY = window.scrollY || document.documentElement.scrollTop
-            const pos = scrollY + offset
-
             let current = items[0]
-            for (let i = 0; i < items.length; i++) {
-                if (items[i].heading.offsetTop <= pos) {
-                    current = items[i]
-                } else {
-                    break
-                }
+            for (const item of items) {
+                if (item.heading.getBoundingClientRect().top > offset) break
+                current = item
             }
 
             items.forEach(it => removeClass(it.li, elementStatus.active))

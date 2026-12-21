@@ -9,8 +9,8 @@ import {
     pageSizeOptions, defaultPageSize,
     stateKey, href,
 } from '../config.js'
-import { sortItems, filterByRate, filterByTag, countByCategory } from '../model.js'
-import { escapeHtml, makeMenuButton } from '../dom.js'
+import { sortItems, filterByRate, filterByTag, countByCategory, itemName } from '../model.js'
+import { escapeHtml, labelAttrs, setLabel, makeMenuButton } from '../dom.js'
 import { closeMenu, openMenu } from './menu.js'
 
 let currentCat = ''
@@ -118,17 +118,11 @@ export function renderOverview() {
     }
     const items = state.data.items || []
     const counts = countByCategory(items)
-    const catCount = counts[currentCat] || { total: 0, byStatus: {} }
-
-    const catStatuses = statusOrder.map(k => ({
-        key: k,
-        label: statusLabels[currentCat]?.[k] || commonStatusLabels[k] || k,
-    }))
 
     main.innerHTML = `
         <div class="tabs" id="cat-tabs">
             ${categories.map(c => `
-                <button type="button" class="tab ${c.key === currentCat ? 'is-active' : ''}" data-cat="${c.key}">
+                <button type="button" class="tab" data-cat="${c.key}">
                 ${c.label}<span class="tab-count">${counts[c.key]?.total || 0}</span>
                 </button>
             `).join('')}
@@ -136,10 +130,8 @@ export function renderOverview() {
 
         <div class="overview-header">
             <div class="subtabs" id="status-tabs">
-                ${catStatuses.map(s => `
-                <button type="button" class="subtab ${s.key === currentStatus ? 'is-active' : ''}" data-status="${s.key}">
-                    ${s.label}<span class="subtab-count">${catCount.byStatus[s.key] || 0}</span>
-                </button>
+                ${statusOrder.map(key => `
+                    <button type="button" class="subtab" data-status="${key}"></button>
                 `).join('')}
             </div>
 
@@ -156,6 +148,7 @@ export function renderOverview() {
                     id="tag-input"
                     type="search"
                     placeholder="输入完整标签"
+                    ${labelAttrs('标签筛选')}
                     value="${escapeHtml(currentTagFilter)}"
                 >
                 </label>
@@ -178,30 +171,45 @@ export function renderOverview() {
     main.querySelector('#sort-slot').appendChild(sortButton)
 
     const rateButton = makeMenuButton(
-        rateFilterOptions.find(o => o.key === currentRateFilter)?.label || ''
+        rateFilterOptions.find(o => o.key === currentRateFilter)?.label || '',
+        { title: `评分为 ${currentRateFilter} 分` }
     )
     rateButton.id = 'rate-select-btn'
     main.querySelector('#rate-slot').appendChild(rateButton)
 
-    const pageSizeButton = makeMenuButton(String(pageSize))
+    const pageSizeButton = makeMenuButton(String(pageSize), { title: `每页 ${pageSize} 条` })
     pageSizeButton.id = 'page-size-select-btn'
     main.querySelector('#page-size-slot').appendChild(pageSizeButton)
 
     const orderButton = main.querySelector('#sort-order-btn')
     paintOrderButton(orderButton)
 
-    main.querySelectorAll('#cat-tabs .tab').forEach(btn => {
+    const tabs = main.querySelectorAll('#cat-tabs .tab, #status-tabs .subtab')
+    function paintTabs() {
+        for (const btn of tabs) {
+            const { cat, status } = btn.dataset
+            const active = cat ? cat === currentCat : status === currentStatus
+            btn.classList.toggle('is-active', active)
+            btn.setAttribute('aria-pressed', String(active))
+            if (status) {
+                const label = statusLabels[currentCat]?.[status] || commonStatusLabels[status] || status
+                const count = counts[currentCat]?.byStatus[status] || 0
+                btn.innerHTML = `${label}<span class="subtab-count">${count}</span>`
+            }
+        }
+    }
+    paintTabs()
+    tabs.forEach(btn => {
+        if (btn.dataset.cat) {
+            btn.addEventListener('focus', () => btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+        }
         btn.addEventListener('click', () => {
-            currentCat = btn.dataset.cat
+            if (btn.dataset.cat) currentCat = btn.dataset.cat
+            else currentStatus = btn.dataset.status
             resetPage()
-            renderOverview()
-        })
-    })
-    main.querySelectorAll('#status-tabs .subtab').forEach(btn => {
-        btn.addEventListener('click', () => {
-            currentStatus = btn.dataset.status
-            resetPage()
-            renderOverview()
+            paintTabs()
+            renderGrid()
+            saveState()
         })
     })
     sortButton.addEventListener('click', () => {
@@ -226,7 +234,7 @@ export function renderOverview() {
     rateButton.addEventListener('click', () => {
         openMenu({
             anchor: rateButton,
-            items: rateFilterOptions.map(o => ({ value: o.key, label: o.label })),
+            items: rateFilterOptions.map(o => ({ value: o.key, label: o.label, title: `评分为 ${o.key} 分` })),
             current: currentRateFilter,
             onPick: value => {
                 currentRateFilter = value
@@ -244,7 +252,7 @@ export function renderOverview() {
     pageSizeButton.addEventListener('click', () => {
         openMenu({
             anchor: pageSizeButton,
-            items: pageSizeOptions.map(n => ({ value: String(n), label: String(n) })),
+            items: pageSizeOptions.map(n => ({ value: String(n), label: String(n), title: `每页 ${n} 条` })),
             current: String(pageSize),
             onPick: value => {
                 pageSize = Number(value)
@@ -262,8 +270,7 @@ function paintOrderButton(button) {
     const next = currentOrder === 'desc' ? 'asc' : 'desc'
     const label = `排序方向：${sortDirectionLabels[currentOrder]}（点击切换为${sortDirectionLabels[next]}）`
     button.innerHTML = sortDirectionIcons[currentOrder]
-    button.setAttribute('aria-label', label)
-    button.title = label
+    setLabel(button, label)
 }
 
 function renderGrid() {
@@ -296,13 +303,15 @@ function renderGrid() {
     container.innerHTML = `<div class="grid">
         ${slice.map(it => {
             const cover = it.images?.common || it.images?.medium || it.images?.grid || ''
+            const name = itemName(it)
             return `
-                <a class="card" href="${href.detail}?id=${it.id}&amp;category=${encodeURIComponent(it.cat)}&amp;sourceId=${encodeURIComponent(getCurrentSourceId())}&amp;username=${encodeURIComponent(state.data?.user?.username || '')}">
+                <a class="card" ${cover ? labelAttrs(name) : ''}
+                    href="${href.detail}?id=${it.id}&amp;category=${encodeURIComponent(it.cat)}&amp;sourceId=${encodeURIComponent(getCurrentSourceId())}&amp;username=${encodeURIComponent(state.data?.user?.username || '')}">
                     <div class="card-cover">
-                        ${cover ? `<img loading="lazy" src="${cover}" alt="">` : ''}
+                        ${cover ? `<img loading="lazy" src="${escapeHtml(cover)}" alt="${escapeHtml(name)}">` : ''}
                     </div>
                     <div class="card-body">
-                        <div class="card-name">${escapeHtml(it.nameCn || it.name)}</div>
+                        <div class="card-name">${escapeHtml(name)}</div>
                         <div class="card-meta">
                         <span class="card-rate">${it.rate > 0 ? '我 ' + it.rate + (getExternal().config.ratingSuffix || '') : '—'}</span>
                         <span class="card-score">${it.publicScore != null ? '均 ' + it.publicScore.toFixed(1) : ''}</span>
@@ -370,13 +379,14 @@ function pagerHtml(current, totalPages, total) {
             <button type="button" class="pager-btn" data-page="${current - 1}" ${current === 1 ? 'disabled' : ''}>‹ 上一页</button>
             ${pages.map(p => p === '...'
                 ? '<span class="pager-ellipsis">…</span>'
-                : `<button type="button" class="pager-btn ${p === current ? 'is-active' : ''}" data-page="${p}">${p}</button>`
+                : `<button type="button" class="pager-btn ${p === current ? 'is-active' : ''}"
+                    data-page="${p}" ${labelAttrs(`第 ${p} 页`)}>${p}</button>`
             ).join('')}
             <button type="button" class="pager-btn" data-page="${current + 1}" ${current === totalPages ? 'disabled' : ''}>下一页 ›</button>
             <span class="pager-jump">
                 跳至
                 <input type="number" class="pager-input" min="1" max="${totalPages}"
-                    value="${current}" inputmode="numeric" aria-label="跳转到指定页">
+                    value="${current}" inputmode="numeric" ${labelAttrs('跳转到指定页')}>
                 页
             </span>
             <span class="pager-info">第 ${current} / ${totalPages} 页 · 共 ${total} 条</span>

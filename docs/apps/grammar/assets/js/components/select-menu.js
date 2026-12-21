@@ -194,6 +194,7 @@ function onPointerDown(e) {
 function onKeyDown(e) {
     if (session) {
         if (e.key === 'Escape' || e.key === 'Tab') {
+            if (e.key === 'Escape') e.preventDefault()
             closeSelectMenu()
             return
         }

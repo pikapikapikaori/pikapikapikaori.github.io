@@ -1,0 +1,5 @@
+/* --- Utils --- */
+body.no-transition input[type="range"]::-webkit-slider-runnable-track,
+body.no-transition input[type="range"]::-webkit-slider-thumb {
+    transition: none !important;
+}

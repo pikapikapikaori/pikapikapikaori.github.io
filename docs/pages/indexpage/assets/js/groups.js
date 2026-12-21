@@ -1,5 +1,5 @@
 import { config } from './config.js'
-import { announce, captureFocus, escapeHtml, formatText, hostName, pad, restoreFocus, safeUrl } from './dom.js'
+import { announce, captureFocus, escapeHtml, formatText, hostName, isSingleKey, pad, restoreFocus, safeUrl } from './dom.js'
 import { invalidateStatusIndex, startProbes, statusMarkup } from './status.js'
 
 const texts = config.texts[config.currentLocale]
@@ -34,8 +34,7 @@ export function createGroups (state, elements) {
             '</button>'
     }
 
-    function revealSelected (rail) {
-        const button = rail.querySelector('[aria-pressed="true"]')
+    function revealButton (rail, button = rail.querySelector('[aria-pressed="true"]')) {
         if (!button) return
         const railBox = rail.getBoundingClientRect()
         const box = button.getBoundingClientRect()
@@ -62,8 +61,8 @@ export function createGroups (state, elements) {
             return railButton('data-group', group.id, group.name, group.sites.length, group.id === state.currentGroupId, true)
         }).join('') : ''
 
-        revealSelected(elements.primaryRail)
-        revealSelected(elements.secondaryRail)
+        revealButton(elements.primaryRail)
+        revealButton(elements.secondaryRail)
         updateFades(elements.primaryRail)
         updateFades(elements.secondaryRail)
         restoreFocus(focus, focusEntries)
@@ -84,6 +83,10 @@ export function createGroups (state, elements) {
 
         rail.addEventListener('scroll', function () {
             updateFades(rail)
+        })
+
+        rail.addEventListener('focusin', function (event) {
+            if (event.target.matches('button:focus-visible')) revealButton(rail, event.target)
         })
 
         rail.addEventListener('wheel', function (event) {
@@ -151,6 +154,7 @@ export function createGroups (state, elements) {
         }, true)
 
         rail.addEventListener('keydown', function (event) {
+            if (!isSingleKey(event)) return
             if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return
             const buttons = Array.from(rail.querySelectorAll('button'))
             const index = buttons.indexOf(document.activeElement)
@@ -162,12 +166,6 @@ export function createGroups (state, elements) {
             else if (event.key === 'Home') next = 0
             else next = buttons.length - 1
             buttons[next].focus()
-            revealSelected(rail)
-            const box = buttons[next].getBoundingClientRect()
-            const railBox = rail.getBoundingClientRect()
-            if (box.left < railBox.left) rail.scrollLeft -= (railBox.left - box.left + 16)
-            else if (box.right > railBox.right) rail.scrollLeft += (box.right - railBox.right + 16)
-            updateFades(rail)
         })
     }
 
@@ -189,6 +187,8 @@ export function createGroups (state, elements) {
         bindRailInteraction(elements.primaryRail)
         bindRailInteraction(elements.secondaryRail)
         window.addEventListener('resize', function () {
+            const button = document.querySelector('.rail button:focus-visible')
+            if (button) revealButton(button.parentElement, button)
             updateFades(elements.primaryRail)
             updateFades(elements.secondaryRail)
         })

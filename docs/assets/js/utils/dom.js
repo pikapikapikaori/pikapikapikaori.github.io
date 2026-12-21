@@ -104,6 +104,27 @@ export function getElByClass(className, root = document) {
     return getEl(`.${name}`, root)
 }
 
+export function getPixel() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--global-pixel'))
+}
+
+export function observeRem(rem, onChange) {
+    const root = document.documentElement
+    let pixels
+
+    function update() {
+        const next = rem * parseFloat(getComputedStyle(root).fontSize)
+        if (next === pixels) return
+        pixels = next
+        onChange(pixels)
+    }
+
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ['style'] })
+    update()
+    return () => observer.disconnect()
+}
+
 export function setCssVar(name, value, root = document.documentElement) {
     if (!name || !root || !root.style) return
 
@@ -139,6 +160,17 @@ export function setAttrs(el, attrs) {
 
         el.setAttribute(name, String(value))
     })
+}
+
+export function setImageLabels(image, fallback) {
+    const parent = image.closest('a, button, [role="link"], [role="button"]')
+    const alt = image.alt.trim() || image.title.trim() || image.getAttribute('aria-label')?.trim() ||
+        image.closest('figure')?.querySelector('figcaption')?.textContent.trim() || fallback
+    if (parent) {
+        const label = parent.getAttribute('aria-label')?.trim() || parent.title.trim() || parent.textContent.trim() || alt
+        setAttrs(parent, { title: label, 'aria-label': label })
+    }
+    setAttrs(image, { alt, title: parent ? null : alt, 'aria-label': parent ? null : alt })
 }
 
 export function getData(el, key, fallback = null) {

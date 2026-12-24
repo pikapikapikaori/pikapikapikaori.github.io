@@ -1,10 +1,10 @@
 {
     "bangumi": {
         "username": "inuyasha559",
-        "dataPath": "../../../../writings/_media/Preface/bgm-20261212.json.zip"
+        "dataPath": "../../../../zh-cn/writings/_media/Preface/bgm-20261212.json.zip"
     },
     "douban": {
         "username": "160339816",
-        "dataPath": "../../../../writings/_media/Preface/douban-20261212.json"
+        "dataPath": "../../../../zh-cn/writings/_media/Preface/douban-20261212.json"
     }
 }

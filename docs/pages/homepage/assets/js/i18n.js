@@ -88,7 +88,7 @@
             'common.carousel.next': '下一篇',
             'common.carousel.label': '文章',
             'common.main.aria': '个人主页',
-            'common.blog.href': '../../#/',
+            'common.blog.href': '../../#/zh-cn/',
             'photography.links.aria': '站点链接',
             'common.flip.open': '点击翻转查看详情',
             'common.flip.pin': '点击保持详情展开',

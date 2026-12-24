@@ -2,4 +2,4 @@
 
 这个分类下主要是我所写的一些随笔、散文，难以归类，故统一置于此处。
 
-具体可以点击[这里](/archive/Anthology/)。
+具体可以点击[这里](/zh-cn/archive/Anthology/)。

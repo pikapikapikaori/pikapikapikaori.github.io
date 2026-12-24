@@ -15,15 +15,15 @@
 
 本博客基于 [Docsify@4](https://docsify.js.org/) 搭建，提供以下站点以供访问：
 
-- [GitHub Pages](https://pikapikapikaori.github.io/)
-- [Vercel](https://pikapikapi-blog.vercel.app/)
+- [GitHub Pages](https://pikapikapikaori.github.io/#/zh-cn/)
+- [Vercel](https://pikapikapi-blog.vercel.app/#/zh-cn/)
 - ~~Netlify~~
 
 <!-- div:right-panel -->
 
 <!-- about-page-wrap:start -->
 
-![Logo](assets/resources/logo/logo.jpg ":class=main-page-about-me-avatar")
+![Logo](../assets/resources/logo/logo.jpg ":class=main-page-about-me-avatar")
 
 <!-- about-page-title:李亦楊 -->
 <!-- about-page-p:<ruby>李亦楊<rt>リエキヨウ</rt></ruby> / Yi-Yang Li -->

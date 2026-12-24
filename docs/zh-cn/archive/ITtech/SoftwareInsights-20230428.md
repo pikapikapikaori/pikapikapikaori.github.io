@@ -27,8 +27,8 @@
 
 源码也可以在下面下载：
 
-- [后端](archive/ITtech/_media/SoftwareInsights-20230428/virtualPetHospital-backend-master.zip ':ignore')
-- [前端](archive/ITtech/_media/SoftwareInsights-20230428/virtualPetHospital-frontend-main.zip ':ignore')
+- [后端](zh-cn/archive/ITtech/_media/SoftwareInsights-20230428/virtualPetHospital-backend-master.zip ':ignore')
+- [前端](zh-cn/archive/ITtech/_media/SoftwareInsights-20230428/virtualPetHospital-frontend-main.zip ':ignore')
 
 ## 设计
 

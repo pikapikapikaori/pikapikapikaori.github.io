@@ -2,7 +2,7 @@
 
 [English](Design.md) | 简体中文
 
-> 短评集（`writings/BriefComments.md`）采用独立设计。
+> 短评集（`zh-cn/writings/BriefComments.md`）采用独立设计。
 
 ## 默认主题
 

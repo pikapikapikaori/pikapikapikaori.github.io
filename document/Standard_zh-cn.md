@@ -149,7 +149,7 @@ Mermaid 图表使用 `accTitle` 和 `accDescr` 定义标题及描述，由 Merma
 ### 写新的文章
 
 1. 同目录内 `_sidebar.md` 内添加链接，路径基于 `index.html` 的路径（`docs`）。
-2. `config/tocdata.json.js` 内添加以下内容：
+2. 在 [tocdata.json.js](../docs/assets/js/config/tocdata.json.js) 中添加条目。
 
     ```javascript
     {
@@ -166,15 +166,17 @@ Mermaid 图表使用 `accTitle` 和 `accDescr` 定义标题及描述，由 Merma
     `cover` 为选填字段。`href` 指向文章，`baseUrl` 标识其所属父目录，两个路径均相对于 `index.html`。文章的 `type` 为 `content`，介绍页为 `intro`。
 3. 【可选】在同目录内的 `_media/` 文件夹内创建对应文件夹，存放资源文件。引用方式遵循[文章内链接](#文章内链接)。
 4. 【可选】创建评论区。
+    - 内置评论放在 `docs/data/comments/content/<lang>/` 下，沿用文章的目录结构。
+    - 创建其他外部评论区。
 
 ### 编辑文章
 
-1. 修改 `config/tocdata.json.js` 内对应的 `editedTime` 字段。
+1. 修改 [tocdata.json.js](../docs/assets/js/config/tocdata.json.js) 内对应的 `editedTime` 字段。
 
 ### 归档文章 / 修改文章路径 / 重命名文章
 
 1. 移动对应的 `.md` 文件与 `_media` 内资源文件存放的文件夹。
-2. 修改 `config/tocdata.json.js` 内对应的 `cover`、`href` 与 `baseUrl` 字段。
+2. 修改 [tocdata.json.js](../docs/assets/js/config/tocdata.json.js) 内对应的 `cover`、`href` 与 `baseUrl` 字段。
 3. 修改对应 `_sidebar.md` 内的链接。
 4. 修改其他引用该文章的全部文章中的对应链接。
 5. 将对应评论 JSON 移到新文章路径；若选用 Gitalk，则修改对应 Issue Tag 的链接。

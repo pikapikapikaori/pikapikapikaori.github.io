@@ -2,7 +2,7 @@
 
 English | [简体中文](Design_zh-cn.md)
 
-> The brief-comments page (`writings/BriefComments.md`) has its own design.
+> The brief-comments page (`zh-cn/writings/BriefComments.md`) has its own design.
 
 ## Default Theme
 

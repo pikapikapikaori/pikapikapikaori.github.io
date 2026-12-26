@@ -1,10 +1,10 @@
 import { arrow } from '../utils/icons.js'
 import { TokenReplacer } from '../utils/tokenReplacer.js'
 import { calLocalized } from '../utils/localization.js'
-import { toDate, formatDate } from '../utils/common.js'
+import { toDate, formatDate, getPixel, is404Page } from '../utils/common.js'
 import { docsifyIds } from '../utils/constants.js'
 import { bindPaginationKeys, isSingleKey, pageActions, paginationTarget } from '../utils/keyboard.js'
-import { createEl, getElById, getAllEls, addClass, setAttrs, setImageLabels, setData, getData, setCssVar, getPixel, onListen } from '../utils/dom.js'
+import { createEl, getElById, getAllEls, addClass, setAttrs, setImageLabels, setData, getData, setCssVar, onListen } from '../utils/dom.js'
 import { ignoreViewFullImageClass, setExternalImageFilter } from './viewFullImage.js'
 
 let commentWithFooterOptions = {
@@ -41,12 +41,19 @@ let commentWithFooterOptions = {
         },
     },
     gitalkConfig: {
+        localization: {
+            language: 'en',
+            homePath: '/',
+            like: 'Like',
+            reply: 'Reply',
+            edit: 'Edit'
+        },
         clientID: '',
         clientSecret: '',
-        repo: 'pikapikapi-blog',
-        owner: 'pikapikapikaori',
-        admin: ['pikapikapikaori',],
-        distractionFreeMode: false,
+        repo: '',
+        owner: '',
+        admin: [''],
+        distractionFreeMode: false
     },
 }
 
@@ -125,7 +132,7 @@ function loadProvider(name) {
 
     const promise = import(url)
         .then(mod => {
-            const provider = mod.default || mod.gitalkProvider || null
+            const provider = mod.default || null
             if (provider && typeof mod.isIgnoredImg === 'function') {
                 externalImageFilters.push(mod.isIgnoredImg)
             }
@@ -839,6 +846,7 @@ function plugin(hook, vm) {
 
         const footerInnerHtml = renderFooter(commentWithFooterOptions.footerInnerHtml)
         footer.innerHTML = '<div>' + footerInnerHtml + '</div>'
+        if (is404Page()) return
         renderComment()
     })
 }

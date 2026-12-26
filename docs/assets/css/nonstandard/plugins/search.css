@@ -1,0 +1,10 @@
+.search input::-webkit-search-decoration,
+.search input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.search p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}

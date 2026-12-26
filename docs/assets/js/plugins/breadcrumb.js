@@ -1,101 +1,44 @@
 import pathNameData from '../config/breadcrumbData.json.js'
-import { isEnabled } from '../utils/common.js'
 import { elementStatus, docsifyIds } from '../utils/constants.js'
-import { createEl, getEl, getElById, getElByClass } from '../utils/dom.js'
+import { is404Page, notFoundPageTitle } from '../utils/common.js'
+import { createEl, getEl, getElById } from '../utils/dom.js'
+import { calLocalized, calLocalizedPath } from '../utils/localization.js'
 
 let breadcrumbOptions = {
     enable: false,
-    localization: [
-        'en-us', 
-        'jp',
-    ]
+    localization: { homePath: '/' }
 }
 
 export const breadcrumbClass = 'breadcrumb'
+const names = new Map(pathNameData.map(item => [item.path, item.name]))
 
 function plugin(hook, vm) {
     if (!breadcrumbOptions.enable) return
 
-    let isReadme = false
+    hook.doneEach(function () {
+        const main = getElById(docsifyIds.main)
+        const heading = getEl('h1', main)?.textContent.trim()
+        const notFound = is404Page(heading)
+        const { homePath } = calLocalized(breadcrumbOptions.localization, vm.route.path)
+        const path = calLocalizedPath(vm.route.path, homePath)
+        const parts = (notFound ? homePath + notFoundPageTitle : path).split('/').filter(Boolean)
+        const list = createEl('ul', { className: breadcrumbClass })
+        let prefix = '/'
 
-    hook.afterEach(function (html, next) {
-
-        isReadme = false
-
-        const i18nPathList = breadcrumbOptions.localization
-
-        let parts = vm.route.path.split('/').slice(1)
-        let breadcrumb = `<ul class='${breadcrumbClass}'>`
-        let curPath = '/'
-
-        if (!i18nPathList.includes(parts[0])) {
-            if (parts.length == 1 && parts[0] == '') {
-                breadcrumb += `<li class='${elementStatus.active}'>首页</li>`
-            }
-            else {
-                breadcrumb += '<li><a href=\'' + '#' + curPath + '\'>首页</a></li>'
-            }
-        }
-
-        if (!isEnabled(parts[parts.length - 1])) {
-            parts = parts.slice(0, -1)
-            isReadme = true
-        }
-        else {
-            isReadme = false
-        }
-
-        parts.forEach(function (part, index) {
-            curPath += part + '/'
-            let curHrefPath = '#' + curPath
-
-            let matched = pathNameData.find(item => item.path === curPath)
-
-            let secondaryText = part.replace(/\.md$/, '').replace(/[_-]/g, ' ')
-
-            let displayText = matched ? matched.name : secondaryText.charAt(0).toUpperCase() + secondaryText.slice(1)
-
+        parts.forEach((part, index) => {
+            prefix += part + '/'
+            const item = createEl('li')
+            const name = names.get(prefix) || part.replace(/\.md$/, '').replace(/[_-]/g, ' ')
             if (index < parts.length - 1) {
-                breadcrumb += '<li><a href=\'' + curHrefPath + '\'>' + displayText + '</a></li>'
+                item.append(createEl('a', { text: name, attrs: { href: '#' + prefix } }))
             } else {
-                breadcrumb += `<li class='${elementStatus.active}'>` + displayText + '</li>'
+                item.className = elementStatus.active
+                item.textContent = path.endsWith('/') && !notFound ? name : heading || name
             }
+            list.append(item)
         })
 
-        breadcrumb += '</ul>'
-
-        next(breadcrumb + html)
-    })
-
-    hook.doneEach(function () {
-        if (!isReadme) {
-            const mainEl = getElById(docsifyIds.main)
-            const h1El = getEl('h1', mainEl)
-            let pageTitle = h1El ? h1El.textContent.trim() : ''
-
-            let breadcrumb = getElByClass(breadcrumbClass)
-            if (!breadcrumb) return
-
-            if (pageTitle === '404') {
-                let homePageLi = getEl('li:first-child', breadcrumb)
-
-                breadcrumb.innerHTML = ''
-
-                breadcrumb.appendChild(homePageLi.cloneNode(true))
-
-                let notFoundLi = createEl('li', {
-                    className: elementStatus.active,
-                    text: pageTitle
-                })
-                breadcrumb.appendChild(notFoundLi)
-            }
-            else {
-                const activeEl = getElByClass(elementStatus.active, breadcrumb)
-                if (!activeEl) return
-
-                activeEl.innerHTML = pageTitle
-            }
-        }
+        main.prepend(list)
     })
 }
 

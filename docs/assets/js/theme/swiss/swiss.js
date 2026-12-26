@@ -3,6 +3,7 @@ import { multiImagesContainerSectionClass, briefCommentsContainerClass } from '.
 import { imageButtonClass, imageCaptionClass } from '../../plugins/viewFullImage.js'
 import { videoPlayerClass } from '../../plugins/videoPlayer.js'
 import { tocPageDivClass, tocPaginatorDivClass } from '../../plugins/tocPage.js'
+import { paginationContainerClass } from '../../plugins/articlePagination.js'
 import { createStorage } from '../../utils/storage.js'
 import { docsifyClasses, docsifyPluginClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
 import { article } from '../../utils/icons.js'
@@ -37,7 +38,7 @@ const plateSelector = [
     `.${docsifyPluginClasses.tabs}`,
     `.${tocPageDivClass}`,
     `.${tocPaginatorDivClass}`,
-    `.${docsifyPluginClasses.paginationContainer}`,
+    `.${paginationContainerClass}`,
     `.${docsifyPluginClasses.examplePanels}`,
     `.${multiImagesContainerSectionClass}`,
     `.${briefCommentsContainerClass}`
@@ -175,17 +176,13 @@ function demoteSidebarTitle() {
 
 function buildNavWordmark() {
     const nav = getElByClass(docsifyClasses.appNav)
-    if (!nav) return
-    if (getEl('.sw-wordmark', nav)) return
-
     const side = getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.appName} a`)
-    const name = (side ? side.textContent : document.title || '').trim()
-    if (!name) return
+    if (!nav || !side) return
 
-    const link = createEl('a', { className: 'sw-wordmark' })
-    link.href = side?.getAttribute('href') || '#/'
-    link.textContent = name
-    nav.insertBefore(link, nav.firstChild)
+    const link = getEl('.sw-wordmark', nav) || createEl('a', { className: 'sw-wordmark' })
+    link.href = side.getAttribute('href')
+    link.textContent = side.textContent.trim()
+    if (!link.isConnected) nav.prepend(link)
 }
 
 function buildMast(root, slots, text) {

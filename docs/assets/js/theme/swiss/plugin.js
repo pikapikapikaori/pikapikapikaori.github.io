@@ -10,11 +10,11 @@ import { breadcrumbClass } from '../../plugins/breadcrumb.js'
 import { countWordsBlockId } from '../../plugins/countWords.js'
 import { tocActiveOffsetRem } from '../../plugins/tocSwitcher.js'
 import { docsifyClasses, elementStatus } from '../../utils/constants.js'
+import { getPixel } from '../../utils/common.js'
 import { arrow } from '../../utils/icons.js'
 import {
     onListen,
     observeRem,
-    getPixel,
     addClass,
     toggleClass,
     hasClass,

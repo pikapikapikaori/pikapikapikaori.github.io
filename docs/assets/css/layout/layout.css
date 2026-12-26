@@ -29,7 +29,7 @@ center {
     input[type="submit"],
     input[type="reset"],
     input[type="image"]) {
-    outline: var(--global-focus-outline) transparent;
+    outline: var(--global-focus-outline) var(--global-focus-outline-color-rest);
     outline-offset: var(--global-focus-outline-offset);
     transition: var(--global-transition-color)
 }

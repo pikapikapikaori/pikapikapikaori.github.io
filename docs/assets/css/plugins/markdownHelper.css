@@ -10,14 +10,17 @@ section.cover p {
     font-family: var(--global-cover-paragraph-font);
 }
 
-section.cover img.ignore-view-full-image-img {
+section.cover img.cover-avatar {
+    width: 9.375rem;
     border-radius: var(--global-avatar-border-radius);
 }
 
-.cover-page-scroll-down-chevron-div {
-    margin: 2.5rem 0 0;
+section.cover p:has(> a.cover-page-scroll-down-chevron) {
     position: absolute;
-    left: calc(50% - 0.5rem);
+    margin: 2.5rem 0 0;
+    left: 50%;
+    transform: translateX(-50%);
+    font: inherit;
 }
 
 .cover-page-scroll-down-chevron {
@@ -25,7 +28,7 @@ section.cover img.ignore-view-full-image-img {
     animation: moveChevron var(--global-transition-duration-very-slow) infinite;
 }
 
-.cover-page-scroll-down-chevron-div.is-offscreen .cover-page-scroll-down-chevron {
+.cover-page-scroll-down-chevron.is-offscreen {
     animation-play-state: paused;
 }
 
@@ -113,22 +116,6 @@ button.sidebar-toggle {
     display: inherit;
 }
 
-.sidebar>h1.app-name {
-    transition: margin var(--global-transition-duration-normal) var(--global-transition-ease), var(--global-transition-filter);
-}
-
-.sidebar > h1.app-name.hide {
-    margin-top: 0;
-    margin-bottom: 0.5rem;
-    opacity: 0;
-    font-size: 0;
-    line-height: 0;
-}
-
-.sidebar .app-name.hide {
-    display: inherit;
-}
-
 /* --- Navbar --- */
 .app-nav-toggle {
     appearance: none;
@@ -199,150 +186,6 @@ button.sidebar-toggle {
     background-color: var(--global-table-row-hover);
 }
 
-/* --- Docsify Search --- */
-.input-wrap input[type=search] {
-    background: var(--global-input-rest);
-    color: var(--global-sidebar-text-color);
-}
-
-.search {
-    padding: 0;
-    border: 0;
-}
-
-.sidebar .search {
-    margin-bottom: 0.625rem;
-}
-
-.search input {
-    border: 0;
-    box-shadow: none;
-    font-family: inherit;
-}
-
-.search .input-wrap {
-    position: relative;
-    border-block: var(--global-input-border-rest);
-    transition: var(--global-transition-color);
-}
-
-.search .input-wrap>input[type=search] {
-    min-width: 0;
-    padding: 0.75rem 2.375rem 0.75rem 1.25rem;
-    border: 0;
-}
-
-.search .input-wrap:has(input[type=search]:hover) {
-    box-shadow: none;
-    border-block: var(--global-input-border-hover);
-}
-
-.search .input-wrap:has(input[type=search]:focus) {
-    box-shadow: none;
-    border-block: var(--global-input-border-active);
-}
-
-.search .input-wrap:has(input[type=search]:disabled) {
-    border-block: var(--global-input-border-rest);
-    opacity: var(--global-input-opacity-disabled);
-}
-
-.search .input-wrap>input[type=search]:disabled {
-    cursor: not-allowed;
-}
-
-.search .input-wrap input:focus,
-.search .input-wrap input:hover {
-    box-shadow: none;
-}
-
-.search button.clear-button {
-    appearance: none;
-    position: absolute;
-    inset-inline-end: 0;
-    width: 1.875rem;
-    height: 1.875rem;
-    margin-inline: 0.25rem;
-    padding: 0.4375rem;
-    border: 0;
-    border-radius: var(--global-border-radius-round);
-    background: transparent;
-    outline-offset: calc(-1 * var(--global-focus-outline-width));
-}
-
-.search button.clear-button>svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform: none;
-    border: var(--global-surface-hollow-border-rest);
-    border-radius: inherit;
-    background: var(--global-surface-hollow-rest);
-    color: var(--global-surface-hollow-text-rest);
-    transition: var(--global-transition-color);
-}
-
-.search button.clear-button:hover>svg {
-    background-color: var(--global-surface-hollow-hover);
-    border: var(--global-surface-hollow-border-hover);
-    color: var(--global-surface-hollow-text-hover);
-}
-
-.search button.clear-button:active>svg {
-    background-color: var(--global-surface-hollow-press);
-    border: var(--global-surface-hollow-border-press);
-    color: var(--global-surface-hollow-text-press);
-}
-
-.search button.clear-button:disabled {
-    cursor: not-allowed;
-    opacity: var(--global-button-opacity-disabled);
-}
-
-.search input:disabled~button.clear-button:disabled {
-    opacity: var(--global-opacity-full);
-}
-
-.search button.clear-button:disabled>svg {
-    background-color: var(--global-surface-hollow-disabled);
-    border: var(--global-surface-hollow-border-disabled);
-    color: var(--global-surface-hollow-text-disabled);
-}
-
-.search h2 {
-    font-size: 1.0625rem;
-    margin: 0.625rem 0;
-}
-
-.search p {
-    font-size: 0.875rem;
-}
-
-.search .results-panel {
-    padding: 0.625rem 1.25rem;
-}
-
-.search .results-panel .matching-post:not(:last-child) {
-    border-bottom: var(--global-border-normal) var(--global-border-color);
-}
-
-.search .results-panel a {
-    text-decoration: underline;
-    text-decoration-color: var(--global-link-decoration-rest);
-    text-decoration-thickness: var(--global-link-decoration-width);
-    transition: var(--global-transition-color);
-}
-
-.search .results-panel a:hover {
-    text-decoration-color: var(--global-link-decoration-hover);
-}
-
-.search .search-keyword {
-    color: var(--global-theme-color-normal);
-    font-style: normal;
-    font-weight: var(--global-font-weight-extra-bold);
-}
-
 /* --- Docsify Tabs --- */
 .docsify-tabs--material::before,
 .docsify-tabs--material>.docsify-tabs__tab {
@@ -372,55 +215,6 @@ button.sidebar-toggle {
 .docsify-tabs--material>.docsify-tabs__content {
     border-top: 0;
     border-bottom: var(--global-border-normal) var(--global-border-color);
-}
-
-/* --- Docsify Pagination --- */
-.docsify-pagination-container .pagination-item-label svg {
-    stroke-width: var(--global-border-normal-width);
-}
-
-.docsify-pagination-container .pagination-item a .pagination-item-title {
-    text-decoration: underline;
-    text-decoration-thickness: var(--global-link-decoration-width);
-    text-decoration-color: var(--global-link-decoration-rest);
-    transition: var(--global-transition-color);
-}
-
-.docsify-pagination-container .pagination-item a:hover .pagination-item-title {
-    text-decoration-color: var(--global-link-decoration-hover);
-}
-
-.markdown-section .pagination-item:not(:last-child) a .pagination-item-label,
-.markdown-section .pagination-item:not(:last-child) a .pagination-item-subtitle,
-.markdown-section .pagination-item:not(:last-child) a .pagination-item-title {
-    transition: var(--global-transition-color), var(--global-transition-filter);
-}
-
-.markdown-section .docsify-pagination-container {
-    border-top: var(--global-border-normal) var(--global-border-color);
-}
-
-.docsify-pagination-container:not(:has(.pagination-item)) {
-    border-top: 0;
-    margin-top: 2rem;
-}
-
-.docsify-pagination-container .pagination-item {
-    padding: var(--global-focus-outline-offset);
-}
-
-.docsify-pagination-container .pagination-item:has(a[href]) {
-    outline: var(--global-focus-outline) transparent;
-    outline-offset: calc(-1 * var(--global-focus-outline-width));
-    transition: var(--global-transition-color)
-}
-
-.docsify-pagination-container .pagination-item:has(a[href]:focus-visible) {
-    outline-color: var(--global-focus-outline-color);
-}
-
-.docsify-pagination-container .pagination-item a:focus-visible {
-    outline: none;
 }
 
 /* --- Docsify Example Panels --- */

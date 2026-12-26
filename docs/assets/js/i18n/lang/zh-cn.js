@@ -1,11 +1,15 @@
 (function () {
     window.$i18n ??= { ori: {} }
     window.$i18n.ori['zh-cn'] = {
-        dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`,
+        common: {
+            dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`
+        },
         docsify: {
-            nameLink: '#/'
+            nameLink: '#/zh-cn/',
+            notFoundPage: 'zh-cn/404/_404.md'
         },
         search: {
+            clearSearch: '清空搜索',
             placeholder: '搜索',
             noData: '找不到结果'
         },
@@ -72,6 +76,12 @@
                 contentLimited: '内容超过最大字符数，已截取显示',
                 reply: '回复',
                 quoteMissing: '引用的评论已不可用'
+            },
+            gitalkConfig: {
+                language: 'zh-CN',
+                like: '点赞',
+                reply: '回复',
+                edit: '编辑'
             }
         },
         countWords: {
@@ -86,11 +96,9 @@
         },
         markdownHelper: {
             lang: 'zh-Hans',
-            loading: '正在加载…',
+            loading: '正在加载',
             skipToContent: '跳至正文',
-            sidebar: '侧栏菜单',
-            clearSearch: '清空搜索',
-            searchPlaceholder: '搜索'
+            sidebar: '侧栏菜单'
         },
         htmlLang: {
             lang: 'zh-Hans'

@@ -1,11 +1,15 @@
 (function () {
     window.$i18n ??= { ori: {} }
     window.$i18n.ori['jp'] = {
-        dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`,
+        common: {
+            dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`
+        },
         docsify: {
-            nameLink: '#/jp/'
+            nameLink: '#/jp/',
+            notFoundPage: 'jp/404/_404.md'
         },
         search: {
+            clearSearch: '検索をクリア',
             placeholder: '検索',
             noData: '結果がありません'
         },
@@ -72,6 +76,12 @@
                 contentLimited: '本文は最大文字数を超えるため省略されています',
                 reply: '返信',
                 quoteMissing: '引用されたコメントは利用できません'
+            },
+            gitalkConfig: {
+                language: 'ja',
+                like: 'いいね',
+                reply: '返信',
+                edit: '編集'
             }
         },
         countWords: {
@@ -86,11 +96,9 @@
         },
         markdownHelper: {
             lang: 'ja',
-            loading: '読み込み中…',
+            loading: '読み込み中',
             skipToContent: '本文へ移動',
-            sidebar: 'サイドメニュー',
-            clearSearch: '検索をクリア',
-            searchPlaceholder: '検索'
+            sidebar: 'サイドメニュー'
         },
         htmlLang: {
             lang: 'ja'

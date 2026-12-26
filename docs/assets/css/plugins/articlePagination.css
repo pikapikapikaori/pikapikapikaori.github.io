@@ -1,0 +1,121 @@
+.docsify-pagination-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    overflow: hidden;
+    margin: 5em 0 1em;
+}
+
+.pagination-item {
+    margin-top: 2.5em;
+}
+
+.pagination-item a {
+    color: currentColor;
+    text-decoration: none;
+}
+
+.pagination-item-title {
+    font-size: 1.6em;
+    opacity: var(--global-composite-link-opacity-rest);
+    text-decoration: underline var(--global-link-decoration-rest) var(--global-link-decoration-width);
+    transition: var(--global-transition-color), var(--global-transition-filter);
+}
+
+.pagination-item-label,
+.pagination-item-subtitle {
+    opacity: var(--global-composite-link-secondary-opacity-rest);
+    transition: var(--global-transition-filter);
+}
+
+.docsify-pagination-container .pagination-item:last-child .pagination-item-title {
+    opacity: var(--global-composite-link-opacity-notice-rest);
+}
+
+.docsify-pagination-container .pagination-item:last-child :is(.pagination-item-label, .pagination-item-subtitle) {
+    opacity: var(--global-composite-link-secondary-opacity-notice-rest);
+}
+
+.pagination-item a[href]:not([disabled], [aria-disabled="true"]):hover .pagination-item-title {
+    opacity: var(--global-composite-link-opacity-hover);
+    text-decoration-color: var(--global-link-decoration-hover);
+}
+
+.pagination-item a[href]:not([disabled], [aria-disabled="true"]):hover :is(.pagination-item-label, .pagination-item-subtitle) {
+    opacity: var(--global-composite-link-secondary-opacity-hover);
+}
+
+.pagination-item a:is([disabled], [aria-disabled="true"]) {
+    cursor: not-allowed;
+    opacity: var(--global-opacity-full);
+}
+
+.pagination-item a:is([disabled], [aria-disabled="true"]) .pagination-item-title {
+    text-decoration-line: line-through;
+    text-decoration-color: currentColor;
+}
+
+.pagination-item-label {
+    font-size: 0.8em;
+}
+
+.pagination-item-label > * {
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.pagination-item-icon {
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+}
+
+.pagination-item-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.pagination-item--next {
+    margin-left: auto;
+    text-align: right;
+}
+
+.pagination-item--next .pagination-item-icon {
+    margin-inline: 0.15em -0.35em;
+}
+
+.pagination-item--previous .pagination-item-icon {
+    margin-inline: -0.35em 0.15em;
+}
+
+.pagination-item-subtitle {
+    text-transform: uppercase;
+}
+
+.markdown-section .docsify-pagination-container {
+    border-top: var(--global-border-normal) var(--global-border-color);
+}
+
+.docsify-pagination-container:not(:has(.pagination-item)) {
+    border-top: 0;
+    margin-top: 2rem;
+}
+
+.docsify-pagination-container .pagination-item {
+    padding: var(--global-focus-outline-offset);
+}
+
+.docsify-pagination-container .pagination-item:has(a[href]) {
+    outline: var(--global-focus-outline) var(--global-focus-outline-color-rest);
+    outline-offset: calc(-1 * var(--global-focus-outline-width));
+    transition: var(--global-transition-color)
+}
+
+.docsify-pagination-container .pagination-item:has(a[href]:focus-visible) {
+    outline-color: var(--global-focus-outline-color);
+}
+
+.docsify-pagination-container .pagination-item a:focus-visible {
+    outline: none;
+}

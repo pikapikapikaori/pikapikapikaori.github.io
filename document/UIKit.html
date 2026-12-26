@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../docs/assets/css/plugins/replaceHtmlAnnotation.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/tocSwitcher.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/markdownHelper.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/articlePagination.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/copyCode.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/videoPlayer.css">
     <link rel="stylesheet" id="themeSheet" href="../docs/assets/css/theme/default/light.css">
@@ -481,6 +482,23 @@
         .comparison details { display: inline-block; text-align: left }
         .comparison .markdown-section .text-link.hover { text-decoration-color: var(--global-link-decoration-hover) }
         .comparison .markdown-section a[aria-disabled="true"] { text-decoration-color: var(--global-inline-link-decoration-rest) }
+        .comparison .pagination-item {
+            margin: 0;
+            font-size: 0.875em;
+            font-weight: var(--global-font-weight-very-bold);
+        }
+        .comparison .pagination-item a { display: inline-block }
+        .comparison [data-kind="composite-notice"] .pagination-item-title { opacity: var(--global-composite-link-opacity-notice-rest) }
+        .comparison [data-kind="composite-notice"] :is(.pagination-item-label, .pagination-item-subtitle) {
+            opacity: var(--global-composite-link-secondary-opacity-notice-rest);
+        }
+        .comparison .pagination-item a.hover .pagination-item-title {
+            opacity: var(--global-composite-link-opacity-hover);
+            text-decoration-color: var(--global-link-decoration-hover);
+        }
+        .comparison .pagination-item a.hover :is(.pagination-item-label, .pagination-item-subtitle) {
+            opacity: var(--global-composite-link-secondary-opacity-hover);
+        }
         .symbol-link, .tool {
             display: inline-grid;
             place-items: center;
@@ -510,7 +528,7 @@
         [data-theme="swiss"] .picture-link.hover .toc-page-display-title-img::after { box-shadow: var(--sw-image-link-inset-hover) }
         .comparison .picture-link[aria-disabled="true"] img { transform: none; filter: none }
         .comparison .picture-link[aria-disabled="true"] .toc-page-display-title-img::after { box-shadow: none }
-        .comparison :is(a, summary)[aria-disabled="true"],
+        .comparison :is(a, summary)[aria-disabled="true"]:not(.pagination-item a),
         .comparison .nav-item:disabled {
             cursor: not-allowed;
             opacity: var(--global-link-opacity-disabled);
@@ -609,6 +627,7 @@
                 padding: 0.25rem 0.125rem;
                 font-size: 0.875rem;
             }
+            .comparison .pagination-item-title { font-size: 1.25em }
             .comparison .solid { font-size: 0.8125rem; padding: 0.3125rem clamp(0.25rem, 1.25vw, 0.5rem) }
             .sample-menu nav { right: auto; left: 0 }
             .comparison .swatch { width: 1.25rem }
@@ -708,6 +727,36 @@
                         <td>
                             <div class="markdown-section">
                                 <details><summary class="text-link" data-en="More">详情</summary></details>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-kind="composite" data-missing="active press">
+                        <th scope="row" data-en="Composite text link · Normal">组合文字链接 · 普通</th>
+                        <td>
+                            <div class="pagination-item">
+                                <a href="#guides">
+                                    <div class="pagination-item-label">
+                                        <span class="pagination-item-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down" transform="rotate(90 12 12)" stroke-width="1.5"/></svg></span>
+                                        <span data-en="Prev">上一篇</span>
+                                    </div>
+                                    <div class="pagination-item-title" data-en="Guides">引导线</div>
+                                    <div class="pagination-item-subtitle" data-en="Demo">示例</div>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-kind="composite-notice" data-missing="active press">
+                        <th scope="row" data-en="Composite text link · Notice">组合文字链接 · 注目</th>
+                        <td>
+                            <div class="pagination-item">
+                                <a href="#video">
+                                    <div class="pagination-item-label">
+                                        <span data-en="Next">下一篇</span>
+                                        <span class="pagination-item-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down" transform="rotate(-90 12 12)" stroke-width="1.5"/></svg></span>
+                                    </div>
+                                    <div class="pagination-item-title" data-en="Video">视频</div>
+                                    <div class="pagination-item-subtitle" data-en="Demo">示例</div>
+                                </a>
                             </div>
                         </td>
                     </tr>
@@ -814,7 +863,7 @@
                     </tr>
                 </tbody>
             </table>
-            <p class="guide" data-en="Try the controls in the Rest column. A dash means there’s no separate style. Checked and mixed checkboxes have their own rows.">可在「静止」列试用控件。横线表示没有单独的样式。复选框的选中和部分选中已单独列出。</p>
+            <p class="guide" data-en="Try the controls in the Rest column. A dash means there’s no separate style. Composite text links and checkboxes have separate rows for each variant.">可在「静止」列试用控件。横线表示没有单独的样式。组合文字链接和复选框的不同样式已分行列出。</p>
         </section>
         <section id="guides" class="examples">
             <h2 data-en="Guide lines">引导线</h2>

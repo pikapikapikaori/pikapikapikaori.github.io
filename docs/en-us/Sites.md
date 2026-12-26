@@ -5,7 +5,7 @@
 <!-- toc-card-wrap:start -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:href="pages/homepage/index.html?lang=en" title="Homepage Personal Homepage" aria-label="Homepage Personal Homepage" -->
+<!-- toc-card-href:href="pages/homepage/index.html?lang=en-us" title="Homepage Personal Homepage" aria-label="Homepage Personal Homepage" -->
 <!-- toc-card-img:src="en-us/_media/Sites/pikapikapi-homepage.png" alt="Homepage" -->
 <!-- toc-card-title:Homepage -->
 <!-- toc-card-description:Personal Homepage -->

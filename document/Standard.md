@@ -187,7 +187,7 @@ Define the diagram title and description with `accTitle` and `accDescr` so Merma
 
 | Project | File | Content | Count |
 | --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | Photographs, article links and covers | 33 |
+| homepage | `assets/js/config.js` | Photographs, article links and covers | 49 |
 | homepage | `assets/js/i18n.js` | Feed link, blog root link for each language | 4 |
 | indexpage | `data/apps.json` | Blog root link, homepage address | 2 |
 | light | `index.html` | Styles, scripts, and feed from the root project | 18 |

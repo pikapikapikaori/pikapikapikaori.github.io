@@ -4,7 +4,7 @@
     const App = window.App = window.App || {}
 
     App.photoCaptions = {
-        'zh-Hans': {
+        'zh-cn': {
             'scenery-6': '京都 / 2024',
             'scenery-3': '檐下 / 2024',
             'scenery-5': '樱 / 2024',
@@ -15,7 +15,7 @@
             'figure-12': '美希 / 2024'
         },
 
-        en: {
+        'en-us': {
             'scenery-6': 'Kyoto / 2024',
             'scenery-3': 'Under the Eaves / 2024',
             'scenery-5': 'Cherry Blossoms / 2024',
@@ -26,7 +26,7 @@
             'figure-12': 'Miki / 2024'
         },
 
-        ja: {
+        'jp': {
             'scenery-6': '京都 / 2024',
             'scenery-3': '軒下 / 2024',
             'scenery-5': '桜 / 2024',

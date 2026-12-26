@@ -5,7 +5,7 @@
 <!-- toc-card-wrap:start -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:href="pages/homepage/index.html?lang=ja" title="ホームページ 個人ページ" aria-label="ホームページ 個人ページ" -->
+<!-- toc-card-href:href="pages/homepage/index.html?lang=jp" title="ホームページ 個人ページ" aria-label="ホームページ 個人ページ" -->
 <!-- toc-card-img:src="jp/_media/Sites/pikapikapi-homepage.png" alt="ホームページ" -->
 <!-- toc-card-title:ホームページ -->
 <!-- toc-card-description:個人ページ -->

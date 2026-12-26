@@ -5,7 +5,7 @@
 <!-- toc-card-wrap:start -->
 
 <!-- toc-card:start -->
-<!-- toc-card-href:href="pages/homepage/index.html?lang=zh-Hans" title="主页 个人主页" aria-label="主页 个人主页" -->
+<!-- toc-card-href:href="pages/homepage/index.html?lang=zh-cn" title="主页 个人主页" aria-label="主页 个人主页" -->
 <!-- toc-card-img:src="zh-cn/_media/Sites/pikapikapi-homepage.png" alt="主页" -->
 <!-- toc-card-title:主页 -->
 <!-- toc-card-description:个人主页 -->

@@ -2,34 +2,34 @@
     'use strict'
 
     const App = window.App = window.App || {}
-    const T = App.theme = {}
+    const theme = App.theme = {}
 
-    const STORAGE = App.storage
-    const THEME_NAME = STORAGE.NAMES.theme
-    const MODES = {
+    const storage = App.storage
+    const themeName = storage.names.theme
+    const modes = {
         light: 'light',
         dark: 'dark',
         system: 'system'
     }
-    const ORDER = [MODES.light, MODES.dark, MODES.system]
-    const MEDIA_DARK = '(prefers-color-scheme: dark)'
+    const order = [modes.light, modes.dark, modes.system]
+    const mediaDark = '(prefers-color-scheme: dark)'
     const listeners = []
-    let mode = MODES.system
+    let mode = modes.system
     let systemMedia = null
 
     function isMode(value) {
-        return ORDER.indexOf(value) !== -1
+        return order.indexOf(value) !== -1
     }
 
     function systemPref() {
         if (!systemMedia) {
-            systemMedia = window.matchMedia(MEDIA_DARK)
+            systemMedia = window.matchMedia(mediaDark)
         }
-        return systemMedia.matches ? MODES.dark : MODES.light
+        return systemMedia.matches ? modes.dark : modes.light
     }
 
     function effective() {
-        return mode === MODES.system ? systemPref() : mode
+        return mode === modes.system ? systemPref() : mode
     }
 
     function notify() {
@@ -39,30 +39,30 @@
     }
 
     function onSystemChange() {
-        if (mode !== MODES.system) return
+        if (mode !== modes.system) return
 
         document.documentElement.dataset.theme = systemPref()
         notify()
     }
 
     function apply(nextMode) {
-        mode = isMode(nextMode) ? nextMode : MODES.system
+        mode = isMode(nextMode) ? nextMode : modes.system
         document.documentElement.dataset.theme = effective()
 
-        if (mode === MODES.system) {
-            STORAGE.remove(THEME_NAME)
+        if (mode === modes.system) {
+            storage.remove(themeName)
         } else {
-            STORAGE.set(THEME_NAME, mode)
+            storage.set(themeName, mode)
         }
 
         notify()
     }
 
-    T.init = function () {
-        apply(STORAGE.getEnum(THEME_NAME, [MODES.light, MODES.dark], null) || MODES.system)
+    theme.init = function () {
+        apply(storage.getEnum(themeName, [modes.light, modes.dark], null) || modes.system)
 
         if (window.matchMedia) {
-            systemMedia = window.matchMedia(MEDIA_DARK)
+            systemMedia = window.matchMedia(mediaDark)
 
             if (systemMedia.addEventListener) {
                 systemMedia.addEventListener('change', onSystemChange)
@@ -72,22 +72,22 @@
         }
     }
 
-    T.modes = function () { return ORDER.slice() }
+    theme.modes = function () { return order.slice() }
 
-    T.mode = function () { return mode }
+    theme.mode = function () { return mode }
 
-    T.effective = function () { return effective() }
+    theme.effective = function () { return effective() }
 
-    T.set = function (nextMode) {
+    theme.set = function (nextMode) {
         apply(nextMode)
     }
 
-    T.cycle = function () {
-        const i = ORDER.indexOf(mode)
-        apply(ORDER[(i + 1) % ORDER.length])
+    theme.cycle = function () {
+        const i = order.indexOf(mode)
+        apply(order[(i + 1) % order.length])
     }
 
-    T.onChange = function (fn) {
+    theme.onChange = function (fn) {
         listeners.push(fn)
 
         return function () {

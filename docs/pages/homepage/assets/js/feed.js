@@ -2,16 +2,16 @@
     'use strict'
 
     const App = window.App = window.App || {}
-    const F = App.feed = {}
-    const CFG = App.config
-    const I = App.i18n
+    const feed = App.feed = {}
+    const config = App.config
+    const i18n = App.i18n
 
     let boilerplateRe = null
 
     function boilerplatePattern() {
         if (boilerplateRe) return boilerplateRe
 
-        const phrases = I.mergedList('feed.boilerplate')
+        const phrases = i18n.mergedList('feed.boilerplate')
         if (!phrases.length) return null
 
         boilerplateRe = new RegExp(phrases.map(function (phrase) {
@@ -56,7 +56,7 @@
         if (doc.querySelector('parsererror')) throw new Error('XML parse error')
 
         const entries = [].slice.call(doc.querySelectorAll('entry'))
-            .slice(0, CFG.blog.scanLimit)
+            .slice(0, config.blog.scanLimit)
 
         return entries.map(function (en) {
             const titleEl = en.querySelector('title')
@@ -69,8 +69,8 @@
             const raw = cEl ? cEl.textContent : ''
             const upd = uEl ? uEl.textContent : ''
 
-            const info = extractContent(raw, CFG.blog.excerptLength)
-            const lang = I.detectLang(info.fullText, CFG.blog.langSampleLength)
+            const info = extractContent(raw, config.blog.excerptLength)
+            const lang = i18n.detectLang(info.fullText, config.blog.langSampleLength)
 
             return {
                 title: title,
@@ -84,14 +84,14 @@
     }
 
     function getFallback(lang) {
-        const map = CFG.fallbackPosts || {}
-        return map[lang] || map[I.defaultLang] || []
+        const map = config.fallbackPosts || {}
+        return map[lang] || map[i18n.defaultLang] || []
     }
 
-    F.loadPosts = function (lang) {
-        lang = lang || I.defaultLang
+    feed.loadPosts = function (lang) {
+        lang = lang || i18n.defaultLang
 
-        return fetch(I.t('common.feed.href'), { mode: 'cors', credentials: 'omit' })
+        return fetch(i18n.t('common.feed.href'), { mode: 'cors', credentials: 'omit' })
             .then(function (res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status)
                 return res.text()
@@ -105,7 +105,7 @@
                     return getFallback(lang)
                 }
 
-                return filtered.slice(0, CFG.blog.postLimit)
+                return filtered.slice(0, config.blog.postLimit)
             })
             .catch(function () {
                 return getFallback(lang)

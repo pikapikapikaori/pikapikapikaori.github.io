@@ -42,8 +42,8 @@
         )
     }
 
-    const text = i18nTexts[localeOf()].markdownHelper
+    const text = i18nTexts[localeOf()]
     const app = document.getElementById('app')
-    app.lang = text.lang
-    app.textContent = text.loading
+    app.lang = text.common.lang
+    app.textContent = text.markdownHelper.loading
 })()

@@ -1,6 +1,6 @@
 - [Blog](/en-us/)
 - [About](/en-us/About)
 - <!-- svg:article.translation --> Language
-  - [🇨🇳 简体中文](/)
+  - [🇨🇳 简体中文](/zh-cn/)
   - [🇯🇵 日本語](/jp/)
   - [🇺🇸 English (US)](/en-us/)

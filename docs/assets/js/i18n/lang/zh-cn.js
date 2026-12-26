@@ -2,6 +2,7 @@
     window.$i18n ??= { ori: {} }
     window.$i18n.ori['zh-cn'] = {
         common: {
+            lang: 'zh-Hans',
             dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`
         },
         docsify: {
@@ -95,13 +96,9 @@
             articlePage: '文章列表页码'
         },
         markdownHelper: {
-            lang: 'zh-Hans',
             loading: '正在加载',
             skipToContent: '跳至正文',
             sidebar: '侧栏菜单'
-        },
-        htmlLang: {
-            lang: 'zh-Hans'
         },
         widgets: {
             switchLight: '切换到浅色模式',

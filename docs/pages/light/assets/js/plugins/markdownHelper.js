@@ -1,21 +1,19 @@
 import pagesData from '../../../../../assets/js/config/tocdata.json.js'
 import { docsifyClasses } from '../../../../../assets/js/utils/constants.js'
 import { getAllEls, getEl, getElByClass, setAttrs } from '../../../../../assets/js/utils/dom.js'
-import { calLocalized } from '../../../../../assets/js/utils/localization.js'
+import { calLocalized, calLocalizedPath } from '../../../../../assets/js/utils/localization.js'
 
 const markdownHelperOptions = {
     enable: false,
     localization: {
+        homePath: '/',
         lang: 'en',
-        loading: 'Loading...'
+        loading: 'Loading'
     }
 }
 
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
-
-    const localePaths = Object.keys(markdownHelperOptions.localization.lang || {}).filter(path => path.startsWith('/'))
-    const homePaths = ['/', ...localePaths]
 
     function observeProgress() {
         let progress
@@ -46,13 +44,12 @@ function plugin(hook, vm) {
 
     hook.init(function () {
         function notFound(path) {
-            const prefix = localePaths.find(locale => path.startsWith(locale)) || '/'
-            return prefix + '404/_404.md'
+            const { homePath } = calLocalized(markdownHelperOptions.localization, path)
+            return homePath + '404/_404.md'
         }
 
-        // 目录规则优先于语言首页别名，避免以语言名结尾的子目录被当作首页。
-        const readmePattern = `(?!(?:${homePaths.join('|')})$|/pages/light/helpers/)/(?:.*/)?(?:README(?:\\.md)?)?`
-        vm.config.alias = { [readmePattern]: notFound, ...vm.config.alias }
+        // 先匹配配置中的首页别名，再拦截其他目录页，跳过重写后的辅助文件。
+        vm.config.alias['/(?!pages/light/helpers/)(?:.*/)?(?:README(?:\\.md)?)?'] = notFound
 
         for (const page of pagesData) {
             if (page.type !== 'intro' || page.href.endsWith('/About')) continue
@@ -77,7 +74,8 @@ function plugin(hook, vm) {
     })
 
     hook.doneEach(function () {
-        if (homePaths.includes(vm.route.path)) {
+        const { homePath } = calLocalized(markdownHelperOptions.localization, vm.route.path)
+        if (calLocalizedPath(vm.route.path, homePath) === homePath) {
             document.title = vm.config.name
         }
         else if (vm.route.file.endsWith('404/_404.md')) {

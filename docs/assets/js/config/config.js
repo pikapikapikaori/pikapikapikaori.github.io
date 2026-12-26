@@ -138,13 +138,18 @@
         markdownHelper: {
             enable: true,
             highlightNavMenuCurrent: false,
-            localization: i18n.markdownHelper
+            localization: {
+                ...i18n.markdownHelper,
+                lang: i18n.common.lang
+            }
         },
 
         // 更改 html lang 信息
         htmlLang: {
             enable: true,
-            localization: i18n.htmlLang
+            localization: {
+                lang: i18n.common.lang
+            }
         },
 
         // 视频播放器

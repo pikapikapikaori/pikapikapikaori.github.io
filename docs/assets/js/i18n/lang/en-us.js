@@ -15,6 +15,7 @@
     window.$i18n ??= { ori: {} }
     window.$i18n.ori['en-us'] = {
         common: {
+            lang: 'en',
             dateFormats: (m, d, y) => `${enMonths[m - 1]} ${d}${ordinalSuffix(d)}, ${y}`
         },
         docsify: {
@@ -108,13 +109,9 @@
             articlePage: 'Article page number'
         },
         markdownHelper: {
-            lang: 'en',
             loading: 'Loading',
             skipToContent: 'Skip to main content',
             sidebar: 'Sidebar menu'
-        },
-        htmlLang: {
-            lang: 'en'
         },
         widgets: {
             switchLight: 'Switch to light mode',

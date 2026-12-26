@@ -2,6 +2,7 @@
     window.$i18n ??= { ori: {} }
     window.$i18n.ori['jp'] = {
         common: {
+            lang: 'ja',
             dateFormats: (m, d, y) => `${y} 年 ${m} 月 ${d} 日`
         },
         docsify: {
@@ -95,13 +96,9 @@
             articlePage: '記事一覧のページ番号'
         },
         markdownHelper: {
-            lang: 'ja',
             loading: '読み込み中',
             skipToContent: '本文へ移動',
             sidebar: 'サイドメニュー'
-        },
-        htmlLang: {
-            lang: 'ja'
         },
         widgets: {
             switchLight: 'ライトモードに切り替える',

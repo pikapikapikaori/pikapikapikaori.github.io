@@ -559,7 +559,7 @@ const contentRewriters = new Map([
             .replace('property="og:image" content="assets/resources/logo/og.jpg"', 'property="og:image" content="' + base + '/assets/resources/logo/og.jpg"')
     }],
     ['pages/indexpage/data/apps.json', text => text
-        .replaceAll('"../homepage/index.html?lang=zh-Hans"', '"https://home.pikapikapi.com/?lang=zh-Hans"')
+        .replaceAll('"../homepage/index.html?lang=zh-cn"', '"https://home.pikapikapi.com/?lang=zh-cn"')
         .replaceAll('"../../#/"', '"https://pikapikapi.com/#/"')],
     ['pages/homepage/assets/js/config.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
     ['pages/homepage/assets/js/i18n.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],

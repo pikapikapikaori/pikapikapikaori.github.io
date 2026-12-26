@@ -34,3 +34,18 @@
 
 - 没有中间件，保留地址不可用，无文件响应头缓存设置，跨域失败。
 - 目录地址由 Pages 自动补 `index.html`，不需要额外规则。
+
+## 跨项目引用
+
+以下文件使用相对路径引用其他项目的资源。独立部署时，相关地址的改写见[中间件职责](#中间件职责)。
+
+| 项目 | 文件 | 内容 | 条数 |
+| --- | --- | --- | --- |
+| homepage | `assets/js/config.js` | 摄影图、文章链接和封面 | 49 |
+| homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接 | 4 |
+| indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 2 |
+| light | `index.html` | 根项目的样式、脚本与订阅源 | 19 |
+| light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
+| light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
+| light | `assets/js/plugins/markdownHelper.js` | 根项目的目录数据、常量、DOM 工具和本地化工具 | 4 |
+| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |

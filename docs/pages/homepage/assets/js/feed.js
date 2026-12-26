@@ -41,44 +41,47 @@
                 .replace(/\s+/g, ' ')
                 .trim()
 
-            return {
-                cover: cover,
-                fullText: fullText,
-                excerpt: fullText.slice(0, excerptLen)
-            }
+            return { cover, excerpt: fullText.slice(0, excerptLen) }
         } catch {
-            return { cover: '', fullText: '', excerpt: '' }
+            return { cover: '', excerpt: '' }
         }
     }
 
-    function parseAtom(xml) {
+    function filterEntriesByLang(entries, lang) {
+        if (!i18n.languages.includes(lang)) return []
+
+        const prefix = `/${lang}/`
+        const matches = []
+        for (const entry of entries) {
+            const link = entry.querySelector(':scope > link')?.getAttribute('href')
+            if (link?.split('#')[1]?.startsWith(prefix)) matches.push({ entry, link })
+        }
+        return matches
+    }
+
+    function parseAtom(xml, lang) {
         const doc = new DOMParser().parseFromString(xml, 'application/xml')
         if (doc.querySelector('parsererror')) throw new Error('XML parse error')
 
-        const entries = [].slice.call(doc.querySelectorAll('entry'))
-            .slice(0, config.blog.scanLimit)
+        const entries = [].slice.call(doc.querySelectorAll('entry'), 0, config.blog.scanLimit)
 
-        return entries.map(function (en) {
-            const titleEl = en.querySelector('title')
-            const linkEl = en.querySelector('link')
-            const cEl = en.querySelector('content')
-            const uEl = en.querySelector('updated')
+        return filterEntriesByLang(entries, lang).map(function ({ entry, link }) {
+            const titleEl = entry.querySelector('title')
+            const cEl = entry.querySelector('content')
+            const uEl = entry.querySelector('updated')
 
             const title = titleEl ? titleEl.textContent.trim() : ''
-            const link = linkEl ? linkEl.getAttribute('href') : '#'
             const raw = cEl ? cEl.textContent : ''
             const upd = uEl ? uEl.textContent : ''
 
             const info = extractContent(raw, config.blog.excerptLength)
-            const lang = i18n.detectLang(info.fullText, config.blog.langSampleLength)
 
             return {
                 title: title,
                 link: link,
                 cover: info.cover,
                 excerpt: info.excerpt,
-                date: upd.slice(0, 10).replace(/-/g, '.'),
-                lang: lang
+                date: upd.slice(0, 10).replace(/-/g, '.')
             }
         }).filter(function (p) { return p.title })
     }
@@ -97,9 +100,7 @@
                 return res.text()
             })
             .then(function (text) {
-                const filtered = parseAtom(text).filter(function (p) {
-                    return p.lang === lang
-                })
+                const filtered = parseAtom(text, lang)
 
                 if (!filtered.length) {
                     return getFallback(lang)

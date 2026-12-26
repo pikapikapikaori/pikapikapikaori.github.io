@@ -35,7 +35,6 @@ let tocPageOptions = {
 }
 
 const tocClasses = {
-    pageDisplayA: 'toc-page-display-a',
     pageDisplayDiv: 'toc-page-display-div',
     pageDisplayTitleImg: 'toc-page-display-title-img',
     pageDisplayTitleDiv: 'toc-page-display-title-div',
@@ -56,6 +55,7 @@ const tocClasses = {
 
 export const hasTocClass = 'has-toc'
 export const tocPageDivClass = 'toc-page-div'
+export const tocPageDisplayAClass = 'toc-page-display-a'
 export const tocPaginatorDivClass = 'toc-paginator-div'
 
 let prepareCardHtml
@@ -116,9 +116,8 @@ function renderCardPage(tocPageDiv, pages, context) {
     pages.forEach(page => {
         const { pageHref, pagePictureHref, formattedDate } = buildPageContext(page, context)
         const title = page.title.replace(/'/g, '&#39;')
-        const label = `${title} ${formattedDate}`
 
-        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}' title='${label}' aria-label='${label}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
+        html += `<a class='${tocPageDisplayAClass}' href='${pageHref}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' aria-hidden='true' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
     })
 
     tocPageDiv.innerHTML = prepareCardHtml?.(html) ?? html

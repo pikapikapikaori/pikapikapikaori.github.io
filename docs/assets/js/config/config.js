@@ -440,7 +440,7 @@
                 {
                     type: 'inline',
                     tag: 'toc-card-img',
-                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" ',
+                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" aria-hidden="true" ',
                     endHtml: '></center></div>'
                 },
                 {

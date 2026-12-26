@@ -1016,7 +1016,7 @@
                         <button type="button" aria-pressed="false">1.5×</button>
                         <button type="button" aria-pressed="false">2×</button>
                     </div>
-                    <label><input id="loop" type="checkbox" aria-label="循环播放" data-label-en="Loop"><span data-en="Loop">循环播放</span></label>
+                    <label><input id="loop" type="checkbox"><span data-en="Loop">循环播放</span></label>
                 </div>
                 <div class="video-player-notice" id="notice" role="status"></div>
             </section>
@@ -1703,7 +1703,6 @@
             sort.previousElementSibling.firstElementChild.textContent = sort.querySelector('[aria-selected="true"]').textContent
             for (const image of table.querySelectorAll('img')) image.alt = localize('2025 年 7 月新番', 'Summer 2025 anime')
             for (const btn of rates) setLabel(btn, localize('播放速度 ' + parseFloat(btn.textContent) + ' 倍', 'Playback speed ' + btn.textContent))
-            byId('loop').parentElement.title = byId('loop').title
             updatePlayButton(byId('disabled-player').querySelector('.video-player-center'))
             arrangeRows()
             updateMode()

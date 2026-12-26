@@ -34,3 +34,18 @@ English | [简体中文](Deploy_zh-cn.md)
 
 - There is no middleware, so the reserved path is unavailable, response headers carry no cache settings, and cross-origin requests fail.
 - Directory addresses resolve to `index.html` without extra rules.
+
+## Cross-Project References
+
+These files use relative paths to reference other projects. See [Middleware Duties](#middleware-duties) for how the middleware rewrites addresses for standalone deployments.
+
+| Project | File | Content | Count |
+| --- | --- | --- | --- |
+| homepage | `assets/js/config.js` | Photographs, article links and covers | 49 |
+| homepage | `assets/js/i18n.js` | Feed link, blog root link for each language | 4 |
+| indexpage | `data/apps.json` | Blog root link, homepage address | 2 |
+| light | `index.html` | Styles, scripts, and feed from the root project | 19 |
+| light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
+| light | `assets/js/plugins/fixUrl.js` | Shared DOM utilities from the root project | 1 |
+| light | `assets/js/plugins/markdownHelper.js` | Table of contents data, constants, DOM and localization utilities from the root project | 4 |
+| takeout | `assets/resources/meta/default-source.json` | Default archives in the root project | 2 |

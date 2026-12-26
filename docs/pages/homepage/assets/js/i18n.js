@@ -19,18 +19,6 @@
 
     const defaultLang = 'zh-cn'
 
-    const detectScripts = {
-        kana: /[\u3040-\u30FF\uFF65-\uFF9F]/g,
-        han: /[\u4E00-\u9FFF]/g,
-        latin: /[A-Za-z]/g
-    }
-
-    const detectRules = [
-        { lang: 'jp', script: 'kana', min: 3, ratio: 0.15, ratioWith: 'han' },
-        { lang: 'zh-cn', script: 'han', min: 1 },
-        { lang: 'en-us', script: 'latin', min: 1 }
-    ]
-
     const photoCaptionPrefix = 'photo.caption.'
 
     const supportedLanguages = languages.map(function (lang) { return lang.key })
@@ -378,30 +366,6 @@
         return values
     }
     i18n.defaultLang = defaultLang
-    i18n.detectLang = function (text, sampleLen) {
-        const sample = String(text || '').slice(0, sampleLen)
-        const counts = {}
-
-        Object.keys(detectScripts).forEach(function (script) {
-            counts[script] = (sample.match(detectScripts[script]) || []).length
-        })
-
-        for (let i = 0; i < detectRules.length; i++) {
-            const rule = detectRules[i]
-            const count = counts[rule.script]
-
-            if (count < rule.min) continue
-
-            if (rule.ratio != null) {
-                const total = count + (counts[rule.ratioWith] || 0)
-                if (count / total < rule.ratio) continue
-            }
-
-            return rule.lang
-        }
-
-        return null
-    }
     i18n.languages = supportedLanguages.slice()
     i18n.label = function (lang) { return labels[lang] || lang }
     i18n.onChange = function (fn) {

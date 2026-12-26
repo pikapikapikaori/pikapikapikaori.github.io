@@ -56,7 +56,6 @@
         blog: {
             postLimit: 10,
             excerptLength: 108,
-            langSampleLength: 400,
             scanLimit: 60
         },
 

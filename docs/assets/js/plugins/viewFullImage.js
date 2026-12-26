@@ -3,6 +3,7 @@ import { docsifyClasses } from '../utils/constants.js'
 import { arrow } from '../utils/icons.js'
 import { bindPaginationKeys, isComposing, isSingleKey, pageActions, paginationTarget } from '../utils/keyboard.js'
 import { multiImagesContainerSectionClass } from './replaceHtmlAnnotation.js'
+import { tocPageDisplayAClass } from './tocPage.js'
 import {
     onListen,
     offListen,
@@ -563,6 +564,7 @@ function plugin(hook, vm) {
 
     function updateImageLabels(root) {
         for (const image of getAllEls('img[alt]', root)) {
+            if (image.matches(`a.${tocPageDisplayAClass} img[aria-hidden="true"]`)) continue
             const parent = isInteractiveImage(image)
             const label = parent?.title && parent.getAttribute('aria-label') ? null : image.alt
             setAttrs(image, { title: label, 'aria-label': label })

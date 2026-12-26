@@ -1,6 +1,6 @@
 {
     "version": "4.12.0",
-    "hash": "0b60f34cd771e079",
+    "hash": "76a7b5b25e3dc392",
     "schemaVersion": 2,
     "batches": [
         {
@@ -10,10 +10,10 @@
                 {"path": "assets/css/base.css", "hash": "fc6b2fcfde81c741", "size": 6430},
                 {"path": "assets/css/nonstandard/base.css", "hash": "82f3292527a4d541", "size": 111},
                 {"path": "assets/js/app.js", "hash": "13e8385342e38bab", "size": 1000},
-                {"path": "assets/js/config.js", "hash": "a861b4c493c75c2d", "size": 10602},
+                {"path": "assets/js/config.js", "hash": "2347acaf1fac2260", "size": 10567},
                 {"path": "assets/js/controls.js", "hash": "f6e585a6515b2c75", "size": 11670},
-                {"path": "assets/js/feed.js", "hash": "bc9998a9d991a145", "size": 3820},
-                {"path": "assets/js/i18n.js", "hash": "b690cb933da96e37", "size": 15613},
+                {"path": "assets/js/feed.js", "hash": "cfa48c66dd6bd62b", "size": 3860},
+                {"path": "assets/js/i18n.js", "hash": "2f311a5547d22ba2", "size": 14533},
                 {"path": "assets/js/layout-loader.js", "hash": "86b9f5057d942ed8", "size": 7376},
                 {"path": "assets/js/photo-captions.js", "hash": "876cd5432cdbaddf", "size": 1201},
                 {"path": "assets/js/photos.js", "hash": "016bd77468cb7ffe", "size": 798},

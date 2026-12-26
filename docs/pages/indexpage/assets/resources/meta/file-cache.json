@@ -1,6 +1,6 @@
 {
     "version": "4.12.0",
-    "hash": "3faf1b149cea4f2f",
+    "hash": "7edf8790411255c6",
     "schemaVersion": 2,
     "batches": [
         {
@@ -22,7 +22,7 @@
                 {"path": "assets/resources/fonts/HYKaiTiS.woff2", "hash": "ca1ca2d70db1b5cc", "size": 10794948},
                 {"path": "assets/resources/fonts/SortsMillGoudy-Regular.woff2", "hash": "421b89dda8b82216", "size": 37420},
                 {"path": "assets/resources/meta/manifest.json", "hash": "4ce21c7a20e4f8e5", "size": 724},
-                {"path": "data/apps.json", "hash": "8effae5b600553fa", "size": 380},
+                {"path": "data/apps.json", "hash": "fd5c1eac3606da6d", "size": 378},
                 {"path": "data/links.json", "hash": "c194d7da73f4f880", "size": 33509},
                 {"path": "data/providers.json", "hash": "e939812084944979", "size": 3438},
                 {"path": "index.html", "hash": "e8dcee6adf303eec", "size": 4167}

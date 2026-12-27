@@ -21,9 +21,3 @@
 .markdown-section>#count-words-block-span-div:last-child {
     margin-bottom: 0;
 }
-
-@media screen and (max-width: 768px) {
-    #count-words-block-span-div {
-        padding-top: 2.5rem;
-    }
-}

@@ -53,7 +53,7 @@ function plugin(hook, vm) {
             toggleClass(bottom, elementStatus.show, container.scrollTop < max - pixel)
         }
 
-        const resize = new ResizeObserver(update)
+        const resize = new ResizeObserver(() => requestAnimationFrame(update))
         const attach = () => {
             if (top.isConnected) return
             resize.disconnect()

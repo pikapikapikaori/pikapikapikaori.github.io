@@ -4,6 +4,8 @@ import {
     codeBlockModes,
     lockNoTransition,
     unlockNoTransition,
+    is404Page,
+    notFoundPageTitle,
     isEnabled,
     clamp,
     toDate,
@@ -35,6 +37,7 @@ let tocPageOptions = {
 }
 
 const tocClasses = {
+    pageDisplayA: 'toc-page-display-a',
     pageDisplayDiv: 'toc-page-display-div',
     pageDisplayTitleImg: 'toc-page-display-title-img',
     pageDisplayTitleDiv: 'toc-page-display-title-div',
@@ -55,7 +58,6 @@ const tocClasses = {
 
 export const hasTocClass = 'has-toc'
 export const tocPageDivClass = 'toc-page-div'
-export const tocPageDisplayAClass = 'toc-page-display-a'
 export const tocPaginatorDivClass = 'toc-paginator-div'
 
 let prepareCardHtml
@@ -117,7 +119,7 @@ function renderCardPage(tocPageDiv, pages, context) {
         const { pageHref, pagePictureHref, formattedDate } = buildPageContext(page, context)
         const title = page.title.replace(/'/g, '&#39;')
 
-        html += `<a class='${tocPageDisplayAClass}' href='${pageHref}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' aria-hidden='true' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
+        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' aria-hidden='true' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
     })
 
     tocPageDiv.innerHTML = prepareCardHtml?.(html) ?? html
@@ -414,6 +416,8 @@ function plugin(hook, vm) {
     }
 
     function resolveHeading(path) {
+        if (is404Page()) return notFoundPageTitle
+
         const matchedPage = pagesData.find(page => page && page.href === path)
 
         if (matchedPage && matchedPage.title) {

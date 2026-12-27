@@ -423,7 +423,7 @@ function plugin(hook, vm) {
 
         onListen(document, 'click', function (e) {
             const link = e.target.closest(`.${docsifyClasses.appNav} a.${elementStatus.isCurrent}`)
-            if (link?.hash === '#' + vm.route.path) e.preventDefault()
+            if (link) e.preventDefault()
             closeOutsideMenus(e)
             dismissSidebar(e)
         })

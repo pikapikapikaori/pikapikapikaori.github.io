@@ -78,9 +78,6 @@ function plugin(hook, vm) {
         if (calLocalizedPath(vm.route.path, homePath) === homePath) {
             document.title = vm.config.name
         }
-        else if (vm.route.file.endsWith('404/_404.md')) {
-            document.title = '404'
-        }
     })
 }
 

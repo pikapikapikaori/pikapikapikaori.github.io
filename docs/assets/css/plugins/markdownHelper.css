@@ -171,6 +171,20 @@ button.sidebar-toggle {
     font-weight: var(--global-nav-font-weight-active);
 }
 
+@media screen and (max-width: 768px) {
+    :where(body:not(:has(> section.cover.show))) > .app-nav {
+        position: relative;
+    }
+
+    :where(section.cover.show ~ main) .markdown-section {
+        padding-top: 4.375rem;
+    }
+
+    body:not(.close) .content::before {
+        pointer-events: none;
+    }
+}
+
 /* --- Table --- */
 .markdown-section tbody td,
 .markdown-section tbody th {

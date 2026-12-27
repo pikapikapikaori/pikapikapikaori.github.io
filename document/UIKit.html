@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../docs/assets/css/plugins/replaceHtmlAnnotation.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/tocSwitcher.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/markdownHelper.css">
+    <link rel="stylesheet" href="../docs/assets/css/plugins/search.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/articlePagination.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/copyCode.css">
     <link rel="stylesheet" href="../docs/assets/css/plugins/videoPlayer.css">
@@ -206,18 +207,14 @@
             .settings .switch button { min-width: 3.5rem }
             .contents { gap: 0.25rem 1rem; font-size: 0.8125rem }
         }
-        /* 补足 Docsify 搜索插件动态注入的布局 */
-        .search-sample { display: flex; align-items: center }
-        .search-sample input { appearance: none; width: 100%; outline: none }
-        .search-sample input::-webkit-search-cancel-button { appearance: none }
         .search .input-wrap:has(.hover) { border-block: var(--global-input-border-hover) }
         .search .input-wrap:has(.active) { border-block: var(--global-input-border-active) }
-        .search .clear.hover svg {
+        .search .clear-button.hover svg {
             border: var(--global-surface-hollow-border-hover);
             color: var(--global-surface-hollow-text-hover);
             background-color: var(--global-surface-hollow-hover);
         }
-        .search .clear.press svg {
+        .search .clear-button.press svg {
             border: var(--global-surface-hollow-border-press);
             color: var(--global-surface-hollow-text-press);
             background-color: var(--global-surface-hollow-press);
@@ -787,9 +784,9 @@
                     <tr data-kind="search">
                         <th scope="row" data-en="Full-width input with clear button">满宽输入框（带清除按钮）</th>
                         <td>
-                            <div class="search"><div class="input-wrap search-sample">
+                            <div class="search"><div class="input-wrap">
                                 <input type="search" aria-label="搜索" data-label-en="Search" value="UI">
-                                <button type="button" class="clear clear-button" aria-label="清空搜索" data-label-en="Clear search">
+                                <button type="button" class="clear-button show" aria-label="清空搜索" data-label-en="Clear search">
                                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="1.5"/></svg>
                                 </button>
                             </div></div>
@@ -1422,11 +1419,12 @@
         const hollow = live('.hollow')
         const pageField = live('.page-number')
         const search = live('input[type="search"]')
-        const clear = live('.clear')
+        const clear = live('.clear-button')
         search.oninput = () => {
+            const show = Boolean(search.value.trim())
             for (const input of table.querySelectorAll('input[type="search"]')) {
                 if (input !== search) input.value = search.value
-                input.nextElementSibling.hidden = !search.value
+                input.nextElementSibling.classList.toggle('show', show)
             }
         }
         clear.onclick = () => {

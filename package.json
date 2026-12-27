@@ -1,6 +1,6 @@
 {
     "name": "pikapikapi-blog",
-    "version": "4.13.2",
+    "version": "4.13.3",
     "projectVersions": {
         "apps": {
             "grammar": "1.2.0",

@@ -12,7 +12,6 @@ import {
     getEl,
     getAllEls,
     getElByClass,
-    getElById,
     setCssVar,
     removeCssVar,
     setAttrs,
@@ -22,15 +21,12 @@ import {
 
 const colsKey = storagePrefix + 'swiss-cols'
 const colsStorage = createStorage('local')
-const docsifyScrollDuration = 500
 const dateRe = /\d{4}\s*[.\-/]\s*\d{1,2}\s*(?:[.\-/]\s*\d{1,2})?/
 
 const colsIcons = {
     1: article.colsOne,
     2: article.colsTwo
 }
-
-let firstRender = true
 
 function isBlankText(node) {
     return node.nodeType === 3 && !node.textContent.trim()
@@ -191,48 +187,6 @@ function setupNav(onCleanup) {
         stop()
         reset()
     })
-}
-
-function alignInitialAnchor(root, onCleanup) {
-    const id = new URLSearchParams(location.hash.split('?')[1]).get('id')
-    if (!id) return
-    const navigation = performance.getEntriesByType('navigation')[0]
-    if (navigation?.name !== location.href || navigation.type === 'back_forward' || navigator.userActivation?.hasBeenActive) return
-
-    const target = getElById(id)
-    if (!target || !root.contains(target)) return
-
-    const controller = new AbortController()
-    let frame
-    let start
-
-    function cancel() {
-        cancelAnimationFrame(frame)
-        controller.abort()
-    }
-
-    function align(time) {
-        if (!target.isConnected || location.href !== navigation.name) return cancel()
-        // Docsify 4 在分栏前启动 500ms 滚动。触底时 scrollY 不变，动画仍可能继续写入。
-        start ??= time
-        if (time - start < docsifyScrollDuration) {
-            frame = requestAnimationFrame(align)
-            return
-        }
-
-        cancel()
-        const block = target.closest('[data-sw-in]')
-        const transform = block && getComputedStyle(block).transform
-        const shift = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m42 : 0
-        const offset = Math.round(target.getBoundingClientRect().top - shift - window.$docsify.topMargin)
-        if (offset) window.scrollBy({ top: offset, behavior: 'instant' })
-    }
-
-    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange']) {
-        onListen(window, type, cancel, { capture: true, passive: true, signal: controller.signal })
-    }
-    onCleanup(cancel)
-    frame = requestAnimationFrame(align)
 }
 
 function buildMast(root, slots, text) {
@@ -423,13 +377,11 @@ export function renderTheme(options) {
         applyCols(root, readCols(), options.text.themeLocal)
         addClass(document.documentElement, 'sw-active')
         observer = setupMotion(root)
-        if (firstRender) alignInitialAnchor(root, onCleanup)
 
         const title = getEl('.sw-mast > h1', root)
         if (title) titleTimer = window.setTimeout(() => addClass(title, 'sw-in'), 60)
     }
 
-    firstRender = false
     const stopPlugin = setupPlugin(options.text)
 
     onCleanup(() => {

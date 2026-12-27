@@ -1,8 +1,8 @@
 import { calLocalized } from '../utils/localization.js'
 import { docsifyClasses, elementStatus } from '../utils/constants.js'
+import { getPixel } from '../utils/common.js'
 import {
     onListen,
-    offListen,
     observeRem,
     addClass,
     removeClass,
@@ -25,16 +25,29 @@ export const tocActiveOffsetRem = 6.25
 function plugin(hook, vm) {
     if (!tocSwitcherOptions.enable) return
 
-    let tocSwitcherOnScroll = null
+    let updateActive
     let ticking = false
     let offset
 
+    function scheduleUpdate() {
+        if (ticking || !updateActive) return
+        ticking = true
+        requestAnimationFrame(() => {
+            ticking = false
+            updateActive?.()
+        })
+    }
+
+    onListen(window, 'scroll', scheduleUpdate)
+    onListen(window, 'hashchange', scheduleUpdate)
+    onListen(window, 'resize', scheduleUpdate)
     observeRem(tocActiveOffsetRem, pixels => {
         offset = pixels
-        tocSwitcherOnScroll?.()
+        scheduleUpdate()
     })
 
     hook.doneEach(function () {
+        updateActive = null
         let tempLocalization = calLocalized(tocSwitcherOptions.localization, undefined)
 
         const sidebarNav = getElByClass(docsifyClasses.sidebarNav)
@@ -64,59 +77,41 @@ function plugin(hook, vm) {
             removeClass(tocBtn, activeBtnClass)
         })
 
-        const headingList = []
-        getAllEls('h1, h2, h3, h4, h5, h6').forEach(h => {
-            const span = getEl('span', h)
-            const text = (span ? span.textContent : h.textContent).trim()
-            if (text) headingList.push({ heading: h, text })
-        })
-
-
+        const root = getElByClass(docsifyClasses.markdownSection)
+        const links = new Map(getAllEls('a[href]', sidebarNav).map(a => [a.hash, a.closest('li')]))
+        const file = vm.route.file.replace(/^\/?/, '#/').replace(/\.md$/, '')
+        const article = links.get('#' + vm.route.path) || links.get(file)
         const items = []
-        getAllEls(`.${docsifyClasses.sidebarNav} a`).forEach(a => {
-            const title = (a.getAttribute('title') || a.textContent || '').trim()
-            if (!title) return
-
-            const match = headingList.find(item => item.text === title)
-            if (!match) return
-
-            const li = a.closest('li')
-            if (!li) return
-
-            items.push({ li, heading: match.heading })
-        })
-
-        if (tocSwitcherOnScroll) {
-            offListen(window, 'scroll', tocSwitcherOnScroll)
-            tocSwitcherOnScroll = null
+        for (const heading of getAllEls('h1, h2, h3, h4, h5, h6', root)) {
+            const anchor = getEl('a[data-id]', heading)
+            const li = links.get(anchor?.hash) || (heading.tagName === 'H1' ? article : null)
+            if (li) items.push({ li, heading })
         }
 
         if (items.length === 0) return
 
-        items.sort((a, b) =>
-            a.heading.compareDocumentPosition(b.heading) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
-
-        const updateActive = () => {
+        const tolerance = getPixel() * 2
+        updateActive = () => {
+            const doc = document.scrollingElement || document.documentElement
+            const atBottom = doc.scrollTop + window.innerHeight >= doc.scrollHeight - tolerance
+            const { topMargin } = window.$docsify
+            const threshold = Math.max(offset, topMargin)
+            const { id } = vm.route.query
             let current = items[0]
             for (const item of items) {
-                if (item.heading.getBoundingClientRect().top > offset) break
-                current = item
+                const top = Math.round(item.heading.getBoundingClientRect().top)
+                if (top > threshold && !atBottom) break
+                if (item.heading.id === id && top >= topMargin - tolerance) {
+                    current = item
+                    break
+                }
+                if (top <= threshold) current = item
             }
 
             items.forEach(it => removeClass(it.li, elementStatus.active))
             if (current) addClass(current.li, elementStatus.active)
         }
 
-        tocSwitcherOnScroll = () => {
-            if (ticking) return
-            ticking = true
-            requestAnimationFrame(() => {
-                updateActive()
-                ticking = false
-            })
-        }
-
-        onListen(window, 'scroll', tocSwitcherOnScroll)
         updateActive()
     })
 }

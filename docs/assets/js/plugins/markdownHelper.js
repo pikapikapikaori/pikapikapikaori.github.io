@@ -1,6 +1,6 @@
 import { isSingleKey } from '../utils/keyboard.js'
 import { calLocalized } from '../utils/localization.js'
-import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
+import { mediaQueries, docsifyClasses, docsifyPluginClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
     observeRem,
@@ -13,6 +13,7 @@ import {
     getData,
     getEl,
     getAllEls,
+    getElById,
     getElByClass
 } from '../utils/dom.js'
 import { hasTocClass, setCardHtmlProcessor, tocPageDivClass } from './tocPage.js'
@@ -133,9 +134,108 @@ function setupLazyMedia(hook) {
     })
 }
 
+function findTabAnchor(root, id) {
+    const buttons = getAllEls(`.${docsifyPluginClasses.tabs} > button[data-tab]`, root)
+    const { slugify } = Docsify
+    slugify.clear()
+    try {
+        return buttons.find(button => slugify(button.textContent) === id)
+    } finally {
+        slugify.clear()
+    }
+}
+
+function setupAnchors(hook, vm) {
+    // Docsify 4 在 doneEach 前就开始滚动。首次加载沿用 history 的处理，只更新导航。
+    const resetEvents = vm.$resetEvents
+    vm.$resetEvents = function (source) {
+        vm.$resetEvents = resetEvents
+        resetEvents.call(vm, source ?? 'history')
+    }
+
+    let renderedPath
+    let pending
+
+    function cancel() {
+        pending?.abort()
+        pending = null
+    }
+
+    function watchInput() {
+        cancel()
+        pending = new AbortController()
+        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+            onListen(window, type, cancel, { capture: true, passive: true, signal: pending.signal })
+        }
+    }
+
+    async function followAnchor(initial) {
+        const route = vm.route
+        const { id } = route.query
+        if (!id || route.path !== renderedPath) return
+
+        const root = getElByClass(docsifyClasses.markdownSection)
+        const heading = getElById(id)
+        if (heading && !initial) return
+        const target = heading || findTabAnchor(root, id)
+        if (!target || !root.contains(target)) return cancel()
+        if (!heading) target.click()
+
+        if (!initial) watchInput()
+        if (!pending) return
+        const { signal } = pending
+        // 浏览器可能在 pageshow 时才恢复历史位置。
+        const restoring = initial && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+        if (restoring && document.readyState !== 'complete') {
+            await new Promise(resolve => onListen(window, 'pageshow', resolve, { once: true, signal }))
+        }
+        await new Promise(requestAnimationFrame)
+        const layout = themeLayoutReady
+        await layout
+        if (signal.aborted) return
+        if (restoring && window.scrollY) return cancel()
+
+        function align() {
+            if (signal.aborted) return
+            if (route !== vm.route || !target.isConnected || layout !== themeLayoutReady) return cancel()
+            const rect = target.getBoundingClientRect()
+            const { topMargin } = window.$docsify
+            if (!heading && rect.top >= topMargin && rect.bottom <= window.innerHeight) return
+            const top = Math.round(window.scrollY + rect.top - topMargin)
+            if (top !== window.scrollY) window.scrollTo({ top, behavior: 'instant' })
+        }
+
+        const observer = new ResizeObserver(align)
+        signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+        observer.observe(root)
+        const cover = getElByClass(docsifyClasses.cover)
+        if (cover) observer.observe(cover)
+        onListen(root, 'animationend', event => {
+            if (event.target.contains(target)) align()
+        }, { signal })
+        document.fonts.ready.then(align)
+    }
+
+    hook.doneEach(function () {
+        const initial = renderedPath === undefined
+        renderedPath = vm.route.path
+        followAnchor(initial)
+    })
+
+    hook.mounted(function () {
+        if (vm.route.query.id) watchInput()
+        onListen(window, 'hashchange', () => followAnchor(false))
+        onListen(document, 'click', event => {
+            if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+            if (event.target.closest('a[href]')?.href === location.href) followAnchor(false)
+        })
+    })
+}
+
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
     setupLazyMedia(hook)
+    setupAnchors(hook, vm)
 
     // Docsify 4 按子串匹配站名链接，切换锚点时也会重写。只暴露一个键，按路由首段取值。
     hook.init(function () {

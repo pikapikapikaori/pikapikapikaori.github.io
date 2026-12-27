@@ -45,7 +45,6 @@
 | homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接 | 4 |
 | indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 2 |
 | light | `index.html` | 根项目的样式、脚本与订阅源 | 19 |
-| light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
-| light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
+| light | `assets/js/config/config.js` | `basePath` | 1 |
 | light | `assets/js/plugins/markdownHelper.js` | 根项目的目录数据、常量、DOM 工具和本地化工具 | 4 |
 | takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |

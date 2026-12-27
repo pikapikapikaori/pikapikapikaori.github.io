@@ -1,6 +1,6 @@
 {
     "version": "1.4.0",
-    "hash": "22ca38bff085fe2a",
+    "hash": "35e86007e46c4fcf",
     "schemaVersion": 2,
     "batches": [
         {
@@ -73,7 +73,7 @@
                 {"path": "assets/js/search.js", "hash": "7aadf1943648282a", "size": 2855},
                 {"path": "assets/js/source-context.js", "hash": "39ac79abed72dd8e", "size": 1106},
                 {"path": "assets/js/source.js", "hash": "608eb1c1c8dcdba7", "size": 4245},
-                {"path": "assets/js/startup.js", "hash": "cacc372f37779654", "size": 6387},
+                {"path": "assets/js/startup.js", "hash": "cd4d983672ff650e", "size": 6379},
                 {"path": "assets/js/storage.js", "hash": "8f438905b531e72a", "size": 51097},
                 {"path": "assets/js/tasks.js", "hash": "893f5d92bf124e9d", "size": 6703},
                 {"path": "assets/js/theme.js", "hash": "cfbcc557c478ca2d", "size": 1269},

@@ -1,6 +1,6 @@
 {
-    "version": "4.13.2",
-    "hash": "7aefcd1e35558304",
+    "version": "4.13.3",
+    "hash": "5420585b08f133b6",
     "schemaVersion": 2,
     "batches": [
         {
@@ -18,7 +18,7 @@
                 {"path": "assets/js/photo-captions.js", "hash": "876cd5432cdbaddf", "size": 1201},
                 {"path": "assets/js/photos.js", "hash": "016bd77468cb7ffe", "size": 798},
                 {"path": "assets/js/site.js", "hash": "46075dcbb333d0e3", "size": 585},
-                {"path": "assets/js/startup.js", "hash": "2c07d7e06b8717aa", "size": 4925},
+                {"path": "assets/js/startup.js", "hash": "17d47f0f4ad10d5b", "size": 4926},
                 {"path": "assets/js/storage.js", "hash": "394f1d51164b557f", "size": 1437},
                 {"path": "assets/js/theme.js", "hash": "2dfef313f93921ff", "size": 2482},
                 {"path": "assets/js/utils.js", "hash": "5b0986761d659dd8", "size": 3164},

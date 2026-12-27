@@ -2,6 +2,10 @@
 
 [English](Deploy.md) | 简体中文
 
+## 部署配置
+
+- 将 [`prebuild.py`](../script/python/prebuild.py) 中的 `domain` 设为主站的完整部署地址，末尾不加 `/`，例如 `domain = 'https://example.com/blog'`。修改后重新运行预构建，更新 Feed 和 Sitemap 中的绝对地址。
+
 ## 中间件职责
 
 - 路径替换

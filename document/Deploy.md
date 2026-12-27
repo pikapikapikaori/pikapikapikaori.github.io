@@ -2,6 +2,10 @@
 
 English | [简体中文](Deploy_zh-cn.md)
 
+## Deployment Configuration
+
+- Set `domain` in [`prebuild.py`](../script/python/prebuild.py) to the main site's public URL without a trailing slash, for example `domain = 'https://example.com/blog'`. Run the prebuild again to update the absolute URLs in the feed and sitemap.
+
 ## Middleware Duties
 
 - Path replacement

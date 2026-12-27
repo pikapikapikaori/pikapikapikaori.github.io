@@ -193,16 +193,6 @@ function setupTocSpy() {
     const fixer = new MutationObserver(() => apply())
     fixer.observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] })
 
-    // 再次点击同一个锚点不会触发 Docsify 的 hashchange。
-    const stopClick = onListen(nav, 'click', event => {
-        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        const link = event.target.closest(`a.${docsifyClasses.sectionLink}`)
-        if (link?.href !== location.href) return
-        const item = items.find(item => item.link === link)
-        if (!item) return
-        const top = item.heading.getBoundingClientRect().top - window.$docsify.topMargin
-        window.scrollBy({ top, behavior: 'smooth' })
-    })
     const stopScroll = onListen(document, 'scroll', onScroll, { capture: true, passive: true })
     const stopHash = onListen(window, 'hashchange', onScroll)
     const stopResize = onListen(window, 'resize', onScroll)
@@ -218,7 +208,6 @@ function setupTocSpy() {
         window.cancelAnimationFrame(frame)
         fixer.disconnect()
         currentLink?.removeAttribute('aria-current')
-        stopClick()
         stopScroll()
         stopHash()
         stopResize()

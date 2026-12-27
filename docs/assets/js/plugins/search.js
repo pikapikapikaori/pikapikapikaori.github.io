@@ -4,6 +4,7 @@ import { article } from '../utils/icons.js'
 import { isEditable, isSingleKey } from '../utils/keyboard.js'
 import { calLocalized, matchesLocalePath } from '../utils/localization.js'
 import { createStorage } from '../utils/storage.js'
+import { unwrapTextAnnotations } from './replaceHtmlAnnotation.js'
 import { hasTocClass } from './tocPage.js'
 import { imageViewerOpenClass } from './viewFullImage.js'
 
@@ -26,33 +27,38 @@ const searchClass = 'search'
 const clearButtonClass = 'clear-button'
 const hideClass = 'hide'
 
-function tokenText(token) {
-    if (token.text) return token.text
-    if (token.type === 'list') return token.raw
-    if (token.type === 'table') {
-        return [token.header, ...token.rows].map(row => row.map(cell => cell.text).join(' | ')).join('\n')
-    }
-    return ''
+function searchText(html) {
+    const content = createEl('template', { html: unwrapTextAnnotations(html) }).content
+    for (const el of getAllEls('script, style, template, [hidden]', content)) el.remove()
+    for (const image of getAllEls('img[alt]', content)) image.replaceWith(image.alt)
+    for (const el of getAllEls('br, td, th', content)) el.after(' ')
+    return content.textContent.replace(/\s+/g, ' ').trim()
 }
 
 function indexPage(router, path, markdown, depth) {
     const sections = []
+    const options = window.marked.getDefaults()
     const { slugify } = Docsify
     slugify.clear()
     try {
-        for (const token of window.marked.lexer(markdown)) {
+        for (const token of window.marked.lexer(markdown, options)) {
+            if (token.type === 'space') continue
+            let html
             if (token.type === 'heading') {
                 const id = token.text.match(/(?:^|\s):id=([^\s]+)/)?.[1]
                 const title = token.text.replace(/(?:<!--\s*)?\{docsify-ignore(?:-all)?\}(?:\s*-->)?/g, '')
                     .replace(/(?:^|\s):[\w-]+(?:=[^\s]+)?/g, '').trim()
                 // 深层标题也会占用同名锚点的序号。
-                const slug = slugify(id || window.marked.parseInline(title))
+                html = window.marked.parseInline(title)
+                const slug = slugify(id || html)
                 if (token.depth <= depth) {
-                    sections.push({ title, href: router.toURL(path, { id: slug }), body: '' })
+                    sections.push({ title: searchText(html), href: router.toURL(path, { id: slug }), body: '' })
                     continue
                 }
+            } else {
+                html = window.marked.parser([token], options)
             }
-            const text = tokenText(token)
+            const text = searchText(html)
             if (!text) continue
             if (!sections.length) sections.push({ title: path.slice(1), href: router.toURL(path), body: '' })
             const section = sections.at(-1)
@@ -82,7 +88,7 @@ function pagePaths(vm, homePath) {
 }
 
 function cacheKey(homePath) {
-    return storagePrefix + 'search:v1:' + homePath + ':' + searchOptions.depth
+    return storagePrefix + 'search:v2:' + homePath + ':' + searchOptions.depth
 }
 
 function cachedPages(storage, key, homePath) {

@@ -168,22 +168,31 @@ function setupAnchors(hook, vm) {
         }
     }
 
-    async function followAnchor(initial) {
+    async function followAnchor(initial, link) {
         const route = vm.route
         const { id } = route.query
         if (!id || route.path !== renderedPath) return
 
         const root = getElByClass(docsifyClasses.markdownSection)
         const heading = getElById(id)
-        if (heading && !initial) return
         const target = heading || findTabAnchor(root, id)
         if (!target || !root.contains(target)) return cancel()
+        if (heading && !initial) {
+            if (hasClass(link, docsifyClasses.sectionLink)) {
+                cancel()
+                const top = heading.getBoundingClientRect().top - window.$docsify.topMargin
+                window.scrollBy({ top, behavior: 'smooth' })
+            }
+            return
+        }
         if (!heading) target.click()
 
         if (!initial) watchInput()
         if (!pending) return
         const { signal } = pending
         const restoring = initial && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+        const position = restoring ? history.state?.articlePosition : null
+        const savedTop = position?.hash === location.hash ? position.top : undefined
         if (restoring && document.readyState !== 'complete') {
             await new Promise(resolve => onListen(window, 'pageshow', resolve, { once: true, signal }))
         }
@@ -191,15 +200,15 @@ function setupAnchors(hook, vm) {
         const layout = themeLayoutReady
         await layout
         if (signal.aborted) return
-        if (restoring && window.scrollY) return cancel()
+        if (restoring && savedTop === undefined && window.scrollY) return cancel()
 
         function align() {
             if (signal.aborted) return
             if (route !== vm.route || !target.isConnected || layout !== themeLayoutReady) return cancel()
             const rect = target.getBoundingClientRect()
             const { topMargin } = window.$docsify
-            if (!heading && rect.top >= topMargin && rect.bottom <= window.innerHeight) return
-            const top = Math.round(window.scrollY + rect.top - topMargin)
+            if (savedTop === undefined && !heading && rect.top >= topMargin && rect.bottom <= window.innerHeight) return
+            const top = savedTop ?? Math.round(window.scrollY + rect.top - topMargin)
             if (top !== window.scrollY) window.scrollTo({ top, behavior: 'instant' })
         }
 
@@ -222,10 +231,19 @@ function setupAnchors(hook, vm) {
 
     hook.mounted(function () {
         if (vm.route.query.id) watchInput()
+        // WebKit may have switched history entries by the time pagehide fires.
+        onListen(window, 'scrollend', () => {
+            if (!vm.route.query.id || vm.route.path !== renderedPath) return
+            const previous = history.state?.articlePosition
+            if (previous?.hash === location.hash && previous.top === window.scrollY) return
+            const articlePosition = { hash: location.hash, top: window.scrollY }
+            history.replaceState({ ...history.state, articlePosition }, '')
+        })
         onListen(window, 'hashchange', () => followAnchor(false))
         onListen(document, 'click', event => {
             if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-            if (event.target.closest('a[href]')?.href === location.href) followAnchor(false)
+            const link = event.target.closest('a[href]')
+            if (link?.href === location.href) followAnchor(false, link)
         })
     })
 }

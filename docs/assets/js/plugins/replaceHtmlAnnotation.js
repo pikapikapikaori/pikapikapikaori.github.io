@@ -19,6 +19,11 @@ export const multiImagesContainerSectionClass = 'multi-images-container-section'
 export const briefCommentsContainerClass = 'brief-comments-container'
 
 const iconLinkKeys = ['github', 'email', 'feed']
+const textAnnotation = /<!--\s*(?:article-info|brief-comments-(?:summary|divider)|footnote-num|toc-card-(?:title|description)|about-page-(?:title|p)|figcaption):([\s\S]*?)-->/g
+
+export function unwrapTextAnnotations(html) {
+    return html.replace(textAnnotation, '$1')
+}
 
 function plugin(hook, vm) {
     if (!htmlReplaceOptions.enable) return

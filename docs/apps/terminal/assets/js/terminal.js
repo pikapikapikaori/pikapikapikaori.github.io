@@ -18,13 +18,11 @@ const promptWidth = fullPrompt.replace(/\x1b\[[\d;]*m/gi, '').length
 const maxCols = term.cols
 const terminalScreen = term.element.querySelector('.xterm-screen')
 
-function fitTerminal() {
+function availableCols() {
     const cellWidth = terminalScreen.getBoundingClientRect().width / term.cols
-    if (!cellWidth) return
+    if (!cellWidth) return term.cols
     const cols = Math.min(maxCols, Math.floor(term.element.getBoundingClientRect().width / cellWidth))
-    if (cols < 2 || cols === term.cols) return
-    term.resize(cols, term.rows)
-    return true
+    return cols < 2 ? term.cols : cols
 }
 
 function getPrompt() {
@@ -54,7 +52,7 @@ function writeWelcome() {
     term.writeln('Welcome to Pikapikapi Blog!')
 }
 
-fitTerminal()
+term.resize(availableCols(), term.rows)
 writeWelcome()
 term.write(getPrompt())
 
@@ -63,40 +61,81 @@ let currentLineIndex = historyLines.length
 let currentLine = ''
 let currentArrowIndex = 0
 let cursorRow = 0
+const graphemes = new Intl.Segmenter()
+const edits = []
+let pending = Promise.resolve()
 
-function clearInput() {
-    term.write((cursorRow ? '\x1b[' + cursorRow + 'F' : '\r') + '\x1b[J')
+function eraseInput() {
+    const reset = (cursorRow ? '\x1b[' + cursorRow + 'F' : '\r') + '\x1b[J'
     cursorRow = 0
+    return reset
 }
 
-function redrawInput() {
-    clearInput()
+function write(text) {
+    return new Promise(resolve => term.write(text, resolve))
+}
+
+function queueEdit(edit) {
+    edits.push(edit)
+    if (edits.length > 1) return
+    pending = pending.then(() => {
+        for (const apply of edits) apply()
+        edits.length = 0
+        return redrawInput()
+    })
+}
+
+async function redrawInput() {
     const prefix = getPrompt()
     const width = prefix === fullPrompt ? promptWidth : prefix.length
-    const capacity = term.rows * term.cols - width - 1
-    const start = Math.max(0, Math.ceil((currentArrowIndex - capacity) / term.cols) * term.cols)
-    const visible = currentLine.slice(start, start + capacity)
-    const end = width + visible.length
-    const caret = width + currentArrowIndex - start
-    cursorRow = Math.floor(caret / term.cols)
-    const rowsUp = Math.floor(end / term.cols) - cursorRow
+    let capacity = term.rows * term.cols - width - 1
+    // Wide characters can occupy two cells and leave a gap at a wrap.
+    if (/[^ -~]/.test(currentLine)) capacity = Math.floor((capacity - term.rows) / 2)
+    let start = Math.max(0, Math.ceil((currentArrowIndex - capacity) / term.cols) * term.cols)
+    const segments = graphemes.segment(currentLine)
+    if (start) {
+        const { index, segment } = segments.containing(start - 1)
+        start = index + segment.length
+    }
+    const end = segments.containing(start + capacity)?.index ?? currentLine.length
+    await write(eraseInput() + prefix + currentLine.slice(start, end) + ' ')
 
-    term.write(prefix + visible + (end % term.cols ? '' : ' '))
-    if (rowsUp) term.write('\x1b[' + rowsUp + 'A')
-    term.write('\x1b[' + (caret % term.cols + 1) + 'G')
+    const buffer = term.buffer.active
+    const last = buffer.baseY + buffer.cursorY
+    let first = last
+    while (first > buffer.baseY && buffer.getLine(first).isWrapped) first--
+    let offset = width + currentArrowIndex - start
+    for (let y = first; y <= last; y++) {
+        const row = buffer.getLine(y)
+        for (let x = 0; x < term.cols; x++) {
+            const chars = row.getCell(x).getChars()
+            if (!chars) continue
+            if (offset <= 0) {
+                cursorRow = y - first
+                const up = y < last ? '\x1b[' + (last - y) + 'A' : ''
+                term.write(up + '\x1b[' + (x + 1) + 'G')
+                return
+            }
+            offset -= chars.length
+        }
+    }
 }
 
-function resizeTerminal() {
-    if (!fitTerminal()) return
+async function resizeTerminal() {
+    const cols = availableCols()
+    if (cols === term.cols) return
+    await write(eraseInput())
+    term.resize(cols, term.rows)
     if (historyLines.length === 1) {
         term.reset()
-        cursorRow = 0
         writeWelcome()
     }
-    redrawInput()
+    return redrawInput()
 }
 
-new ResizeObserver(() => term.write('', resizeTerminal)).observe(term.element)
+new ResizeObserver(() => {
+    pending = pending.then(resizeTerminal)
+}).observe(term.element)
 
 let judgeInput = function (input) {
     let inputContents = input.split(' ')
@@ -149,44 +188,55 @@ term.attachCustomKeyEventHandler(event => {
     return !exit
 })
 
-term.onKey(({ key, domEvent }) => {
-    switch (domEvent.key) {
+function editInput(key) {
+    switch (key) {
         case 'Enter':
             if (!currentLine) return
-            clearInput()
-            term.write(getPrompt() + currentLine)
+            term.write(eraseInput() + getPrompt() + currentLine)
             historyLines.push(currentLine)
             judgeInput(currentLine)
             currentLine = ''
             currentLineIndex = historyLines.length
             currentArrowIndex = 0
-            term.write('\r\n' + getPrompt())
+            term.write('\r\n')
             return
         case 'Backspace':
+        case 'ArrowLeft': {
             if (!currentArrowIndex) return
-            currentLine = currentLine.slice(0, currentArrowIndex - 1) + currentLine.slice(currentArrowIndex)
-            currentArrowIndex--
+            const prev = graphemes.segment(currentLine).containing(currentArrowIndex - 1).index
+            if (key === 'Backspace') currentLine = currentLine.slice(0, prev) + currentLine.slice(currentArrowIndex)
+            currentArrowIndex = prev
             break
-        case 'ArrowLeft':
-            if (!currentArrowIndex) return
-            currentArrowIndex--
-            break
-        case 'ArrowRight':
+        }
+        case 'ArrowRight': {
             if (currentArrowIndex === currentLine.length) return
-            currentArrowIndex++
+            const { index, segment } = graphemes.segment(currentLine).containing(currentArrowIndex)
+            currentArrowIndex = index + segment.length
             break
+        }
         case 'ArrowUp':
         case 'ArrowDown':
-            const next = currentLineIndex + (domEvent.key === 'ArrowUp' ? -1 : 1)
+            const next = currentLineIndex + (key === 'ArrowUp' ? -1 : 1)
             if (next < 0 || next > historyLines.length) return
             currentLineIndex = next
             currentLine = historyLines[next] || ''
             currentArrowIndex = currentLine.length
             break
         default:
-            if (/[\x00-\x1f\x7f]/.test(key)) return
-            currentLine = currentLine.slice(0, currentArrowIndex) + key + currentLine.slice(currentArrowIndex)
-            currentArrowIndex += key.length
+            return
     }
-    redrawInput()
+}
+
+term.onKey(({ domEvent }) => {
+    const { key } = domEvent
+    if (key === 'Enter' || key === 'Backspace' || key.startsWith('Arrow')) queueEdit(() => editInput(key))
+})
+
+term.onData(data => {
+    if (data.length > 1) data = data.replace(/^[\r\n]+|[\r\n]+$/g, '').replace(/[\r\n\t]+/g, ' ')
+    if (!data || /[\x00-\x1f\x7f-\x9f]/.test(data)) return
+    queueEdit(() => {
+        currentLine = currentLine.slice(0, currentArrowIndex) + data + currentLine.slice(currentArrowIndex)
+        currentArrowIndex += data.length
+    })
 })

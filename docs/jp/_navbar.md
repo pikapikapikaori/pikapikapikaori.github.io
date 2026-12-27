@@ -2,6 +2,6 @@
 - [随想](/jp/writings/)
 - [アーカイブ](/jp/archive/)
 - <!-- svg:article.translation --> 言語
-  - [🇨🇳 简体中文](/)
-  - [🇯🇵 日本語](/jp/)
+  - [🇨🇳 简体中文](/zh-cn/)
+  - [🇯🇵 日本語](/jp/ ':class=is-current')
   - [🇺🇸 English (US)](/en-us/)

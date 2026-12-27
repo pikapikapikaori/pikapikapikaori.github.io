@@ -4,7 +4,7 @@
     window.$docsify = {
         name: 'ピカピカピ',
         repo: '',
-        coverpage: i18n.localePath.localePrefixes,
+        coverpage: i18n.localePath.coverPaths,
         loadNavbar: true,
         loadSidebar: true,
         subMaxLevel: 3,
@@ -12,19 +12,15 @@
         themeColor: '#c7a2ec',
 
         alias: {
-            '/.*_navbar\\.md$': function (path) {
-                const locale = i18n.localePath.locales.find(l => path.includes(l))
-                return locale ? '/' + locale + '/_navbar.md' : '/_navbar.md'
-            }
+            '/': i18n.localePath.homePath.default,
+            '/_coverpage(?:\\.md)?': i18n.localePath.homePath.default + '_coverpage.md',
+            '/_sidebar\\.md': i18n.localePath.homePath.default + '_sidebar.md',
+            '/_navbar\\.md': i18n.localePath.homePath.default + '_navbar.md',
+            '(/[^/]+/)(?:.*/)?_navbar\\.md': (_, prefix) =>
+                (i18n.localePath.homePath[prefix] || i18n.localePath.homePath.default) + '_navbar.md'
         },
-
         nameLink: i18n.docsify.nameLink,
-
-        notFoundPage: {
-            '/jp': 'jp/404/_404.md',
-            '/en-us': 'en-us/404/_404.md',
-            '/': '404/_404.md'
-        },
+        notFoundPage: i18n.docsify.notFoundPage,
 
         // tab
         tabs: {
@@ -35,29 +31,35 @@
             tabHeadings: true
         },
 
-        // 脚注
-        loadFooter: true,
+        // 自用插件
+        // 文章页脚
+        articleFooter: {
+            enable: true,
+            localization: {
+                homePath: i18n.localePath.homePath
+            }
+        },
 
         // 全局搜索
         search: {
+            enable: true,
             paths: 'auto',
             depth: 4,
-            placeholder: i18n.search.placeholder,
-            noData: i18n.search.noData,
-            hideOtherSidebarContent: true,
-            pathNamespaces: i18n.localePath.pathNamespaces,
+            localization: {
+                ...i18n.search,
+                homePath: i18n.localePath.homePath
+            },
+            hideOtherSidebarContent: true
         },
 
         // 翻页
         pagination: {
-            previousText: i18n.pagination.previousText,
-            nextText: i18n.pagination.nextText,
+            enable: true,
+            localization: i18n.pagination,
             crossChapter: false,
             crossChapterText: false,
         },
 
-
-        // 自用插件
         // 添加评论与页脚
         commentWithFooter: {
             enable: true,
@@ -70,10 +72,14 @@
                 quotePreviewLength: 80,
                 maxCommentLength: 240,
                 contentPreviewLines: 6,
-                dateFormat: i18n.dateFormat,
+                dateFormat: i18n.common.dateFormats,
                 localization: i18n.commentWithFooter.commentConfig,
             },
             gitalkConfig: {
+                localization: {
+                    ...i18n.commentWithFooter.gitalkConfig,
+                    homePath: i18n.localePath.homePath
+                },
                 clientID: 'github-app-client-id',
                 clientSecret: 'github-app-secret',
                 proxy: '/_cross_origin?identity=main&url=https://github.com/login/oauth/access_token',
@@ -98,14 +104,16 @@
         tocPage: {
             enable: true,
             recentAmount: 8,
-            localization: i18n.tocPage,
+            localization: {
+                ...i18n.tocPage,
+                homePath: i18n.localePath.homePath
+            },
             renderStyle: 'card',
-            dateFormat: i18n.dateFormat,
+            dateFormat: i18n.common.dateFormats,
             columns: 2,
             narrowColumns: 1,
             defaultImg: 'assets/resources/img/default/picture-2.gif',
-            localPath: i18n.localePath.locales,
-            coverPath: i18n.localePath.localePrefixes
+            coverPath: i18n.localePath.coverPaths
         },
 
         // 添加动态封面
@@ -121,20 +129,27 @@
         // 添加 breadcrumb 头
         breadcrumb: {
             enable: true,
-            localization: i18n.localePath.locales
+            localization: {
+                homePath: i18n.localePath.homePath
+            }
         },
 
         // 修改 docsify 与插件原生样式
         markdownHelper: {
             enable: true,
             highlightNavMenuCurrent: false,
-            localization: i18n.markdownHelper
+            localization: {
+                ...i18n.markdownHelper,
+                lang: i18n.common.lang
+            }
         },
 
         // 更改 html lang 信息
         htmlLang: {
             enable: true,
-            localization: i18n.htmlLang
+            localization: {
+                lang: i18n.common.lang
+            }
         },
 
         // 视频播放器
@@ -425,7 +440,7 @@
                 {
                     type: 'inline',
                     tag: 'toc-card-img',
-                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" ',
+                    startHtml: '<div class="toc-page-display-title-img"><img class="ignore-view-full-image-img" aria-hidden="true" ',
                     endHtml: '></center></div>'
                 },
                 {
@@ -610,7 +625,7 @@
         // 添加文章日期
         articleDate: {
             enable: true,
-            dateFormat: i18n.dateFormat
+            dateFormat: i18n.common.dateFormats
         },
 
         // 添加链接标记样式

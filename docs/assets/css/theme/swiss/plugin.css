@@ -546,7 +546,7 @@ html .fade-edge {
 
 /* --- markdownHelper --- */
 /* Cover */
-html section.cover .cover-page-scroll-down-chevron-div {
+html section.cover p:has(> a.cover-page-scroll-down-chevron) {
     display: none;
 }
 

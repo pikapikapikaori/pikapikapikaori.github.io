@@ -562,7 +562,7 @@ function plugin(hook, vm) {
     }
 
     function updateImageLabels(root) {
-        for (const image of getAllEls('img[alt]', root)) {
+        for (const image of getAllEls('img[alt]:not([aria-hidden="true"])', root)) {
             const parent = isInteractiveImage(image)
             const label = parent?.title && parent.getAttribute('aria-label') ? null : image.alt
             setAttrs(image, { title: label, 'aria-label': label })

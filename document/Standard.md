@@ -120,14 +120,11 @@ Dates in project data files are stored as UTC+8.
 | --- | --- | --- | --- |
 | Images | Add | Add | Add |
 | Videos and iframes | — | Add | Add |
-| Links without text | — | Add | Add |
-| Image links and image buttons | — | Add | Add |
-| Buttons without text | — | Add | Add |
-| Links and buttons with text | — | Omit | Omit |
-| Input fields | — | Add | Add |
+| Links without text (such as image links), cards without text, and controls without text (such as buttons, input fields and checkboxes) | — | Add | Add |
+| Links with text, cards with text, and controls with text | — | Omit | Omit |
 | Mermaid diagrams | — | Use SVG `<title>` | Use `aria-labelledby` |
 
-Every `<img>` needs nonempty `alt` text. When the enclosing link or button already has `title` and `aria-label`, add only `alt` to the image. Keep these attributes identical on each element and update them together when the language, content, or action changes.
+Every `<img>` needs nonempty `alt` text. When the enclosing link or button already has `title` and `aria-label`, add only `alt` to the image. Keep these attributes identical on each element and update them together when the language, content, or action changes. When a link, card or similar element contains both text and an `<img>`, set `aria-hidden="true"` on the image and omit its `title` and `aria-label`.
 
 Treat buttons that use letters or symbols as icons (such as `B`, `h1`, `文`, and `Ă`) as buttons without text. The same rule applies to buttons that contain only numbers, symbols, or a combination of the two.
 
@@ -149,7 +146,7 @@ Define the diagram title and description with `accTitle` and `accDescr` so Merma
 ### Writing a New Article
 
 1. Add a link in `_sidebar.md` in the same directory. The path is based on the path of `index.html` (`docs`).
-2. Add the following content in `config/tocdata.json.js`:
+2. Add an entry to [tocdata.json.js](../docs/assets/js/config/tocdata.json.js).
 
     ```javascript
     {
@@ -166,32 +163,19 @@ Define the diagram title and description with `accTitle` and `accDescr` so Merma
     `cover` is optional. `href` links to the article and `baseUrl` identifies its parent directory; both paths are relative to `index.html`. Set `type` to `content` for an article or `intro` for an introduction page.
 3. [Optional] In the `_media/` folder in the same directory, create a corresponding folder to store resource files. Follow [Links in Articles](#links-in-articles) when referencing them.
 4. [Optional] Create a comment section.
+    - For built-in comments, mirror the article path under `docs/data/comments/content/<lang>/`.
+    - Set up an external comment system.
 
 ### Editing an Article
 
-1. Modify the corresponding `editedTime` field in `config/tocdata.json.js`.
+1. Modify the corresponding `editedTime` field in [tocdata.json.js](../docs/assets/js/config/tocdata.json.js).
 
 ### Archiving an Article / Modifying an Article Path / Renaming an Article
 
 1. Move the corresponding `.md` file and the folder storing resource files in `_media`.
-2. Modify the corresponding `cover`, `href`, and `baseUrl` fields in `config/tocdata.json.js`.
+2. Modify the corresponding `cover`, `href`, and `baseUrl` fields in [tocdata.json.js](../docs/assets/js/config/tocdata.json.js).
 3. Modify the link in the corresponding `_sidebar.md`.
 4. Modify the corresponding links in all other articles that reference this article.
 5. Move the corresponding comment JSON to the new article path. If Gitalk is selected instead, update its Issue Tag link.
 
 **Note**: When an article and its resource folder move together, relative image paths remain unchanged. Update file links written relative to `index.html`.
-
-## Cross-Project References
-
-| Project | File | Content | Count |
-| --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | Photographs, article links and covers | 33 |
-| homepage | `assets/js/i18n.js` | Feed link, blog root link for each language | 4 |
-| indexpage | `data/apps.json` | Blog root link, homepage address | 2 |
-| light | `index.html` | Styles, scripts, and feed from the root project | 18 |
-| light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
-| light | `assets/js/plugins/fixUrl.js` | Shared DOM utilities from the root project | 1 |
-| light | `assets/js/plugins/markdownHelper.js` | Table of contents data, constants, DOM and localization utilities from the root project | 4 |
-| takeout | `assets/resources/meta/default-source.json` | Default archives in the root project | 2 |
-
-These addresses are stored as page-relative paths; see [Deployment](Deploy.md#middleware-duties) for how they are replaced.

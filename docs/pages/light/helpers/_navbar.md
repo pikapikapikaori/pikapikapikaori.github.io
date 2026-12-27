@@ -1,6 +1,0 @@
-- [博客](/)
-- [关于](/About)
-- <!-- svg:article.translation --> 语言
-  - [🇨🇳 简体中文](/)
-  - [🇯🇵 日本語](/jp/)
-  - [🇺🇸 English (US)](/en-us/)

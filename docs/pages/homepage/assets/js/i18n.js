@@ -2,47 +2,35 @@
     'use strict'
 
     const App = window.App = window.App || {}
-    const I = App.i18n = {}
+    const i18n = App.i18n = {}
 
-    const STORAGE = App.storage
-    const LANG_NAME = STORAGE.NAMES.lang
+    const storage = App.storage
+    const langName = storage.names.lang
 
-    const LANGUAGES = [
-        { key: 'zh-Hans', htmlLang: 'zh-Hans', label: '中文' },
-        { key: 'en', htmlLang: 'en', label: 'English' },
-        { key: 'ja', htmlLang: 'ja', label: '日本語' }
+    const languages = [
+        { key: 'zh-cn', htmlLang: 'zh-Hans', label: '中文' },
+        { key: 'en-us', htmlLang: 'en', label: 'English' },
+        { key: 'jp', htmlLang: 'ja', label: '日本語' }
     ]
 
-    const ALIASES = {
-        'zh-Hant': 'zh-Hans'
+    const aliases = {
+        'zh-Hant': 'zh-cn'
     }
 
-    const DEFAULT_LANG = 'zh-Hans'
+    const defaultLang = 'zh-cn'
 
-    const DETECT_SCRIPTS = {
-        kana: /[\u3040-\u30FF\uFF65-\uFF9F]/g,
-        han: /[\u4E00-\u9FFF]/g,
-        latin: /[A-Za-z]/g
-    }
+    const photoCaptionPrefix = 'photo.caption.'
 
-    const DETECT_RULES = [
-        { lang: 'ja', script: 'kana', min: 3, ratio: 0.15, ratioWith: 'han' },
-        { lang: 'zh-Hans', script: 'han', min: 1 },
-        { lang: 'en', script: 'latin', min: 1 }
-    ]
+    const supportedLanguages = languages.map(function (lang) { return lang.key })
+    const htmlLang = {}
+    const labels = {}
 
-    const PHOTO_CAPTION_PREFIX = 'photo.caption.'
-
-    const SUPPORTED = LANGUAGES.map(function (lang) { return lang.key })
-    const HTML_LANG = {}
-    const LABELS = {}
-
-    LANGUAGES.forEach(function (lang) {
-        HTML_LANG[lang.key] = lang.htmlLang || lang.key
-        LABELS[lang.key] = lang.label
+    languages.forEach(function (lang) {
+        htmlLang[lang.key] = lang.htmlLang || lang.key
+        labels[lang.key] = lang.label
     })
 
-    const COMMON = {
+    const common = {
         'meta.title': 'ピカピカピ',
         'common.motto': 'Mihi vivam quod superest aevi, si quid superesse volunt di.',
         'common.layout.brand': 'Brand',
@@ -52,8 +40,8 @@
         'common.feed.href': '../../assets/resources/meta/feed.atom'
     }
 
-    const DICT = {
-        'zh-Hans': {
+    const translations = {
+        'zh-cn': {
             'meta.description': 'Don\'t worry, be happy.',
             'control.language': '语言',
             'control.language.unselected': '未选择语言',
@@ -88,7 +76,7 @@
             'common.carousel.next': '下一篇',
             'common.carousel.label': '文章',
             'common.main.aria': '个人主页',
-            'common.blog.href': '../../#/',
+            'common.blog.href': '../../#/zh-cn/',
             'photography.links.aria': '站点链接',
             'common.flip.open': '点击翻转查看详情',
             'common.flip.pin': '点击保持详情展开',
@@ -106,7 +94,7 @@
             'common.scroll': '继续'
         },
 
-        en: {
+        'en-us': {
             'meta.description': 'Don\'t worry, be happy.',
             'control.language': 'Language',
             'control.language.unselected': 'No language selected',
@@ -153,7 +141,7 @@
             'common.scroll': 'Continue'
         },
 
-        ja: {
+        'jp': {
             'meta.description': 'Don\'t worry, be happy.',
             'control.language': '言語',
             'control.language.unselected': '言語未選択',
@@ -206,17 +194,17 @@
     const listeners = []
 
     function normalize(lang) {
-        if (ALIASES[lang]) return ALIASES[lang]
-        return SUPPORTED.indexOf(lang) === -1 ? null : lang
+        if (aliases[lang]) return aliases[lang]
+        return supportedLanguages.indexOf(lang) === -1 ? null : lang
     }
 
     function guess() {
         const nav = (navigator.language || 'en').toLowerCase()
 
-        if (nav.indexOf('zh') === 0) return 'zh-Hans'
-        if (nav.indexOf('ja') === 0) return 'ja'
+        if (nav.indexOf('zh') === 0) return 'zh-cn'
+        if (nav.indexOf('ja') === 0) return 'jp'
 
-        return 'en'
+        return 'en-us'
     }
 
     function readUrlLang() {
@@ -240,16 +228,16 @@
         const fromUrl = readUrlLang()
 
         if (fromUrl) {
-            STORAGE.set(LANG_NAME, fromUrl)
+            storage.set(langName, fromUrl)
             return fromUrl
         }
 
-        return normalize(STORAGE.get(LANG_NAME)) || guess()
+        return normalize(storage.get(langName)) || guess()
     }
 
     function text(dict, key) {
         if (dict[key] != null) return dict[key]
-        return COMMON[key]
+        return common[key]
     }
 
     function copyrightYears() {
@@ -288,10 +276,10 @@
     function render() {
         if (!current) return
 
-        const dict = DICT[current]
+        const dict = translations[current]
         const root = document.documentElement
 
-        root.lang = HTML_LANG[current] || current
+        root.lang = htmlLang[current] || current
         root.setAttribute('data-lang', current)
 
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -329,11 +317,11 @@
     }
 
     function apply(lang, initial) {
-        current = normalize(lang) || 'en'
+        current = normalize(lang) || defaultLang
 
         render()
         syncUrl(current)
-        STORAGE.set(LANG_NAME, current)
+        storage.set(langName, current)
 
         if (!initial) App.utils.scrollToTopInstant()
 
@@ -342,34 +330,34 @@
         })
     }
 
-    I.init = function () {
+    i18n.init = function () {
         apply(resolveLang(), true)
     }
 
-    I.set = apply
-    I.get = function () { return current }
-    I.refresh = render
-    I.t = function (key) {
-        const value = DICT[current] ? text(DICT[current], key) : undefined
+    i18n.set = apply
+    i18n.get = function () { return current }
+    i18n.refresh = render
+    i18n.t = function (key) {
+        const value = translations[current] ? text(translations[current], key) : undefined
 
         if (value != null) return value
 
         const table = App.photoCaptions && App.photoCaptions[current]
-        if (table && key.indexOf(PHOTO_CAPTION_PREFIX) === 0) {
-            return table[key.slice(PHOTO_CAPTION_PREFIX.length)]
+        if (table && key.indexOf(photoCaptionPrefix) === 0) {
+            return table[key.slice(photoCaptionPrefix.length)]
         }
 
         return value
     }
-    I.list = function (key) {
-        const value = DICT[current] ? DICT[current][key] : null
+    i18n.list = function (key) {
+        const value = translations[current] ? translations[current][key] : null
         return Array.isArray(value) ? value : null
     }
-    I.mergedList = function (key) {
+    i18n.mergedList = function (key) {
         const values = []
 
-        SUPPORTED.forEach(function (lang) {
-            const value = DICT[lang] ? DICT[lang][key] : null
+        supportedLanguages.forEach(function (lang) {
+            const value = translations[lang] ? translations[lang][key] : null
 
             if (Array.isArray(value)) values.push.apply(values, value)
             else if (value != null) values.push(value)
@@ -377,34 +365,10 @@
 
         return values
     }
-    I.defaultLang = DEFAULT_LANG
-    I.detectLang = function (text, sampleLen) {
-        const sample = String(text || '').slice(0, sampleLen)
-        const counts = {}
-
-        Object.keys(DETECT_SCRIPTS).forEach(function (script) {
-            counts[script] = (sample.match(DETECT_SCRIPTS[script]) || []).length
-        })
-
-        for (let i = 0; i < DETECT_RULES.length; i++) {
-            const rule = DETECT_RULES[i]
-            const count = counts[rule.script]
-
-            if (count < rule.min) continue
-
-            if (rule.ratio != null) {
-                const total = count + (counts[rule.ratioWith] || 0)
-                if (count / total < rule.ratio) continue
-            }
-
-            return rule.lang
-        }
-
-        return null
-    }
-    I.languages = SUPPORTED.slice()
-    I.label = function (lang) { return LABELS[lang] || lang }
-    I.onChange = function (fn) {
+    i18n.defaultLang = defaultLang
+    i18n.languages = supportedLanguages.slice()
+    i18n.label = function (lang) { return labels[lang] || lang }
+    i18n.onChange = function (fn) {
         listeners.push(fn)
 
         return function () {

@@ -48,6 +48,10 @@ export function matchesLocalePath(href, rule) {
     return ruleSegments.every((segment, index) => segment === pathSegments[index])
 }
 
+export function calLocalizedPath(path, homePath) {
+    return path === '/' ? homePath : path
+}
+
 export function calLocalized(localization, href) {
     const currentHref =
         href || (typeof location !== 'undefined' ? location.href : '')

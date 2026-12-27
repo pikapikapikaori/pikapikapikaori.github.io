@@ -203,6 +203,7 @@
 
     --global-focus-outline: var(--global-border-strong);
     --global-focus-outline-width: var(--global-border-strong-width);
+    --global-focus-outline-color-rest: transparent;
     --global-focus-outline-color: var(--global-theme-color-ultra-strong);
     --global-focus-outline-offset: var(--global-outline-offset);
 
@@ -261,6 +262,13 @@
     --global-link-decoration-rest: transparent;
     --global-link-decoration-hover: var(--global-accent-level-3);
     --global-link-decoration-active: var(--global-accent-level-4);
+
+    --global-composite-link-opacity-rest: var(--global-opacity-very-weak);
+    --global-composite-link-opacity-notice-rest: var(--global-opacity-full);
+    --global-composite-link-opacity-hover: var(--global-opacity-full);
+    --global-composite-link-secondary-opacity-rest: var(--global-opacity-very-weak);
+    --global-composite-link-secondary-opacity-notice-rest: var(--global-opacity-normal);
+    --global-composite-link-secondary-opacity-hover: var(--global-opacity-normal);
 
     --global-icon-link-scale-hover: var(--global-transform-ratio-small);
     --global-icon-link-scale-press: var(--global-transform-ratio-big);

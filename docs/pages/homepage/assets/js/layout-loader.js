@@ -2,12 +2,12 @@
     'use strict'
 
     const App = window.App = window.App || {}
-    const L = App.layouts = {}
+    const layouts = App.layouts = {}
 
-    const STORAGE = App.storage
-    const LAYOUT_NAME = STORAGE.NAMES.layout
-    const ROOT_ID = 'layoutRoot'
-    const FILES = {
+    const storage = App.storage
+    const layoutName = storage.names.layout
+    const rootId = 'layoutRoot'
+    const files = {
         html: 'html/index.html',
         css: 'css/main.css',
         js: 'js/main.js'
@@ -51,15 +51,15 @@
         if (link && link.parentNode) link.parentNode.removeChild(link)
     }
 
-    L.initId = function () {
-        return normalize(STORAGE.get(LAYOUT_NAME)) || normalize(App.config.defaultLayout) || App.config.layouts[0]
+    layouts.initId = function () {
+        return normalize(storage.get(layoutName)) || normalize(App.config.defaultLayout) || App.config.layouts[0]
     }
 
-    L.currentId = function () {
+    layouts.currentId = function () {
         return current ? current.id : null
     }
 
-    L.onChange = function (fn) {
+    layouts.onChange = function (fn) {
         listeners.push(fn)
 
         return function () {
@@ -70,7 +70,7 @@
 
     function notify() {
         listeners.slice().forEach(function (fn) {
-            try { fn(L.currentId()) } catch {}
+            try { fn(layouts.currentId()) } catch {}
         })
     }
 
@@ -112,11 +112,11 @@
         return handle
     }
 
-    L.load = function (id) {
+    layouts.load = function (id) {
         id = normalize(id)
 
         if (!id) {
-            return Promise.resolve({ id: L.currentId(), ok: false })
+            return Promise.resolve({ id: layouts.currentId(), ok: false })
         }
 
         const request = ++requestSeq
@@ -124,15 +124,15 @@
             return Promise.resolve({ id: id, ok: true, same: true })
         }
 
-        const root = document.getElementById(ROOT_ID)
+        const root = document.getElementById(rootId)
 
         if (!root) {
-            return Promise.resolve({ id: L.currentId(), ok: false })
+            return Promise.resolve({ id: layouts.currentId(), ok: false })
         }
 
         let cancelled = false
         let newLink = null
-        let jsUrl = layoutUrl(id, FILES.js)
+        let jsUrl = layoutUrl(id, files.js)
 
         if (retryImports[id]) jsUrl += '?retry=' + retryImports[id]
 
@@ -143,8 +143,8 @@
         }
 
         return Promise.all([
-            fetchHtml(layoutUrl(id, FILES.html)),
-            loadCss(layoutUrl(id, FILES.css)).then(function (link) {
+            fetchHtml(layoutUrl(id, files.html)),
+            loadCss(layoutUrl(id, files.css)).then(function (link) {
                 newLink = link
                 if (cancelled) removeLink(link)
                 return link
@@ -158,7 +158,7 @@
 
             if (request !== requestSeq) {
                 releaseNewLink()
-                return { id: L.currentId(), ok: false, stale: true }
+                return { id: layouts.currentId(), ok: false, stale: true }
             }
 
             if (!instance || typeof instance.mount !== 'function') {
@@ -205,7 +205,7 @@
                     renderFallback(root)
                 }
 
-                return { id: L.currentId(), ok: false, error: err }
+                return { id: layouts.currentId(), ok: false, error: err }
             }
 
             if (previous) removeLink(previous.link)
@@ -225,13 +225,13 @@
                 if (!current) renderFallback(root)
             }
 
-            return { id: L.currentId(), ok: false, error: err }
+            return { id: layouts.currentId(), ok: false, error: err }
         })
     }
 
-    L.select = function (id) {
-        return L.load(id).then(function (result) {
-            if (result.ok) STORAGE.set(LAYOUT_NAME, result.id)
+    layouts.select = function (id) {
+        return layouts.load(id).then(function (result) {
+            if (result.ok) storage.set(layoutName, result.id)
             return result
         })
     }

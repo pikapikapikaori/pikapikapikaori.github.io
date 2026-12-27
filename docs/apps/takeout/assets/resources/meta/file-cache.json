@@ -1,6 +1,6 @@
 {
     "version": "1.4.0",
-    "hash": "8604a20290d49b09",
+    "hash": "22ca38bff085fe2a",
     "schemaVersion": 2,
     "batches": [
         {
@@ -89,7 +89,7 @@
                 {"path": "assets/js/ui/users.js", "hash": "dcbd05c75a0813f6", "size": 6009},
                 {"path": "assets/js/worker/messages.js", "hash": "d944f117745b930e", "size": 1142},
                 {"path": "assets/js/zip.js", "hash": "ef973e8aa6957dd1", "size": 7337},
-                {"path": "assets/resources/meta/default-source.json", "hash": "ce0625be99d7037b", "size": 277},
+                {"path": "assets/resources/meta/default-source.json", "hash": "e01e8a0181eac4e1", "size": 289},
                 {"path": "assets/resources/meta/manifest.json", "hash": "8cf9b6ac6166047a", "size": 732},
                 {"path": "data/bgm-data/episodes/manifest.json", "hash": "ff8bfb0b3f68f41f", "size": 8486},
                 {"path": "data/bgm-data/subjects/manifest.json", "hash": "0ed2bc98fbd1d32f", "size": 19339},

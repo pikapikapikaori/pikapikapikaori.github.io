@@ -120,14 +120,11 @@ bash script/blog.sh help
 | --- | --- | --- | --- |
 | 图片 | 加 | 加 | 加 |
 | 视频、iframe | — | 加 | 加 |
-| 无文字链接 | — | 加 | 加 |
-| 图片链接、图片按钮 | — | 加 | 加 |
-| 无文字按钮 | — | 加 | 加 |
-| 有文字链接、按钮 | — | 不加 | 不加 |
-| 输入框 | — | 加 | 加 |
+| 无文字链接（图片链接等）、无文字卡片、无文字控件（按钮、输入框、勾选框等） | — | 加 | 加 |
+| 有文字链接、有文字卡片、有文字控件 | — | 不加 | 不加 |
 | Mermaid 图表 | — | 使用 SVG `<title>` | 使用 `aria-labelledby` |
 
-每个 `<img>` 都要有非空的 `alt`。图片所属的链接或按钮已有 `title` 和 `aria-label` 时，图片自身只添加 `alt`。同一元素的这些属性值应保持一致，并随语言、内容和操作状态同步更新。
+每个 `<img>` 都要有非空的 `alt`。图片所属的链接或按钮已有 `title` 和 `aria-label` 时，图片自身只添加 `alt`。同一元素的这些属性值应保持一致，并随语言、内容和操作状态同步更新。有文字的链接、卡片等内部包含 `<img>` 时，应给图片加上 `aria-hidden="true"`，并省略图片的 `title` 和 `aria-label`。
 
 用字母或符号表示功能的按钮（如 `B`、`h1`、`文`、`Ă`）按无文字按钮处理。仅含数字、符号或两者组合的按钮也视作无文字按钮。
 
@@ -149,7 +146,7 @@ Mermaid 图表使用 `accTitle` 和 `accDescr` 定义标题及描述，由 Merma
 ### 写新的文章
 
 1. 同目录内 `_sidebar.md` 内添加链接，路径基于 `index.html` 的路径（`docs`）。
-2. `config/tocdata.json.js` 内添加以下内容：
+2. 在 [tocdata.json.js](../docs/assets/js/config/tocdata.json.js) 中添加条目。
 
     ```javascript
     {
@@ -166,32 +163,19 @@ Mermaid 图表使用 `accTitle` 和 `accDescr` 定义标题及描述，由 Merma
     `cover` 为选填字段。`href` 指向文章，`baseUrl` 标识其所属父目录，两个路径均相对于 `index.html`。文章的 `type` 为 `content`，介绍页为 `intro`。
 3. 【可选】在同目录内的 `_media/` 文件夹内创建对应文件夹，存放资源文件。引用方式遵循[文章内链接](#文章内链接)。
 4. 【可选】创建评论区。
+    - 内置评论放在 `docs/data/comments/content/<lang>/` 下，沿用文章的目录结构。
+    - 创建其他外部评论区。
 
 ### 编辑文章
 
-1. 修改 `config/tocdata.json.js` 内对应的 `editedTime` 字段。
+1. 修改 [tocdata.json.js](../docs/assets/js/config/tocdata.json.js) 内对应的 `editedTime` 字段。
 
 ### 归档文章 / 修改文章路径 / 重命名文章
 
 1. 移动对应的 `.md` 文件与 `_media` 内资源文件存放的文件夹。
-2. 修改 `config/tocdata.json.js` 内对应的 `cover`、`href` 与 `baseUrl` 字段。
+2. 修改 [tocdata.json.js](../docs/assets/js/config/tocdata.json.js) 内对应的 `cover`、`href` 与 `baseUrl` 字段。
 3. 修改对应 `_sidebar.md` 内的链接。
 4. 修改其他引用该文章的全部文章中的对应链接。
 5. 将对应评论 JSON 移到新文章路径；若选用 Gitalk，则修改对应 Issue Tag 的链接。
 
 **注意**：文章与资源文件夹一起移动时，图片的相对路径不变。相对于 `index.html` 的文件链接需要同步更新。
-
-## 跨项目引用
-
-| 项目 | 文件 | 内容 | 条数 |
-| --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | 摄影图、文章链接和封面 | 33 |
-| homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接 | 4 |
-| indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 2 |
-| light | `index.html` | 根项目的样式、脚本与订阅源 | 18 |
-| light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
-| light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
-| light | `assets/js/plugins/markdownHelper.js` | 根项目的目录数据、常量、DOM 工具和本地化工具 | 4 |
-| takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |
-
-这些地址按页面相对写法保存，替换方式见[部署说明](Deploy_zh-cn.md#中间件职责)。

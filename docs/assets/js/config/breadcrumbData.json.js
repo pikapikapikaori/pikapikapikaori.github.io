@@ -3,43 +3,43 @@ export default [
             zh-cn pages
     ========================= */
     {
-        'path': '/',
+        'path': '/zh-cn/',
         'name': '首页'
     },
     {
-        'path': '/writings/',
+        'path': '/zh-cn/writings/',
         'name': '随笔'
     },
     {
-        'path': '/archive/',
+        'path': '/zh-cn/archive/',
         'name': '存档'
     },
     {
-        'path': '/archive/ACGN/',
+        'path': '/zh-cn/archive/ACGN/',
         'name': '画像｜动画游戏'
     },
     {
-        'path': '/archive/Film/',
+        'path': '/zh-cn/archive/Film/',
         'name': '影像｜电影笔记'
     },
     {
-        'path': '/archive/Photo/',
+        'path': '/zh-cn/archive/Photo/',
         'name': '映像｜摄影照片'
     },
     {
-        'path': '/archive/Anthology/',
+        'path': '/zh-cn/archive/Anthology/',
         'name': '杂俎｜散文随笔'
     },
     {
-        'path': '/archive/Dialectic/',
+        'path': '/zh-cn/archive/Dialectic/',
         'name': '骢辩｜哲学实践'
     },
     {
-        'path': '/archive/ITtech/',
+        'path': '/zh-cn/archive/ITtech/',
         'name': '汉阴｜技术相关'
     },
     {
-        'path': '/archive/ZhiArchive/',
+        'path': '/zh-cn/archive/ZhiArchive/',
         'name': '覆瓿｜知乎旧文'
     },
     /* =========================

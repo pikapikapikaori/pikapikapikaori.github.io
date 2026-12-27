@@ -1,18 +1,12 @@
 import { isSingleKey, makeButtonLike } from '../../js/utils/keyboard.js'
 import { setAttrs, setImageLabels } from '../../js/utils/dom.js'
-import { calLocalized } from '../../js/utils/localization.js'
+import { calLocalized, calLocalizedPath } from '../../js/utils/localization.js'
 import { getMediaSrc } from '../../js/plugins/markdownHelper.js'
 
 const gitalkBaseUrl = new URL('../../sources/npm/gitalk/dist/', import.meta.url).href
 const gitalkCssUrl = new URL('gitalk.css', gitalkBaseUrl).href
 const gitalkEnhanceCssUrl = new URL('../css/gitalk-enhance.css', import.meta.url).href
 const gitalkJsUrl = new URL('gitalk.min.js', gitalkBaseUrl).href
-
-const actionLabels = {
-    'zh-CN': { like: '点赞', reply: '回复', edit: '编辑' },
-    ja: { like: 'いいね', reply: '返信', edit: '編集' },
-    en: { like: 'Like', reply: 'Reply', edit: 'Edit' }
-}
 
 let gitalkLoadPromise = null
 let detachInteraction = null
@@ -130,7 +124,7 @@ function proxyGitalkReads(component, signal) {
     }
 }
 
-function attachGitalkInteraction(container, language, component, text) {
+function attachGitalkInteraction(container, labels, component, text) {
     if (!container) return function () {}
 
     const controller = new AbortController()
@@ -138,7 +132,6 @@ function attachGitalkInteraction(container, language, component, text) {
     if (component.options.proxy) proxyGitalkReads(component, signal)
 
     const popupTimers = new Set()
-    const labels = actionLabels[language]
 
     let observer = null
     let scheduled = false
@@ -320,9 +313,9 @@ function attachGitalkInteraction(container, language, component, text) {
             enhanceAction(action)
         }
 
-        for (const [action, label] of Object.entries(labels)) {
+        for (const action of ['like', 'reply', 'edit']) {
             for (const icon of container.querySelectorAll('.gt-comment-' + action)) {
-                enhanceAction(icon, label)
+                enhanceAction(icon, labels[action])
             }
         }
 
@@ -426,6 +419,17 @@ function attachGitalkInteraction(container, language, component, text) {
     }
 }
 
+function getGitalkId(path, homePath) {
+    const id = calLocalizedPath(path, homePath)
+    const archivePath = homePath + 'archive/'
+    if (!id.startsWith(archivePath)) return id
+
+    // Keep the archive index distinct from the language homepage.
+    const page = id.slice(archivePath.length)
+    if (!page || page === 'README' || page === 'README.md') return id
+    return homePath + page
+}
+
 const gitalkProvider = {
     type: 'gitalk',
 
@@ -443,9 +447,8 @@ const gitalkProvider = {
 
             container.innerHTML = ''
 
-            const gitalkConfig = ctx.config.gitalkConfig || {}
-            const { lang } = calLocalized(ctx.vm.config.htmlLang.localization, ctx.vm.route.path)
-            const language = lang === 'zh-Hans' ? 'zh-CN' : lang
+            const gitalkConfig = ctx.config.gitalkConfig
+            const labels = calLocalized(gitalkConfig.localization, ctx.vm.route.path)
             const gitalk = new api.Gitalk({
                 clientID: gitalkConfig.clientID,
                 clientSecret: gitalkConfig.clientSecret,
@@ -454,12 +457,12 @@ const gitalkProvider = {
                 owner: gitalkConfig.owner,
                 admin: gitalkConfig.admin,
                 distractionFreeMode: gitalkConfig.distractionFreeMode,
-                language,
-                id: ctx.vm.route.path,
+                language: labels.language,
+                id: getGitalkId(ctx.vm.route.path, labels.homePath),
             })
             const component = gitalk.render(container.id)
             const text = calLocalized(ctx.config.commentConfig.localization, ctx.vm.route.path)
-            detachInteraction = attachGitalkInteraction(container, language, component, text)
+            detachInteraction = attachGitalkInteraction(container, labels, component, text)
         })
     },
 

@@ -2,9 +2,9 @@
     'use strict'
 
     const App = window.App = window.App || {}
-    const C = App.controls = {}
+    const controls = App.controls = {}
 
-    const LABEL_KEYS = {
+    const labelKeys = {
         lang: 'control.language',
         layout: 'control.layout',
         theme: 'control.theme'
@@ -240,9 +240,9 @@
         def.menu.setAttribute('aria-label', App.i18n.t(def.labelKey))
     }
 
-    const SVG_NS = 'http://www.w3.org/2000/svg'
+    const svgNamespace = 'http://www.w3.org/2000/svg'
 
-    const THEME_SHAPES = {
+    const themeShapes = {
         light: [
             { tag: 'circle', cx: '10', cy: '10', r: '3.4' },
             {
@@ -264,7 +264,7 @@
     }
 
     function createThemeIcon(mode) {
-        const svg = document.createElementNS(SVG_NS, 'svg')
+        const svg = document.createElementNS(svgNamespace, 'svg')
         svg.setAttribute('class', 'theme-icon theme-icon-' + mode)
         svg.setAttribute('viewBox', '0 0 20 20')
         svg.setAttribute('fill', 'none')
@@ -276,8 +276,8 @@
         svg.setAttribute('focusable', 'false')
         svg.dataset.mode = mode
 
-        THEME_SHAPES[mode].forEach(function (shape) {
-            const node = document.createElementNS(SVG_NS, shape.tag)
+        themeShapes[mode].forEach(function (shape) {
+            const node = document.createElementNS(svgNamespace, shape.tag)
             Object.keys(shape).forEach(function (key) {
                 if (key !== 'tag') node.setAttribute(key, shape[key])
             })
@@ -292,12 +292,12 @@
         return modes[(modes.indexOf(mode) + 1) % modes.length]
     }
 
-    C.create = function () {
+    controls.create = function () {
         rootEl = document.createElement('div')
         rootEl.className = 'app-controls'
 
         defs = ['lang', 'layout', 'theme'].map(function (kind) {
-            const built = buildControl(kind, LABEL_KEYS[kind])
+            const built = buildControl(kind, labelKeys[kind])
             rootEl.appendChild(built.wrap)
             return built.def
         })
@@ -307,11 +307,11 @@
         }
         document.addEventListener('click', outsideCloser)
 
-        C.refresh()
-        return C
+        controls.refresh()
+        return controls
     }
 
-    C.refresh = function () {
+    controls.refresh = function () {
         defs.forEach(function (def) {
             rebuildOptions(def)
 
@@ -348,7 +348,7 @@
         })
     }
 
-    C.attach = function (slot) {
+    controls.attach = function (slot) {
         if (!rootEl) return
 
         const target = slot || document.getElementById('layoutRoot')

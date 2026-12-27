@@ -14,11 +14,16 @@
 
     window.$i18n ??= { ori: {} }
     window.$i18n.ori['en-us'] = {
-        dateFormats: (m, d, y) => `${enMonths[m - 1]} ${d}${ordinalSuffix(d)}, ${y}`,
+        common: {
+            lang: 'en',
+            dateFormats: (m, d, y) => `${enMonths[m - 1]} ${d}${ordinalSuffix(d)}, ${y}`
+        },
         docsify: {
-            nameLink: '#/en-us/'
+            nameLink: '#/en-us/',
+            notFoundPage: 'en-us/404/_404.md'
         },
         search: {
+            clearSearch: 'Clear search',
             placeholder: 'Type to search',
             noData: 'No Results'
         },
@@ -85,6 +90,12 @@
                 contentLimited: 'Content exceeds the maximum length and has been shortened',
                 reply: 'Reply',
                 quoteMissing: 'Quoted comment is unavailable'
+            },
+            gitalkConfig: {
+                language: 'en',
+                like: 'Like',
+                reply: 'Reply',
+                edit: 'Edit'
             }
         },
         countWords: {
@@ -98,15 +109,9 @@
             articlePage: 'Article page number'
         },
         markdownHelper: {
-            lang: 'en',
-            loading: 'Loading...',
+            loading: 'Loading',
             skipToContent: 'Skip to main content',
-            sidebar: 'Sidebar menu',
-            clearSearch: 'Clear search',
-            searchPlaceholder: 'Type to search'
-        },
-        htmlLang: {
-            lang: 'en'
+            sidebar: 'Sidebar menu'
         },
         widgets: {
             switchLight: 'Switch to light mode',

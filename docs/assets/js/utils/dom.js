@@ -104,10 +104,6 @@ export function getElByClass(className, root = document) {
     return getEl(`.${name}`, root)
 }
 
-export function getPixel() {
-    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--global-pixel'))
-}
-
 export function observeRem(rem, onChange) {
     const root = document.documentElement
     let pixels

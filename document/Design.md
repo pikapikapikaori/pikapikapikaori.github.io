@@ -2,7 +2,7 @@
 
 English | [简体中文](Design_zh-cn.md)
 
-> The brief-comments page (`writings/BriefComments.md`) has its own design.
+> The brief-comments page (`zh-cn/writings/BriefComments.md`) has its own design.
 
 ## Default Theme
 
@@ -68,7 +68,8 @@ State variables follow `--global-<name>-<suffix>`. The table lists `name (proper
 | **Navigation link** | Link | Navbar, sidebar, Docsify tabs, TOC switcher, breadcrumbs | `nav-bar (border-bottom-color, border-left-color)`, `nav-text (color)`, `nav-font-weight (font-weight)`, `link-opacity (opacity)` | `press` | `pointer`, `default` for selected tabs and TOC controls | Navbar and sidebar links use `--global-sidebar-text-color` at rest. The current breadcrumb keeps the selected style. |
 | **Non-standard navigation link (button)** | Link | Navbar items with submenus | `nav-bar (border-bottom-color)`, `nav-text (color)`, `nav-font-weight (font-weight)`, `link-opacity (opacity)` | `press` | `pointer` | Use `active` while expanded. |
 | **Body text link 1** | Link | Inline links in articles and on the cover, links and quoted excerpts in built-in comments | `inline-link-decoration (text-decoration-color)`, `link-opacity (opacity)` | `active`, `press` | `pointer` | The underline starts at `accent-level-2`. |
-| **Body text link 2** | Link | Site name, heading anchors, `summary`, pagination titles, search results, comment sorting, controls to expand or collapse comments, Gitalk links and usernames | `link-decoration (text-decoration-color)`, `link-opacity (opacity)` | `press` | `pointer` | The underline is transparent at rest. A `summary` or Gitalk username uses `active` while its panel is open. |
+| **Body text link 2** | Link | Site name, heading anchors, `summary`, search results, comment sorting, controls to expand or collapse comments, Gitalk links and usernames | `link-decoration (text-decoration-color)`, `link-opacity (opacity)` | `press` | `pointer` | The underline is transparent at rest. A `summary` or Gitalk username uses `active` while its panel is open. |
+| **Composite text link** | Link | Article pagination | `composite-link-opacity (opacity)`, `composite-link-secondary-opacity (opacity)`, `link-decoration (text-decoration-color)` | `active`, `press` | `pointer`, or `not-allowed` when disabled | Normal and notice are two resting styles. Only the title gets a strikethrough when disabled. |
 | **Inline icon link** | Link | About page icons | `icon-link-scale (transform)`, `link-opacity (opacity)` | `active` | `pointer` | — |
 | **Body image link** | Link | Article cards, site cards and the Gitalk login icon | `image-link-scale (transform)`, `image-link-filter (filter)`, `link-opacity (opacity)` | `active`, `press` | `pointer` | The fixed frame clips the image. |
 | **Input** | Input | Page number fields and the Gitalk editor | `input (background-color)`, `input-border (border)`, `input-opacity (opacity)` | `press` | `text` | The Gitalk preview shares the transparent `--global-input-rest` background. |

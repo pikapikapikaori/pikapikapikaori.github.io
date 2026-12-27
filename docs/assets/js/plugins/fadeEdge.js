@@ -1,5 +1,6 @@
 import { docsifyClasses, elementStatus } from '../utils/constants.js'
-import { onListen, toggleClass, hasClass, createEl, getEl, getElByClass, getPixel } from '../utils/dom.js'
+import { getPixel } from '../utils/common.js'
+import { onListen, toggleClass, hasClass, createEl, getEl, getAllEls, getElByClass } from '../utils/dom.js'
 
 let fadeEdgeOptions = {
     enable: false
@@ -42,25 +43,33 @@ function plugin(hook, vm) {
 
     function attachSidebarFadeEdge(container) {
         if (!container) return
-        if (getEl('.fade-edge', container)) return
 
         const top = createEl('div', { className: 'fade-edge top' })
         const bottom = createEl('div', { className: 'fade-edge bottom' })
-        container.prepend(top)
-        container.append(bottom)
 
         const update = () => {
-            const { atTop, atBottom } = containerEdgeState(container)
-
-            toggleClass(top, elementStatus.show, !atTop)
-            toggleClass(bottom, elementStatus.show, !atBottom)
+            const max = container.scrollHeight - container.clientHeight
+            toggleClass(top, elementStatus.show, container.scrollTop > pixel)
+            toggleClass(bottom, elementStatus.show, container.scrollTop < max - pixel)
         }
 
+        const resize = new ResizeObserver(() => requestAnimationFrame(update))
+        const attach = () => {
+            if (top.isConnected) return
+            resize.disconnect()
+            resize.observe(container)
+            for (const child of container.children) resize.observe(child)
+            container.prepend(top)
+            container.append(bottom)
+            update()
+        }
+
+        // Docsify replaces the navigation list on each route change.
+        if (hasClass(container, docsifyClasses.sidebarNav)) {
+            new MutationObserver(attach).observe(container, { childList: true })
+        }
         onListen(container, 'scroll', update, { passive: true })
-        onListen(window, 'scroll', update, { passive: true })
-        onListen(window, 'resize', update, { passive: true })
-        new ResizeObserver(update).observe(container)
-        update()
+        attach()
     }
 
     function attachContentFadeEdge(container) {
@@ -102,13 +111,15 @@ function plugin(hook, vm) {
         update()
     }
 
-    function initFadeEdges() {
-        attachContentFadeEdge(getElByClass(docsifyClasses.content))
-        attachSidebarFadeEdge(getElByClass(docsifyClasses.sidebar))
-    }
+    hook.ready(function () {
+        const sidebar = getElByClass(docsifyClasses.sidebar)
+        attachSidebarFadeEdge(sidebar)
+        attachSidebarFadeEdge(getElByClass(docsifyClasses.sidebarNav, sidebar))
+        getAllEls('[data-fade-edge]', sidebar).forEach(attachSidebarFadeEdge)
+    })
 
     hook.doneEach(function () {
-        initFadeEdges()
+        attachContentFadeEdge(getElByClass(docsifyClasses.content))
     })
 }
 

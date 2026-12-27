@@ -2,7 +2,7 @@
 
 [English](Design.md) | 简体中文
 
-> 短评集（`writings/BriefComments.md`）采用独立设计。
+> 短评集（`zh-cn/writings/BriefComments.md`）采用独立设计。
 
 ## 默认主题
 
@@ -68,7 +68,8 @@
 | **导航链接** | 链接 | 顶栏、侧栏、Docsify 标签页、TOC 切换器、面包屑 | `nav-bar (border-bottom-color、border-left-color)`、`nav-text (color)`、`nav-font-weight (font-weight)`、`link-opacity (opacity)` | `press` | `pointer`，已选标签和 TOC 切换项用 `default` | 顶栏和侧栏静止时用 `--global-sidebar-text-color`。当前页的面包屑保持选中。 |
 | **非标准导航链接（按钮）** | 链接 | 顶栏里带子菜单的项 | `nav-bar (border-bottom-color)`、`nav-text (color)`、`nav-font-weight (font-weight)`、`link-opacity (opacity)` | `press` | `pointer` | 展开时用 `active`。 |
 | **正文文字链接 1** | 链接 | 正文和封面中的内联链接、内置评论正文链接与引用摘要 | `inline-link-decoration (text-decoration-color)`、`link-opacity (opacity)` | `active`、`press` | `pointer` | 下划线从 `accent-level-2` 起。 |
-| **正文文字链接 2** | 链接 | 站名、标题锚点、`summary`、分页标题、搜索结果、评论排序、长评论展开与收起、Gitalk 链接和用户名 | `link-decoration (text-decoration-color)`、`link-opacity (opacity)` | `press` | `pointer` | 静止时下划线透明。展开后，`summary` 或 Gitalk 用户名用 `active`。 |
+| **正文文字链接 2** | 链接 | 站名、标题锚点、`summary`、搜索结果、评论排序、长评论展开与收起、Gitalk 链接和用户名 | `link-decoration (text-decoration-color)`、`link-opacity (opacity)` | `press` | `pointer` | 静止时下划线透明。展开后，`summary` 或 Gitalk 用户名用 `active`。 |
+| **组合文字链接** | 链接 | 文章分页 | `composite-link-opacity (opacity)`、`composite-link-secondary-opacity (opacity)`、`link-decoration (text-decoration-color)` | `active`、`press` | `pointer`，禁用时用 `not-allowed` | 普通和注目是两种静止样式。禁用时仅正文加中划线。 |
 | **正文图标链接** | 链接 | 关于页图标 | `icon-link-scale (transform)`、`link-opacity (opacity)` | `active` | `pointer` | — |
 | **正文图片链接** | 链接 | 目录卡片、站点卡片、Gitalk 登录图标 | `image-link-scale (transform)`、`image-link-filter (filter)`、`link-opacity (opacity)` | `active`、`press` | `pointer` | 外框固定，裁切溢出部分。 |
 | **输入框** | 输入 | 页码框、Gitalk 编辑框 | `input (background-color)`、`input-border (border)`、`input-opacity (opacity)` | `press` | `text` | Gitalk 预览区沿用 `--global-input-rest` 的透明底色。 |

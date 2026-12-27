@@ -22,19 +22,17 @@ export const docsifyClasses = {
     sidebar: 'sidebar',
     sidebarToggle: 'sidebar-toggle',
     sidebarNav: 'sidebar-nav',
+    sectionLink: 'section-link',
     markdownSection: 'markdown-section',
     content: 'content',
     appNav: 'app-nav',
     appName: 'app-name',
     progress: 'progress',
-    search: 'search',
-    cover: 'cover',
-    clearButton: 'clear-button'
+    cover: 'cover'
 }
 
 export const docsifyPluginClasses = {
     tabs: 'docsify-tabs',
-    paginationContainer: 'docsify-pagination-container',
     examplePanels: 'docsify-example-panels'
 }
 

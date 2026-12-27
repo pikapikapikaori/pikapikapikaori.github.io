@@ -115,10 +115,8 @@ function setupPlayer(video, text) {
     const speedGroup = group('speeds', ...speeds)
     setAttrs(speedGroup, { role: 'group', 'aria-label': text.speed })
     const loop = createEl('input', { attrs: { type: 'checkbox' } })
-    labelControl(loop, text.loop)
     loop.checked = video.loop
     const repeat = createEl('label')
-    repeat.title = text.loop
     repeat.append(loop, text.loop)
     const menu = group('menu', text.speed, speedGroup, repeat)
     setMenuOpen(false)

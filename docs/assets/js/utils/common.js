@@ -1,4 +1,5 @@
-import { addClass, removeClass } from './dom.js'
+import { docsifyIds } from './constants.js'
+import { addClass, removeClass, getEl, getElById } from './dom.js'
 
 export function isEnabled(value) {
     return Boolean(value)
@@ -6,6 +7,16 @@ export function isEnabled(value) {
 
 export function isNil(value) {
     return value === null || value === undefined
+}
+
+export const notFoundPageTitle = '404'
+
+export function is404Page(title = getEl('h1', getElById(docsifyIds.main))?.textContent.trim()) {
+    return title === notFoundPageTitle
+}
+
+export function getPixel() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--global-pixel'))
 }
 
 const codeBlockStore = new Map()

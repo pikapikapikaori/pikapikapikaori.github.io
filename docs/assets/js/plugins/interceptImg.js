@@ -4,36 +4,12 @@ import { createEl, getAllEls, setData } from '../utils/dom.js'
 let interceptImgOptions = {
     enable: false,
     localization: {
-        separator: {
-            default: '：',
-            '/jp/': '：',
-            '/en-us/': ':'
-        },
-        img: {
-            default: '图片',
-            '/jp/': '画像',
-            '/en-us/': 'image'
-        },
-        video: {
-            default: '视频',
-            '/jp/': '動画',
-            '/en-us/': 'video'
-        },
-        audio: {
-            default: '音频',
-            '/jp/': '音声',
-            '/en-us/': 'audio'
-        },
-        iframe: {
-            default: '内嵌页',
-            '/jp/': 'インラインフレーム',
-            '/en-us/': 'iframe'
-        },
-        source: {
-            default: '媒体源',
-            '/jp/': 'ソース',
-            '/en-us/': 'source'
-        }
+        separator: ':',
+        img: 'image',
+        video: 'video',
+        audio: 'audio',
+        iframe: 'iframe',
+        source: 'source'
     }
 }
 
@@ -57,7 +33,7 @@ function plugin(hook, vm) {
         const template = createEl('template')
         template.innerHTML = html
 
-        const localizedNames = calLocalized(interceptImgOptions.localization)
+        const localizedNames = calLocalized(interceptImgOptions.localization, vm.route.path)
 
         getAllEls('img, video, audio, iframe, source', template.content)
             .forEach(el => {

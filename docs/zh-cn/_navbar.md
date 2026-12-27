@@ -1,0 +1,7 @@
+- [首页](/zh-cn/)
+- [随笔](/zh-cn/writings/)
+- [存档](/zh-cn/archive/)
+- <!-- svg:article.translation --> 语言
+  - [🇨🇳 简体中文](/zh-cn/ ':class=is-current')
+  - [🇯🇵 日本語](/jp/)
+  - [🇺🇸 English (US)](/en-us/)

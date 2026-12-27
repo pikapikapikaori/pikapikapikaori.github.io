@@ -4,6 +4,8 @@ import {
     codeBlockModes,
     lockNoTransition,
     unlockNoTransition,
+    is404Page,
+    notFoundPageTitle,
     isEnabled,
     clamp,
     toDate,
@@ -13,13 +15,14 @@ import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.
 import { getEl, getAllEls, getElByClass, onListen, toggleClass, hasClass, setCssVar, setAttrs } from '../utils/dom.js'
 import { arrow } from '../utils/icons.js'
 import { bindPaginationKeys, isSingleKey, paginationTarget } from '../utils/keyboard.js'
-import { matchesLocalePath, calLocalized } from '../utils/localization.js'
+import { matchesLocalePath, calLocalized, calLocalizedPath } from '../utils/localization.js'
 import { ignoreViewFullImageClass, imageViewerOpenClass } from './viewFullImage.js'
 
 let tocPageOptions = {
     enable: false,
     recentAmount: 8,
     localization: {
+        homePath: '/',
         articlePages: 'Article pagination',
         prevArticles: 'Previous page of articles',
         nextArticles: 'Next page of articles',
@@ -30,7 +33,6 @@ let tocPageOptions = {
     columns: 2,
     narrowColumns: 1,
     defaultImg: 'assets/resources/img/default/picture-2.gif',
-    localPath: [],
     coverPath: ['/']
 }
 
@@ -73,16 +75,7 @@ const tocFilters = {
     none: { name: 'none', filter: () => true },
     baseUrl: { name: 'baseUrl', filter: (pageData, context) => pageData.baseUrl === context.baseUrl },
     type: { name: 'type', filter: page => page.type !== 'intro' },
-    lang: {
-        name: 'lang',
-        filter: (pageData, context) => {
-            if (context.languagePrefix === '/') {
-                return !context.languagePrefixes.some(prefix => matchesLocalePath(pageData.href, prefix))
-            }
-
-            return matchesLocalePath(pageData.href, context.languagePrefix)
-        }
-    }
+    lang: { name: 'lang', filter: (pageData, context) => matchesLocalePath(pageData.href, context.languagePrefix) }
 }
 
 function shouldUseTableKey(table, value) {
@@ -125,9 +118,8 @@ function renderCardPage(tocPageDiv, pages, context) {
     pages.forEach(page => {
         const { pageHref, pagePictureHref, formattedDate } = buildPageContext(page, context)
         const title = page.title.replace(/'/g, '&#39;')
-        const label = `${title} ${formattedDate}`
 
-        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}' title='${label}' aria-label='${label}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
+        html += `<a class='${tocClasses.pageDisplayA}' href='${pageHref}'><div class='${tocClasses.pageDisplayDiv}'><div class='${tocClasses.pageDisplayTitleImg}'><img class='${ignoreViewFullImageClass}' src='${pagePictureHref}' alt='${title}' aria-hidden='true' onerror='this.onerror=null;this.src="${context.defaultImg}"'></div><div class='${tocClasses.pageDisplayTitleDiv}'>${page.title}</div><div class='${tocClasses.pageDisplayDateDiv}'>${formattedDate}</div></div></a>`
     })
 
     tocPageDiv.innerHTML = prepareCardHtml?.(html) ?? html
@@ -176,10 +168,7 @@ function plugin(hook, vm) {
     const pluginIdentifier = 'toc'
 
     const renderStyle = resolveRenderStyle(tocPageOptions.renderStyle)
-    const dateFormat = tocPageOptions.dateFormat
-
-    const localPath = tocPageOptions.localPath
-    const languagePrefixes = localPath.map(locale => '/' + locale + '/')
+    const { dateFormat } = tocPageOptions
 
     const tocPaginatorDiv = `<nav class='${tocPaginatorDivClass}'><button type='button' class='${tocClasses.tocPaginatorLeftButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.prev}</span></button><div class='${tocClasses.paginatorInput}'></div><button type='button' class='${tocClasses.tocPaginatorRightButtonDiv} ${tocClasses.paginatorButtonDiv}'><span class="${tocClasses.paginatorButtonSpan}">${arrow.next}</span></button></nav>`
 
@@ -288,26 +277,14 @@ function plugin(hook, vm) {
         }
     }
 
-    function resolveLanguagePrefix() {
-        let curi18n = '/'
-        languagePrefixes.forEach(path => {
-            if (matchesLocalePath(vm.route.path, path)) curi18n = path
-        })
-        return curi18n
-    }
-
-    function resolveBaseUrl() {
-        const baseUrl = vm.route.path.split('/').slice(0, -1).join('/')
-        return isEnabled(baseUrl) ? baseUrl : '/'
-    }
-
     function createFilterContext() {
+        const { homePath } = calLocalized(tocPageOptions.localization, vm.route.path)
+        const path = calLocalizedPath(vm.route.path, homePath)
         return {
             filterMode,
             renderStyle,
-            languagePrefix: resolveLanguagePrefix(),
-            languagePrefixes,
-            baseUrl: resolveBaseUrl()
+            languagePrefix: homePath,
+            baseUrl: path.slice(0, path.lastIndexOf('/')) || '/'
         }
     }
 
@@ -439,6 +416,8 @@ function plugin(hook, vm) {
     }
 
     function resolveHeading(path) {
+        if (is404Page()) return notFoundPageTitle
+
         const matchedPage = pagesData.find(page => page && page.href === path)
 
         if (matchedPage && matchedPage.title) {

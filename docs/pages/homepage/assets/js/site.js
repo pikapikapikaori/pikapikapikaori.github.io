@@ -2,20 +2,20 @@
     'use strict'
 
     const App = window.App = window.App || {}
-    const S = App.site = {}
-    const CFG = App.config
+    const site = App.site = {}
+    const config = App.config
 
-    S.apply = function (root) {
+    site.apply = function (root) {
         if (!root) return
 
         root.querySelectorAll('[data-link]').forEach(function (el) {
-            if (el.dataset.link === 'email' && CFG.emailHref) {
-                el.setAttribute('href', CFG.emailHref)
+            if (el.dataset.link === 'email' && config.emailHref) {
+                el.setAttribute('href', config.emailHref)
             }
         })
 
         root.querySelectorAll('[data-logo]').forEach(function (el) {
-            if (CFG.logoSrc) el.setAttribute('src', CFG.logoSrc)
+            if (config.logoSrc) el.setAttribute('src', config.logoSrc)
         })
     }
 })()

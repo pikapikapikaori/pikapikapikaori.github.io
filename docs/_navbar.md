@@ -1,7 +1,0 @@
-- [首页](/)
-- [随笔](/writings/)
-- [存档](/archive/)
-- <!-- svg:article.translation --> 语言
-  - [🇨🇳 简体中文](/)
-  - [🇯🇵 日本語](/jp/)
-  - [🇺🇸 English (US)](/en-us/)

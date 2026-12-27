@@ -2,7 +2,7 @@
     "apps": [
         {
             "name": "ピカピカピ",
-            "url": "../homepage/index.html?lang=zh-Hans",
+            "url": "../homepage/index.html?lang=zh-cn",
             "description": "个人主页",
             "target": "_blank"
         },

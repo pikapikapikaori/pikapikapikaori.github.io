@@ -1,6 +1,5 @@
-import { isEditable, isSingleKey } from '../utils/keyboard.js'
-import { calLocalized, matchesLocalePath } from '../utils/localization.js'
-import { article } from '../utils/icons.js'
+import { isSingleKey } from '../utils/keyboard.js'
+import { calLocalized } from '../utils/localization.js'
 import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
@@ -17,18 +16,16 @@ import {
     getElByClass
 } from '../utils/dom.js'
 import { hasTocClass, setCardHtmlProcessor, tocPageDivClass } from './tocPage.js'
-import { imageViewerOpenClass, viewImageEvent } from './viewFullImage.js'
+import { viewImageEvent } from './viewFullImage.js'
 import { themeLayoutReady } from './widgets.js'
 
 let markdownHelperOptions = {
     enable: false,
     localization: {
         lang: 'en',
-        loading: 'Loading...',
+        loading: 'Loading',
         skipToContent: 'Skip to main content',
-        sidebar: 'Sidebar menu',
-        clearSearch: 'Clear search',
-        searchPlaceholder: 'Type to search'
+        sidebar: 'Sidebar menu'
     },
     highlightNavMenuCurrent: false
 }
@@ -140,6 +137,18 @@ function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
     setupLazyMedia(hook)
 
+    // Docsify 4 按子串匹配站名链接，切换锚点时也会重写。只暴露一个键，按路由首段取值。
+    hook.init(function () {
+        const { nameLink } = window.$docsify
+        if (!nameLink || typeof nameLink !== 'object') return
+
+        window.$docsify.nameLink = {
+            get '/'() {
+                return calLocalized({ nameLink }, vm.route.path).nameLink || nameLink['/']
+            }
+        }
+    })
+
     const narrow = window.matchMedia(mediaQueries.narrow)
 
     // 避免 Docsify 4 的移动端自动收起事件在切换到宽屏后仍然生效。
@@ -186,63 +195,10 @@ function plugin(hook, vm) {
         syncProgress()
     }
 
-    function searchInput() {
-        return getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.search} input[type="search"]`)
-    }
-
-    function openSidebar() {
-        toggleClass(document.body, elementStatus.close, narrow.matches)
-    }
-
     function dismissSidebar(event) {
         if (!narrow.matches || !hasClass(document.body, elementStatus.close) || hasClass(document.body, hasTocClass)) return
         if (event.target.closest(`.${docsifyClasses.sidebar}`) && !event.target.closest('a[href]')) return
         removeClass(document.body, elementStatus.close)
-    }
-
-    function leaveSearch(input) {
-        const clearButton = getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.search} .${docsifyClasses.clearButton}`)
-
-        if (clearButton && hasClass(clearButton, elementStatus.show)) {
-            clearButton.click()
-        }
-        else {
-            input.value = ''
-            input.dispatchEvent(new Event('input', { bubbles: true }))
-        }
-
-        input.blur()
-    }
-
-    function bindSearchKeys() {
-        let heldKey = null
-        onListen(document, 'keydown', event => {
-            if (!isSingleKey(event)) return
-            if (hasClass(document.body, hasTocClass) || hasClass(document.body, imageViewerOpenClass)) return
-            if (event.key === 'Escape' && event.target === searchInput()) {
-                event.preventDefault()
-                leaveSearch(event.target)
-                return
-            }
-            if (event.code !== 'Slash' && event.code !== 'NumpadDivide') return
-            if (event.repeat) {
-                if (heldKey === event.code && event.target === searchInput()) event.preventDefault()
-                return
-            }
-            if (isEditable(event.target)) return
-            const input = searchInput()
-            if (!input) return
-
-            event.preventDefault()
-            heldKey = event.code
-            openSidebar()
-            // 侧栏的 MutationObserver 会先解除 inert。
-            queueMicrotask(() => input.focus())
-        })
-        onListen(document, 'keyup', event => {
-            if (event.code === heldKey) heldKey = null
-        })
-        onListen(window, 'blur', () => { heldKey = null })
     }
 
     function updateSticky() {
@@ -257,15 +213,17 @@ function plugin(hook, vm) {
 
     function watchChevronVisibility() {
         const cover = getEl(`section.${docsifyClasses.cover}`)
-        const wrap = getEl('.cover-page-scroll-down-chevron-div')
-        if (!cover || !wrap || (chevronWatched && chevronWatched.cover === cover && chevronWatched.wrap === wrap)) return
+        const link = getEl('a.cover-page-scroll-down-chevron', cover)
+        if (!link) return
+        if (link.title) setAttrs(link, { 'aria-label': link.title })
+        if (chevronWatched === link) return
 
         if (chevronObserver) chevronObserver.disconnect()
 
-        chevronWatched = { cover: cover, wrap: wrap }
+        chevronWatched = link
         chevronObserver = new IntersectionObserver(function (entries) {
             const onScreen = entries.some(entry => entry.isIntersecting)
-            toggleClass(wrap, elementStatus.isOffscreen, !onScreen)
+            toggleClass(link, elementStatus.isOffscreen, !onScreen)
         }, { threshold: 0 })
         chevronObserver.observe(cover)
     }
@@ -340,8 +298,6 @@ function plugin(hook, vm) {
         }
     }
 
-    const localePaths = Object.keys(markdownHelperOptions.localization.lang || {}).filter(path => path.startsWith('/'))
-    let currentLanguageLink = null
     let navObserver = null
     let navScheduled = false
 
@@ -367,8 +323,7 @@ function plugin(hook, vm) {
         if (!nav) return
 
         cleanLinkTitles(nav)
-        currentLanguageLink?.removeAttribute('aria-current')
-        currentLanguageLink = null
+        setAttrs(getEl(`a.${elementStatus.isCurrent}`, nav), { 'aria-current': true })
 
         for (const list of getAllEls(`.${docsifyClasses.appNav} > ul`)) {
             for (const li of list.children) {
@@ -413,14 +368,8 @@ function plugin(hook, vm) {
                     })
                 }
 
-                const links = getAllEls('a', menu)
-                if (links.length === localePaths.length && localePaths.every(path => getEl(`a[href="#${path}"]`, menu))) {
-                    const locale = localePaths.find(path => matchesLocalePath(vm.route.path, path)) || '/'
-                    currentLanguageLink = getEl(`a[href="#${locale}"]`, menu)
-                    setAttrs(currentLanguageLink, { 'aria-current': true })
-                }
-
                 if (markdownHelperOptions.highlightNavMenuCurrent) {
+                    const links = getAllEls('a', menu)
                     toggleClass(li, elementStatus.isCurrent, links.some(function (a) {
                         const href = (a.getAttribute('href') || '').split('?')[0].replace(/\/+$/, '')
                         return href === current
@@ -457,13 +406,14 @@ function plugin(hook, vm) {
             if (sidebarToggle.matches(':focus-visible')) sidebarToggle.blur()
         })
 
-        bindSearchKeys()
-
         onListen(window, 'scroll', updateSticky, { passive: true })
         onListen(window, 'resize', updateSticky, { passive: true })
 
         const cover = getEl(`section.${docsifyClasses.cover}`)
-        if (cover) new MutationObserver(updateSticky).observe(cover, { attributes: true, attributeFilter: ['class'] })
+        if (cover) {
+            new MutationObserver(updateSticky).observe(cover, { attributes: true, attributeFilter: ['class'] })
+            new MutationObserver(watchChevronVisibility).observe(cover, { childList: true, subtree: true })
+        }
 
         watchChevronVisibility()
 
@@ -472,7 +422,8 @@ function plugin(hook, vm) {
         })
 
         onListen(document, 'click', function (e) {
-            if (currentLanguageLink?.contains(e.target)) e.preventDefault()
+            const link = e.target.closest(`.${docsifyClasses.appNav} a.${elementStatus.isCurrent}`)
+            if (link) e.preventDefault()
             closeOutsideMenus(e)
             dismissSidebar(e)
         })
@@ -489,32 +440,9 @@ function plugin(hook, vm) {
         skipToContent.textContent = text.skipToContent
         cleanLinkTitles(getElByClass(docsifyClasses.sidebarNav))
         setAttrs(getElByClass(docsifyClasses.sidebarToggle), { title: text.sidebar, 'aria-label': text.sidebar })
-
-        const search = getElByClass(docsifyClasses.search)
-        if (search) {
-            const input = getEl('input[type="search"]', search)
-            setAttrs(input, { title: text.searchPlaceholder, 'aria-label': text.searchPlaceholder, placeholder: text.searchPlaceholder })
-
-            let clear = getElByClass(docsifyClasses.clearButton, search)
-            if (clear && clear.tagName !== 'BUTTON') {
-                const button = createEl('button', { className: clear.className, attrs: { type: 'button' }, html: article.clearSearch })
-                clear.replaceWith(button)
-                onListen(button, 'click', () => input.focus())
-                clear = button
-            }
-            setAttrs(clear, { title: text.clearSearch, 'aria-label': text.clearSearch })
-        }
     }
 
-    let labelFrame = 0
-
     hook.doneEach(function () {
-        const sidebar = getElByClass(docsifyClasses.sidebar)
-        const appName = sidebar && getElByClass(docsifyClasses.appName, sidebar)
-        const search = sidebar && getElByClass(docsifyClasses.search, sidebar)
-
-        if (appName && search) search.before(appName)
-
         setupNavMenus()
         watchChevronVisibility()
 
@@ -523,9 +451,7 @@ function plugin(hook, vm) {
         clearHover()
         updateSticky()
 
-        // 等搜索插件生成搜索框。
-        cancelAnimationFrame(labelFrame)
-        labelFrame = requestAnimationFrame(updatePluginLabels)
+        updatePluginLabels()
     })
 }
 

@@ -1,6 +1,6 @@
 {
-    "version": "4.13.0",
-    "hash": "d29ee09aed9e4b2e",
+    "version": "4.13.1",
+    "hash": "01fa5140f5fc05bd",
     "schemaVersion": 2,
     "batches": [
         {
@@ -406,7 +406,7 @@
                 {"path": "assets/css/theme/typography/typography.css", "hash": "2c29b5650c974537", "size": 492},
                 {"path": "assets/external/css/gitalk-enhance.css", "hash": "2a20ecb6c7fceba7", "size": 13733},
                 {"path": "assets/external/css/nonstandard/gitalk-enhance.css", "hash": "12088b6682412276", "size": 93},
-                {"path": "assets/external/js/gitalk-enhance.js", "hash": "177c2aedddf4f321", "size": 17315},
+                {"path": "assets/external/js/gitalk-enhance.js", "hash": "5c9d830fc3a7e196", "size": 17704},
                 {"path": "assets/js/components/live2d.js", "hash": "40feb266c54e74f8", "size": 14374},
                 {"path": "assets/js/components/sakura.js", "hash": "56a4cb7dc793c959", "size": 7682},
                 {"path": "assets/js/config/breadcrumbData.json.js", "hash": "ca365eada2476e11", "size": 1796},
@@ -1410,7 +1410,7 @@
                 {"path": "pages/homepage/assets/resources/fonts/HYKaiTiS.woff2", "hash": "ca1ca2d70db1b5cc", "size": 10794948},
                 {"path": "pages/homepage/assets/resources/fonts/SortsMillGoudy-Italic.woff2", "hash": "096bb0bad7b66862", "size": 34796},
                 {"path": "pages/homepage/assets/resources/fonts/SortsMillGoudy-Regular.woff2", "hash": "421b89dda8b82216", "size": 37420},
-                {"path": "pages/homepage/assets/resources/meta/file-cache.json", "hash": "9581b9ab61cff068", "size": 4899},
+                {"path": "pages/homepage/assets/resources/meta/file-cache.json", "hash": "642c869a402395a1", "size": 4899},
                 {"path": "pages/homepage/assets/resources/meta/manifest.json", "hash": "8da189493593e9b4", "size": 714},
                 {"path": "pages/homepage/index.html", "hash": "4405690ed029a60a", "size": 1348},
                 {"path": "pages/indexpage/assets/css/fonts.css", "hash": "fbd3999da5ada8c5", "size": 385},
@@ -1427,7 +1427,7 @@
                 {"path": "pages/indexpage/assets/js/theme.js", "hash": "411bf0de561f7535", "size": 1770},
                 {"path": "pages/indexpage/assets/resources/fonts/HYKaiTiS.woff2", "hash": "ca1ca2d70db1b5cc", "size": 10794948},
                 {"path": "pages/indexpage/assets/resources/fonts/SortsMillGoudy-Regular.woff2", "hash": "421b89dda8b82216", "size": 37420},
-                {"path": "pages/indexpage/assets/resources/meta/file-cache.json", "hash": "1eee8f5a251b8b60", "size": 2685},
+                {"path": "pages/indexpage/assets/resources/meta/file-cache.json", "hash": "21cede976eefc951", "size": 2685},
                 {"path": "pages/indexpage/assets/resources/meta/manifest.json", "hash": "4ce21c7a20e4f8e5", "size": 724},
                 {"path": "pages/indexpage/data/apps.json", "hash": "fd5c1eac3606da6d", "size": 378},
                 {"path": "pages/indexpage/data/links.json", "hash": "c194d7da73f4f880", "size": 33509},

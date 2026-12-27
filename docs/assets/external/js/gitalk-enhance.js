@@ -419,6 +419,17 @@ function attachGitalkInteraction(container, labels, component, text) {
     }
 }
 
+function getGitalkId(path, homePath) {
+    const id = calLocalizedPath(path, homePath)
+    const archivePath = homePath + 'archive/'
+    if (!id.startsWith(archivePath)) return id
+
+    // Keep the archive index distinct from the language homepage.
+    const page = id.slice(archivePath.length)
+    if (!page || page === 'README' || page === 'README.md') return id
+    return homePath + page
+}
+
 const gitalkProvider = {
     type: 'gitalk',
 
@@ -447,7 +458,7 @@ const gitalkProvider = {
                 admin: gitalkConfig.admin,
                 distractionFreeMode: gitalkConfig.distractionFreeMode,
                 language: labels.language,
-                id: calLocalizedPath(ctx.vm.route.path, labels.homePath),
+                id: getGitalkId(ctx.vm.route.path, labels.homePath),
             })
             const component = gitalk.render(container.id)
             const text = calLocalized(ctx.config.commentConfig.localization, ctx.vm.route.path)

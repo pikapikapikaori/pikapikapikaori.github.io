@@ -248,6 +248,23 @@ function setupAnchors(hook, vm) {
     })
 }
 
+function setupCoverAvatar(vm) {
+    const compileCover = vm.compiler.cover.bind(vm.compiler)
+    vm.compiler.cover = function (markdown) {
+        const html = compileCover(markdown)
+        if (vm.route.path !== '/') return html
+
+        const template = createEl('template', { html })
+        const avatar = getEl('img.cover-avatar[data-origin^="../"]', template.content)
+        if (!avatar) return html
+
+        const { getParentPath, getPath } = Docsify.util
+        const directory = getParentPath(vm.router.getFile('/_coverpage'))
+        setAttrs(avatar, { src: getPath(directory, getData(avatar, 'origin')) })
+        return template.innerHTML
+    }
+}
+
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
     setupLazyMedia(hook)
@@ -528,6 +545,7 @@ function plugin(hook, vm) {
 
         const cover = getEl(`section.${docsifyClasses.cover}`)
         if (cover) {
+            setupCoverAvatar(vm)
             new MutationObserver(updateSticky).observe(cover, { attributes: true, attributeFilter: ['class'] })
             new MutationObserver(watchChevronVisibility).observe(cover, { childList: true, subtree: true })
         }

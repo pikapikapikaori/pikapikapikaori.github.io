@@ -123,7 +123,6 @@ function setupLazyMedia(hook) {
     hook.init(function () {
         setCardHtmlProcessor(prepareLazyMedia)
         observeRem(lazyLoadMarginRem, updateMargin)
-        // 在自定义标记转为媒体标签之后、正文插入文档之前暂存地址。
         hook.afterEach(prepareLazyMedia)
         hook.doneEach(function () {
             cards.disconnect()
@@ -184,7 +183,6 @@ function setupAnchors(hook, vm) {
         if (!initial) watchInput()
         if (!pending) return
         const { signal } = pending
-        // 浏览器可能在 pageshow 时才恢复历史位置。
         const restoring = initial && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
         if (restoring && document.readyState !== 'complete') {
             await new Promise(resolve => onListen(window, 'pageshow', resolve, { once: true, signal }))
@@ -237,6 +235,9 @@ function plugin(hook, vm) {
     setupLazyMedia(hook)
     setupAnchors(hook, vm)
 
+    const fetch404 = vm._fetch404.bind(vm)
+    vm._fetch404 = (_, query, callback) => fetch404(vm.route.path, query, callback)
+
     // Docsify 4 按子串匹配站名链接，切换锚点时也会重写。只暴露一个键，按路由首段取值。
     hook.init(function () {
         const { nameLink } = window.$docsify
@@ -251,7 +252,6 @@ function plugin(hook, vm) {
 
     const narrow = window.matchMedia(mediaQueries.narrow)
 
-    // 避免 Docsify 4 的移动端自动收起事件在切换到宽屏后仍然生效。
     if (window.Docsify.util.isMobile) {
         vm.initEvent = function () {
             onListen(getElByClass(docsifyClasses.sidebarToggle), 'click', event => {
@@ -500,7 +500,6 @@ function plugin(hook, vm) {
             main.scrollIntoView({ block: 'start' })
         })
 
-        // 键盘聚焦后直接点击同一个开关，浏览器可能保留原有焦点环。
         const sidebarToggle = getElByClass(docsifyClasses.sidebarToggle)
         onListen(sidebarToggle, 'pointerdown', function () {
             if (sidebarToggle.matches(':focus-visible')) sidebarToggle.blur()
@@ -557,7 +556,6 @@ function plugin(hook, vm) {
 }
 
 function fixSidebarLists() {
-    // Docsify 4 renders each nested list after its parent list item.
     const { sidebarNav, appSubSidebar } = docsifyClasses
     for (const list of getAllEls(`.${sidebarNav} .${appSubSidebar} > li + ul.${appSubSidebar}`)) {
         list.previousElementSibling.append(list)

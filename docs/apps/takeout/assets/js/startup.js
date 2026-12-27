@@ -6,7 +6,8 @@
 
     const parts = location.pathname.split('/').filter(Boolean)
     if (parts[parts.length - 1] === 'index.html') parts.pop()
-    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    const project = parts.slice(-2).join('/') + '/'
+    const embedded = project === 'apps/takeout/'
     const deploymentPrefix = embedded ? 'pikapikapi:' : ''
     const storagePrefix = deploymentPrefix + 'takeout:'
     const themeStorageKey = storagePrefix + 'theme'
@@ -79,7 +80,7 @@
 
     const visitId = self.crypto.randomUUID()
     const swUrl = embedded ? '../../sw.js' : 'sw.js'
-    const project = embedded ? parts.slice(-2).join('/') + '/' : undefined
+    const workerProject = embedded ? project : undefined
     let registration = null
     let started = false
     let hasStarted = false
@@ -129,8 +130,8 @@
                 if (current !== ticket) return
                 if (isServiceWorkerPaused()) { started = false; return }
                 ready.postMessage(reason === 'backup' && hasStarted && !normalStartPending
-                    ? { type: 'START', reason: 'backup', project: project }
-                    : { type: 'START', visitId: visitId, project: project })
+                    ? { type: 'START', reason: 'backup', project: workerProject }
+                    : { type: 'START', visitId: visitId, project: workerProject })
                 hasStarted = true
                 normalStartPending = false
             })

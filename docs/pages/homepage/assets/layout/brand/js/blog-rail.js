@@ -16,14 +16,13 @@ function followFor(p) {
 function renderPost(p) {
     const esc = utils.escapeHtml
     const title = esc(p.title)
-    const label = p.cover ? ' title="' + title + '" aria-label="' + title + '"' : ''
     const img = p.cover
-        ? '<img src="' + esc(p.cover) + '" alt="' + title + '" loading="lazy" ' +
+        ? '<img src="' + esc(p.cover) + '" alt="' + title + '" aria-hidden="true" loading="lazy" ' +
         'decoding="async" referrerpolicy="no-referrer">'
         : ''
 
     return '<article class="post-card">' +
-        '<a href="' + esc(p.link) + '"' + label + '>' +
+        '<a href="' + esc(p.link) + '">' +
         '<div class="post-cover">' + img + '</div>' +
         '<div class="post-body">' +
         (p.date ? '<time>' + esc(p.date) + '</time>' : '') +
@@ -52,11 +51,7 @@ export function createBlogRail(options) {
     let disposed = false
 
     function onCoverError(event) {
-        const link = event.target.closest('.post-card a')
-        if (!link) return
-        link.removeAttribute('title')
-        link.removeAttribute('aria-label')
-        event.target.remove()
+        if (event.target.matches('.post-cover img')) event.target.remove()
     }
 
     function sizeFn() {

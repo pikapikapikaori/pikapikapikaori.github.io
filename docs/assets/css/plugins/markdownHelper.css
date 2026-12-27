@@ -112,6 +112,10 @@ button.sidebar-toggle {
     padding-right: 1.25rem;
 }
 
+.app-sub-sidebar > li > .app-sub-sidebar {
+    padding-left: 0;
+}
+
 .app-name {
     display: inherit;
 }

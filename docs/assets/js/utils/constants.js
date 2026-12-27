@@ -26,6 +26,7 @@ export const docsifyClasses = {
     markdownSection: 'markdown-section',
     content: 'content',
     appNav: 'app-nav',
+    appSubSidebar: 'app-sub-sidebar',
     appName: 'app-name',
     progress: 'progress',
     cover: 'cover'

@@ -8,25 +8,52 @@ import {
 } from '../../plugins/widgets.js'
 import { breadcrumbClass } from '../../plugins/breadcrumb.js'
 import { countWordsBlockId } from '../../plugins/countWords.js'
+import { multiImagesContainerSectionClass, briefCommentsContainerClass } from '../../plugins/replaceHtmlAnnotation.js'
+import { imageButtonClass, imageCaptionClass } from '../../plugins/viewFullImage.js'
+import { videoPlayerClass } from '../../plugins/videoPlayer.js'
+import { tocPageDivClass, tocPaginatorDivClass } from '../../plugins/tocPage.js'
+import { paginationContainerClass } from '../../plugins/articlePagination.js'
 import { tocActiveOffsetRem } from '../../plugins/tocSwitcher.js'
-import { docsifyClasses, elementStatus } from '../../utils/constants.js'
+import { docsifyClasses, docsifyPluginClasses, elementStatus } from '../../utils/constants.js'
 import { getPixel } from '../../utils/common.js'
 import { arrow } from '../../utils/icons.js'
 import {
     onListen,
     observeRem,
     addClass,
-    toggleClass,
+    removeClass,
     hasClass,
     createEl,
     setAttrs,
     getEl,
     getAllEls,
+    getData,
     getElById,
     getElByClass
 } from '../../utils/dom.js'
 
 const doubleUpArrow = arrow.doubleUpArrow
+const plateClasses = [
+    docsifyPluginClasses.tabs,
+    tocPageDivClass,
+    tocPaginatorDivClass,
+    paginationContainerClass,
+    docsifyPluginClasses.examplePanels,
+    multiImagesContainerSectionClass,
+    briefCommentsContainerClass
+]
+
+export function isPluginPlate(el) {
+    return plateClasses.some(name => hasClass(el, name))
+}
+
+export function isImageButton(el) {
+    return hasClass(el, imageButtonClass)
+}
+
+export function isPluginMedia(el) {
+    return hasClass(el, imageCaptionClass) || hasClass(el, videoPlayerClass)
+}
 
 function setupWidgetsRow() {
     const container = getElById(widgetsContainerId)
@@ -90,10 +117,11 @@ function setupReadProgress(text) {
 }
 
 function setupTocSpy() {
+    const root = getElByClass(docsifyClasses.markdownSection)
     const nav = getElByClass(docsifyClasses.sidebarNav)
-    if (!nav) return null
+    if (!nav || !root) return null
 
-    const bottomTolerance = getPixel() * 2
+    const tolerance = getPixel() * 2
     let threshold
     let items = []
     let currentLink = null
@@ -101,28 +129,17 @@ function setupTocSpy() {
     let frame = 0
 
     const collect = () => {
-        const heads = []
-        const scope = `.${docsifyClasses.markdownSection}`
-
-        for (const h of getAllEls(`${scope} h1, ${scope} h2, ${scope} h3, ${scope} h4`)) {
-            const span = getEl('span', h)
-            const text = (span ? span.textContent : h.textContent).trim()
-            if (text) heads.push({ el: h, text: text })
-        }
-
+        const links = new Map(getAllEls('a[href]', nav).map(link => [link.hash, link]))
+        const path = location.hash.split('?')[0]
+        const file = getData(document.body, 'page', '').replace(/^\/?/, '#/').replace(/\.md$/, '')
+        const article = links.get(path) || links.get(file)
         const found = []
-        for (const a of getAllEls('a', nav)) {
-            const title = (a.getAttribute('title') || a.textContent || '').trim()
-            if (!title) continue
-            const match = heads.find(item => item.text === title)
-            const li = a.closest('li')
-            if (!match || !li) continue
-            found.push({ li, link: a, heading: match.el })
+        for (const heading of getAllEls('h1, h2, h3, h4, h5, h6', root)) {
+            const anchor = getEl('a[data-id]', heading)
+            const link = links.get(anchor?.hash) || (heading.tagName === 'H1' ? article : null)
+            const li = link?.closest('li')
+            if (li) found.push({ li, link, heading })
         }
-
-        found.sort((a, b) =>
-            a.heading.compareDocumentPosition(b.heading) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
-
         return found
     }
 
@@ -131,15 +148,24 @@ function setupTocSpy() {
         if (!items.length) return
 
         const doc = document.scrollingElement || document.documentElement
-        let current = items[0]
+        const { topMargin } = window.$docsify
+        const offset = Math.max(threshold, topMargin)
+        const atBottom = doc.scrollTop + window.innerHeight >= doc.scrollHeight - tolerance
+        const id = new URLSearchParams(location.hash.split('?')[1]).get('id')
+        let current = atBottom ? items.at(-1) : items[0]
+        let nearest = -Infinity
 
+        // 双栏标题的纵坐标不按文档顺序递增，同一行优先匹配当前锚点。
         for (const item of items) {
-            if (item.heading.getBoundingClientRect().top > threshold) break
-            current = item
-        }
-
-        if (doc.scrollTop + window.innerHeight >= doc.scrollHeight - bottomTolerance) {
-            current = items[items.length - 1]
+            const top = Math.round(item.heading.getBoundingClientRect().top)
+            if (item.heading.id === id && top >= topMargin - tolerance && (atBottom || top <= offset)) {
+                current = item
+                break
+            }
+            if (!atBottom && top <= offset && top > nearest) {
+                current = item
+                nearest = top
+            }
         }
 
         // Docsify 和 tocSwitcher 在滚动时会重写 li.active，目录高亮只跟随实际标题变化。
@@ -149,10 +175,10 @@ function setupTocSpy() {
             currentLink.setAttribute('aria-current', 'location')
         }
 
-        const marked = items.filter(item => hasClass(item.li, elementStatus.active))
-        if (marked.length === 1 && marked[0] === current) return
-
-        for (const item of items) toggleClass(item.li, elementStatus.active, item === current)
+        for (const li of getAllEls(`li.${elementStatus.active}`, nav)) {
+            if (li !== current.li) removeClass(li, elementStatus.active)
+        }
+        if (!hasClass(current.li, elementStatus.active)) addClass(current.li, elementStatus.active)
     }
 
     const onScroll = () => {
@@ -167,8 +193,22 @@ function setupTocSpy() {
     const fixer = new MutationObserver(() => apply())
     fixer.observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] })
 
+    // 再次点击同一个锚点不会触发 Docsify 的 hashchange。
+    const stopClick = onListen(nav, 'click', event => {
+        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        const link = event.target.closest(`a.${docsifyClasses.sectionLink}`)
+        if (link?.href !== location.href) return
+        const item = items.find(item => item.link === link)
+        if (!item) return
+        const top = item.heading.getBoundingClientRect().top - window.$docsify.topMargin
+        window.scrollBy({ top, behavior: 'smooth' })
+    })
     const stopScroll = onListen(document, 'scroll', onScroll, { capture: true, passive: true })
+    const stopHash = onListen(window, 'hashchange', onScroll)
     const stopResize = onListen(window, 'resize', onScroll)
+    const stopReveal = onListen(root, 'animationend', event => {
+        if (event.animationName === 'sw-reveal') onScroll()
+    })
     const stopOffset = observeRem(tocActiveOffsetRem, pixels => {
         threshold = pixels
         onScroll()
@@ -178,8 +218,11 @@ function setupTocSpy() {
         window.cancelAnimationFrame(frame)
         fixer.disconnect()
         currentLink?.removeAttribute('aria-current')
+        stopClick()
         stopScroll()
+        stopHash()
         stopResize()
+        stopReveal()
         stopOffset()
     }
 }

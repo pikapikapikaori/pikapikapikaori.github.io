@@ -67,7 +67,7 @@ function indexPage(router, path, markdown, depth) {
 function pagePaths(vm, homePath) {
     const paths = new Set()
     const add = path => {
-        if (matchesLocalePath(path, homePath)) paths.add(path)
+        if (path !== homePath && matchesLocalePath(path, homePath)) paths.add(path)
     }
     if (Array.isArray(searchOptions.paths)) {
         searchOptions.paths.forEach(add)
@@ -76,7 +76,8 @@ function pagePaths(vm, homePath) {
             if (!Docsify.util.isAbsolutePath(link.getAttribute('href'))) add(vm.router.parse(link.href).path)
         }
     }
-    if (!paths.has(homePath + 'README')) add(homePath)
+    // Use the same README route even when the sidebar omits the homepage.
+    paths.add(homePath + 'README')
     return paths
 }
 
@@ -89,7 +90,7 @@ function cachedPages(storage, key, homePath) {
     if (!cached?.pages || !(cached.expires > Date.now())) return {}
     const pages = {}
     for (const [path, sections] of Object.entries(cached.pages)) {
-        if (!path.startsWith(homePath) || !Array.isArray(sections)) continue
+        if (path === homePath || !path.startsWith(homePath) || !Array.isArray(sections)) continue
         if (sections.every(section => typeof section?.title === 'string' && typeof section.body === 'string' &&
             typeof section.href === 'string' && section.href.startsWith('#' + homePath))) {
             pages[path] = sections

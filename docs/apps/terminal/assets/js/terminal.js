@@ -1,7 +1,8 @@
 /* global Terminal, brainfuck */
 
-let term = new Terminal({
+const term = new Terminal({
     cursorBlink: true,
+    minimumContrastRatio: 4.5,
     theme: {
         foreground: '#c6a2eb',
         background: '#F3F5F6',
@@ -11,46 +12,91 @@ let term = new Terminal({
 
 term.open(document.getElementById('terminal'))
 term.textarea.title = term.textarea.getAttribute('aria-label')
-let terminalTitleTemplate = 'Hello from \x1B[1;3;35mPikapikapi Blog\x1B[0m $ '
+const fullPrompt = 'Hello from \x1B[1;3;35mPikapikapi Blog\x1B[0m $ '
 const welcomeProgram = 'brainfuck +[--->++<]>+.++[->++++<]>+.+++++++.---------.++++++++++++.--.--------.--[--->+<]>-.---[->++++<]>.-----.[--->+<]>-----.[-->+++++<]>.--[--->++++<]>+.++.----------.-[++>-----<]>.-------.++.----------.-[++>-----<]>.-------.[--->+<]>---.+[->++<]>.-[--->+<]>+.+++.--------.-[--->+<]>-.'
-term.prompt = () => {
-    term.write(`${terminalTitleTemplate}`)
+const promptWidth = fullPrompt.replace(/\x1b\[[\d;]*m/gi, '').length
+const maxCols = term.cols
+const terminalScreen = term.element.querySelector('.xterm-screen')
+
+function fitTerminal() {
+    const cellWidth = terminalScreen.getBoundingClientRect().width / term.cols
+    if (!cellWidth) return
+    const cols = Math.min(maxCols, Math.floor(term.element.getBoundingClientRect().width / cellWidth))
+    if (cols < 2 || cols === term.cols) return
+    term.resize(cols, term.rows)
+    return true
 }
 
-term.write('\r\n')
-term.write('\r\n')
-term.write('                          \x1B[36mWelcome to Pikapikapi Blog!')
-term.write('\r\n')
-term.write(' This terminal is a minimal brainfuck interpreter, you can try doing like this:\x1B[0m')
-term.write('\r\n')
-term.write('\r\n')
-term.write('           \x1B[32mbrainfuck <brainfuck code> [your input for brainfuck code]\x1B[0m')
-term.write('\r\n')
-term.write('\r\n')
-term.write('                            \x1B[36mAnd here is an example:\x1B[0m')
-term.write('\r\n')
+function getPrompt() {
+    return term.cols >= promptWidth + 'brainfuck '.length ? fullPrompt : '$ '
+}
 
-term.write('\r\n')
-term.prompt()
-
-let currentLine = ''
-let historyLines = []
-let currentLineIndex = 0
-let currentArrowIndex = 0
-
-let replaceLineWithContent = function (content, oldContent) {
-    term.write('\x1b[2K\r')
-    let rowNum = parseInt((oldContent.length + 28) / 80)
-    if (rowNum > 0) {
-        for (let i = rowNum; i > 0; i--) {
-            term.write('\x1b[2K\r')
-            term.write('\x1b[A\r')
-        }
+function writeCentered(text, color) {
+    while (text) {
+        const split = text.length > term.cols ? text.lastIndexOf(' ', term.cols) : text.length
+        const line = text.slice(0, split > 0 ? split : term.cols)
+        const indent = Math.floor((term.cols - line.length) / 2)
+        term.writeln(' '.repeat(indent) + color + line + '\x1b[0m')
+        text = text.slice(line.length).trimStart()
     }
-    term.write('\x1b[2K\r')
-    term.prompt()
-    term.write(content)
 }
+
+function writeWelcome() {
+    term.write('\r\n\r\n')
+    writeCentered('Welcome to Pikapikapi Blog!', '\x1b[36m')
+    writeCentered('This terminal is a minimal brainfuck interpreter, you can try doing like this:', '\x1b[36m')
+    term.writeln('')
+    writeCentered('brainfuck <brainfuck code> [your input for brainfuck code]', '\x1b[32m')
+    term.writeln('')
+    writeCentered('And here is an example:', '\x1b[36m')
+    term.writeln('')
+    term.writeln(getPrompt() + welcomeProgram)
+    term.writeln('Welcome to Pikapikapi Blog!')
+}
+
+fitTerminal()
+writeWelcome()
+term.write(getPrompt())
+
+const historyLines = [welcomeProgram]
+let currentLineIndex = historyLines.length
+let currentLine = ''
+let currentArrowIndex = 0
+let cursorRow = 0
+
+function clearInput() {
+    term.write((cursorRow ? '\x1b[' + cursorRow + 'F' : '\r') + '\x1b[J')
+    cursorRow = 0
+}
+
+function redrawInput() {
+    clearInput()
+    const prefix = getPrompt()
+    const width = prefix === fullPrompt ? promptWidth : prefix.length
+    const capacity = term.rows * term.cols - width - 1
+    const start = Math.max(0, Math.ceil((currentArrowIndex - capacity) / term.cols) * term.cols)
+    const visible = currentLine.slice(start, start + capacity)
+    const end = width + visible.length
+    const caret = width + currentArrowIndex - start
+    cursorRow = Math.floor(caret / term.cols)
+    const rowsUp = Math.floor(end / term.cols) - cursorRow
+
+    term.write(prefix + visible + (end % term.cols ? '' : ' '))
+    if (rowsUp) term.write('\x1b[' + rowsUp + 'A')
+    term.write('\x1b[' + (caret % term.cols + 1) + 'G')
+}
+
+function resizeTerminal() {
+    if (!fitTerminal()) return
+    if (historyLines.length === 1) {
+        term.reset()
+        cursorRow = 0
+        writeWelcome()
+    }
+    redrawInput()
+}
+
+new ResizeObserver(() => term.write('', resizeTerminal)).observe(term.element)
 
 let judgeInput = function (input) {
     let inputContents = input.split(' ')
@@ -91,6 +137,7 @@ term.textarea.addEventListener('blur', () => {
     allowTabExit = false
 })
 term.attachCustomKeyEventHandler(event => {
+    if (event.isComposing) return false
     if (event.type !== 'keydown' || event.key === 'Shift' || event.key === 'Alt') return true
     if (event.key === 'Escape') {
         event.preventDefault()
@@ -102,88 +149,44 @@ term.attachCustomKeyEventHandler(event => {
     return !exit
 })
 
-term.onKey((key) => {
-    const ev = key.domEvent
-    switch (ev.keyCode) {
-        case 13:
-            if (currentLine.length > 0) {
-                historyLines.push(currentLine)
-                judgeInput(currentLine)
-                currentLine = ''
-                currentLineIndex = historyLines.length
-                currentArrowIndex = 0
-                term.write('\r\n')
-                term.prompt()
-            }
+term.onKey(({ key, domEvent }) => {
+    switch (domEvent.key) {
+        case 'Enter':
+            if (!currentLine) return
+            clearInput()
+            term.write(getPrompt() + currentLine)
+            historyLines.push(currentLine)
+            judgeInput(currentLine)
+            currentLine = ''
+            currentLineIndex = historyLines.length
+            currentArrowIndex = 0
+            term.write('\r\n' + getPrompt())
+            return
+        case 'Backspace':
+            if (!currentArrowIndex) return
+            currentLine = currentLine.slice(0, currentArrowIndex - 1) + currentLine.slice(currentArrowIndex)
+            currentArrowIndex--
             break
-        case 8:
-            if (currentLine.length > 0 && currentArrowIndex > 0) {
-                let previousLine = currentLine
-                currentLine = currentLine.substring(0, currentArrowIndex - 1) + currentLine.substring(currentArrowIndex, currentLine.length)
-                replaceLineWithContent(currentLine, previousLine)
-                for (let i = currentLine.length; i >= currentArrowIndex; i--) {
-                    term.write('\x1b[D')
-                }
-                currentArrowIndex--
-            }
+        case 'ArrowLeft':
+            if (!currentArrowIndex) return
+            currentArrowIndex--
             break
-        case 37:
-            if (currentArrowIndex > 0 && currentArrowIndex <= currentLine.length) {
-                term.write('\x1b[D')
-                currentArrowIndex--
-            }
+        case 'ArrowRight':
+            if (currentArrowIndex === currentLine.length) return
+            currentArrowIndex++
             break
-        case 39:
-            if (currentArrowIndex >= 0 && currentArrowIndex < currentLine.length) {
-                term.write('\x1b[C')
-                currentArrowIndex++
-            }
-            break
-        case 38:
-            if (currentLineIndex > 0 && currentLineIndex <= historyLines.length) {
-                let previousLine = currentLine
-                currentLine = historyLines[currentLineIndex - 1]
-                currentLineIndex--
-                replaceLineWithContent(currentLine, previousLine)
-                currentArrowIndex = currentLine.length
-            }
-            break
-        case 40:
-            if (currentLineIndex >= 0 && currentLineIndex < historyLines.length - 1) {
-                let previousLine = currentLine
-                currentLine = historyLines[currentLineIndex + 1]
-                currentLineIndex++
-                replaceLineWithContent(currentLine, previousLine)
-                currentArrowIndex = currentLine.length
-            }
-            else if (currentLineIndex === historyLines.length - 1) {
-                let previousLine = currentLine
-                currentLine = ''
-                currentLineIndex++
-                replaceLineWithContent(currentLine, previousLine)
-                currentArrowIndex = currentLine.length
-            }
+        case 'ArrowUp':
+        case 'ArrowDown':
+            const next = currentLineIndex + (domEvent.key === 'ArrowUp' ? -1 : 1)
+            if (next < 0 || next > historyLines.length) return
+            currentLineIndex = next
+            currentLine = historyLines[next] || ''
+            currentArrowIndex = currentLine.length
             break
         default:
-            let previousLine = currentLine
-            if (currentArrowIndex < currentLine.length) {
-                currentLine = currentLine.substring(0, currentArrowIndex) + key.key + currentLine.substring(currentArrowIndex, currentLine.length)
-            }
-            else {
-                currentLine += key.key
-            }
-            currentArrowIndex++
-            replaceLineWithContent(currentLine, previousLine)
-            for (let i = currentLine.length; i > currentArrowIndex; i--) {
-                term.write('\x1b[D')
-            }
+            if (/[\x00-\x1f\x7f]/.test(key)) return
+            currentLine = currentLine.slice(0, currentArrowIndex) + key + currentLine.slice(currentArrowIndex)
+            currentArrowIndex += key.length
     }
+    redrawInput()
 })
-
-term.write(welcomeProgram)
-term.write('\r\n')
-term.write('Welcome to Pikapikapi Blog!')
-term.write('\r\n')
-term.prompt()
-historyLines.push(welcomeProgram)
-currentLineIndex++

@@ -160,7 +160,7 @@ function plugin(hook, vm) {
             })
             onListen(getElByClass(docsifyClasses.sidebar), 'click', event => {
                 const link = event.target
-                if (link.tagName === 'A' && hasClass(link.nextElementSibling, 'app-sub-sidebar')) {
+                if (link.tagName === 'A' && hasClass(link.nextElementSibling, docsifyClasses.appSubSidebar)) {
                     toggleClass(link.parentElement, 'collapse')
                 }
             })
@@ -444,6 +444,7 @@ function plugin(hook, vm) {
 
     hook.doneEach(function () {
         setupNavMenus()
+        fixSidebarLists()
         watchChevronVisibility()
 
         rowSpanCache = new WeakMap()
@@ -453,6 +454,14 @@ function plugin(hook, vm) {
 
         updatePluginLabels()
     })
+}
+
+function fixSidebarLists() {
+    // Docsify 4 renders each nested list after its parent list item.
+    const { sidebarNav, appSubSidebar } = docsifyClasses
+    for (const list of getAllEls(`.${sidebarNav} .${appSubSidebar} > li + ul.${appSubSidebar}`)) {
+        list.previousElementSibling.append(list)
+    }
 }
 
 function cleanLinkTitles(nav) {

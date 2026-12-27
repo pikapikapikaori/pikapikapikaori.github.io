@@ -1,11 +1,6 @@
-import { takeSlots, setupPlugin } from './plugin.js'
-import { multiImagesContainerSectionClass, briefCommentsContainerClass } from '../../plugins/replaceHtmlAnnotation.js'
-import { imageButtonClass, imageCaptionClass } from '../../plugins/viewFullImage.js'
-import { videoPlayerClass } from '../../plugins/videoPlayer.js'
-import { tocPageDivClass, tocPaginatorDivClass } from '../../plugins/tocPage.js'
-import { paginationContainerClass } from '../../plugins/articlePagination.js'
+import { takeSlots, setupPlugin, isPluginPlate, isImageButton, isPluginMedia } from './plugin.js'
 import { createStorage } from '../../utils/storage.js'
-import { docsifyClasses, docsifyPluginClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
+import { docsifyClasses, elementStatus, mediaQueries, storagePrefix } from '../../utils/constants.js'
 import { article } from '../../utils/icons.js'
 import {
     onListen,
@@ -17,7 +12,9 @@ import {
     getEl,
     getAllEls,
     getElByClass,
+    getElById,
     setCssVar,
+    removeCssVar,
     setAttrs,
     getData,
     setData
@@ -25,29 +22,15 @@ import {
 
 const colsKey = storagePrefix + 'swiss-cols'
 const colsStorage = createStorage('local')
+const docsifyScrollDuration = 500
 const dateRe = /\d{4}\s*[.\-/]\s*\d{1,2}\s*(?:[.\-/]\s*\d{1,2})?/
-
-const plateSelector = [
-    'iframe',
-    'video',
-    'pre',
-    'table',
-    'figure',
-    'hr',
-    'footer',
-    `.${docsifyPluginClasses.tabs}`,
-    `.${tocPageDivClass}`,
-    `.${tocPaginatorDivClass}`,
-    `.${paginationContainerClass}`,
-    `.${docsifyPluginClasses.examplePanels}`,
-    `.${multiImagesContainerSectionClass}`,
-    `.${briefCommentsContainerClass}`
-].join(',')
 
 const colsIcons = {
     1: article.colsOne,
     2: article.colsTwo
 }
+
+let firstRender = true
 
 function isBlankText(node) {
     return node.nodeType === 3 && !node.textContent.trim()
@@ -56,7 +39,7 @@ function isBlankText(node) {
 function imgIn(el) {
     if (!el || el.nodeType !== 1) return null
     if (el.tagName === 'IMG') return el
-    if (el.matches(`center, a, picture, .${imageButtonClass}`)) {
+    if (el.matches('center, a, picture') || isImageButton(el)) {
         return getEl('img', el)
     }
     return null
@@ -74,8 +57,8 @@ function isImageParagraph(el) {
 function isMediaContent(node) {
     if (node.nodeType === 3) return !node.textContent.trim()
     if (node.nodeType !== 1) return false
-    if (node.matches(`img, video, iframe, source, br, .${imageCaptionClass}, figcaption, .${videoPlayerClass}`)) return true
-    if (!node.matches(`p, div, center, a, picture, figure, .${imageButtonClass}`)) return false
+    if (node.matches('img, video, iframe, source, br, figcaption') || isPluginMedia(node)) return true
+    if (!node.matches('p, div, center, a, picture, figure') && !isImageButton(node)) return false
     return Array.from(node.childNodes).every(isMediaContent)
 }
 
@@ -85,8 +68,7 @@ function isMediaBlock(el) {
 
 function isPlate(el) {
     if (!el || el.nodeType !== 1) return false
-    if (isMediaBlock(el)) return true
-    return el.matches(plateSelector)
+    return el.matches('iframe, video, pre, table, figure, hr, footer') || isPluginPlate(el) || isMediaBlock(el)
 }
 
 function quoteLines(el) {
@@ -174,7 +156,7 @@ function demoteSidebarTitle() {
     el.replaceWith(box)
 }
 
-function buildNavWordmark() {
+function setupNav(onCleanup) {
     const nav = getElByClass(docsifyClasses.appNav)
     const side = getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.appName} a`)
     if (!nav || !side) return
@@ -183,6 +165,74 @@ function buildNavWordmark() {
     link.href = side.getAttribute('href')
     link.textContent = side.textContent.trim()
     if (!link.isConnected) nav.prepend(link)
+
+    const narrow = window.matchMedia(mediaQueries.narrow)
+    const topMargin = window.$docsify.topMargin
+    const observer = new ResizeObserver(([entry]) => {
+        const height = Math.ceil(entry.borderBoxSize[0].blockSize)
+        setCssVar('--sw-nav-height', height + 'px')
+        window.$docsify.topMargin = height
+    })
+
+    function reset() {
+        observer.disconnect()
+        removeCssVar('--sw-nav-height')
+        window.$docsify.topMargin = topMargin
+    }
+
+    function update() {
+        if (narrow.matches) observer.observe(nav, { box: 'border-box' })
+        else reset()
+    }
+
+    const stop = onListen(narrow, 'change', update)
+    update()
+    onCleanup(() => {
+        stop()
+        reset()
+    })
+}
+
+function alignInitialAnchor(root, onCleanup) {
+    const id = new URLSearchParams(location.hash.split('?')[1]).get('id')
+    if (!id) return
+    const navigation = performance.getEntriesByType('navigation')[0]
+    if (navigation?.name !== location.href || navigation.type === 'back_forward' || navigator.userActivation?.hasBeenActive) return
+
+    const target = getElById(id)
+    if (!target || !root.contains(target)) return
+
+    const controller = new AbortController()
+    let frame
+    let start
+
+    function cancel() {
+        cancelAnimationFrame(frame)
+        controller.abort()
+    }
+
+    function align(time) {
+        if (!target.isConnected || location.href !== navigation.name) return cancel()
+        // Docsify 4 在分栏前启动 500ms 滚动。触底时 scrollY 不变，动画仍可能继续写入。
+        start ??= time
+        if (time - start < docsifyScrollDuration) {
+            frame = requestAnimationFrame(align)
+            return
+        }
+
+        cancel()
+        const block = target.closest('[data-sw-in]')
+        const transform = block && getComputedStyle(block).transform
+        const shift = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m42 : 0
+        const offset = Math.round(target.getBoundingClientRect().top - shift - window.$docsify.topMargin)
+        if (offset) window.scrollBy({ top: offset, behavior: 'instant' })
+    }
+
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange']) {
+        onListen(window, type, cancel, { capture: true, passive: true, signal: controller.signal })
+    }
+    onCleanup(cancel)
+    frame = requestAnimationFrame(align)
 }
 
 function buildMast(root, slots, text) {
@@ -347,7 +397,7 @@ function setupMotion(root) {
             })
             observer.unobserve(entry.target)
         }
-    }, { rootMargin: '0% 0% -6%', threshold: 0.04 })
+    })
 
     for (const el of targets) {
         setData(el, 'swIn', '')
@@ -367,17 +417,19 @@ export function renderTheme(options) {
     if (root && getData(root, 'swOn') !== '1') {
         setData(root, 'swOn', '1')
         demoteSidebarTitle()
-        buildNavWordmark()
+        setupNav(onCleanup)
         buildMast(root, takeSlots(root), options.text.themeLocal)
         buildSections(root)
         applyCols(root, readCols(), options.text.themeLocal)
         addClass(document.documentElement, 'sw-active')
         observer = setupMotion(root)
+        if (firstRender) alignInitialAnchor(root, onCleanup)
 
         const title = getEl('.sw-mast > h1', root)
         if (title) titleTimer = window.setTimeout(() => addClass(title, 'sw-in'), 60)
     }
 
+    firstRender = false
     const stopPlugin = setupPlugin(options.text)
 
     onCleanup(() => {

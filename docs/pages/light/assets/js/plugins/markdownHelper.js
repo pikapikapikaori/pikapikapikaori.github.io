@@ -59,6 +59,14 @@ function plugin(hook, vm) {
 
     hook.mounted(function () {
         observeProgress()
+
+        // Use the native main landmark instead of Docsify 5's nested roles.
+        const main = getEl('main[role="presentation"]')
+        if (main) {
+            main.removeAttribute('role')
+            getEl('article[role="main"]', main)?.removeAttribute('role')
+        }
+
         const nav = getElByClass(docsifyClasses.appNav)
         if (!nav) return
 

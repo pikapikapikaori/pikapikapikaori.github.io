@@ -2,6 +2,10 @@
 
 [English](Deploy.md) | 简体中文
 
+## 部署配置
+
+- 将 [`prebuild.py`](../script/python/prebuild.py) 中的 `domain` 设为主站的完整部署地址，末尾不加 `/`，例如 `domain = 'https://example.com/blog'`。修改后重新运行预构建，更新 Feed 和 Sitemap 中的绝对地址。
+
 ## 中间件职责
 
 - 路径替换
@@ -45,7 +49,6 @@
 | homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接 | 4 |
 | indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 2 |
 | light | `index.html` | 根项目的样式、脚本与订阅源 | 19 |
-| light | `assets/js/config/config.js` | `basePath` 与 `fixUrl.prefix` | 2 |
-| light | `assets/js/plugins/fixUrl.js` | 根项目共享 DOM 工具 | 1 |
+| light | `assets/js/config/config.js` | `basePath` | 1 |
 | light | `assets/js/plugins/markdownHelper.js` | 根项目的目录数据、常量、DOM 工具和本地化工具 | 4 |
 | takeout | `assets/resources/meta/default-source.json` | 根项目里的默认归档 | 2 |

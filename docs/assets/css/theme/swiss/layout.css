@@ -233,6 +233,8 @@
         --sw-thumb-w: 5rem;
         --sw-thumb-h: 3.75rem;
 
+        --sw-nav-height: 0px;
+        --sw-nav-padding-block: 0.6rem;
         --sw-bar-item: 2rem;
         --sw-bar-pad: 0.4rem;
         --sw-bar-h: calc(var(--sw-bar-item) + var(--sw-bar-pad) * 2 + var(--sw-rule-mid));
@@ -934,7 +936,7 @@ html section.cover blockquote p {
 @media screen and (max-width: 768px) {
     html section.cover .cover-main {
         width: 100%;
-        padding: 4rem 1.75rem 4rem;
+        padding: max(4rem, var(--sw-nav-height) + var(--sw-nav-padding-block)) 1.75rem 4rem;
         border-right: 0;
     }
 }
@@ -971,14 +973,17 @@ html.sw-motion .sw-mast>h1.sw-in {
 }
 
 html.sw-motion [data-sw-in] {
-    --sw-delay: 0ms;
-    transform: translateY(1.5rem);
-    transition: transform var(--sw-dur-reveal) var(--global-transition-ease);
-    transition-delay: var(--sw-delay);
+    transform: translateY(0);
+}
+
+@keyframes sw-reveal {
+    from {
+        transform: translateY(1.5rem);
+    }
 }
 
 html.sw-motion [data-sw-in].sw-in {
-    transform: translateY(0);
+    animation: sw-reveal var(--sw-dur-reveal) var(--global-transition-ease) var(--sw-delay) backwards;
 }
 
 html.sw-motion .sw-cover img {
@@ -1010,32 +1015,38 @@ html.sw-motion .sw-cover.sw-in img {
 }
 
 @media screen and (max-width: 768px) {
-    html .app-nav {
+    html .app-nav,
+    html .app-nav.no-badge {
         position: fixed;
         inset: 0 0 auto 0;
         margin: 0;
-        padding: 0.6rem 1rem;
+        padding: var(--sw-nav-padding-block) 1rem;
         background: var(--sw-paper);
         border-bottom: var(--sw-border);
-        gap: 1rem;
+        flex-wrap: wrap;
+        gap: 0 1rem;
     }
 
     html body:has(section.cover.show) .app-nav {
         width: 100%;
-        padding: 0.6rem 1rem;
+        padding: var(--sw-nav-padding-block) 1rem;
     }
 
     html .app-nav>ul,
     html .app-nav>p {
-        gap: 0.9rem;
+        flex-shrink: 1;
+        flex-wrap: wrap;
+        gap: 0 0.9rem;
+        margin-left: auto;
     }
 
     html .app-nav li ul {
         top: 1.75rem;
+        max-height: calc(100dvh - var(--sw-nav-height));
     }
 
     html .markdown-section {
-        padding-top: 4rem;
+        padding-top: max(4rem, var(--sw-nav-height));
     }
 
     html .markdown-section h1 {

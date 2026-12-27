@@ -1,6 +1,6 @@
 {
-    "version": "4.13.1",
-    "hash": "76a7b5b25e3dc392",
+    "version": "4.13.4",
+    "hash": "5420585b08f133b6",
     "schemaVersion": 2,
     "batches": [
         {
@@ -18,14 +18,14 @@
                 {"path": "assets/js/photo-captions.js", "hash": "876cd5432cdbaddf", "size": 1201},
                 {"path": "assets/js/photos.js", "hash": "016bd77468cb7ffe", "size": 798},
                 {"path": "assets/js/site.js", "hash": "46075dcbb333d0e3", "size": 585},
-                {"path": "assets/js/startup.js", "hash": "2c07d7e06b8717aa", "size": 4925},
+                {"path": "assets/js/startup.js", "hash": "17d47f0f4ad10d5b", "size": 4926},
                 {"path": "assets/js/storage.js", "hash": "394f1d51164b557f", "size": 1437},
                 {"path": "assets/js/theme.js", "hash": "2dfef313f93921ff", "size": 2482},
                 {"path": "assets/js/utils.js", "hash": "5b0986761d659dd8", "size": 3164},
                 {"path": "assets/layout/brand/css/main.css", "hash": "6ec99c9c9e46213f", "size": 16598},
                 {"path": "assets/layout/brand/css/nonstandard/main.css", "hash": "37f1ac5fd278ce14", "size": 207},
                 {"path": "assets/layout/brand/html/index.html", "hash": "80347a5ded033a3b", "size": 3784},
-                {"path": "assets/layout/brand/js/blog-rail.js", "hash": "b354ff411f709fa5", "size": 6026},
+                {"path": "assets/layout/brand/js/blog-rail.js", "hash": "63c7007641271c37", "size": 5827},
                 {"path": "assets/layout/brand/js/main.js", "hash": "645dd0a8688f37fd", "size": 3313},
                 {"path": "assets/layout/brand/js/photo-animation.js", "hash": "2383dba3e3d587e9", "size": 6426},
                 {"path": "assets/layout/brand/js/scroll-pin.js", "hash": "6aa9912a60b88089", "size": 4909},

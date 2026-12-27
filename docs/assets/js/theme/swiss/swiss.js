@@ -1,11 +1,6 @@
-import { takeSlots, setupPlugin } from './plugin.js'
-import { multiImagesContainerSectionClass, briefCommentsContainerClass } from '../../plugins/replaceHtmlAnnotation.js'
-import { imageButtonClass, imageCaptionClass } from '../../plugins/viewFullImage.js'
-import { videoPlayerClass } from '../../plugins/videoPlayer.js'
-import { tocPageDivClass, tocPaginatorDivClass } from '../../plugins/tocPage.js'
-import { paginationContainerClass } from '../../plugins/articlePagination.js'
+import { takeSlots, setupPlugin, isPluginPlate, isImageButton, isPluginMedia } from './plugin.js'
 import { createStorage } from '../../utils/storage.js'
-import { docsifyClasses, docsifyPluginClasses, elementStatus, storagePrefix } from '../../utils/constants.js'
+import { docsifyClasses, elementStatus, mediaQueries, storagePrefix } from '../../utils/constants.js'
 import { article } from '../../utils/icons.js'
 import {
     onListen,
@@ -18,6 +13,7 @@ import {
     getAllEls,
     getElByClass,
     setCssVar,
+    removeCssVar,
     setAttrs,
     getData,
     setData
@@ -26,23 +22,6 @@ import {
 const colsKey = storagePrefix + 'swiss-cols'
 const colsStorage = createStorage('local')
 const dateRe = /\d{4}\s*[.\-/]\s*\d{1,2}\s*(?:[.\-/]\s*\d{1,2})?/
-
-const plateSelector = [
-    'iframe',
-    'video',
-    'pre',
-    'table',
-    'figure',
-    'hr',
-    'footer',
-    `.${docsifyPluginClasses.tabs}`,
-    `.${tocPageDivClass}`,
-    `.${tocPaginatorDivClass}`,
-    `.${paginationContainerClass}`,
-    `.${docsifyPluginClasses.examplePanels}`,
-    `.${multiImagesContainerSectionClass}`,
-    `.${briefCommentsContainerClass}`
-].join(',')
 
 const colsIcons = {
     1: article.colsOne,
@@ -56,7 +35,7 @@ function isBlankText(node) {
 function imgIn(el) {
     if (!el || el.nodeType !== 1) return null
     if (el.tagName === 'IMG') return el
-    if (el.matches(`center, a, picture, .${imageButtonClass}`)) {
+    if (el.matches('center, a, picture') || isImageButton(el)) {
         return getEl('img', el)
     }
     return null
@@ -74,8 +53,8 @@ function isImageParagraph(el) {
 function isMediaContent(node) {
     if (node.nodeType === 3) return !node.textContent.trim()
     if (node.nodeType !== 1) return false
-    if (node.matches(`img, video, iframe, source, br, .${imageCaptionClass}, figcaption, .${videoPlayerClass}`)) return true
-    if (!node.matches(`p, div, center, a, picture, figure, .${imageButtonClass}`)) return false
+    if (node.matches('img, video, iframe, source, br, figcaption') || isPluginMedia(node)) return true
+    if (!node.matches('p, div, center, a, picture, figure') && !isImageButton(node)) return false
     return Array.from(node.childNodes).every(isMediaContent)
 }
 
@@ -85,8 +64,7 @@ function isMediaBlock(el) {
 
 function isPlate(el) {
     if (!el || el.nodeType !== 1) return false
-    if (isMediaBlock(el)) return true
-    return el.matches(plateSelector)
+    return el.matches('iframe, video, pre, table, figure, hr, footer') || isPluginPlate(el) || isMediaBlock(el)
 }
 
 function quoteLines(el) {
@@ -174,7 +152,7 @@ function demoteSidebarTitle() {
     el.replaceWith(box)
 }
 
-function buildNavWordmark() {
+function setupNav(onCleanup) {
     const nav = getElByClass(docsifyClasses.appNav)
     const side = getEl(`.${docsifyClasses.sidebar} .${docsifyClasses.appName} a`)
     if (!nav || !side) return
@@ -183,6 +161,32 @@ function buildNavWordmark() {
     link.href = side.getAttribute('href')
     link.textContent = side.textContent.trim()
     if (!link.isConnected) nav.prepend(link)
+
+    const narrow = window.matchMedia(mediaQueries.narrow)
+    const topMargin = window.$docsify.topMargin
+    const observer = new ResizeObserver(([entry]) => {
+        const height = Math.ceil(entry.borderBoxSize[0].blockSize)
+        setCssVar('--sw-nav-height', height + 'px')
+        window.$docsify.topMargin = height
+    })
+
+    function reset() {
+        observer.disconnect()
+        removeCssVar('--sw-nav-height')
+        window.$docsify.topMargin = topMargin
+    }
+
+    function update() {
+        if (narrow.matches) observer.observe(nav, { box: 'border-box' })
+        else reset()
+    }
+
+    const stop = onListen(narrow, 'change', update)
+    update()
+    onCleanup(() => {
+        stop()
+        reset()
+    })
 }
 
 function buildMast(root, slots, text) {
@@ -347,7 +351,7 @@ function setupMotion(root) {
             })
             observer.unobserve(entry.target)
         }
-    }, { rootMargin: '0% 0% -6%', threshold: 0.04 })
+    })
 
     for (const el of targets) {
         setData(el, 'swIn', '')
@@ -367,7 +371,7 @@ export function renderTheme(options) {
     if (root && getData(root, 'swOn') !== '1') {
         setData(root, 'swOn', '1')
         demoteSidebarTitle()
-        buildNavWordmark()
+        setupNav(onCleanup)
         buildMast(root, takeSlots(root), options.text.themeLocal)
         buildSections(root)
         applyCols(root, readCols(), options.text.themeLocal)

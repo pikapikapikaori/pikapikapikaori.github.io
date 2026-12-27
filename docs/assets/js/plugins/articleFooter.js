@@ -37,7 +37,7 @@ function plugin(hook, vm) {
         if (!footer) return
         const route = vm.route.path
         const { homePath } = calLocalized(articleFooterOptions.localization, route)
-        const file = homePath + filename + ext
+        const file = Docsify.util.getPath(vm.router.getBasePath(), homePath, filename + ext)
         try {
             const markdown = await load(file)
             if (footer.isConnected && vm.route.path === route) {

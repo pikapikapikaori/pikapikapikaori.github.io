@@ -2,6 +2,10 @@
 
 English | [简体中文](Deploy_zh-cn.md)
 
+## Deployment Configuration
+
+- Set `domain` in [`prebuild.py`](../script/python/prebuild.py) to the main site's public URL without a trailing slash, for example `domain = 'https://example.com/blog'`. Run the prebuild again to update the absolute URLs in the feed and sitemap.
+
 ## Middleware Duties
 
 - Path replacement
@@ -45,7 +49,6 @@ These files use relative paths to reference other projects. See [Middleware Duti
 | homepage | `assets/js/i18n.js` | Feed link, blog root link for each language | 4 |
 | indexpage | `data/apps.json` | Blog root link, homepage address | 2 |
 | light | `index.html` | Styles, scripts, and feed from the root project | 19 |
-| light | `assets/js/config/config.js` | `basePath` and `fixUrl.prefix` | 2 |
-| light | `assets/js/plugins/fixUrl.js` | Shared DOM utilities from the root project | 1 |
+| light | `assets/js/config/config.js` | `basePath` | 1 |
 | light | `assets/js/plugins/markdownHelper.js` | Table of contents data, constants, DOM and localization utilities from the root project | 4 |
 | takeout | `assets/resources/meta/default-source.json` | Default archives in the root project | 2 |

@@ -15,7 +15,8 @@
 
     const parts = location.pathname.split('/').filter(Boolean)
     if (parts[parts.length - 1] === 'index.html') parts.pop()
-    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    const project = parts.slice(-2).join('/') + '/'
+    const embedded = project === 'apps/grammar/'
     const deploymentPrefix = embedded ? 'pikapikapi:' : ''
     const storagePrefix = deploymentPrefix + 'grammar:'
     const themeStorageKey = storagePrefix + 'theme'
@@ -72,7 +73,7 @@
         import('../../../../assets/js/worker/client.js').then(function (mod) {
             mod.connect({
                 swUrl: '../../sw.js',
-                project: parts.slice(-2).join('/') + '/'
+                project
             })
         }).catch(function () {
         })

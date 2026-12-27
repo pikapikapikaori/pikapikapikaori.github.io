@@ -1,6 +1,6 @@
 import { isSingleKey } from '../utils/keyboard.js'
 import { calLocalized } from '../utils/localization.js'
-import { mediaQueries, docsifyClasses, elementStatus } from '../utils/constants.js'
+import { mediaQueries, docsifyClasses, docsifyPluginClasses, elementStatus } from '../utils/constants.js'
 import {
     onListen,
     observeRem,
@@ -13,6 +13,7 @@ import {
     getData,
     getEl,
     getAllEls,
+    getElById,
     getElByClass
 } from '../utils/dom.js'
 import { hasTocClass, setCardHtmlProcessor, tocPageDivClass } from './tocPage.js'
@@ -122,7 +123,6 @@ function setupLazyMedia(hook) {
     hook.init(function () {
         setCardHtmlProcessor(prepareLazyMedia)
         observeRem(lazyLoadMarginRem, updateMargin)
-        // 在自定义标记转为媒体标签之后、正文插入文档之前暂存地址。
         hook.afterEach(prepareLazyMedia)
         hook.doneEach(function () {
             cards.disconnect()
@@ -133,9 +133,145 @@ function setupLazyMedia(hook) {
     })
 }
 
+function findTabAnchor(root, id) {
+    const buttons = getAllEls(`.${docsifyPluginClasses.tabs} > button[data-tab]`, root)
+    const { slugify } = Docsify
+    slugify.clear()
+    try {
+        return buttons.find(button => slugify(button.textContent) === id)
+    } finally {
+        slugify.clear()
+    }
+}
+
+function setupAnchors(hook, vm) {
+    // Docsify 4 在 doneEach 前就开始滚动。首次加载沿用 history 的处理，只更新导航。
+    const resetEvents = vm.$resetEvents
+    vm.$resetEvents = function (source) {
+        vm.$resetEvents = resetEvents
+        resetEvents.call(vm, source ?? 'history')
+    }
+
+    let renderedPath
+    let pending
+
+    function cancel() {
+        pending?.abort()
+        pending = null
+    }
+
+    function watchInput() {
+        cancel()
+        pending = new AbortController()
+        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+            onListen(window, type, cancel, { capture: true, passive: true, signal: pending.signal })
+        }
+    }
+
+    async function followAnchor(initial, link) {
+        const route = vm.route
+        const { id } = route.query
+        if (!id || route.path !== renderedPath) return
+
+        const root = getElByClass(docsifyClasses.markdownSection)
+        const heading = getElById(id)
+        const target = heading || findTabAnchor(root, id)
+        if (!target || !root.contains(target)) return cancel()
+        if (heading && !initial) {
+            if (hasClass(link, docsifyClasses.sectionLink)) {
+                cancel()
+                const top = heading.getBoundingClientRect().top - window.$docsify.topMargin
+                window.scrollBy({ top, behavior: 'smooth' })
+            }
+            return
+        }
+        if (!heading) target.click()
+
+        if (!initial) watchInput()
+        if (!pending) return
+        const { signal } = pending
+        const restoring = initial && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+        const position = restoring ? history.state?.articlePosition : null
+        const savedTop = position?.hash === location.hash ? position.top : undefined
+        if (restoring && document.readyState !== 'complete') {
+            await new Promise(resolve => onListen(window, 'pageshow', resolve, { once: true, signal }))
+        }
+        await new Promise(requestAnimationFrame)
+        const layout = themeLayoutReady
+        await layout
+        if (signal.aborted) return
+        if (restoring && savedTop === undefined && window.scrollY) return cancel()
+
+        function align() {
+            if (signal.aborted) return
+            if (route !== vm.route || !target.isConnected || layout !== themeLayoutReady) return cancel()
+            const rect = target.getBoundingClientRect()
+            const { topMargin } = window.$docsify
+            if (savedTop === undefined && !heading && rect.top >= topMargin && rect.bottom <= window.innerHeight) return
+            const top = savedTop ?? Math.round(window.scrollY + rect.top - topMargin)
+            if (top !== window.scrollY) window.scrollTo({ top, behavior: 'instant' })
+        }
+
+        const observer = new ResizeObserver(align)
+        signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+        observer.observe(root)
+        const cover = getElByClass(docsifyClasses.cover)
+        if (cover) observer.observe(cover)
+        onListen(root, 'animationend', event => {
+            if (event.target.contains(target)) align()
+        }, { signal })
+        document.fonts.ready.then(align)
+    }
+
+    hook.doneEach(function () {
+        const initial = renderedPath === undefined
+        renderedPath = vm.route.path
+        followAnchor(initial)
+    })
+
+    hook.mounted(function () {
+        if (vm.route.query.id) watchInput()
+        // WebKit may have switched history entries by the time pagehide fires.
+        onListen(window, 'scrollend', () => {
+            if (!vm.route.query.id || vm.route.path !== renderedPath) return
+            const previous = history.state?.articlePosition
+            if (previous?.hash === location.hash && previous.top === window.scrollY) return
+            const articlePosition = { hash: location.hash, top: window.scrollY }
+            history.replaceState({ ...history.state, articlePosition }, '')
+        })
+        onListen(window, 'hashchange', () => followAnchor(false))
+        onListen(document, 'click', event => {
+            if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+            const link = event.target.closest('a[href]')
+            if (link?.href === location.href) followAnchor(false, link)
+        })
+    })
+}
+
+function setupCoverAvatar(vm) {
+    const compileCover = vm.compiler.cover.bind(vm.compiler)
+    vm.compiler.cover = function (markdown) {
+        const html = compileCover(markdown)
+        if (vm.route.path !== '/') return html
+
+        const template = createEl('template', { html })
+        const avatar = getEl('img.cover-avatar[data-origin^="../"]', template.content)
+        if (!avatar) return html
+
+        const { getParentPath, getPath } = Docsify.util
+        const directory = getParentPath(vm.router.getFile('/_coverpage'))
+        setAttrs(avatar, { src: getPath(directory, getData(avatar, 'origin')) })
+        return template.innerHTML
+    }
+}
+
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
     setupLazyMedia(hook)
+    setupAnchors(hook, vm)
+
+    const fetch404 = vm._fetch404.bind(vm)
+    vm._fetch404 = (_, query, callback) => fetch404(vm.route.path, query, callback)
 
     // Docsify 4 按子串匹配站名链接，切换锚点时也会重写。只暴露一个键，按路由首段取值。
     hook.init(function () {
@@ -151,7 +287,6 @@ function plugin(hook, vm) {
 
     const narrow = window.matchMedia(mediaQueries.narrow)
 
-    // 避免 Docsify 4 的移动端自动收起事件在切换到宽屏后仍然生效。
     if (window.Docsify.util.isMobile) {
         vm.initEvent = function () {
             onListen(getElByClass(docsifyClasses.sidebarToggle), 'click', event => {
@@ -160,7 +295,7 @@ function plugin(hook, vm) {
             })
             onListen(getElByClass(docsifyClasses.sidebar), 'click', event => {
                 const link = event.target
-                if (link.tagName === 'A' && hasClass(link.nextElementSibling, 'app-sub-sidebar')) {
+                if (link.tagName === 'A' && hasClass(link.nextElementSibling, docsifyClasses.appSubSidebar)) {
                     toggleClass(link.parentElement, 'collapse')
                 }
             })
@@ -400,7 +535,6 @@ function plugin(hook, vm) {
             main.scrollIntoView({ block: 'start' })
         })
 
-        // 键盘聚焦后直接点击同一个开关，浏览器可能保留原有焦点环。
         const sidebarToggle = getElByClass(docsifyClasses.sidebarToggle)
         onListen(sidebarToggle, 'pointerdown', function () {
             if (sidebarToggle.matches(':focus-visible')) sidebarToggle.blur()
@@ -411,6 +545,7 @@ function plugin(hook, vm) {
 
         const cover = getEl(`section.${docsifyClasses.cover}`)
         if (cover) {
+            setupCoverAvatar(vm)
             new MutationObserver(updateSticky).observe(cover, { attributes: true, attributeFilter: ['class'] })
             new MutationObserver(watchChevronVisibility).observe(cover, { childList: true, subtree: true })
         }
@@ -444,6 +579,7 @@ function plugin(hook, vm) {
 
     hook.doneEach(function () {
         setupNavMenus()
+        fixSidebarLists()
         watchChevronVisibility()
 
         rowSpanCache = new WeakMap()
@@ -453,6 +589,13 @@ function plugin(hook, vm) {
 
         updatePluginLabels()
     })
+}
+
+function fixSidebarLists() {
+    const { sidebarNav, appSubSidebar } = docsifyClasses
+    for (const list of getAllEls(`.${sidebarNav} .${appSubSidebar} > li + ul.${appSubSidebar}`)) {
+        list.previousElementSibling.append(list)
+    }
 }
 
 function cleanLinkTitles(nav) {

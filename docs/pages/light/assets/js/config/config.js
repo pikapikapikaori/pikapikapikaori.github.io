@@ -61,11 +61,6 @@
             dateFormat: i18n.common.dateFormats
         },
 
-        fixUrl: {
-            enable: true,
-            prefix: '../../'
-        },
-
         interceptImg: {
             enable: true,
             localization: i18n.interceptImg

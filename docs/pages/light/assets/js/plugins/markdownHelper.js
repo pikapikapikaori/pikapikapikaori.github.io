@@ -12,6 +12,19 @@ const markdownHelperOptions = {
     }
 }
 
+function fixRelativeUrls(basePath) {
+    if (!basePath) return
+
+    const protocol = /^(?:[a-z][a-z0-9+.\-]*:|\/\/|#)/i
+    for (const node of getAllEls('a, img, iframe, :is(a, img, iframe) :is([src], [href])')) {
+        for (const attr of ['src', 'href']) {
+            const value = node.getAttribute(attr)?.trim()
+            if (!value || protocol.test(value) || value.startsWith(basePath)) continue
+            setAttrs(node, { [attr]: basePath + value })
+        }
+    }
+}
+
 function plugin(hook, vm) {
     if (!markdownHelperOptions.enable) return
 
@@ -48,7 +61,6 @@ function plugin(hook, vm) {
             return homePath + '404/_404.md'
         }
 
-        // 先匹配配置中的首页别名，再拦截其他目录页，跳过重写后的辅助文件。
         vm.config.alias['/(?!pages/light/helpers/)(?:.*/)?(?:README(?:\\.md)?)?'] = notFound
 
         for (const page of pagesData) {
@@ -59,6 +71,13 @@ function plugin(hook, vm) {
 
     hook.mounted(function () {
         observeProgress()
+
+        const main = getEl('main[role="presentation"]')
+        if (main) {
+            main.removeAttribute('role')
+            getEl('article[role="main"]', main)?.removeAttribute('role')
+        }
+
         const nav = getElByClass(docsifyClasses.appNav)
         if (!nav) return
 
@@ -74,6 +93,8 @@ function plugin(hook, vm) {
     })
 
     hook.doneEach(function () {
+        fixRelativeUrls(vm.config.basePath)
+
         const { homePath } = calLocalized(markdownHelperOptions.localization, vm.route.path)
         if (calLocalizedPath(vm.route.path, homePath) === homePath) {
             document.title = vm.config.name

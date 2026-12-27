@@ -1,6 +1,6 @@
 {
     "version": "1.2.0",
-    "hash": "cf6fc2b8594efa5b",
+    "hash": "c2c08ea088866e59",
     "schemaVersion": 2,
     "batches": [
         {
@@ -69,7 +69,7 @@
                 {"path": "assets/js/services/review-service.js", "hash": "70276aaee0295578", "size": 2064},
                 {"path": "assets/js/services/schema-service.js", "hash": "bff65901cc355d6a", "size": 2536},
                 {"path": "assets/js/services/word-service.js", "hash": "15200b9af0518951", "size": 9574},
-                {"path": "assets/js/startup.js", "hash": "485a616420a7afdf", "size": 5676},
+                {"path": "assets/js/startup.js", "hash": "5ab26ddde66ae7c3", "size": 5641},
                 {"path": "assets/js/store/db.js", "hash": "64a9086d50e44944", "size": 7905},
                 {"path": "assets/js/store/http-cache.js", "hash": "40c627960d3b7118", "size": 1286},
                 {"path": "assets/js/store/local-storage.js", "hash": "ba777b7caeac857a", "size": 1721},

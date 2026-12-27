@@ -17,8 +17,10 @@
         return dark ? themes.dark : themes.light
     }
 
-    const parts = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean)
-    const embedded = location.pathname.startsWith('/apps/') || location.pathname.startsWith('/pages/')
+    const parts = location.pathname.split('/').filter(Boolean)
+    if (parts[parts.length - 1] === 'index.html') parts.pop()
+    const project = parts.slice(-2).join('/') + '/'
+    const embedded = project === 'pages/homepage/'
     const deploymentPrefix = embedded ? 'pikapikapi:' : ''
     const storagePrefix = deploymentPrefix + 'homepage:'
     const themeStorageKey = storagePrefix + 'theme'
@@ -71,7 +73,7 @@
         import('../../../../assets/js/worker/client.js').then(function (mod) {
             mod.connect({
                 swUrl: '../../sw.js',
-                project: parts.slice(-2).join('/') + '/'
+                project
             })
         }).catch(function () {
         })

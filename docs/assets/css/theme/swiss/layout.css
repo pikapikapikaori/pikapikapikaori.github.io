@@ -590,7 +590,7 @@ html .markdown-section h6 {
 
 html .markdown-section blockquote {
     margin: 0 0 var(--sw-gap-block);
-    border-left: var(--sw-border);
+    border-inline-start: var(--sw-border);
     color: var(--sw-on-rest);
     font-weight: var(--global-font-weight-bold);
     break-inside: avoid;

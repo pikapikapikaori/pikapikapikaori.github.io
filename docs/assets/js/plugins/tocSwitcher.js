@@ -25,6 +25,11 @@ export const tocActiveOffsetRem = 6.25
 function plugin(hook, vm) {
     if (!tocSwitcherOptions.enable) return
 
+    // 目录高亮由 tocSwitcher 接管，避免 Docsify 留存旧目录节点。
+    hook.init(function () {
+        if (!vm.config.autoHeader) vm._bindEventOnRendered = () => {}
+    })
+
     let updateActive
     let ticking = false
     let offset

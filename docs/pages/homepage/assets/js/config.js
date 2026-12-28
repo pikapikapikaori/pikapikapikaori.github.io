@@ -70,16 +70,16 @@
                 },
                 {
                     title: '2024 年度 TV 动画单集十选',
-                    link: '../../#/zh-cn/writings/YearBest-2024-20250108',
+                    link: '../../#/zh-cn/archive/ACGN/YearBest-2024-20250108',
                     date: '2025.01.08',
-                    cover: '../../zh-cn/writings/_media/YearBest-2024-20250108/cover-picture.jpg',
+                    cover: '../../zh-cn/archive/ACGN/_media/YearBest-2024-20250108/cover-picture.jpg',
                     excerpt: '冬春夏秋季度动画见：2024 冬季动画、2024 春季动画、2024 夏季动画、2024 秋季动画。仍然先重述下选集规则：2024 年内初次放送的 TV / WEB 动画内单集、2024 年内作为 BD/DVD 特典发售的 OVA/OAD。'
                 },
                 {
                     title: '2023 年度 TV 动画单集十选',
-                    link: '../../#/zh-cn/writings/YearBest-2023-20240106',
+                    link: '../../#/zh-cn/archive/ACGN/YearBest-2023-20240106',
                     date: '2025.01.08',
-                    cover: '../../zh-cn/writings/_media/YearBest-2023-20240106/cover-picture.jpg',
+                    cover: '../../zh-cn/archive/ACGN/_media/YearBest-2023-20240106/cover-picture.jpg',
                     excerpt: '很久不写评论了。年中开始正好空闲时间渐多，闲来无事为了记录也为了练练笔故而今年决定每个季度简单记录一下印象比较深的动画片。冬季动画错过了成文的时机，春夏秋季度的动画可见：'
                 },
                 {

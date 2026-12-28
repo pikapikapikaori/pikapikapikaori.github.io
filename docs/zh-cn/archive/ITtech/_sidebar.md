@@ -5,7 +5,8 @@
   - [前言](/zh-cn/archive/ITtech/Preface)
   - [实用工具整理](/zh-cn/archive/ITtech/UsefulToolsOrApps)
 
-- 文章
+- 开发笔记
+  - [Bangumi Takeout Web 工具](/zh-cn/archive/ITtech/BangumiBackup-20260915)
   - [对 PPPoE 协议的理解——从电信动态公网环境出发](/zh-cn/archive/ITtech/PPPoE-20230603)
   - [IPSec 技术的理解](/zh-cn/archive/ITtech/IPSecKnowledge-20230527)
   - [个人博客搭建心得（壹）：以 CSS 3 为代表的一些前端开发感悟](/zh-cn/archive/ITtech/BlogBuildingNotesOne-20230508)

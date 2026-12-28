@@ -2,13 +2,6 @@ import {
     agedFilter, baseUnit, columns, maxHeightUnits, narrowColumns, narrowUnitLimit
 } from './config.js'
 
-function captionOf(App, id) {
-    const table = App.photoCaptions && App.photoCaptions[App.i18n.get()]
-    const caption = table && table[id]
-
-    return caption || App.i18n.t('common.untitled') || ''
-}
-
 function photoMap(App) {
     const map = Object.create(null)
 
@@ -37,8 +30,7 @@ function findShot(track, id) {
     return null
 }
 
-function createShot(App, spec, photo) {
-    const caption = captionOf(App, photo.id)
+function createShot(spec, photo, caption) {
     const link = document.createElement('a')
     link.className = 'pg-shot'
     link.draggable = false
@@ -70,19 +62,19 @@ function createShot(App, spec, photo) {
     return link
 }
 
-function createCaption(App, id) {
+function createCaption(label) {
     const caption = document.createElement('p')
     const text = document.createElement('span')
 
     caption.className = 'pg-caption'
     text.className = 'pg-caption-text'
-    text.textContent = captionOf(App, id)
+    text.textContent = label
     caption.appendChild(text)
 
     return caption
 }
 
-function createCell(App, spec, photo) {
+function createCell(spec, photo, caption) {
     const cell = document.createElement('figure')
     const width = unitValue(spec.width)
     const height = unitValue(spec.height)
@@ -92,7 +84,7 @@ function createCell(App, spec, photo) {
     cell.className = 'pg-cell'
     cell.style.setProperty('--pg-w', String(width))
     cell.style.setProperty('--pg-h', String(height))
-    cell.appendChild(createShot(App, spec, photo))
+    cell.appendChild(createShot(spec, photo, caption))
 
     return cell
 }
@@ -155,11 +147,12 @@ function createColumn(App, rows, map) {
             const photo = map[spec.id]
             if (!photo || !photo.src) return
 
-            const cell = createCell(App, spec, photo)
+            const caption = photo.caption || App.i18n.t('common.untitled') || ''
+            const cell = createCell(spec, photo, caption)
             if (!cell) return
 
             rowEl.appendChild(cell)
-            captions.appendChild(createCaption(App, photo.id))
+            captions.appendChild(createCaption(caption))
         })
 
         if (rowEl.childElementCount) media.appendChild(rowEl)

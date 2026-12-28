@@ -6,42 +6,31 @@
     const config = App.config
     const i18n = App.i18n
 
-    let boilerplateRe = null
-
-    function boilerplatePattern() {
-        if (boilerplateRe) return boilerplateRe
-
-        const phrases = i18n.mergedList('feed.boilerplate')
-        if (!phrases.length) return null
-
-        boilerplateRe = new RegExp(phrases.map(function (phrase) {
-            return String(phrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        }).join('|'), 'i')
-
-        return boilerplateRe
-    }
-
     function extractContent(html, excerptLen) {
         try {
             const doc = new DOMParser().parseFromString(html, 'text/html')
-            const boilerplate = boilerplatePattern()
-
             const imgEl = doc.querySelector('figure img, img')
             const cover = imgEl ? (imgEl.getAttribute('src') || '') : ''
 
-            doc.querySelectorAll('h1, figure, script, style').forEach(function (el) {
-                el.remove()
-            })
-            doc.querySelectorAll('blockquote').forEach(function (el) {
-                if (boilerplate && boilerplate.test(el.textContent)) el.remove()
-            })
+            const paragraphs = []
+            let remaining = excerptLen
+            for (const el of doc.body.children) {
+                if (paragraphs.length === 2 || remaining <= 0) break
+                if (el.tagName !== 'P') continue
 
-            const fullText = (doc.body.textContent || '')
-                .replace(/\{docsify-[a-z-]+\}/gi, '')
-                .replace(/\s+/g, ' ')
-                .trim()
+                el.querySelectorAll('script, style').forEach(node => node.remove())
+                const text = el.textContent
+                    .replace(/\{docsify-[a-z-]+\}/gi, '')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                    .slice(0, remaining)
+                if (!text) continue
 
-            return { cover, excerpt: fullText.slice(0, excerptLen) }
+                paragraphs.push(text)
+                remaining -= text.length
+            }
+
+            return { cover, excerpt: paragraphs.join('\n') }
         } catch {
             return { cover: '', excerpt: '' }
         }
@@ -87,8 +76,7 @@
     }
 
     function getFallback(lang) {
-        const map = config.fallbackPosts || {}
-        return map[lang] || map[i18n.defaultLang] || []
+        return i18n.list('common.fallbackPosts', lang) || []
     }
 
     feed.loadPosts = function (lang) {

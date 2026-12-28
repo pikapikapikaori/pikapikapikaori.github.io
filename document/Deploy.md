@@ -45,8 +45,7 @@ These files use relative paths to reference other projects. See [Middleware Duti
 
 | Project | File | Content | Count |
 | --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | Photographs, article links and covers | 49 |
-| homepage | `assets/js/i18n.js` | Feed link, blog root link for each language | 4 |
+| homepage | `assets/js/i18n.js` | Feed link, blog links for each language, photographs, fallback article links and covers | 53 |
 | indexpage | `data/apps.json` | Blog root link, homepage address | 2 |
 | light | `index.html` | Styles, scripts, and feed from the root project | 19 |
 | light | `assets/js/config/config.js` | `basePath` | 1 |

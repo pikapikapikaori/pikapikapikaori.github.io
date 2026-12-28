@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://pikapikapi.com/</loc>
-    <lastmod>2026-12-27T00:23:21+08:00</lastmod>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/en-us/About</loc>
@@ -165,12 +165,52 @@
     <lastmod>2026-12-24T19:45:34+08:00</lastmod>
   </url>
   <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/SeasonBest-202304-20230612</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/SeasonBest-202307-20230703</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/SeasonBest-202310-20231111</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/SeasonBest-202401-20240301</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/SeasonBest-202404-20240415</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/SeasonBest-202407-20240721</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/SeasonBest-202410-20241007</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/YearBest-2023-20240106</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/YearBest-2024-20250108</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ACGN/ZGundam-20250505</loc>
     <lastmod>2026-12-24T19:45:34+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/Anthology</loc>
     <lastmod>2026-12-24T21:15:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/Anthology/FontTest-20260813</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/Anthology/Phila-20240526</loc>
@@ -187,6 +227,10 @@
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/Anthology/</loc>
     <lastmod>2026-12-24T19:45:34+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/Anthology/UsefulWebsites</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ArchiveTools</loc>
@@ -217,8 +261,16 @@
     <lastmod>2026-12-24T21:14:03+08:00</lastmod>
   </url>
   <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/Film/Siff26-20240611</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+  </url>
+  <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech</loc>
     <lastmod>2026-12-24T21:15:44+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech/BangumiBackup-20260915</loc>
+    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech/BlogBuildingNotesOne-20230508</loc>
@@ -373,19 +425,11 @@
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
   </url>
   <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/BangumiBackup-20260915</loc>
-    <lastmod>2026-12-24T19:54:42+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/BriefComments</loc>
     <lastmod>2026-12-24T21:14:03+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/FLCL-20180922</loc>
-    <lastmod>2026-12-24T19:54:42+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/FontTest-20260813</loc>
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
   </url>
   <url>
@@ -433,34 +477,6 @@
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
   </url>
   <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202304-20230612</loc>
-    <lastmod>2026-12-24T19:54:42+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202307-20230703</loc>
-    <lastmod>2026-12-24T19:54:42+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202310-20231111</loc>
-    <lastmod>2026-12-24T19:54:42+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202401-20240301</loc>
-    <lastmod>2026-12-24T19:54:42+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202404-20240415</loc>
-    <lastmod>2026-12-24T21:14:03+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202407-20240721</loc>
-    <lastmod>2026-12-24T21:14:03+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202410-20241007</loc>
-    <lastmod>2026-12-24T21:14:03+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/SeasonBest-202501-20250112</loc>
     <lastmod>2026-12-24T21:14:03+08:00</lastmod>
   </url>
@@ -481,16 +497,8 @@
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
   </url>
   <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/Siff26-20240611</loc>
-    <lastmod>2026-12-24T21:14:03+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/Siff27-20250708</loc>
     <lastmod>2026-12-24T21:14:03+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/UsefulWebsites</loc>
-    <lastmod>2026-12-24T19:54:42+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/YGOMagicianDeck-202304-20230615</loc>
@@ -499,14 +507,6 @@
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/YearBest-2020-20210102</loc>
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/YearBest-2023-20240106</loc>
-    <lastmod>2026-12-24T21:14:03+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/writings/YearBest-2024-20250108</loc>
-    <lastmod>2026-12-24T21:14:03+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/ZGundam-20220417</loc>

@@ -16,6 +16,9 @@ function followFor(p) {
 function renderPost(p) {
     const esc = utils.escapeHtml
     const title = esc(p.title)
+    const excerpt = p.excerpt
+        ? '<div class="post-excerpt"><p>' + esc(p.excerpt).replaceAll('\n', '</p><p>') + '…</p></div>'
+        : ''
     const img = p.cover
         ? '<img src="' + esc(p.cover) + '" alt="' + title + '" aria-hidden="true" loading="lazy" ' +
         'decoding="async" referrerpolicy="no-referrer">'
@@ -27,7 +30,7 @@ function renderPost(p) {
         '<div class="post-body">' +
         (p.date ? '<time>' + esc(p.date) + '</time>' : '') +
         '<h3>' + title + '</h3>' +
-        '<p>' + esc(p.excerpt) + (p.excerpt ? '…' : '') + '</p>' +
+        excerpt +
         '</div>' +
         '</a>' +
         '</article>'

@@ -45,8 +45,7 @@
 
 | 项目 | 文件 | 内容 | 条数 |
 | --- | --- | --- | --- |
-| homepage | `assets/js/config.js` | 摄影图、文章链接和封面 | 49 |
-| homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接 | 4 |
+| homepage | `assets/js/i18n.js` | 订阅源链接、各语言的博客根链接、摄影图、备用文章链接和封面 | 53 |
 | indexpage | `data/apps.json` | 博客根链接、homepage 地址 | 2 |
 | light | `index.html` | 根项目的样式、脚本与订阅源 | 19 |
 | light | `assets/js/config/config.js` | `basePath` | 1 |

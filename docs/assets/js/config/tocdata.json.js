@@ -58,15 +58,6 @@ export default [
         'baseUrl': '/zh-cn/writings'
     },
     {
-        'title': '实用网站快速链接',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.08.05',
-        'cover': '',
-        'href': '/zh-cn/writings/UsefulWebsites',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
         'title': '季度印象最深刻单集 2025.10',
         'createdTime': '2026.01.01',
         'type': 'content',
@@ -103,93 +94,12 @@ export default [
         'baseUrl': '/zh-cn/writings'
     },
     {
-        'title': '2024 年度 TV 动画单集十选',
-        'createdTime': '2025.01.08',
-        'type': 'content',
-        'editedTime': '2026.08.05',
-        'cover': 'zh-cn/writings/_media/YearBest-2024-20250108/cover-picture.jpg',
-        'href': '/zh-cn/writings/YearBest-2024-20250108',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '季度印象最深刻单集 2024.10',
-        'createdTime': '2025.01.06',
-        'type': 'content',
-        'editedTime': '2026.08.05',
-        'cover': 'zh-cn/writings/_media/SeasonBest-202410-20241007/cover-picture.jpg',
-        'href': '/zh-cn/writings/SeasonBest-202410-20241007',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '季度印象最深刻单集 2024.07',
-        'createdTime': '2024.10.07',
-        'type': 'content',
-        'editedTime': '2024.11.27',
-        'cover': 'zh-cn/writings/_media/SeasonBest-202407-20240721/cover-picture.jpg',
-        'href': '/zh-cn/writings/SeasonBest-202407-20240721',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '季度印象最深刻单集 2024.04',
-        'createdTime': '2024.07.05',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': 'zh-cn/writings/_media/SeasonBest-202404-20240415/cover-picture.jpg',
-        'href': '/zh-cn/writings/SeasonBest-202404-20240415',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '季度印象最深刻单集 2024.01',
-        'createdTime': '2024.04.04',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': 'zh-cn/writings/_media/SeasonBest-202401-20240301/cover-picture.jpg',
-        'href': '/zh-cn/writings/SeasonBest-202401-20240301',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '2023 年度 TV 动画单集十选',
-        'createdTime': '2024.01.06',
-        'type': 'content',
-        'editedTime': '2026.08.05',
-        'cover': 'zh-cn/writings/_media/YearBest-2023-20240106/cover-picture.jpg',
-        'href': '/zh-cn/writings/YearBest-2023-20240106',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '季度印象最深刻单集 2023.10',
-        'createdTime': '2024.01.02',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': 'zh-cn/writings/_media/SeasonBest-202310-20231111/cover-picture.jpg',
-        'href': '/zh-cn/writings/SeasonBest-202310-20231111',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '季度印象最深刻单集 2023.07',
-        'createdTime': '2023.09.28',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': 'zh-cn/writings/_media/SeasonBest-202307-20230703/cover-picture.jpg',
-        'href': '/zh-cn/writings/SeasonBest-202307-20230703',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
         'title': '大量私货的 10 年代十佳游戏',
         'createdTime': '2023.08.10',
         'type': 'content',
         'editedTime': '2024.08.03',
         'cover': 'zh-cn/writings/_media/10TenBestGames-20230810/cover-picture.jpg',
         'href': '/zh-cn/writings/10TenBestGames-20230810',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '季度印象最深刻单集 2023.04',
-        'createdTime': '2023.07.02',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': 'zh-cn/writings/_media/SeasonBest-202304-20230612/cover-picture.jpg',
-        'href': '/zh-cn/writings/SeasonBest-202304-20230612',
         'baseUrl': '/zh-cn/writings'
     },
     {
@@ -247,15 +157,6 @@ export default [
         'baseUrl': '/zh-cn/writings'
     },
     {
-        'title': 'Bangumi Takeout Web 工具',
-        'createdTime': '2026.09.15',
-        'type': 'content',
-        'editedTime': '2026.09.15',
-        'cover': 'zh-cn/writings/_media/BangumiBackup-20260915/cover-picture.jpg',
-        'href': '/zh-cn/writings/BangumiBackup-20260915',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
         'title': '记第 27 届上海国际电影节',
         'createdTime': '2025.07.08',
         'type': 'content',
@@ -280,15 +181,6 @@ export default [
         'editedTime': '2024.08.03',
         'cover': 'zh-cn/writings/_media/Notes-20240723/cover-picture.jpg',
         'href': '/zh-cn/writings/Notes-20240723',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '记第 26 届上海国际电影节',
-        'createdTime': '2024.06.25',
-        'type': 'content',
-        'editedTime': '2024.08.03',
-        'cover': 'zh-cn/writings/_media/Siff26-20240611/cover-picture.jpg',
-        'href': '/zh-cn/writings/Siff26-20240611',
         'baseUrl': '/zh-cn/writings'
     },
     {
@@ -334,15 +226,6 @@ export default [
         'editedTime': '2024.08.03',
         'cover': 'zh-cn/writings/_media/PokemonBDSP-20230624/cover-picture.jpg',
         'href': '/zh-cn/writings/PokemonBDSP-20230624',
-        'baseUrl': '/zh-cn/writings'
-    },
-    {
-        'title': '字体测试',
-        'createdTime': '2026.08.13',
-        'type': 'content',
-        'editedTime': '2026.10.04',
-        'cover': 'zh-cn/writings/_media/FontTest-20260813/cover-picture.jpg',
-        'href': '/zh-cn/writings/FontTest-20260813',
         'baseUrl': '/zh-cn/writings'
     },
     {
@@ -438,6 +321,87 @@ export default [
     },
     // Archive: ACGN pages
     {
+        'title': '2024 年度 TV 动画单集十选',
+        'createdTime': '2025.01.08',
+        'type': 'content',
+        'editedTime': '2026.08.05',
+        'cover': 'zh-cn/archive/ACGN/_media/YearBest-2024-20250108/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/YearBest-2024-20250108',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '季度印象最深刻单集 2024.10',
+        'createdTime': '2025.01.06',
+        'type': 'content',
+        'editedTime': '2026.08.05',
+        'cover': 'zh-cn/archive/ACGN/_media/SeasonBest-202410-20241007/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/SeasonBest-202410-20241007',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '季度印象最深刻单集 2024.07',
+        'createdTime': '2024.10.07',
+        'type': 'content',
+        'editedTime': '2024.11.27',
+        'cover': 'zh-cn/archive/ACGN/_media/SeasonBest-202407-20240721/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/SeasonBest-202407-20240721',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '季度印象最深刻单集 2024.04',
+        'createdTime': '2024.07.05',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': 'zh-cn/archive/ACGN/_media/SeasonBest-202404-20240415/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/SeasonBest-202404-20240415',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '季度印象最深刻单集 2024.01',
+        'createdTime': '2024.04.04',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': 'zh-cn/archive/ACGN/_media/SeasonBest-202401-20240301/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/SeasonBest-202401-20240301',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '2023 年度 TV 动画单集十选',
+        'createdTime': '2024.01.06',
+        'type': 'content',
+        'editedTime': '2026.08.05',
+        'cover': 'zh-cn/archive/ACGN/_media/YearBest-2023-20240106/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/YearBest-2023-20240106',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '季度印象最深刻单集 2023.10',
+        'createdTime': '2024.01.02',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': 'zh-cn/archive/ACGN/_media/SeasonBest-202310-20231111/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/SeasonBest-202310-20231111',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '季度印象最深刻单集 2023.07',
+        'createdTime': '2023.09.28',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': 'zh-cn/archive/ACGN/_media/SeasonBest-202307-20230703/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/SeasonBest-202307-20230703',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
+        'title': '季度印象最深刻单集 2023.04',
+        'createdTime': '2023.07.02',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': 'zh-cn/archive/ACGN/_media/SeasonBest-202304-20230612/cover-picture.jpg',
+        'href': '/zh-cn/archive/ACGN/SeasonBest-202304-20230612',
+        'baseUrl': '/zh-cn/archive/ACGN'
+    },
+    {
         'title': '动画资料 叁',
         'createdTime': '2025.05.11',
         'type': 'content',
@@ -483,6 +447,15 @@ export default [
         'baseUrl': '/zh-cn/archive/ACGN'
     },
     // Archive: Film pages
+    {
+        'title': '记第 26 届上海国际电影节',
+        'createdTime': '2024.06.25',
+        'type': 'content',
+        'editedTime': '2024.08.03',
+        'cover': 'zh-cn/archive/Film/_media/Siff26-20240611/cover-picture.jpg',
+        'href': '/zh-cn/archive/Film/Siff26-20240611',
+        'baseUrl': '/zh-cn/archive/Film'
+    },
     {
         'title': '记第 25 届上海国际电影节',
         'createdTime': '2023.06.17',
@@ -558,6 +531,15 @@ export default [
     },
     // Archive: Writings pages
     {
+        'title': '实用网站快速链接',
+        'createdTime': '2023.4.5',
+        'type': 'intro',
+        'editedTime': '2026.08.05',
+        'cover': '',
+        'href': '/zh-cn/archive/Anthology/UsefulWebsites',
+        'baseUrl': '/zh-cn/archive/Anthology'
+    },
+    {
         'title': '赋诗 贰',
         'createdTime': '2024.07.01',
         'type': 'content',
@@ -582,6 +564,15 @@ export default [
         'editedTime': '2026.08.17',
         'cover': 'zh-cn/archive/Anthology/_media/Phila-20240526/cover-picture.jpg',
         'href': '/zh-cn/archive/Anthology/Phila-20240526',
+        'baseUrl': '/zh-cn/archive/Anthology'
+    },
+    {
+        'title': '字体测试',
+        'createdTime': '2026.08.13',
+        'type': 'content',
+        'editedTime': '2026.10.04',
+        'cover': 'zh-cn/archive/Anthology/_media/FontTest-20260813/cover-picture.jpg',
+        'href': '/zh-cn/archive/Anthology/FontTest-20260813',
         'baseUrl': '/zh-cn/archive/Anthology'
     },
     // Archive: Philosophy pages
@@ -711,6 +702,15 @@ export default [
         'editedTime': '2024.08.05',
         'cover': '',
         'href': '/zh-cn/archive/ITtech/UsefulToolsOrApps',
+        'baseUrl': '/zh-cn/archive/ITtech'
+    },
+    {
+        'title': 'Bangumi Takeout Web 工具',
+        'createdTime': '2026.09.15',
+        'type': 'content',
+        'editedTime': '2026.09.15',
+        'cover': 'zh-cn/archive/ITtech/_media/BangumiBackup-20260915/cover-picture.jpg',
+        'href': '/zh-cn/archive/ITtech/BangumiBackup-20260915',
         'baseUrl': '/zh-cn/archive/ITtech'
     },
     {

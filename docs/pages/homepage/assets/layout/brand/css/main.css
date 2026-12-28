@@ -671,13 +671,21 @@ html[data-layout="brand"] .tools .app-control-option[aria-selected="true"]::afte
     overflow: hidden;
 }
 
-.post-body p {
+.post-excerpt {
     font-size: .85rem;
     color: var(--muted);
     line-height: 1.75;
     margin-block: auto clamp(0rem, 5svh - 1.5rem, 1em);
     line-clamp: var(--rail-excerpt-lines);
     overflow: hidden;
+}
+
+.post-excerpt p {
+    margin: 0;
+}
+
+.post-excerpt p + p {
+    margin-block-start: .4em;
 }
 
 .shelf-photo .shelf-sticky {

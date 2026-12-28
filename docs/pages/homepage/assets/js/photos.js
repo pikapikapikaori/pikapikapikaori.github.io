@@ -7,8 +7,7 @@
     const warmed = {}
 
     Photos.all = function () {
-        const photos = App.config.photos || {}
-        return photos[App.i18n.get()] || photos[App.i18n.defaultLang] || []
+        return App.i18n.list('common.photos') || []
     }
 
     Photos.list = function () {

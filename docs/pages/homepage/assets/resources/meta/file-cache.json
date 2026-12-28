@@ -1,6 +1,6 @@
 {
     "version": "4.13.4",
-    "hash": "5420585b08f133b6",
+    "hash": "2295df4e3117f5bb",
     "schemaVersion": 2,
     "batches": [
         {
@@ -10,7 +10,7 @@
                 {"path": "assets/css/base.css", "hash": "fc6b2fcfde81c741", "size": 6430},
                 {"path": "assets/css/nonstandard/base.css", "hash": "82f3292527a4d541", "size": 111},
                 {"path": "assets/js/app.js", "hash": "13e8385342e38bab", "size": 1000},
-                {"path": "assets/js/config.js", "hash": "2347acaf1fac2260", "size": 10567},
+                {"path": "assets/js/config.js", "hash": "9fe5547dd59dfd9d", "size": 10583},
                 {"path": "assets/js/controls.js", "hash": "f6e585a6515b2c75", "size": 11670},
                 {"path": "assets/js/feed.js", "hash": "cfa48c66dd6bd62b", "size": 3860},
                 {"path": "assets/js/i18n.js", "hash": "2f311a5547d22ba2", "size": 14533},

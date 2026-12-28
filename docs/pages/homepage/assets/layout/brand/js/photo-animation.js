@@ -42,7 +42,7 @@ const zoomEnd = photoConfig.phases.zoom
 function renderPhoto(ph, i) {
     const esc = utils.escapeHtml
     const ratio = ph.ratio || '16/9'
-    const caption = esc(app.i18n.t('photo.caption.' + ph.id) || app.i18n.t('common.untitled'))
+    const caption = esc(ph.caption || app.i18n.t('common.untitled'))
     const img = ph.src
         ? '<img src="' + esc(ph.src) + '" alt="' + caption + '" ' +
         'title="' + caption + '" aria-label="' + caption + '" ' +

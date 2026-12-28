@@ -1,6 +1,6 @@
 {
-    "version": "4.13.5",
-    "hash": "d6465e5aa369647d",
+    "version": "4.13.6",
+    "hash": "5603ee3173aa13a2",
     "schemaVersion": 2,
     "batches": [
         {
@@ -434,7 +434,7 @@
                 {"path": "assets/js/plugins/replaceHtmlAnnotation.js", "hash": "3ece138b6f38f0c3", "size": 9068},
                 {"path": "assets/js/plugins/search.js", "hash": "4c7dfadc24fed320", "size": 12003},
                 {"path": "assets/js/plugins/tocPage.js", "hash": "97067dfac29def53", "size": 17828},
-                {"path": "assets/js/plugins/tocSwitcher.js", "hash": "481df6718f350dc7", "size": 4069},
+                {"path": "assets/js/plugins/tocSwitcher.js", "hash": "15b207a1ad077986", "size": 4259},
                 {"path": "assets/js/plugins/videoPlayer.js", "hash": "e7d4d8ea81e4482f", "size": 20678},
                 {"path": "assets/js/plugins/viewFullImage.js", "hash": "bfc13d5cbefeb19a", "size": 21655},
                 {"path": "assets/js/plugins/widgets.js", "hash": "d3c8bbb3b610e8a1", "size": 55703},
@@ -1409,7 +1409,7 @@
                 {"path": "pages/homepage/assets/resources/fonts/HYKaiTiS.woff2", "hash": "ca1ca2d70db1b5cc", "size": 10794948},
                 {"path": "pages/homepage/assets/resources/fonts/SortsMillGoudy-Italic.woff2", "hash": "096bb0bad7b66862", "size": 34796},
                 {"path": "pages/homepage/assets/resources/fonts/SortsMillGoudy-Regular.woff2", "hash": "421b89dda8b82216", "size": 37420},
-                {"path": "pages/homepage/assets/resources/meta/file-cache.json", "hash": "d36e8baee258dbed", "size": 4798},
+                {"path": "pages/homepage/assets/resources/meta/file-cache.json", "hash": "711231d0aaa432a8", "size": 4798},
                 {"path": "pages/homepage/assets/resources/meta/manifest.json", "hash": "8da189493593e9b4", "size": 714},
                 {"path": "pages/homepage/index.html", "hash": "114474896d6ef9cd", "size": 1292},
                 {"path": "pages/indexpage/assets/css/fonts.css", "hash": "fbd3999da5ada8c5", "size": 385},
@@ -1426,7 +1426,7 @@
                 {"path": "pages/indexpage/assets/js/theme.js", "hash": "411bf0de561f7535", "size": 1770},
                 {"path": "pages/indexpage/assets/resources/fonts/HYKaiTiS.woff2", "hash": "ca1ca2d70db1b5cc", "size": 10794948},
                 {"path": "pages/indexpage/assets/resources/fonts/SortsMillGoudy-Regular.woff2", "hash": "421b89dda8b82216", "size": 37420},
-                {"path": "pages/indexpage/assets/resources/meta/file-cache.json", "hash": "1e844a2800a623f7", "size": 2685},
+                {"path": "pages/indexpage/assets/resources/meta/file-cache.json", "hash": "25df34ea6150b995", "size": 2685},
                 {"path": "pages/indexpage/assets/resources/meta/manifest.json", "hash": "4ce21c7a20e4f8e5", "size": 724},
                 {"path": "pages/indexpage/data/apps.json", "hash": "fd5c1eac3606da6d", "size": 378},
                 {"path": "pages/indexpage/data/links.json", "hash": "c194d7da73f4f880", "size": 33509},

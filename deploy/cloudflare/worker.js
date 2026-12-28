@@ -561,7 +561,6 @@ const contentRewriters = new Map([
     ['pages/indexpage/data/apps.json', text => text
         .replaceAll('"../homepage/index.html?lang=zh-cn"', '"https://home.pikapikapi.com/?lang=zh-cn"')
         .replaceAll('"../../#/"', '"https://pikapikapi.com/#/"')],
-    ['pages/homepage/assets/js/config.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
     ['pages/homepage/assets/js/i18n.js', text => text.replaceAll('\'../../', '\'https://pikapikapi.com/')],
     ['apps/takeout/assets/resources/meta/default-source.json', text => text.replaceAll('"../../../../', '"https://pikapikapi.com/')],
     ['apps/takeout/assets/external/bangumi/js/config.js', text => text.replace('backupEnabled = false', 'backupEnabled = true')],

@@ -451,12 +451,19 @@ function plugin(hook, vm) {
         navObserver.observe(nav, { childList: true, subtree: true })
     }
 
+    function highlightHomeAlias() {
+        if (vm.route.path !== '/') return
+        const href = vm.router.toURL(vm.config.alias['/'])
+        addClass(getEl(`.${docsifyClasses.appNav} > ul > li > a[href="${href}"]`), elementStatus.active)
+    }
+
     function setupNavMenus() {
         const current = (location.hash || '#/').split('?')[0].replace(/\/+$/, '')
 
         const nav = getElByClass(docsifyClasses.appNav)
         if (!nav) return
 
+        highlightHomeAlias()
         cleanLinkTitles(nav)
         setAttrs(getEl(`a.${elementStatus.isCurrent}`, nav), { 'aria-current': true })
 
@@ -566,6 +573,7 @@ function plugin(hook, vm) {
         onListen(document, 'focusin', closeOutsideMenus)
 
         observeNav()
+        onListen(window, 'hashchange', highlightHomeAlias)
 
         updateSticky()
     })

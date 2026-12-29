@@ -539,6 +539,10 @@ html .sidebar:has(.default-btn.active-btn) .sidebar-nav>ul>li>ul>li:has(li.activ
 
 
 /* --- fadeEdge --- */
+html .sidebar .sidebar-nav:has(> .fade-edge) > ul:last-of-type {
+    padding-bottom: 2rem;
+}
+
 html .fade-edge {
     --fade-bg: transparent;
 }

@@ -7,6 +7,15 @@
     --fade-bg: var(--global-bg-color);
 }
 
+.sidebar .sidebar-nav:has(> .fade-edge) {
+    clip-path: inset(0);
+    padding-bottom: 0;
+
+    & > ul:last-of-type {
+        padding-bottom: 2.5rem;
+    }
+}
+
 .content-fade-edge {
     --fade-bg: var(--global-bg-color);
 

@@ -57,10 +57,6 @@ export default [
         'path': '/jp/archive/',
         'name': 'アーカイブ'
     },
-    {
-        'path': '/jp/archive/ITtech/',
-        'name': 'IT 技術に関する文章'
-    },
     /* =========================
             en-us pages
     ========================= */
@@ -75,9 +71,5 @@ export default [
     {
         'path': '/en-us/archive/',
         'name': 'Archive'
-    },
-    {
-        'path': '/en-us/archive/ITtech/',
-        'name': 'IT Tech Related'
     }
 ]

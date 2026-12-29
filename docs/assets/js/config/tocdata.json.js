@@ -314,7 +314,7 @@ export default [
         'title': '覆瓿｜知乎旧文',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.08.03',
+        'editedTime': '2026.12.29',
         'cover': 'zh-cn/archive/_media/ZhiArchive/cover-picture.jpg',
         'href': '/zh-cn/archive/ZhiArchive',
         'baseUrl': '/zh-cn/archive'
@@ -323,7 +323,7 @@ export default [
         'title': '汉阴｜技术相关',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.07.07',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/zh-cn/archive/ITtech',
         'baseUrl': '/zh-cn/archive'
@@ -540,15 +540,6 @@ export default [
     },
     // Archive: Writings pages
     {
-        'title': '实用网站快速链接',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.08.05',
-        'cover': '',
-        'href': '/zh-cn/archive/Anthology/UsefulWebsites',
-        'baseUrl': '/zh-cn/archive/Anthology'
-    },
-    {
         'title': '赋诗 贰',
         'createdTime': '2024.07.01',
         'type': 'content',
@@ -595,15 +586,6 @@ export default [
         'baseUrl': '/zh-cn/archive/Dialectic'
     },
     // Archive: Zhihu pages
-    {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/zh-cn/archive/ZhiArchive/Preface',
-        'baseUrl': '/zh-cn/archive/ZhiArchive'
-    },
     {
         'title': '如何评价日本动画电影《企鹅高速公路》？',
         'createdTime': '2019.02.05',
@@ -695,24 +677,6 @@ export default [
         'baseUrl': '/zh-cn/archive/ZhiArchive'
     },
     // Archive: ITTech pages
-    {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/zh-cn/archive/ITtech/Preface',
-        'baseUrl': '/zh-cn/archive/ITtech'
-    },
-    {
-        'title': '实用工具整理',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.05',
-        'cover': '',
-        'href': '/zh-cn/archive/ITtech/UsefulToolsOrApps',
-        'baseUrl': '/zh-cn/archive/ITtech'
-    },
     {
         'title': 'Bangumi Takeout Web 工具',
         'createdTime': '2026.09.15',
@@ -921,20 +885,10 @@ export default [
         'title': 'IT 技術に関する文章',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.08.03',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/jp/archive/ITtech',
         'baseUrl': '/jp/archive'
-    },
-    // Archive: ITTech pages
-    {
-        'title': '序文',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/jp/archive/ITtech/Preface',
-        'baseUrl': '/jp/archive/ITtech'
     },
 
     /* =========================
@@ -1000,19 +954,9 @@ export default [
         'title': 'IT Tech Related',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.07.07',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/en-us/archive/ITtech',
         'baseUrl': '/en-us/archive'
-    },
-    // Archive: ITTech pages
-    {
-        'title': 'Preface',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/en-us/archive/ITtech/Preface',
-        'baseUrl': '/en-us/archive/ITtech'
     }
 ]

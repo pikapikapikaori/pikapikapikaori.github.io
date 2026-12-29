@@ -1,10 +1,6 @@
 - 最近发布
   - [最近发布](/zh-cn/archive/ITtech/)
 
-- 序
-  - [前言](/zh-cn/archive/ITtech/Preface)
-  - [实用工具整理](/zh-cn/archive/ITtech/UsefulToolsOrApps)
-
 - 开发笔记
   - [Bangumi Takeout Web 工具](/zh-cn/archive/ITtech/BangumiBackup-20260915)
   - [对 PPPoE 协议的理解——从电信动态公网环境出发](/zh-cn/archive/ITtech/PPPoE-20230603)

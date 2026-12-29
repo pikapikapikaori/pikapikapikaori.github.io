@@ -1,6 +1,6 @@
 {
-    "version": "4.13.7",
-    "hash": "9ccc8b478f940738",
+    "version": "4.13.8",
+    "hash": "53f98d9b8a38ee90",
     "schemaVersion": 2,
     "batches": [
         {
@@ -23,8 +23,8 @@
                 {"path": "assets/js/utils.js", "hash": "5b0986761d659dd8", "size": 3164},
                 {"path": "assets/layout/brand/css/main.css", "hash": "f7b8aa6b7e6d2934", "size": 16690},
                 {"path": "assets/layout/brand/css/nonstandard/main.css", "hash": "90b9d2573254784c", "size": 209},
-                {"path": "assets/layout/brand/html/index.html", "hash": "80347a5ded033a3b", "size": 3784},
-                {"path": "assets/layout/brand/js/blog-rail.js", "hash": "b4c9169a0ff283aa", "size": 5924},
+                {"path": "assets/layout/brand/html/index.html", "hash": "7fbfeab4bfe7b739", "size": 3868},
+                {"path": "assets/layout/brand/js/blog-rail.js", "hash": "e505f3781938c33f", "size": 5966},
                 {"path": "assets/layout/brand/js/main.js", "hash": "645dd0a8688f37fd", "size": 3313},
                 {"path": "assets/layout/brand/js/photo-animation.js", "hash": "fc464f0e0520a955", "size": 6400},
                 {"path": "assets/layout/brand/js/scroll-pin.js", "hash": "6aa9912a60b88089", "size": 4909},

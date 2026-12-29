@@ -29,5 +29,6 @@
   - [宝可梦晶灿钻石／明亮珍珠与宝可梦 Home 联动相关](/zh-cn/writings/PokemonBDSP-20230624)
 
 - 哲学实践
+  - [《旧约》阅读笔记](/zh-cn/writings/GenesisNote-20261228)
   - [国际音标（IPA）速查](/zh-cn/writings/Linguistic-20250603)
   - [二维语义学 阅读笔记](/zh-cn/writings/Phila-20240719)

@@ -58,6 +58,15 @@ export default [
         'baseUrl': '/zh-cn/writings'
     },
     {
+        'title': '《旧约》阅读笔记',
+        'createdTime': '2026.12.28',
+        'type': 'content',
+        'editedTime': '2026.12.28',
+        'cover': 'zh-cn/writings/_media/GenesisNote-20261228/cover-picture.jpg',
+        'href': '/zh-cn/writings/GenesisNote-20261228',
+        'baseUrl': '/zh-cn/writings'
+    },
+    {
         'title': '季度印象最深刻单集 2025.10',
         'createdTime': '2026.01.01',
         'type': 'content',

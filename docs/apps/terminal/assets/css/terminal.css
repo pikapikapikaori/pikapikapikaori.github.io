@@ -7,3 +7,8 @@ body {
     max-width: 780px;
     padding: 10px min(4vw, 30px);
 }
+
+#terminal,
+#terminal .xterm-screen {
+    margin-inline: auto;
+}

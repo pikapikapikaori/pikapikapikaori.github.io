@@ -1,9 +1,6 @@
 - 最近发布
   - [最近发布](/zh-cn/archive/ZhiArchive/)
 
-- 序
-  - [前言](/zh-cn/archive/ZhiArchive/Preface)
-
 - 知乎回答
   - [如何评价日本动画电影《企鹅高速公路》？](/zh-cn/archive/ZhiArchive/PenguinCriticize-20190205)
   - [国人画师黄成希负责的《博人传：火影忍者新时代》第 65 话，在制作水平上带来了多大的提升？](/zh-cn/archive/ZhiArchive/Boruto65-20180721)

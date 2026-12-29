@@ -25,7 +25,7 @@ function renderPost(p) {
         : ''
 
     return '<article class="post-card">' +
-        '<a href="' + esc(p.link) + '">' +
+        '<a href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer">' +
         '<div class="post-cover">' + img + '</div>' +
         '<div class="post-body">' +
         (p.date ? '<time>' + esc(p.date) + '</time>' : '') +

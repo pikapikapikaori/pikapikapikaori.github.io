@@ -682,6 +682,116 @@
             ]
         },
         {
+            "id": "development",
+            "name": "开发",
+            "groups": [
+                {
+                    "id": "dev-icons",
+                    "name": "图标徽章",
+                    "links": [
+                        {
+                            "name": "Shields.io",
+                            "url": "https://shields.io/",
+                            "desc": "制作项目状态徽章"
+                        },
+                        {
+                            "name": "Iconoir",
+                            "url": "https://iconoir.com",
+                            "desc": "开源 SVG 图标库"
+                        },
+                        {
+                            "name": "Tabler",
+                            "url": "https://tablericons.com",
+                            "desc": "可调整大小、颜色与线宽的 SVG 图标"
+                        },
+                        {
+                            "name": "Phosphor",
+                            "url": "https://phosphoricons.com",
+                            "desc": "提供多种线宽和填充样式的图标库"
+                        },
+                        {
+                            "name": "JAM",
+                            "url": "https://jam-icons.com",
+                            "desc": "开源 SVG 界面图标"
+                        },
+                        {
+                            "name": "VISIWIG",
+                            "url": "https://www.visiwig.com",
+                            "desc": "制作 SVG 图标、图案与纹理"
+                        },
+                        {
+                            "name": "Simple Icons",
+                            "url": "https://simpleicons.org/",
+                            "desc": "下载品牌标志的 SVG 文件"
+                        }
+                    ]
+                },
+                {
+                    "id": "dev-libraries",
+                    "name": "组件库 & 框架 & 包",
+                    "links": [
+                        {
+                            "name": "Naive UI",
+                            "url": "https://www.naiveui.com/",
+                            "desc": "Vue 3 组件库"
+                        }
+                    ]
+                },
+                {
+                    "id": "dev-services",
+                    "name": "软件服务",
+                    "links": [
+                        {
+                            "name": "Vercel",
+                            "url": "https://vercel.com/",
+                            "desc": "部署前端网站与无服务器函数"
+                        },
+                        {
+                            "name": "Vultr",
+                            "url": "https://www.vultr.com",
+                            "desc": "云服务器租用"
+                        },
+                        {
+                            "name": "NameSilo",
+                            "url": "https://www.namesilo.com",
+                            "desc": "域名注册与管理"
+                        }
+                    ]
+                },
+                {
+                    "id": "dev-other",
+                    "name": "其他",
+                    "links": [
+                        {
+                            "name": "KoolCenter",
+                            "url": "https://www.koolcenter.com",
+                            "desc": "路由器固件下载与交流"
+                        },
+                        {
+                            "name": "DuyaoSS",
+                            "url": "https://387099.blogspot.com/2018/03/ssssr.html?m=1",
+                            "desc": "代理服务评测"
+                        },
+                        {
+                            "name": "Torrent downloads and distributions for IP",
+                            "url": "https://iknowwhatyoudownload.com/en/peer/",
+                            "desc": "查询 IP 的 BT 下载记录"
+                        },
+                        {
+                            "name": "Free Citation Generator",
+                            "url": "https://quillbot.com/citation-generator?utm_medium=paid_search&utm_source=google&utm_campaign=citation_premium&campaign_type=search&gclid=Cj0KCQjwgLOiBhC7ARIsAIeetVArR_kFK4JMjO8zjim4_W_agv099TwsUux8lHc8AqTPkaEdhJuoy2kaAk36EALw_wcB",
+                            "desc": "生成引用与参考文献"
+                        },
+                        {
+                            "name": "Site-Shot",
+                            "url": "https://www.site-shot.com",
+                            "desc": "网页截图服务"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "id": "navtools",
             "name": "导航与工具",
             "groups": [
@@ -714,21 +824,6 @@
                             "name": "unlimited:waifu2x",
                             "url": "https://unlimited.waifu2x.net",
                             "desc": "AI 图片高清化与降噪"
-                        },
-                        {
-                            "name": "Torrent downloads and distributions for IP",
-                            "url": "https://iknowwhatyoudownload.com/en/peer/",
-                            "desc": "查询 IP 的 BT 下载记录"
-                        },
-                        {
-                            "name": "Free Citation Generator",
-                            "url": "https://quillbot.com/citation-generator?utm_medium=paid_search&utm_source=google&utm_campaign=citation_premium&campaign_type=search&gclid=Cj0KCQjwgLOiBhC7ARIsAIeetVArR_kFK4JMjO8zjim4_W_agv099TwsUux8lHc8AqTPkaEdhJuoy2kaAk36EALw_wcB",
-                            "desc": "生成引用与参考文献"
-                        },
-                        {
-                            "name": "Site-Shot",
-                            "url": "https://www.site-shot.com",
-                            "desc": "网页截图服务"
                         }
                     ]
                 },

@@ -3,15 +3,6 @@ export default [
             zh-cn pages
     ========================= */
     {
-        'title': '使用说明',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.12.18',
-        'cover': '',
-        'href': '/zh-cn/Usage',
-        'baseUrl': '/zh-cn'
-    },
-    {
         'title': '摄影',
         'createdTime': '2023.4.5',
         'type': 'intro',
@@ -33,7 +24,7 @@ export default [
         'title': '关于',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2026.08.20',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/zh-cn/About',
         'baseUrl': '/zh-cn'
@@ -55,6 +46,15 @@ export default [
         'editedTime': '2026.08.19',
         'cover': '',
         'href': '/zh-cn/writings/BriefComments',
+        'baseUrl': '/zh-cn/writings'
+    },
+    {
+        'title': '《旧约》阅读笔记',
+        'createdTime': '2026.12.28',
+        'type': 'content',
+        'editedTime': '2026.12.28',
+        'cover': 'zh-cn/writings/_media/GenesisNote-20261228/cover-picture.jpg',
+        'href': '/zh-cn/writings/GenesisNote-20261228',
         'baseUrl': '/zh-cn/writings'
     },
     {
@@ -248,15 +248,6 @@ export default [
     },
     // Archive pages
     {
-        'title': '一些小工具',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/zh-cn/archive/ArchiveTools',
-        'baseUrl': '/zh-cn/archive'
-    },
-    {
         'title': '画像｜动画游戏',
         'createdTime': '2023.4.5',
         'type': 'intro',
@@ -305,7 +296,7 @@ export default [
         'title': '覆瓿｜知乎旧文',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.08.03',
+        'editedTime': '2026.12.29',
         'cover': 'zh-cn/archive/_media/ZhiArchive/cover-picture.jpg',
         'href': '/zh-cn/archive/ZhiArchive',
         'baseUrl': '/zh-cn/archive'
@@ -314,7 +305,7 @@ export default [
         'title': '汉阴｜技术相关',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.07.07',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/zh-cn/archive/ITtech',
         'baseUrl': '/zh-cn/archive'
@@ -531,15 +522,6 @@ export default [
     },
     // Archive: Writings pages
     {
-        'title': '实用网站快速链接',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.08.05',
-        'cover': '',
-        'href': '/zh-cn/archive/Anthology/UsefulWebsites',
-        'baseUrl': '/zh-cn/archive/Anthology'
-    },
-    {
         'title': '赋诗 贰',
         'createdTime': '2024.07.01',
         'type': 'content',
@@ -586,15 +568,6 @@ export default [
         'baseUrl': '/zh-cn/archive/Dialectic'
     },
     // Archive: Zhihu pages
-    {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/zh-cn/archive/ZhiArchive/Preface',
-        'baseUrl': '/zh-cn/archive/ZhiArchive'
-    },
     {
         'title': '如何评价日本动画电影《企鹅高速公路》？',
         'createdTime': '2019.02.05',
@@ -686,24 +659,6 @@ export default [
         'baseUrl': '/zh-cn/archive/ZhiArchive'
     },
     // Archive: ITTech pages
-    {
-        'title': '前言',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/zh-cn/archive/ITtech/Preface',
-        'baseUrl': '/zh-cn/archive/ITtech'
-    },
-    {
-        'title': '实用工具整理',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.05',
-        'cover': '',
-        'href': '/zh-cn/archive/ITtech/UsefulToolsOrApps',
-        'baseUrl': '/zh-cn/archive/ITtech'
-    },
     {
         'title': 'Bangumi Takeout Web 工具',
         'createdTime': '2026.09.15',
@@ -808,15 +763,6 @@ export default [
             jp pages
     ========================= */
     {
-        'title': '使用説明',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.12.18',
-        'cover': '',
-        'href': '/jp/Usage',
-        'baseUrl': '/jp'
-    },
-    {
         'title': '写真',
         'createdTime': '2023.4.5',
         'type': 'intro',
@@ -838,7 +784,7 @@ export default [
         'title': '情報',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2026.08.20',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/jp/About',
         'baseUrl': '/jp'
@@ -912,34 +858,15 @@ export default [
         'title': 'IT 技術に関する文章',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.08.03',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/jp/archive/ITtech',
         'baseUrl': '/jp/archive'
-    },
-    // Archive: ITTech pages
-    {
-        'title': '序文',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/jp/archive/ITtech/Preface',
-        'baseUrl': '/jp/archive/ITtech'
     },
 
     /* =========================
             en-us pages
     ========================= */
-    {
-        'title': 'Instructions for Use',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.12.18',
-        'cover': '',
-        'href': '/en-us/Usage',
-        'baseUrl': '/en-us'
-    },
     {
         'title': 'Photographs',
         'createdTime': '2023.4.5',
@@ -962,7 +889,7 @@ export default [
         'title': 'About',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2026.12.20',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/en-us/About',
         'baseUrl': '/en-us'
@@ -991,19 +918,9 @@ export default [
         'title': 'IT Tech Related',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2024.07.07',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/en-us/archive/ITtech',
         'baseUrl': '/en-us/archive'
-    },
-    // Archive: ITTech pages
-    {
-        'title': 'Preface',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/en-us/archive/ITtech/Preface',
-        'baseUrl': '/en-us/archive/ITtech'
     }
 ]

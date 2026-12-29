@@ -1,9 +1,6 @@
 - 最近发布
   - [最近发布](/zh-cn/archive/)
 
-- 序
-  - [一些小工具](/zh-cn/archive/ArchiveTools)
-
 - 文章存档
   - [画像｜动画游戏](/zh-cn/archive/ACGN)
   - [影像｜电影笔记](/zh-cn/archive/Film)

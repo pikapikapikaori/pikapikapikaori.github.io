@@ -3,15 +3,6 @@ export default [
             zh-cn pages
     ========================= */
     {
-        'title': '使用说明',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.12.18',
-        'cover': '',
-        'href': '/zh-cn/Usage',
-        'baseUrl': '/zh-cn'
-    },
-    {
         'title': '摄影',
         'createdTime': '2023.4.5',
         'type': 'intro',
@@ -33,7 +24,7 @@ export default [
         'title': '关于',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2026.08.20',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/zh-cn/About',
         'baseUrl': '/zh-cn'
@@ -256,15 +247,6 @@ export default [
         'baseUrl': '/zh-cn/writings'
     },
     // Archive pages
-    {
-        'title': '一些小工具',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2024.08.03',
-        'cover': '',
-        'href': '/zh-cn/archive/ArchiveTools',
-        'baseUrl': '/zh-cn/archive'
-    },
     {
         'title': '画像｜动画游戏',
         'createdTime': '2023.4.5',
@@ -781,15 +763,6 @@ export default [
             jp pages
     ========================= */
     {
-        'title': '使用説明',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.12.18',
-        'cover': '',
-        'href': '/jp/Usage',
-        'baseUrl': '/jp'
-    },
-    {
         'title': '写真',
         'createdTime': '2023.4.5',
         'type': 'intro',
@@ -811,7 +784,7 @@ export default [
         'title': '情報',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2026.08.20',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/jp/About',
         'baseUrl': '/jp'
@@ -895,15 +868,6 @@ export default [
             en-us pages
     ========================= */
     {
-        'title': 'Instructions for Use',
-        'createdTime': '2023.4.5',
-        'type': 'intro',
-        'editedTime': '2026.12.18',
-        'cover': '',
-        'href': '/en-us/Usage',
-        'baseUrl': '/en-us'
-    },
-    {
         'title': 'Photographs',
         'createdTime': '2023.4.5',
         'type': 'intro',
@@ -925,7 +889,7 @@ export default [
         'title': 'About',
         'createdTime': '2023.4.5',
         'type': 'intro',
-        'editedTime': '2026.12.20',
+        'editedTime': '2026.12.29',
         'cover': '',
         'href': '/en-us/About',
         'baseUrl': '/en-us'

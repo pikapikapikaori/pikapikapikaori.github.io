@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://pikapikapi.com/</loc>
-    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
+    <lastmod>2026-12-29T11:02:40+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/en-us/About</loc>
@@ -26,15 +26,7 @@
   </url>
   <url>
     <loc>https://pikapikapi.com/#/en-us/archive/ITtech</loc>
-    <lastmod>2024-04-13T14:30:34+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/en-us/archive/ITtech/Preface</loc>
-    <lastmod>2026-12-18T16:18:27+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/en-us/archive/ITtech/</loc>
-    <lastmod>2026-11-25T15:02:50+08:00</lastmod>
+    <lastmod>2026-12-29T10:52:34+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/en-us/archive/</loc>
@@ -74,15 +66,7 @@
   </url>
   <url>
     <loc>https://pikapikapi.com/#/jp/archive/ITtech</loc>
-    <lastmod>2024-07-12T17:22:09+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/jp/archive/ITtech/Preface</loc>
-    <lastmod>2026-12-18T16:18:27+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/jp/archive/ITtech/</loc>
-    <lastmod>2026-11-25T15:02:50+08:00</lastmod>
+    <lastmod>2026-12-29T10:52:34+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/jp/archive/</loc>
@@ -229,10 +213,6 @@
     <lastmod>2026-12-24T19:45:34+08:00</lastmod>
   </url>
   <url>
-    <loc>https://pikapikapi.com/#/zh-cn/archive/Anthology/UsefulWebsites</loc>
-    <lastmod>2026-12-28T11:31:44+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ArchiveTools</loc>
     <lastmod>2026-12-24T21:15:44+08:00</lastmod>
   </url>
@@ -266,7 +246,7 @@
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech</loc>
-    <lastmod>2026-12-24T21:15:44+08:00</lastmod>
+    <lastmod>2026-12-29T10:52:34+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech/BangumiBackup-20260915</loc>
@@ -309,20 +289,12 @@
     <lastmod>2026-12-24T19:45:34+08:00</lastmod>
   </url>
   <url>
-    <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech/Preface</loc>
-    <lastmod>2026-12-24T19:45:34+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech/</loc>
     <lastmod>2026-12-24T19:45:34+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech/SoftwareInsights-20230428</loc>
     <lastmod>2026-12-24T21:14:03+08:00</lastmod>
-  </url>
-  <url>
-    <loc>https://pikapikapi.com/#/zh-cn/archive/ITtech/UsefulToolsOrApps</loc>
-    <lastmod>2026-12-24T19:45:34+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/Photo</loc>
@@ -366,7 +338,7 @@
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ZhiArchive</loc>
-    <lastmod>2026-12-24T21:15:44+08:00</lastmod>
+    <lastmod>2026-12-29T10:52:34+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ZhiArchive/AnimeTimingAns-20180123</loc>
@@ -409,10 +381,6 @@
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
   </url>
   <url>
-    <loc>https://pikapikapi.com/#/zh-cn/archive/ZhiArchive/Preface</loc>
-    <lastmod>2026-12-25T16:06:38+08:00</lastmod>
-  </url>
-  <url>
     <loc>https://pikapikapi.com/#/zh-cn/archive/ZhiArchive/</loc>
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
   </url>
@@ -431,6 +399,10 @@
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/FLCL-20180922</loc>
     <lastmod>2026-12-24T19:54:42+08:00</lastmod>
+  </url>
+  <url>
+    <loc>https://pikapikapi.com/#/zh-cn/writings/GenesisNote-20261228</loc>
+    <lastmod>2026-12-29T11:02:40+08:00</lastmod>
   </url>
   <url>
     <loc>https://pikapikapi.com/#/zh-cn/writings/JPTra-20240217</loc>
